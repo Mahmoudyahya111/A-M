@@ -3,8 +3,15 @@
    Revert: delete this file and the <script> tag in login.html. */
 (function () {
   var root = document.documentElement;
+  var calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function reduced() { return !!(calm && calm.matches); }
   window.tgAurora = {
     flash: function (ms) {
+      /* reduced motion: no flare and no wait - go straight on to the page */
+      if (reduced()) {
+        try { root.classList.remove('tg-aurora-flash'); } catch (e) {}
+        return Promise.resolve();
+      }
       return new Promise(function (done) {
         var finished = false;
         function finish() {
