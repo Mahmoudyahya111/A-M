@@ -1,57 +1,115 @@
 /* =========================================================
-   TELEGANT - login page: "aurora light" sign-in animation
-   Presentation only. Theme, palette, fonts, logo, card size and
-   layout are unchanged. This file adds the slow drifting light
-   behind the card and the way the card forms out of it, plus a
-   short light pulse when a sign-in succeeds.
+   TELEGANT - login page: aurora sign-in (the animation from the
+   reference video, on the store's own page).
+
+   The card, its chrome, the logo, the fonts, the layout, light/dark
+   and RTL are unchanged. On this page only, the two soft gold pools
+   of the theme background step aside for the aurora sky; the theme's
+   base colours and the fabric weave stay exactly as they are.
 
    Revert: remove the <link> to this file, the .tg-aurora block and
    the <script> for tg-aurora.js in login.html, and the one
    tgAurora.flash() line in the sign-in handler.
    ========================================================= */
 
-/* ---- the light, in the store's own gold tones ---- */
+/* ---- aurora colours ---- */
 :root{
-  --au-1:rgba(255,226,150,.22);
-  --au-2:rgba(232,180,96,.09);
-  --au-3:rgba(190,138,52,.05);
-  --au-4:rgba(255,250,228,.45);
-  --au-curtain:rgba(226,178,86,.12);
-  --au-halo:rgba(201,162,75,.22);
+  --au-teal:rgba(60,200,185,.30);
+  --au-green:rgba(120,215,150,.26);
+  --au-cyan:rgba(200,250,240,.55);
+  --au-violet:rgba(140,115,220,.26);
+  --au-rose:rgba(230,135,185,.18);
+  --au-amber:rgba(245,190,120,.20);
+  --au-striation:rgba(120,225,190,.22);
+  --au-halo:rgba(150,200,210,.20);
   --au-edge:rgba(201,162,75,.95);
 }
 html[data-theme=dark],html[data-tg-theme=dark]{
-  --au-1:rgba(242,216,144,.11);
-  --au-2:rgba(214,168,80,.06);
-  --au-3:rgba(150,100,30,.10);
-  --au-4:rgba(255,240,200,.11);
-  --au-curtain:rgba(238,208,132,.10);
-  --au-halo:rgba(232,207,134,.16);
+  --au-teal:rgba(52,220,196,.42);
+  --au-green:rgba(110,240,160,.36);
+  --au-cyan:rgba(214,255,246,.62);
+  --au-violet:rgba(140,105,245,.38);
+  --au-rose:rgba(250,125,185,.20);
+  --au-amber:rgba(255,180,110,.18);
+  --au-striation:rgba(90,240,200,.34);
+  --au-halo:rgba(120,220,210,.22);
   --au-edge:rgba(232,207,134,.95);
 }
 
-.tg-aurora{position:fixed;inset:-25% -20%;z-index:-1;pointer-events:none;overflow:hidden;
-  transition:filter .55s ease,opacity .55s ease}
-.tg-aurora i{position:absolute;display:block;transform:translateZ(0);will-change:transform}
+/* ---- the sky: the theme's base colours and weave, without the two
+   gold pools, so the aurora is the only light on the page ---- */
+html[data-theme=dark] body::before,
+html[data-tg-theme=dark] body::before{
+  background:
+   repeating-linear-gradient(45deg,rgba(232,207,134,.05) 0 1px,transparent 1px 6px),
+   repeating-linear-gradient(-45deg,rgba(232,207,134,.05) 0 1px,transparent 1px 6px),
+   linear-gradient(160deg,#16110a,#0a0806 60%,#18120a);
+}
+html[data-theme=light] body::before,
+html[data-tg-theme=light] body::before{
+  background:
+   repeating-linear-gradient(45deg,rgba(150,110,40,.06) 0 1px,transparent 1px 6px),
+   repeating-linear-gradient(-45deg,rgba(150,110,40,.06) 0 1px,transparent 1px 6px),
+   linear-gradient(160deg,#fbf6ea,#f0e4c8);
+}
 
-/* two wide pools of warm light */
-.tg-aurora i:nth-child(1){left:-15%;top:-14%;width:115%;height:64%;border-radius:50%;
-  background:radial-gradient(closest-side,var(--au-1),transparent 72%);filter:blur(55px)}
-.tg-aurora i:nth-child(2){right:-20%;bottom:-18%;width:105%;height:70%;border-radius:50%;
-  background:radial-gradient(closest-side,var(--au-2),transparent 70%);filter:blur(65px)}
+/* No z-index here on purpose: the layers blend with the page
+   background, and the card is painted after them in DOM order. */
+.tg-aurora{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tg-aurora i{position:absolute;display:block;transform:translateZ(0);
+  mix-blend-mode:screen;will-change:transform,opacity}
 
-/* two soft vertical curtains, the aurora itself */
-.tg-aurora i:nth-child(3){left:6%;top:-10%;width:34%;height:130%;
-  background:linear-gradient(90deg,transparent,var(--au-curtain) 45%,transparent);
-  filter:blur(42px);transform:rotate(7deg)}
-.tg-aurora i:nth-child(4){right:10%;top:-14%;width:22%;height:135%;
-  background:linear-gradient(90deg,transparent,var(--au-curtain) 50%,transparent);
-  filter:blur(46px);transform:rotate(-6deg)}
+/* Every layer is held inside a soft window over the upper half of the
+   page, so the corners stay night-dark and the light sits around the card. */
+.tg-aurora .p1,.tg-aurora .p2,.tg-aurora .p3,.tg-aurora .p4,
+.tg-aurora .p5,.tg-aurora .p7,.tg-aurora .p8{
+  -webkit-mask-image:radial-gradient(ellipse 78% 68% at 50% 34%,#000 0,#000 40%,transparent 82%);
+  mask-image:radial-gradient(ellipse 78% 68% at 50% 34%,#000 0,#000 40%,transparent 82%)}
 
-/* a soft bloom that sits right behind the card */
-.tg-aurora i:nth-child(5){left:50%;top:50%;width:min(70vmin,620px);height:min(70vmin,620px);
+/* the sky the curtains hang in: broad, soft, low */
+.tg-aurora .p1{left:-20%;top:-26%;width:140%;height:70%;border-radius:50%;
+  background:radial-gradient(closest-side,var(--au-teal),transparent 74%);filter:blur(70px);opacity:.7}
+.tg-aurora .p2{right:-24%;top:-6%;width:100%;height:66%;border-radius:50%;
+  background:radial-gradient(closest-side,var(--au-violet),transparent 72%);filter:blur(78px);opacity:.6}
+
+/* curtain A: wide, green to teal, with vertical streaks */
+.tg-aurora .p3{left:2%;top:-24%;width:52%;height:96%;
+  background:
+   repeating-linear-gradient(90deg,transparent 0 9px,var(--au-striation) 9px 17px,transparent 17px 31px),
+   linear-gradient(90deg,transparent,var(--au-green) 26%,var(--au-teal) 48%,var(--au-green) 70%,transparent);
+  filter:blur(7px) saturate(1.1);transform:rotate(4deg)}
+
+/* curtain B: the bright one, standing right behind the card */
+.tg-aurora .p4{left:26%;top:-30%;width:34%;height:104%;
+  background:
+   repeating-linear-gradient(90deg,transparent 0 7px,var(--au-cyan) 7px 13px,transparent 13px 26px),
+   linear-gradient(90deg,transparent,var(--au-teal) 30%,var(--au-cyan) 52%,var(--au-teal) 72%,transparent);
+  filter:blur(6px);
+  -webkit-mask-image:radial-gradient(ellipse 96% 86% at 50% 32%,#000 0,#000 46%,transparent 84%);
+  mask-image:radial-gradient(ellipse 96% 86% at 50% 32%,#000 0,#000 46%,transparent 84%);
+  transform:rotate(-3deg)}
+
+/* curtain C: violet, thinner, to the right */
+.tg-aurora .p5{right:8%;top:-26%;width:26%;height:96%;
+  background:
+   repeating-linear-gradient(90deg,transparent 0 11px,var(--au-striation) 11px 19px,transparent 19px 35px),
+   linear-gradient(90deg,transparent,var(--au-violet) 30%,var(--au-rose) 52%,var(--au-violet) 72%,transparent);
+  filter:blur(10px);transform:rotate(-6deg)}
+
+/* the bloom the card sits in */
+.tg-aurora .p6{left:50%;top:50%;width:min(62vmin,520px);height:min(62vmin,520px);
   translate:-50% -50%;border-radius:50%;
-  background:radial-gradient(closest-side,var(--au-4),transparent 70%);filter:blur(40px)}
+  background:radial-gradient(closest-side,var(--au-cyan),transparent 74%);filter:blur(46px);opacity:.3}
+
+/* a low glow along the bottom, so the sky has a floor */
+.tg-aurora .p7{left:-30%;bottom:-18%;width:160%;height:38%;
+  background:linear-gradient(90deg,transparent,var(--au-teal) 32%,var(--au-amber) 52%,var(--au-violet) 72%,transparent);
+  filter:blur(64px);opacity:.35}
+
+/* the bright hem where the light is strongest, just under the curtains */
+.tg-aurora .p8{left:8%;top:34%;width:84%;height:26%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,252,238,.85),var(--au-teal) 45%,transparent 78%);
+  filter:blur(40px);opacity:.32}
 
 /* ---- the card ---- */
 .box{position:relative}
@@ -59,58 +117,76 @@ html[data-theme=dark],html[data-tg-theme=dark]{
 /* the light that passes over the glass while the card forms */
 .box::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;
   pointer-events:none;opacity:0;
-  background:linear-gradient(115deg,transparent 34%,rgba(255,244,214,.7) 50%,transparent 66%);
+  background:linear-gradient(115deg,transparent 32%,rgba(255,255,252,.9) 50%,transparent 68%);
   background-size:260% 100%}
 
 @media (prefers-reduced-motion:no-preference){
-  .tg-aurora i:nth-child(1){animation:tgAuroraDriftA 26s ease-in-out infinite alternate}
-  .tg-aurora i:nth-child(2){animation:tgAuroraDriftB 34s ease-in-out infinite alternate}
-  .tg-aurora i:nth-child(3){animation:tgAuroraCurtainA 30s ease-in-out infinite alternate}
-  .tg-aurora i:nth-child(4){animation:tgAuroraCurtainB 38s ease-in-out infinite alternate}
-  .tg-aurora i:nth-child(5){animation:tgAuroraBloom 18s ease-in-out infinite alternate}
+  .tg-aurora .p1{animation:auDriftA 17s ease-in-out infinite alternate}
+  .tg-aurora .p2{animation:auDriftB 23s ease-in-out infinite alternate}
+  .tg-aurora .p3{animation:auCurtainA 11s ease-in-out infinite alternate}
+  .tg-aurora .p4{animation:auCurtainB 14s ease-in-out infinite alternate}
+  .tg-aurora .p5{animation:auCurtainC 18s ease-in-out infinite alternate}
+  .tg-aurora .p6{animation:auPulse 7s ease-in-out infinite alternate}
+  .tg-aurora .p7{animation:auFloor 21s ease-in-out infinite alternate}
+  .tg-aurora .p8{animation:auRibbon 13s ease-in-out infinite alternate}
 
-  /* the card forms out of the light: haze -> glass -> solid, then a slow glow */
-  .box{animation:tgAuroraForm 1.15s cubic-bezier(.2,.75,.2,1) both}
-  .box::after{animation:tgAuroraSweep 1.7s .3s ease-out 1 both}
+  /* the card forms out of the light: haze -> glass -> solid */
+  .box{animation:auForm 1.35s cubic-bezier(.2,.75,.2,1) both}
+  .box::after{animation:auSweep 2s .35s ease-out 1 both}
 }
 
-@keyframes tgAuroraForm{
-  0%{opacity:0;transform:translateY(16px) scale(.965);filter:blur(12px) brightness(1.45)}
-  55%{opacity:1;filter:blur(1.5px) brightness(1.06)}
+@keyframes auForm{
+  0%{opacity:0;transform:translateY(20px) scale(.95);filter:blur(20px) brightness(2)}
+  50%{opacity:1;filter:blur(2px) brightness(1.18)}
   100%{opacity:1;transform:none;filter:none;
-       box-shadow:0 18px 45px rgba(0,0,0,.16),0 0 26px var(--au-halo)}
+       box-shadow:0 18px 45px rgba(0,0,0,.18),0 0 30px var(--au-halo)}
 }
-@keyframes tgAuroraSweep{
+@keyframes auSweep{
   0%{opacity:0;background-position:130% 0}
-  18%{opacity:.85}
+  15%{opacity:1}
   100%{opacity:0;background-position:-30% 0}
 }
-@keyframes tgAuroraDriftA{
-  from{transform:translate3d(-4%,-2%,0) scale(1)}
-  to{transform:translate3d(6%,4%,0) scale(1.12)}
+@keyframes auDriftA{
+  from{transform:translate3d(-4%,-2%,0) scale(1);opacity:.6}
+  to{transform:translate3d(6%,4%,0) scale(1.12);opacity:1}
 }
-@keyframes tgAuroraDriftB{
-  from{transform:translate3d(5%,-3%,0) scale(1.08)}
-  to{transform:translate3d(-7%,5%,0) scale(.96)}
+@keyframes auDriftB{
+  from{transform:translate3d(5%,-3%,0) scale(1.08);opacity:.9}
+  to{transform:translate3d(-6%,5%,0) scale(.94);opacity:.55}
 }
-@keyframes tgAuroraCurtainA{
-  from{transform:translate3d(-9%,0,0) rotate(7deg) scaleY(1)}
-  to{transform:translate3d(12%,-2%,0) rotate(4deg) scaleY(1.1)}
+@keyframes auCurtainA{
+  from{transform:translate3d(-9%,1%,0) rotate(4deg) scaleY(1);opacity:.65}
+  50%{opacity:1}
+  to{transform:translate3d(11%,-2%,0) rotate(1deg) scaleY(1.14);opacity:.8}
 }
-@keyframes tgAuroraCurtainB{
-  from{transform:translate3d(7%,-2%,0) rotate(-6deg) scaleY(1.08)}
-  to{transform:translate3d(-10%,2%,0) rotate(-9deg) scaleY(.95)}
+@keyframes auCurtainB{
+  from{transform:translate3d(7%,-1%,0) rotate(-3deg) scaleY(1.05);opacity:1}
+  50%{opacity:.55}
+  to{transform:translate3d(-8%,2%,0) rotate(-6deg) scaleY(.94);opacity:.9}
 }
-@keyframes tgAuroraBloom{
-  from{opacity:.55;transform:scale(.92)}
-  to{opacity:1;transform:scale(1.08)}
+@keyframes auCurtainC{
+  from{transform:translate3d(8%,-2%,0) rotate(-6deg) scaleY(1.06);opacity:.8}
+  50%{opacity:.4}
+  to{transform:translate3d(-10%,3%,0) rotate(-9deg) scaleY(.95);opacity:.95}
+}
+@keyframes auPulse{
+  from{opacity:.22;transform:scale(.9)}
+  to{opacity:.5;transform:scale(1.1)}
+}
+@keyframes auFloor{
+  from{transform:translate3d(-4%,2%,0) scaleX(1);opacity:.35}
+  to{transform:translate3d(5%,-2%,0) scaleX(1.1);opacity:.65}
+}
+@keyframes auRibbon{
+  from{transform:translate3d(-3%,1%,0) scale(.96);opacity:.22}
+  to{transform:translate3d(4%,-2%,0) scale(1.08);opacity:.45}
 }
 
-/* reduced motion: the light stays, nothing moves */
+/* reduced motion: the sky stays where it is, nothing moves */
 @media (prefers-reduced-motion:reduce){
-  .box{box-shadow:0 18px 45px rgba(0,0,0,.16),0 0 26px var(--au-halo)}
+  .box{box-shadow:0 18px 45px rgba(0,0,0,.18),0 0 30px var(--au-halo)}
 }
 
-/* signed in: the light flares once, then the page moves on */
-html.tg-aurora-flash .tg-aurora{filter:brightness(1.55) saturate(1.35)}
+/* signed in: the sky flares once, then the page moves on */
+html.tg-aurora-flash .tg-aurora{filter:brightness(1.5) saturate(1.2)}
 html.tg-aurora-flash .box{border-color:var(--au-edge)!important}
