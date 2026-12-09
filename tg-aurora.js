@@ -1,4 +1,4 @@
-/* TELEGANT login: one short pulse of the aurora light after a successful sign-in.
+/* TELEGANT login: the card's edge glows once after a successful sign-in.
    Presentation only - it never blocks or changes the sign-in itself.
    Revert: delete this file and the <script> tag in login.html. */
 (function () {
