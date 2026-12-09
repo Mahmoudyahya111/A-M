@@ -114,6 +114,22 @@ html[data-tg-theme=light] body::before{
   background:radial-gradient(closest-side,rgba(255,252,238,.85),var(--au-teal) 45%,transparent 78%);
   filter:blur(40px);opacity:.32}
 
+/* On a phone the card fills most of the screen, so lift the light into the
+   sky above it and let a glow run under it, the way the reference does. */
+@media (max-width:620px){
+  .tg-aurora .p1,.tg-aurora .p2,.tg-aurora .p3,.tg-aurora .p4,
+  .tg-aurora .p5,.tg-aurora .p7,.tg-aurora .p8{
+    -webkit-mask-image:radial-gradient(ellipse 150% 88% at 50% 32%,#000 0,#000 52%,transparent 96%);
+    mask-image:radial-gradient(ellipse 150% 88% at 50% 32%,#000 0,#000 52%,transparent 96%)}
+  .tg-aurora .p4{-webkit-mask-image:radial-gradient(ellipse 130% 82% at 50% 26%,#000 0,#000 50%,transparent 94%);
+    mask-image:radial-gradient(ellipse 130% 82% at 50% 26%,#000 0,#000 50%,transparent 94%)}
+  .tg-aurora .p7{opacity:.5}
+  /* let the curtains run the full height of the phone so the light
+     wraps the card instead of stopping at its bottom edge */
+  .tg-aurora .p1{height:86%}
+  .tg-aurora .p3,.tg-aurora .p4,.tg-aurora .p5{height:122%}
+}
+
 /* ---- the card ---- */
 .box{position:relative}
 
