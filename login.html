@@ -19,7 +19,9 @@ input{width:100%;box-sizing:border-box;padding:10px;margin-bottom:10px;border:1p
 .msg{min-height:20px;margin:10px 0 0;font-size:13px;text-align:center}.lnk{background:none;border:0;color:var(--gold);cursor:pointer;font:inherit;font-size:13px;display:block;margin:10px auto 0}
 small{display:block;opacity:.75;margin:-4px 0 12px;font-size:12px}.h{display:none}a{color:var(--gold)}
 </style>  <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="tg-aurora.css">
 </head><body>
+<div class="tg-aurora" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div class="box">
   <img src="MEBG-GOLDEN.png" alt="TELEGANT">
   <h1 id="ttl"></h1>
@@ -75,7 +77,8 @@ $('#go').onclick=async()=>{const e=$('#em').value.trim().toLowerCase(),p=$('#pw'
   if(!e||!p)return msg('m_fill',1);
   if(mode==='up'){if(p.length<8)return msg('m_pw8',1);if(role==='owner'&&e!==TG.OWNER)return msg('m_own',1);
     const r=await TG.signUp(e,p,$('#nm').value.trim(),role);if(r.error)return msg('',1,r.error.message);return msg(['manufacturer','delivery','support'].includes(role)?'m_wait':'m_confirm');}
-  const r=await TG.signIn(e,p);if(r.error)return msg('',1,r.error.message);route();};
+  const r=await TG.signIn(e,p);if(r.error)return msg('',1,r.error.message);
+  try{if(window.tgAurora)await tgAurora.flash(500)}catch(e){}route();};
 async function route(){const p=await TG.profile();
   if(!p){await TG.signOut();return msg('m_nf',1);}
   if(p.status!=='approved'){await TG.signOut();return msg(p.status==='pending'?'m_pend':'m_rej',1);}
@@ -89,4 +92,4 @@ function panel(p){['#ttl','#tabs','#chips','#nm','#em','.pwrap','#note','#go','#
   const L=[];if(p.role==='owner')L.push(['admin.html',T('admin')]);if(p.role==='support')L.push(['chat-admin.html',T('chat')]);if(p.role==='manufacturer'||p.role==='delivery')L.push(['staff.html',T('staff')]);if(p.role==='customer')L.push(['my-orders.html',T('orders')],['shop.html',T('shop')]);
   $('#lk').innerHTML=L.map(x=>'<a href="'+x[0]+'">'+x[1]+'</a>').join(' &nbsp; ');$('#so').textContent=T('so');$('#so').onclick=async()=>{await TG.signOut();location.reload()};}
 (async()=>{view('in');if(location.hash.includes('type=recovery'))return;const p=await TG.profile();if(p&&p.status==='approved'){signed=p;panel(p);}})();
-</script></body></html>
+</script><script src="tg-aurora.js"></script></body></html>
