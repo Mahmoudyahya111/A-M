@@ -19,7 +19,7 @@ input{width:100%;box-sizing:border-box;padding:10px;margin-bottom:10px;border:1p
 .msg{min-height:20px;margin:10px 0 0;font-size:13px;text-align:center}.lnk{background:none;border:0;color:var(--gold);cursor:pointer;font:inherit;font-size:13px;display:block;margin:10px auto 0}
 small{display:block;opacity:.75;margin:-4px 0 12px;font-size:12px}.h{display:none}a{color:var(--gold)}
 </style>  <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="tg-aurora.css">
+<link rel="stylesheet" href="tg-aurora.css?v=2">
 </head><body>
 <div class="tg-aurora" aria-hidden="true"><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><i class="p5"></i><i class="p6"></i><i class="p7"></i><i class="p8"></i></div>
 <div class="box">
@@ -92,4 +92,4 @@ function panel(p){['#ttl','#tabs','#chips','#nm','#em','.pwrap','#note','#go','#
   const L=[];if(p.role==='owner')L.push(['admin.html',T('admin')]);if(p.role==='support')L.push(['chat-admin.html',T('chat')]);if(p.role==='manufacturer'||p.role==='delivery')L.push(['staff.html',T('staff')]);if(p.role==='customer')L.push(['my-orders.html',T('orders')],['shop.html',T('shop')]);
   $('#lk').innerHTML=L.map(x=>'<a href="'+x[0]+'">'+x[1]+'</a>').join(' &nbsp; ');$('#so').textContent=T('so');$('#so').onclick=async()=>{await TG.signOut();location.reload()};}
 (async()=>{view('in');if(location.hash.includes('type=recovery'))return;const p=await TG.profile();if(p&&p.status==='approved'){signed=p;panel(p);}})();
-</script><script src="tg-aurora.js"></script></body></html>
+</script><script src="tg-aurora.js?v=2"></script></body></html>

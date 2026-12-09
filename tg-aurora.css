@@ -31,7 +31,7 @@ html[data-theme=dark],html[data-tg-theme=dark]{
   --au-violet:rgba(140,105,245,.38);
   --au-rose:rgba(250,125,185,.20);
   --au-amber:rgba(255,180,110,.18);
-  --au-striation:rgba(90,240,200,.34);
+  --au-striation:rgba(90,240,200,.26);
   --au-halo:rgba(120,220,210,.22);
   --au-edge:rgba(232,207,134,.95);
 }
@@ -76,6 +76,7 @@ html[data-tg-theme=light] body::before{
 .tg-aurora .p3{left:2%;top:-24%;width:52%;height:96%;
   background:
    repeating-linear-gradient(90deg,transparent 0 9px,var(--au-striation) 9px 17px,transparent 17px 31px),
+   repeating-linear-gradient(90deg,transparent 0 27px,var(--au-green) 27px 34px,transparent 34px 59px),
    linear-gradient(90deg,transparent,var(--au-green) 26%,var(--au-teal) 48%,var(--au-green) 70%,transparent);
   filter:blur(7px) saturate(1.1);transform:rotate(4deg)}
 
@@ -83,6 +84,7 @@ html[data-tg-theme=light] body::before{
 .tg-aurora .p4{left:26%;top:-30%;width:34%;height:104%;
   background:
    repeating-linear-gradient(90deg,transparent 0 7px,var(--au-cyan) 7px 13px,transparent 13px 26px),
+   repeating-linear-gradient(90deg,transparent 0 23px,rgba(255,255,255,.30) 23px 29px,transparent 29px 51px),
    linear-gradient(90deg,transparent,var(--au-teal) 30%,var(--au-cyan) 52%,var(--au-teal) 72%,transparent);
   filter:blur(6px);
   -webkit-mask-image:radial-gradient(ellipse 96% 86% at 50% 32%,#000 0,#000 46%,transparent 84%);
@@ -93,6 +95,7 @@ html[data-tg-theme=light] body::before{
 .tg-aurora .p5{right:8%;top:-26%;width:26%;height:96%;
   background:
    repeating-linear-gradient(90deg,transparent 0 11px,var(--au-striation) 11px 19px,transparent 19px 35px),
+   repeating-linear-gradient(90deg,transparent 0 31px,var(--au-violet) 31px 39px,transparent 39px 67px),
    linear-gradient(90deg,transparent,var(--au-violet) 30%,var(--au-rose) 52%,var(--au-violet) 72%,transparent);
   filter:blur(10px);transform:rotate(-6deg)}
 
