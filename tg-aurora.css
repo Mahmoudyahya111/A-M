@@ -104,10 +104,12 @@ html[data-tg-theme=light] body::before{
   translate:-50% -50%;border-radius:50%;
   background:radial-gradient(closest-side,var(--au-cyan),transparent 74%);filter:blur(46px);opacity:.3}
 
-/* a low glow along the bottom, so the sky has a floor */
-.tg-aurora .p7{left:-30%;bottom:-18%;width:160%;height:38%;
-  background:linear-gradient(90deg,transparent,var(--au-teal) 32%,var(--au-amber) 52%,var(--au-violet) 72%,transparent);
-  filter:blur(64px);opacity:.35}
+/* a low glow along the bottom, so the sky has a floor. A radial shape
+   (not a box) so its edges fade out and never leave a line across the page. */
+.tg-aurora .p7{left:-30%;bottom:-26%;width:160%;height:62%;
+  background:radial-gradient(58% 64% at 50% 62%,var(--au-teal),var(--au-amber) 42%,transparent 76%);
+  filter:blur(58px);opacity:.3;
+  -webkit-mask-image:none;mask-image:none}
 
 /* the bright hem where the light is strongest, just under the curtains */
 .tg-aurora .p8{left:8%;top:34%;width:84%;height:26%;border-radius:50%;
@@ -123,7 +125,7 @@ html[data-tg-theme=light] body::before{
     mask-image:radial-gradient(ellipse 150% 88% at 50% 32%,#000 0,#000 52%,transparent 96%)}
   .tg-aurora .p4{-webkit-mask-image:radial-gradient(ellipse 130% 82% at 50% 26%,#000 0,#000 50%,transparent 94%);
     mask-image:radial-gradient(ellipse 130% 82% at 50% 26%,#000 0,#000 50%,transparent 94%)}
-  .tg-aurora .p7{opacity:.5}
+  .tg-aurora .p7{opacity:.42}
   /* let the curtains run the full height of the phone so the light
      wraps the card instead of stopping at its bottom edge */
   .tg-aurora .p1{height:86%}
