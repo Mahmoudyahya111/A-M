@@ -37,6 +37,7 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 <script src="tg-sizes.js"></script>
 <script src="tg-pattern.js"></script>
 <script src="tg-marketing.js?v=1795556230"></script>
+<script src="tg-erp.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s),sb=TG.sb,ST=['new','obtaining material','cutting','assembling','adding product photo','ready for pickup','on the way to manufacturer','picked up','on the way to customer','arrived at customer','delivered'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -241,6 +242,7 @@ const TABS={
    `<div class="card"><h3>Add purchase / expense / income</h3><div class="row"><input id="ld" type="date" value="${new Date().toISOString().slice(0,10)}"><select id="lk"><option value="purchase">Purchase (material)</option><option value="expense">Expense</option><option value="other_income">Other income</option></select>
    <input id="lc" placeholder="Category"><input id="ls" placeholder="Supplier"><input id="lx" placeholder="Description"><input id="la" type="number" min="0" placeholder="Amount EGP"><button class="b p" id="addL">Add</button></div></div>`+stm+
    tbl(['Date','Type','Category','Supplier','Description','Amount',''],led.map(r=>[esc(r.entry_date),esc(r.kind),esc(r.category),esc(r.supplier),esc(r.description),fm(r.amount),`<button class="b" data-ld="${r.id}">Delete</button>`]));},
+ async ERP(){const h=await window.TGERP.render();setTimeout(()=>window.TGERP.wire(),0);return h;},
  async Categories(){const[{data},{data:prods}]=await Promise.all([sb.from('categories').select('*').order('name_en'),sb.from('products').select('id,name_en,category_id').order('id')]);
   const d=data||[],tops=d.filter(c=>!c.parent_id),sorted=d.slice().sort((x,y)=>clabel(x,d).localeCompare(clabel(y,d)));
   const assign=d.length?`<div class="card"><h3>Put products in a category</h3><div class="row"><select id="ac">${sorted.map(c=>`<option value="${c.id}">${esc(clabel(c,d))}</option>`).join('')}</select></div>
