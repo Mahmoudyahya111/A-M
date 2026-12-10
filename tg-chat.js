@@ -3,7 +3,7 @@
   var TG = window.TG; if (!TG || TG.chatOn) return; TG.chatOn = 1;
   if (!TG.uiOn) { var us = document.createElement('script'); us.src = 'tg-ui.js'; us.defer = true; document.head.appendChild(us); }
   var ask = function (m) { return window.TG && TG.ask ? TG.ask(m) : Promise.resolve(confirm(m)); };
-  if (!TG.navOn && document.querySelector('.navbar-links')) { var ns = document.createElement('script'); ns.src = 'tg-nav.js'; ns.defer = true; document.head.appendChild(ns); }
+  if (!TG.navOn && document.querySelector('.navbar-links')) { var ns = document.createElement('script'); ns.src = 'tg-nav.js?v=2'; ns.defer = true; document.head.appendChild(ns); }
   var sb = TG.sb, ar = document.documentElement.lang === 'ar', cur = null, timer = null, note = false, lastN = -1;
   var L = ar ? { t: 'تحدث معنا', ph: 'اكتب رسالتك…', send: 'إرسال', end: 'إنهاء المحادثة', wait: 'نرد عليك خلال لحظات…', w: 'تتحدث مع ', login: 'سجّل الدخول للدردشة معنا', lb: 'تسجيل الدخول', ended: 'انتهت المحادثة. أرسلنا لك استبياناً قصيراً على بريدك.', first: 'اكتب رسالتك وسيرد عليك أحد أفراد الفريق.', conf: 'إنهاء المحادثة؟', busy: 'فريقنا مشغول حالياً. اترك رسالتك وسنرد عليك في أقرب وقت.' }
     : { t: 'Chat with us', ph: 'Type your message…', send: 'Send', end: 'End chat', wait: 'Waiting for an agent…', w: 'You are chatting with ', login: 'Please sign in to chat with us', lb: 'Sign in', ended: 'Chat ended. We emailed you a short survey.', first: 'Write your message and a team member will reply.', conf: 'End this chat?', busy: 'Our team is busy right now. Leave your message and we will reply as soon as we can.' };
