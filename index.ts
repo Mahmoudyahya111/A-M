@@ -60,6 +60,8 @@ const itemRows = (items)=>(Array.isArray(items) ? items : []).map((x)=>{
 const table = (o)=>`<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="background:#f4efe3"><th style="padding:8px 6px;text-align:left">Item</th><th style="padding:8px 6px">Qty</th><th style="padding:8px 6px;text-align:right">Price</th><th style="padding:8px 6px;text-align:right">Total</th></tr>${itemRows(o.items)}</table>
  <table style="width:100%;font-size:14px;margin-top:10px"><tr><td style="text-align:right">Items</td><td style="text-align:right;width:130px">${money(o.subtotal ?? o.total)}</td></tr>
  <tr><td style="text-align:right">Shipping${o.express ? ' (express)' : ''}</td><td style="text-align:right">${Number(o.delivery_fee) ? money(o.delivery_fee) : 'Free'}</td></tr>
+${Number(o.discount_amount) > 0 ? ` <tr><td style="text-align:right">Discount${o.discount_code ? ' (' + esc(o.discount_code) + ')' : ''}</td><td style="text-align:right">-${money(o.discount_amount)}</td></tr>
+` : ''}
  <tr><td style="text-align:right;font-weight:bold;font-size:16px">Total</td><td style="text-align:right;font-weight:bold;font-size:16px">${money(o.total)}</td></tr></table>`;
 const STEP = {
   'obtaining material': 'We are sourcing the materials for your order.',
