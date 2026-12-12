@@ -30,7 +30,8 @@ window.TELEGANT_I18N = {
     ik_size:"Size", ik_color:"Colour", ik_qty:"Qty", ik_fit:"Fit", ik_fabric:"Fabric", ik_length:"Length",
     c_navy:"navy", c_black:"black", c_white:"white", c_red:"red", c_grey:"grey", c_beige:"beige",
     c_green:"green", c_blue:"blue", c_brown:"brown", c_cream:"cream", c_gold:"gold", c_pink:"pink",
-    p_cod:"Cash on delivery", p_instapay_now:"InstaPay (paid)", p_instapay:"InstaPay",
+    p_cod:"Cash on delivery", p_instapay_now:"InstaPay (pay before delivery)", p_instapay_delivery:"InstaPay (at delivery)", p_instapay:"InstaPay",
+    note_no_cash:"No cash to collect – the owner checks the transfer", note_transfer:"Collect by InstaPay transfer at delivery",
     p_card:"Card", p_visa:"Visa", p_paid:"Paid", p_wallet:"Wallet",
     st_obtaining_material:"obtaining material", st_cutting:"cutting", st_assembling:"assembling",
     st_adding_product_photo:"adding product photo", st_ready_for_pickup:"ready for pickup",
@@ -61,7 +62,8 @@ window.TELEGANT_I18N = {
     ik_size:"المقاس", ik_color:"اللون", ik_qty:"الكمية", ik_fit:"القَصّة", ik_fabric:"القماش", ik_length:"الطول",
     c_navy:"كحلي", c_black:"أسود", c_white:"أبيض", c_red:"أحمر", c_grey:"رمادي", c_beige:"بيج",
     c_green:"أخضر", c_blue:"أزرق", c_brown:"بني", c_cream:"كريمي", c_gold:"ذهبي", c_pink:"وردي",
-    p_cod:"الدفع عند الاستلام", p_instapay_now:"إنستاباي (مدفوع)", p_instapay:"إنستاباي",
+    p_cod:"الدفع عند الاستلام", p_instapay_now:"إنستاباي (دفع قبل التسليم)", p_instapay_delivery:"إنستاباي (عند التسليم)", p_instapay:"إنستاباي",
+    note_no_cash:"لا يوجد نقد للتحصيل – المالك يراجع التحويل", note_transfer:"اطلب التحويل على إنستاباي عند التسليم",
     p_card:"بطاقة", p_visa:"فيزا", p_paid:"مدفوع", p_wallet:"محفظة",
     st_obtaining_material:"تجهيز الخامة", st_cutting:"القص", st_assembling:"الخياطة والتجميع",
     st_adding_product_photo:"إضافة صورة المنتج", st_ready_for_pickup:"جاهز للاستلام",
@@ -161,7 +163,13 @@ const LK='telegant-lang';
 const T=k=>{const d=TELEGANT_I18N[lang]||TELEGANT_I18N.en;return d[k]!==undefined?d[k]:(TELEGANT_I18N.en[k]!==undefined?TELEGANT_I18N.en[k]:k);};
 const SK={size:'ik_size',color:'ik_color',qty:'ik_qty',quantity:'ik_qty',fit:'ik_fit',fabric:'ik_fabric',length:'ik_length'};
 const CK={navy:'c_navy',black:'c_black',white:'c_white',red:'c_red',grey:'c_grey',gray:'c_grey',beige:'c_beige',green:'c_green',blue:'c_blue',brown:'c_brown',cream:'c_cream',gold:'c_gold',pink:'c_pink'};
-const PK={cod:'p_cod',instapay_now:'p_instapay_now',instapay:'p_instapay',card:'p_card',visa:'p_visa',paid:'p_paid',wallet:'p_wallet'};
+const PK={cod:'p_cod',instapay_now:'p_instapay_now',instapay_delivery:'p_instapay_delivery',instapay:'p_instapay',card:'p_card',visa:'p_visa',paid:'p_paid',wallet:'p_wallet'};
+/* what the money line may claim: cash on delivery is collected here; any InstaPay order is never cash, and this screen cannot see whether the transfer landed, so it does not claim it did */
+function payInfo(m){const k=String(m||'').toLowerCase();
+  if(k==='cod')return {cash:true,note:T('collect_cash')};
+  if(k==='instapay_now')return {cash:false,note:T('note_no_cash')};
+  if(k==='instapay_delivery')return {cash:false,note:T('note_transfer')};
+  return {cash:false,note:''};}
 const stl=s=>{const k='st_'+String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'_');const v=T(k);return v===k?String(s||''):v;};
 const pml=m=>{const k=PK[String(m||'').toLowerCase()];return k?T(k):String(m||'');};
 const fm=n=>{const x=Number(n);return isNaN(x)?String(n??''):x.toLocaleString('en-US');};
@@ -241,7 +249,7 @@ function render(){
       <div class="note">${esc(T('photo_hint'))}</div></div>`:''}</div>`
     :`<div class="card"><h3 class="num">${esc(o.order_number)}</h3><div class="who"><span dir="auto">${esc(o.customer_name)}</span><a class="tel" href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>
     <div class="addr" dir="auto">${esc(o.address)}</div>
-    <div class="cash${String(o.payment_method||'').toLowerCase()==='cod'?' is':''}"><span class="amt num">${esc(fm(o.total))} ${esc(T('egp'))}</span>${String(o.payment_method||'').toLowerCase()==='cod'?`<span class="cashnote">${esc(T('collect_cash'))}</span>`:''}</div>
+    ${(()=>{const pi=payInfo(o.payment_method);return `<div class="cash${pi.cash?' is':''}"><span class="amt num">${esc(fm(o.total))} ${esc(T('egp'))}</span>${pi.note?`<span class="cashnote">${esc(pi.note)}</span>`:''}</div>`;})()}
     <div class="meta">${esc(pml(o.payment_method))} · ${esc(T('deliver_by'))} ${esc(fdate(o.delivery_date))}</div>
     ${o.status==='arrived at customer'?`<label class="lbl">${esc(T('code_label'))}<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" id="c${o.id}" aria-label="${esc(T('code_label'))}" class="num"></label><button class="primary" data-cf="${o.id}">${esc(T('confirm'))}</button>`
     :`<label class="lbl">${esc(T('status'))}<select data-st="${o.id}" aria-label="${esc(T('status'))}">${opts(D,o.status)}</select></label>`+(o.status==='on the way to customer'?`<button class="primary" data-arr="${o.id}">${esc(T('at_customer'))}</button>`:'')}</div>`
