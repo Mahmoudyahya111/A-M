@@ -25,7 +25,7 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 .tag{padding:2px 8px;border-radius:99px;border:1px solid var(--line);font-size:12px}
 </style></head><body>
 <header><img src="MEBG-GOLDEN.png" alt="TELEGANT" style="height:44px"><b>Admin</b>
-<span id="who"></span><select id="repLang" class="b" title="Language of every PDF and Excel download"><option value="en">Reports: English</option><option value="ar">Reports: العربية</option></select><a class="b" href="index.html" id="backSite" style="text-decoration:none;color:var(--ink)">&larr; Back to website</a><a class="b" href="chat-admin.html" style="text-decoration:none;color:var(--ink)">Chat console</a><button class="b" id="th">Light / dark</button><button class="b" id="out">Sign out</button></header>
+<span id="who"></span><select id="staffGo" class="b" style="max-width:170px" title="Open the staff screen as the driver or the manufacturer sees it"><option value="">Staff views…</option><option value="staff.html?view=delivery">Staff: Delivery view</option><option value="staff.html?view=manufacturer">Staff: Manufacturing view</option></select><select id="repLang" class="b" title="Language of every PDF and Excel download"><option value="en">Reports: English</option><option value="ar">Reports: العربية</option></select><a class="b" href="index.html" id="backSite" style="text-decoration:none;color:var(--ink)">&larr; Back to website</a><a class="b" href="chat-admin.html" style="text-decoration:none;color:var(--ink)">Chat console</a><button class="b" id="th">Light / dark</button><button class="b" id="out">Sign out</button></header>
 <nav id="nav"></nav><main id="v">Loading…</main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -504,6 +504,7 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
   if(d.rd&&await TG.ask('Delete this?'))return done(await sb.from('reviews').delete().eq('id',d.rd));});
 
 $('#repLang').value=RL();$('#repLang').onchange=()=>localStorage.setItem('tg_replang',$('#repLang').value);
+$('#staffGo').onchange=e=>{if(e.target.value)location.href=e.target.value;};
 $('#th').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;localStorage.tg_theme=n};
 $('#out').onclick=async()=>{await TG.signOut();location.href='login.html'};
 (async()=>{me=await TG.profile();

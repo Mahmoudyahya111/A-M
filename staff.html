@@ -24,6 +24,9 @@ window.TELEGANT_I18N = {
     locked:"Too many wrong tries. Contact the owner.", not_confirmed:"The delivery was not confirmed. Please try again.",
     code_sent:"Code sent to the customer by email.", code_no_email:"Customer has no email on file – ask the owner.",
     collect_cash:"Collect this in cash", egp:"EGP", none:"-",
+    pv_title:"Owner preview", pv_del:"Delivery view", pv_manu:"Manufacturing view",
+    pv_note:"This is the staff screen exactly as they see it. Changes are made in the admin.",
+    pv_back:"Back to admin",
     ik_size:"Size", ik_color:"Colour", ik_qty:"Qty", ik_fit:"Fit", ik_fabric:"Fabric", ik_length:"Length",
     c_navy:"navy", c_black:"black", c_white:"white", c_red:"red", c_grey:"grey", c_beige:"beige",
     c_green:"green", c_blue:"blue", c_brown:"brown", c_cream:"cream", c_gold:"gold", c_pink:"pink",
@@ -52,6 +55,9 @@ window.TELEGANT_I18N = {
     locked:"محاولات خاطئة كثيرة. تواصل مع صاحب المتجر.", not_confirmed:"لم يتم تأكيد التسليم. حاول مرة أخرى.",
     code_sent:"تم إرسال الكود إلى بريد العميل.", code_no_email:"لا يوجد بريد للعميل – تواصل مع صاحب المتجر.",
     collect_cash:"اطلب هذا المبلغ نقداً", egp:"ج.م", none:"-",
+    pv_title:"معاينة المالك", pv_del:"واجهة التوصيل", pv_manu:"واجهة التصنيع",
+    pv_note:"هذه شاشة الموظف كما يراها. التعديلات تتم من لوحة التحكم.",
+    pv_back:"رجوع إلى لوحة التحكم",
     ik_size:"المقاس", ik_color:"اللون", ik_qty:"الكمية", ik_fit:"القَصّة", ik_fabric:"القماش", ik_length:"الطول",
     c_navy:"كحلي", c_black:"أسود", c_white:"أبيض", c_red:"أحمر", c_grey:"رمادي", c_beige:"بيج",
     c_green:"أخضر", c_blue:"أزرق", c_brown:"بني", c_cream:"كريمي", c_gold:"ذهبي", c_pink:"وردي",
@@ -118,6 +124,9 @@ a{color:var(--gold)}
 html[data-tg-theme=dark] .sk .skl::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent)}
 @keyframes sksh{to{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.sk .skl::after{animation:none}}
+#pv{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:9px 14px;background:rgba(201,162,75,.16);border-bottom:1px solid var(--line);font-size:13px}
+#pv a{margin-inline-start:auto;color:var(--gold);font-weight:600;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+body.ro .filebtn{pointer-events:none;opacity:.6}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;max-width:min(520px,92vw);padding:12px 16px;border-radius:12px;background:#1c150b;color:#f1e9d6;border:1px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px;display:none}
 #toast.on{display:block}
 html[data-tg-theme=light] #toast{background:#fffaf0;color:#2a2114}
@@ -131,6 +140,7 @@ html[data-tg-theme=light] #toast{background:#fffaf0;color:#2a2114}
     <button class="b" id="out" data-i18n="signout">Sign out</button>
   </div>
 </header>
+<div id="pv" hidden><b id="pvt"></b><span id="pvn"></span><a id="pvb" href="admin.html"></a></div>
 <main>
   <div class="bar"><span id="cnt"></span><button class="b" id="rf" data-i18n="refresh">Refresh</button></div>
   <div id="v"></div>
@@ -143,7 +153,7 @@ const $=s=>document.querySelector(s),sb=TG.sb;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const M=['obtaining material','cutting','assembling','adding product photo','ready for pickup'];
 const D=['on the way to manufacturer','picked up','on the way to customer'];
-let me,rows=[],loading=false,lang='en';
+let me,rows=[],loading=false,lang='en',view='',owner=false;
 
 /* ---- language ---- */
 const LK='telegant-lang';
@@ -156,14 +166,21 @@ const pml=m=>{const k=PK[String(m||'').toLowerCase()];return k?T(k):String(m||''
 const fm=n=>{const x=Number(n);return isNaN(x)?String(n??''):x.toLocaleString('en-US');};
 function fdate(v){if(!v)return T('none');const s=String(v);const d=new Date(s.length<=10?s+'T00:00:00':s);if(isNaN(d))return s;try{return new Intl.DateTimeFormat(lang==='ar'?'ar-EG-u-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric'}).format(d);}catch(e){return s.slice(0,10);}}
 const countTxt=n=>{if(!n)return '';if(lang==='ar'){if(n===1)return T('orders_1');if(n===2)return T('orders_2');return T('orders_n').replace('{n}',n);}return n===1?T('orders_1'):T('orders_n').replace('{n}',n);};
-function setTitle(){const k=me?(me.role==='manufacturer'?'title_manu':'title_del'):'title_orders';const v=T(k);$('#ttl').textContent=v;document.title=v+' | TELEGANT';}
+function setTitle(){const k=view?(view==='manufacturer'?'title_manu':'title_del'):'title_orders';const v=T(k);$('#ttl').textContent=v;document.title=v+' | TELEGANT';}
+function setPreview(){
+  const b=$('#pv');if(!b)return;
+  document.body.classList.toggle('ro',owner);
+  b.hidden=!owner;if(!owner)return;
+  $('#pvt').textContent=T('pv_title')+' · '+T(view==='manufacturer'?'pv_manu':'pv_del');
+  $('#pvn').textContent=T('pv_note');$('#pvb').textContent=T('pv_back');
+}
 function applyLang(l){
   lang=l==='ar'?'ar':'en';try{localStorage.setItem(LK,lang);}catch(e){}
   const h=document.documentElement;h.lang=lang;h.dir=lang==='ar'?'rtl':'ltr';
   const b=$('#lang');b.textContent=lang==='ar'?'EN':'AR';b.setAttribute('aria-label',T('lang'));
   $('#th').setAttribute('aria-label',T('theme'));$('#th').title=T('theme');
   document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=T(el.dataset.i18n);});
-  setTitle();
+  setTitle();setPreview();
   if(me&&rows)render();
 }
 
@@ -190,10 +207,17 @@ const items=a=>(Array.isArray(a)?a:[]).map(itemLine).join('');
 function skeleton(){$('#cnt').textContent='';$('#v').innerHTML=Array.from({length:3},()=>'<div class="card sk"><div class="skl w40"></div><div class="skl w70"></div><div class="skl w55"></div><div class="skl big"></div></div>').join('');}
 function showErr(msg){$('#cnt').textContent='';$('#v').innerHTML=`<div class="card errc"><b>${esc(T('err_t'))}</b><div class="note">${esc(msg)}</div><button class="b" id="rtry" style="margin-top:10px">${esc(T('retry'))}</button></div>`;}
 
+async function fetchRows(){
+  if(!owner){const r=await sb.rpc('staff_orders');return {data:r.data,error:r.error};}
+  const cols=view==='manufacturer'?'id,order_number,status,items,delivery_date,product_photo':'id,order_number,status,customer_name,phone,address,payment_method,total,delivery_date';
+  const st=view==='manufacturer'?['new',...M]:D;
+  const r=await sb.from('orders').select(cols).neq('payment_status','awaiting').in('status',st).order('created_at');
+  return {data:r.data,error:r.error};
+}
 async function load(){
   if(loading)return;loading=true;$('#rf').disabled=true;$('#rf').textContent=T('refreshing');
   try{
-    const r=await sb.rpc('staff_orders');
+    const r=await fetchRows();
     if(r.error){if(rows.length){toast(T('err_refresh')+errText(r.error));}else{showErr(errText(r.error));}return;}
     rows=Array.isArray(r.data)?r.data:[];render();
   }catch(e){if(rows.length){toast(T('err_refresh')+errText(e));}else{showErr(errText(e));}}
@@ -206,7 +230,7 @@ function render(){
   const n=rows.length;
   $('#cnt').textContent=countTxt(n);
   if(!n){$('#v').innerHTML=`<div class="card"><b>${esc(T('empty_t'))}</b><div class="note">${esc(T('empty_s'))}</div></div>`;return;}
-  $('#v').innerHTML=rows.map(o=>me.role==='manufacturer'?`<div class="card"><h3 class="num">${esc(o.order_number)}</h3>
+  $('#v').innerHTML=rows.map(o=>view==='manufacturer'?`<div class="card"><h3 class="num">${esc(o.order_number)}</h3>
     <div class="items">${items(o.items)}</div><div class="meta">${esc(T('deliver_by'))}: ${esc(fdate(o.delivery_date))}</div>
     <label class="lbl">${esc(T('status'))}<select data-st="${o.id}" aria-label="${esc(T('status'))}">${opts(M,o.status,o.product_photo?'':'ready for pickup')}</select></label>
     ${!o.product_photo&&(o.status==='assembling'||o.status==='adding product photo')?'<div class="note warn">'+esc(T('photo_gate'))+'</div>':''}
@@ -221,12 +245,13 @@ function render(){
     ${o.status==='arrived at customer'?`<label class="lbl">${esc(T('code_label'))}<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" id="c${o.id}" aria-label="${esc(T('code_label'))}" class="num"></label><button class="primary" data-cf="${o.id}">${esc(T('confirm'))}</button>`
     :`<label class="lbl">${esc(T('status'))}<select data-st="${o.id}" aria-label="${esc(T('status'))}">${opts(D,o.status)}</select></label>`+(o.status==='on the way to customer'?`<button class="primary" data-arr="${o.id}">${esc(T('at_customer'))}</button>`:'')}</div>`
   ).join('');
+  if(owner){$('#v').querySelectorAll('select,input,button').forEach(el=>{if(el.id!=='rtry')el.disabled=true;});}
 }
 
 $('#v').addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.st){
     const id=+t.dataset.st,val=t.value,o=rows.find(x=>+x.id===id);
-    if(me.role==='manufacturer'&&val==='ready for pickup'&&o&&!o.product_photo){render();toast(T('photo_gate'));return;}
+    if(view==='manufacturer'&&val==='ready for pickup'&&o&&!o.product_photo){render();toast(T('photo_gate'));return;}
     t.disabled=true;
     const r=await sb.rpc('set_order_status',{p_order:id,p_status:val});
     if(r.error){fail(r.error);render();return;}
@@ -271,8 +296,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 applyLang((()=>{try{return localStorage.getItem(LK)==='ar'?'ar':'en';}catch(e){return 'en';}})());
 (async()=>{me=await TG.profile();
   if(!me||me.status!=='approved'){location.replace('login.html');return;}
-  if(me.role==='owner'){location.replace('admin.html');return;}
-  if(!['manufacturer','delivery'].includes(me.role)){location.replace('index.html');return;}
+  if(me.role==='owner'){
+    const v=new URLSearchParams(location.search).get('view');
+    if(v!=='delivery'&&v!=='manufacturer'){location.replace('admin.html');return;}
+    owner=true;view=v;
+  } else if(me.role==='manufacturer'||me.role==='delivery'){view=me.role;}
+  else {location.replace('index.html');return;}
   $('#th').textContent=document.documentElement.dataset.theme==='dark'?'☾':'☀';
   applyLang(lang);skeleton();load();})();
 </script></body></html>
