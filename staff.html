@@ -5,8 +5,8 @@
 <script>try{var t=localStorage.tg_theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="tg-theme.css">
 <style>
-:root{--ink:#2a2114;--card:rgba(255,252,244,.9);--line:rgba(160,120,40,.3);--gold:#b8892f;--mut:rgba(42,33,20,.72)}
-html[data-tg-theme=dark]{--ink:#f1e9d6;--card:rgba(24,19,12,.9);--line:rgba(232,207,134,.25);--gold:#e8cf86;--mut:rgba(241,233,214,.72)}
+:root{--ink:#2a2114;--card:rgba(255,252,244,.9);--line:rgba(160,120,40,.3);--gold:#b8892f;--mut:rgba(42,33,20,.72);--bad:#a3231b}
+html[data-tg-theme=dark]{--ink:#f1e9d6;--card:rgba(24,19,12,.9);--line:rgba(232,207,134,.25);--gold:#e8cf86;--mut:rgba(241,233,214,.72);--bad:#f0847a}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--card);backdrop-filter:blur(8px)}
@@ -15,6 +15,8 @@ header img{height:34px!important;width:auto;max-width:none;flex:none}
 header b{font:600 17px/1.2 Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .ctrls{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 main{max-width:640px;margin:0 auto;padding:14px 14px 40px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;min-height:40px}
+.bar #cnt{font-size:13.5px;color:var(--mut)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 h3{margin:0 0 6px;font:600 17px/1.3 Georgia,serif;font-variant-numeric:tabular-nums}
 .items{margin:0 0 2px}
@@ -28,6 +30,7 @@ a.tel{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;bord
 .b:disabled{opacity:.55;cursor:default}
 .lbl{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 0}
 select,input[type=text]{display:block;width:100%;min-height:46px;font:inherit;font-size:16px;color:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;margin:4px 0 0}
+select option:disabled{color:var(--mut)}
 .primary{width:100%;min-height:48px;margin:10px 0 0;border:1px solid var(--gold);background:var(--gold);color:#16110a;border-radius:10px;font:600 16px/1 system-ui,sans-serif;cursor:pointer}
 .primary:disabled{opacity:.55}
 .ph{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
@@ -37,7 +40,22 @@ select,input[type=text]{display:block;width:100%;min-height:46px;font:inherit;fo
 .filen{font-size:12.5px;color:var(--mut);margin:6px 0 0;text-align:center;word-break:break-all}
 small{font-size:12.5px;color:var(--mut)}
 .note{font-size:12.5px;color:var(--mut);margin:6px 0 0}
+.warn{color:var(--bad)}
 a{color:var(--gold)}
+.errc{border-color:var(--bad)}
+.errc b{color:var(--bad)}
+/* loading skeleton */
+.sk .skl{height:14px;border-radius:7px;background:var(--line);opacity:.5;margin:0 0 10px;position:relative;overflow:hidden}
+.sk .skl.big{height:46px;border-radius:10px}
+.sk .skl.w40{width:40%}.sk .skl.w55{width:55%}.sk .skl.w70{width:70%}
+.sk .skl::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:sksh 1.4s infinite}
+html[data-tg-theme=dark] .sk .skl::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent)}
+@keyframes sksh{to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.sk .skl::after{animation:none}}
+/* toast */
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:min(520px,92vw);padding:12px 16px;border-radius:12px;background:#1c150b;color:#f1e9d6;border:1px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px;display:none}
+#toast.on{display:block}
+html[data-tg-theme=light] #toast{background:#fffaf0;color:#2a2114}
 @media(max-width:360px){header{padding:8px 10px}header b{font-size:15px}main{padding:10px 10px 36px}}
 </style></head><body>
 <header>
@@ -47,7 +65,11 @@ a{color:var(--gold)}
     <button class="b" id="out">Sign out</button>
   </div>
 </header>
-<main id="v">Loading…</main>
+<main>
+  <div class="bar"><span id="cnt"></span><button class="b" id="rf">Refresh</button></div>
+  <div id="v"></div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="tg-core.js?v=1795560080"></script><script src="tg-ui.js"></script>
 <script>
@@ -55,40 +77,101 @@ const $=s=>document.querySelector(s),sb=TG.sb;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const M=['obtaining material','cutting','assembling','adding product photo','ready for pickup'];
 const D=['on the way to manufacturer','picked up','on the way to customer'];
-let me,rows=[];
+let me,rows=[],loading=false;
+
+/* messages: a small toast for problems, the site's own pop-up for outcomes */
+let tId;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(tId);tId=setTimeout(()=>t.classList.remove('on'),6000);}
+const errText=e=>{const m=(e&&(e.message||e.error_description||e.error))||e;const s=String(m||'').trim();return s||'Something went wrong. Please try again.';};
+const fail=e=>toast(errText(e));
+const say=m=>{toast('');return (TG.say?TG.say(m):Promise.resolve(alert(m)));};
+
 const items=a=>(Array.isArray(a)?a:[]).map(x=>'<div>'+esc(Object.entries(x||{}).filter(([k,v])=>v!==''&&v!=null&&!/img|image|price/i.test(k)).map(([k,v])=>k+': '+(typeof v==='object'?JSON.stringify(v):v)).join(' · '))+'</div>').join('');
-async function load(){const r=await sb.rpc('staff_orders');if(r.error){$('#v').textContent=r.error.message;return;}rows=r.data;render();}
-function opts(list,cur,first){return (first?`<option value="" disabled${list.includes(cur)?'':' selected'}>${esc(cur)}</option>`:'')+list.map(s=>`<option${s===cur?' selected':''}>${s}</option>`).join('');}
+
+function skeleton(){$('#cnt').textContent='';$('#v').innerHTML=Array.from({length:3},()=>'<div class="card sk"><div class="skl w40"></div><div class="skl w70"></div><div class="skl w55"></div><div class="skl big"></div></div>').join('');}
+function showErr(msg){$('#cnt').textContent='';$('#v').innerHTML=`<div class="card errc"><b>Could not load your orders</b><div class="note">${esc(msg)}</div><button class="b" id="rtry" style="margin-top:10px">Try again</button></div>`;}
+
+async function load(){
+  if(loading)return;loading=true;$('#rf').disabled=true;$('#rf').textContent='Refreshing…';
+  try{
+    const r=await sb.rpc('staff_orders');
+    if(r.error){if(rows.length){toast('Could not refresh: '+errText(r.error));}else{showErr(errText(r.error));}return;}
+    rows=Array.isArray(r.data)?r.data:[];render();
+  }catch(e){if(rows.length){toast('Could not refresh: '+errText(e));}else{showErr(errText(e));}}
+  finally{loading=false;$('#rf').disabled=false;$('#rf').textContent='Refresh';}
+}
+
+function opts(list,cur,lockKey){return (list.includes(cur)?'':`<option value="" disabled selected>${esc(cur)}</option>`)+list.map(s=>`<option value="${esc(s)}"${s===cur?' selected':''}${s===lockKey?' disabled':''}>${esc(s)}</option>`).join('');}
+
 function render(){
+  const n=rows.length;
+  $('#cnt').textContent=n?(n===1?'1 order':n+' orders'):'';
+  if(!n){$('#v').innerHTML='<div class="card"><b>No orders right now.</b><div class="note">New orders appear here on their own. You can also tap Refresh.</div></div>';return;}
   $('#v').innerHTML=rows.map(o=>me.role==='manufacturer'?`<div class="card"><h3>${esc(o.order_number)}</h3>
     <div class="items">${items(o.items)}</div><div class="meta">Deliver by: ${esc(o.delivery_date||'-')}</div>
-    <label class="lbl">Status<select data-st="${o.id}" aria-label="Update status">${opts(M,o.status,1)}</select></label>
+    <label class="lbl">Status<select data-st="${o.id}" aria-label="Update status">${opts(M,o.status,o.product_photo?'':'ready for pickup')}</select></label>
+    ${!o.product_photo&&(o.status==='assembling'||o.status==='adding product photo')?'<div class="note warn">Upload the product photo before you choose "ready for pickup".</div>':''}
     ${o.status==='adding product photo'||o.product_photo?`<div class="ph">${o.product_photo?`<img class="phimg" src="${esc(o.product_photo)}" alt="Product photo for ${esc(o.order_number)}">`:''}
       <label class="filebtn"><input type="file" accept="image/*" data-ph="${o.id}" aria-label="Product photo for ${esc(o.order_number)}">Upload product photo</label>
       <div class="filen" data-fn="${o.id}">${o.product_photo?'Photo uploaded':'No photo chosen yet'}</div>
-      <div class="note">Required before "ready for pickup".</div></div>`:''}</div>`
+      <div class="note">The customer sees this photo, so take it in good light.</div></div>`:''}</div>`
     :`<div class="card"><h3>${esc(o.order_number)}</h3><div class="who"><span>${esc(o.customer_name)}</span><a class="tel" href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>
     <div class="addr">${esc(o.address)}</div><div class="meta">${esc(o.payment_method)} · ${esc(o.total)} EGP · deliver by ${esc(o.delivery_date||'-')}</div>
     ${o.status==='arrived at customer'?`<label class="lbl">Customer's 6-digit code<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" id="c${o.id}" aria-label="Customer's 6-digit code"></label><button class="primary" data-cf="${o.id}">Confirm delivery</button>`
-    :`<label class="lbl">Status<select data-st="${o.id}" aria-label="Update status">${opts(D,o.status,1)}</select></label>`+(o.status==='on the way to customer'?`<button class="primary" data-arr="${o.id}">I'm at the customer – send code</button>`:'')}</div>`
-  ).join('')||'<div class="card">No orders right now.</div>';}
-const fail=e=>alert(e.message||e);
+    :`<label class="lbl">Status<select data-st="${o.id}" aria-label="Update status">${opts(D,o.status)}</select></label>`+(o.status==='on the way to customer'?`<button class="primary" data-arr="${o.id}">I'm at the customer – send code</button>`:'')}</div>`
+  ).join('');
+}
+
 $('#v').addEventListener('change',async e=>{const t=e.target;
-  if(t.dataset.st){const r=await sb.rpc('set_order_status',{p_order:+t.dataset.st,p_status:t.value});if(r.error)fail(r.error);else sb.functions.invoke('swift-action',{body:{action:'status',order_id:+t.dataset.st}});load();}
+  if(t.dataset.st){
+    const id=+t.dataset.st,val=t.value,o=rows.find(x=>+x.id===id);
+    if(me.role==='manufacturer'&&val==='ready for pickup'&&o&&!o.product_photo){render();toast('Upload the product photo first, then choose "ready for pickup".');return;}
+    t.disabled=true;
+    const r=await sb.rpc('set_order_status',{p_order:id,p_status:val});
+    if(r.error){fail(r.error);render();return;}
+    if(o)o.status=val;
+    sb.functions.invoke('swift-action',{body:{action:'status',order_id:id}});
+    load();}
   if(t.dataset.ph&&t.files[0]){const f=t.files[0],path=`${t.dataset.ph}-${Date.now()}-${f.name.replace(/[^\w.-]/g,'_')}`;
-    const fn=document.querySelector(`[data-fn="${t.dataset.ph}"]`);if(fn)fn.textContent=f.name;
+    const fn=document.querySelector(`[data-fn="${t.dataset.ph}"]`);if(fn)fn.textContent='Uploading '+f.name+'…';
     const u=await sb.storage.from('order-photos').upload(path,f);if(u.error)return fail(u.error);
-    const r=await sb.rpc('set_order_photo',{p_order:+t.dataset.ph,p_url:sb.storage.from('order-photos').getPublicUrl(path).data.publicUrl});if(r.error)fail(r.error);load();}});
-$('#v').addEventListener('click',async e=>{const d=e.target.dataset;
+    const r=await sb.rpc('set_order_photo',{p_order:+t.dataset.ph,p_url:sb.storage.from('order-photos').getPublicUrl(path).data.publicUrl});if(r.error)return fail(r.error);
+    toast('Photo saved.');load();}});
+
+$('#v').addEventListener('click',async e=>{
+  if(e.target.id==='rtry'){skeleton();load();return;}
+  const d=e.target.dataset;
   if(d.arr){e.target.disabled=true;const r=await sb.functions.invoke('swift-action',{body:{action:'code',order_id:+d.arr}});
-    const er=r.data?.error||r.error?.message;if(er)fail(er);else alert(r.data.emailed?'Code sent to the customer by email.':'Customer has no email on file – ask the owner.');load();}
-  if(d.cf){const r=await sb.rpc('confirm_delivery',{p_order:+d.cf,p_code:$('#c'+d.cf).value});
-    if(r.error)return fail(r.error);if(r.data==='ok')sb.functions.invoke('swift-action',{body:{action:'status',order_id:+d.cf}});alert({ok:'Delivered ✔',wrong:'Wrong code.',locked:'Too many wrong tries – contact the owner.'}[r.data]);load();}});
+    const er=(r.data&&r.data.error)||(r.error&&r.error.message);e.target.disabled=false;
+    if(er)fail(er);else say(r.data.emailed?'Code sent to the customer by email.':'Customer has no email on file – ask the owner.');load();}
+  if(d.cf){const code=($('#c'+d.cf)||{}).value||'';
+    if(!/^\d{6}$/.test(code.trim())){toast("Enter the customer's 6-digit code.");return;}
+    e.target.disabled=true;const r=await sb.rpc('confirm_delivery',{p_order:+d.cf,p_code:code});e.target.disabled=false;
+    if(r.error)return fail(r.error);
+    if(r.data==='ok'){sb.functions.invoke('swift-action',{body:{action:'status',order_id:+d.cf}});say('Delivered ✔');}
+    else if(r.data==='wrong'){toast('Wrong code. Ask the customer to read it again.');}
+    else if(r.data==='locked'){toast('Too many wrong tries. Contact the owner.');}
+    else toast('The delivery was not confirmed. Please try again.');
+    load();}});
+
+$('#rf').onclick=()=>load();
 $('#th').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;localStorage.tg_theme=n;$('#th').textContent=n==='dark'?'☾':'☀';};
+/* keep the list current without wiping anything the person is typing */
+setInterval(()=>{
+  if(document.visibilityState!=='visible'||loading)return;
+  const a=document.activeElement;
+  if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
+  const c=document.querySelector('#v input[type=text]');
+  if(c&&c.value)return;
+  load();
+},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&!loading)load();});
+
 (async()=>{me=await TG.profile();
   if(!me||me.status!=='approved'){location.replace('login.html');return;}
   if(me.role==='owner'){location.replace('admin.html');return;}
   if(!['manufacturer','delivery'].includes(me.role)){location.replace('index.html');return;}
   $('#ttl').textContent=me.role==='manufacturer'?'Manufacturing':'Deliveries';
-  $('#th').textContent=document.documentElement.dataset.theme==='dark'?'☾':'☀';load();})();
+  $('#th').textContent=document.documentElement.dataset.theme==='dark'?'☾':'☀';
+  skeleton();load();})();
 </script></body></html>
