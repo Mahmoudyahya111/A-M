@@ -21,6 +21,7 @@ window.TELEGANT_I18N = {
     not_found:"No order found with that ID. If you ordered while signed in, sign in with the same account to track it.",
     lbl_email:"Email used at checkout", need_email:"If you checked out as a guest, enter the email you used at checkout to verify it's your order.",
     st_placed:"Placed", st_confirmed:"Confirmed", st_production:"In Production", st_shipped:"Shipped", st_delivered:"Delivered",
+    pay_wait_h:"Payment not confirmed yet", pay_wait:"We are checking your InstaPay transfer. We start making your order as soon as we confirm it.", pay_ok:"Payment received ✓", pay_cod:"Cash on delivery",
     order_for:"Order for", expected:"Expected delivery", items_label:"Items",
     foot_tag:"Premium T-shirts, defined by elegance.",
     foot_nav:"NAVIGATE", foot_contact:"CONTACT",
@@ -34,6 +35,7 @@ window.TELEGANT_I18N = {
     not_found:"لا يوجد طلب بهذا الرقم. إذا طلبت وأنت مسجّل الدخول، سجّل الدخول بنفس الحساب لتتبعه.",
     lbl_email:"البريد المستخدم عند الطلب", need_email:"إذا أكملت الطلب كضيف، أدخل البريد الإلكتروني الذي استخدمته عند الطلب للتحقق من أنه طلبك.",
     st_placed:"تم الطلب", st_confirmed:"تم التأكيد", st_production:"قيد التصنيع", st_shipped:"تم الشحن", st_delivered:"تم التسليم",
+    pay_wait_h:"لم يتم تأكيد الدفع بعد", pay_wait:"نراجع تحويل إنستاباي. نبدأ تصنيع طلبك بمجرد تأكيده.", pay_ok:"تم استلام الدفع ✓", pay_cod:"الدفع عند الاستلام",
     order_for:"طلب باسم", expected:"موعد التسليم المتوقع", items_label:"المنتجات",
     foot_tag:"تيشيرتات فاخرة، بلمسة أناقة.",
     foot_nav:"تصفح", foot_contact:"تواصل",
@@ -99,6 +101,7 @@ window.TELEGANT_I18N = {
   <div class="track-result" id="track-result" style="display:none;">
     <p><span data-i18n="order_for">Order for</span> <strong id="tr-name"></strong> — <span class="track-order-id" id="tr-id"></span></p>
     <div class="timeline" id="timeline"></div>
+    <div id="tr-pay" style="display:none;margin:14px 0;padding:12px 14px;border-radius:12px;font-size:.9rem;line-height:1.5"></div>
     <div id="tr-cancel" style="display:none;margin:14px 0;padding:14px 16px;border:1px solid #c0392b;border-radius:12px"></div>
     <p><span data-i18n="expected">Expected delivery</span>: <strong id="tr-date"></strong></p>
     <p><span data-i18n="items_label">Items</span>: <span id="tr-items"></span></p>
@@ -147,9 +150,9 @@ window.TELEGANT_I18N = {
   const STAGE={'new':0,'obtaining material':1,'cutting':2,'assembling':2,'adding product photo':2,'ready for pickup':2,'on the way to manufacturer':2,'picked up':3,'on the way to customer':3,'arrived at customer':3,'delivered':4,'cancelled':0};
   async function lookup(id, email){
     try{ const q=await TG.sb.from('orders').select('*').eq('order_number',id.trim().toUpperCase()).maybeSingle();
-      if(q.data){const o=q.data;return {id:o.order_number,customer:{name:o.customer_name},deliveryDate:o.delivery_date||'-',items:o.items||[],_stage:STAGE[o.status]??0,_cancel:o.status==='cancelled'?{by:o.cancelled_by,reason:o.cancel_reason,refund:o.refund_status,amount:o.refund_amount,note:o.refund_reason}:null};} }catch(e){}
+      if(q.data){const o=q.data;return {id:o.order_number,customer:{name:o.customer_name},deliveryDate:o.delivery_date||'-',items:o.items||[],_stage:STAGE[o.status]??0,_pay:o.payment_status,_pm:o.payment_method,_cancel:o.status==='cancelled'?{by:o.cancelled_by,reason:o.cancel_reason,refund:o.refund_status,amount:o.refund_amount,note:o.refund_reason}:null};} }catch(e){}
     if (email){ try{ const r=await TG.sb.rpc('track_order',{p_order_number:id.trim().toUpperCase(), p_email:email.trim()});
-      const o=r.data; if(o){return {id:o.order_number,customer:{name:o.customer_name},deliveryDate:o.delivery_date||'-',items:o.items||[],_stage:STAGE[o.status]??0,_cancel:o.status==='cancelled'?{by:o.cancelled_by,reason:o.cancel_reason,refund:o.refund_status,amount:o.refund_amount,note:o.refund_reason}:null};} }catch(e){} }
+      const o=r.data; if(o){return {id:o.order_number,customer:{name:o.customer_name},deliveryDate:o.delivery_date||'-',items:o.items||[],_stage:STAGE[o.status]??0,_pay:o.payment_status,_pm:o.payment_method,_cancel:o.status==='cancelled'?{by:o.cancelled_by,reason:o.cancel_reason,refund:o.refund_status,amount:o.refund_amount,note:o.refund_reason}:null};} }catch(e){} }
     return Shop.Orders.findById(id);
   }
   async function tryTrack(id){
@@ -195,6 +198,19 @@ window.TELEGANT_I18N = {
         ${label}
       </div>
     `).join('');
+
+    /* payment state: an InstaPay transfer is not money until the shop confirms it */
+    const pay = document.getElementById('tr-pay');
+    if (order._pay === 'awaiting'){
+      pay.style.display = 'block'; pay.style.background = 'rgba(201,162,75,.14)'; pay.style.border = '1px solid #c9a24b';
+      pay.innerHTML = '<b>' + T.pay_wait_h + '</b><br>' + T.pay_wait;
+    } else if (order._pay === 'received'){
+      pay.style.display = 'block'; pay.style.background = 'rgba(39,174,96,.12)'; pay.style.border = '1px solid #27ae60';
+      pay.innerHTML = '<b>' + T.pay_ok + '</b>';
+    } else if (order._pm === 'instapay_delivery'){
+      pay.style.display = 'block'; pay.style.background = 'transparent'; pay.style.border = '1px solid var(--border)';
+      pay.innerHTML = '<b>' + T.pay_cod + '</b>';
+    } else pay.style.display = 'none';
   }
 
   document.getElementById('track-btn').addEventListener('click', async () => {
