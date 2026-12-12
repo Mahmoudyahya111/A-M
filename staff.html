@@ -2,13 +2,74 @@
 <html lang="en" dir="ltr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><title>Orders | TELEGANT</title>
-<script>try{var t=localStorage.tg_theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.tg_theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;
+var l=localStorage.getItem('telegant-lang')==='ar'?'ar':'en';document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';}catch(e){}</script>
+<script>
+window.TELEGANT_I18N = {
+  en: {
+    title_orders:"Orders", title_manu:"Manufacturing", title_del:"Deliveries",
+    signout:"Sign out", refresh:"Refresh", refreshing:"Refreshing…", theme:"Light or dark", lang:"Switch language",
+    status:"Status", deliver_by:"Deliver by", items_none:"No item details",
+    orders_1:"1 order", orders_2:"2 orders", orders_n:"{n} orders",
+    empty_t:"No orders right now.", empty_s:"New orders appear here on their own. You can also tap Refresh.",
+    err_t:"Could not load your orders", err_s:"Check your connection and try again.", retry:"Try again",
+    err_refresh:"Could not refresh: ", err_generic:"Something went wrong. Please try again.",
+    photo_upload:"Upload product photo", photo_none:"No photo chosen yet", photo_yes:"Photo uploaded",
+    photo_hint:"The customer sees this photo, so take it in good light.",
+    photo_gate:"Upload the product photo before you choose \"ready for pickup\".",
+    photo_saved:"Photo saved.", uploading:"Uploading",
+    code_label:"Customer's 6-digit code", code_bad:"Enter the customer's 6-digit code.",
+    confirm:"Confirm delivery", at_customer:"I'm at the customer – send code",
+    delivered:"Delivered ✔", wrong:"Wrong code. Ask the customer to read it again.",
+    locked:"Too many wrong tries. Contact the owner.", not_confirmed:"The delivery was not confirmed. Please try again.",
+    code_sent:"Code sent to the customer by email.", code_no_email:"Customer has no email on file – ask the owner.",
+    collect_cash:"Collect this in cash", egp:"EGP", none:"-",
+    ik_size:"Size", ik_color:"Colour", ik_qty:"Qty", ik_fit:"Fit", ik_fabric:"Fabric", ik_length:"Length",
+    c_navy:"navy", c_black:"black", c_white:"white", c_red:"red", c_grey:"grey", c_beige:"beige",
+    c_green:"green", c_blue:"blue", c_brown:"brown", c_cream:"cream", c_gold:"gold", c_pink:"pink",
+    p_cod:"Cash on delivery", p_instapay_now:"InstaPay (paid)", p_instapay:"InstaPay",
+    p_card:"Card", p_visa:"Visa", p_paid:"Paid", p_wallet:"Wallet",
+    st_obtaining_material:"obtaining material", st_cutting:"cutting", st_assembling:"assembling",
+    st_adding_product_photo:"adding product photo", st_ready_for_pickup:"ready for pickup",
+    st_on_the_way_to_manufacturer:"on the way to manufacturer", st_picked_up:"picked up",
+    st_on_the_way_to_customer:"on the way to customer", st_arrived_at_customer:"arrived at customer"
+  },
+  ar: {
+    title_orders:"الطلبات", title_manu:"التصنيع", title_del:"التوصيل",
+    signout:"خروج", refresh:"تحديث", refreshing:"جارٍ التحديث…", theme:"الوضع الليلي أو النهاري", lang:"تغيير اللغة",
+    status:"الحالة", deliver_by:"التسليم قبل", items_none:"لا تفاصيل للمنتجات",
+    orders_1:"طلب واحد", orders_2:"طلبان", orders_n:"{n} طلبات",
+    empty_t:"لا توجد طلبات الآن.", empty_s:"الطلبات الجديدة تظهر هنا تلقائياً. يمكنك أيضاً الضغط على تحديث.",
+    err_t:"تعذّر تحميل طلباتك", err_s:"تأكد من الاتصال ثم حاول مرة أخرى.", retry:"إعادة المحاولة",
+    err_refresh:"تعذّر التحديث: ", err_generic:"حدث خطأ. حاول مرة أخرى.",
+    photo_upload:"ارفع صورة المنتج", photo_none:"لم يتم اختيار صورة", photo_yes:"تم رفع الصورة",
+    photo_hint:"العميل يرى هذه الصورة، فالتقطها في إضاءة جيدة.",
+    photo_gate:"ارفع صورة المنتج قبل اختيار «جاهز للاستلام».",
+    photo_saved:"تم حفظ الصورة.", uploading:"جارٍ رفع",
+    code_label:"كود العميل المكوّن من 6 أرقام", code_bad:"أدخل كود العميل المكوّن من 6 أرقام.",
+    confirm:"تأكيد التسليم", at_customer:"أنا عند العميل – أرسل الكود",
+    delivered:"تم التسليم ✔", wrong:"الكود غير صحيح. اطلب من العميل قراءته مرة أخرى.",
+    locked:"محاولات خاطئة كثيرة. تواصل مع صاحب المتجر.", not_confirmed:"لم يتم تأكيد التسليم. حاول مرة أخرى.",
+    code_sent:"تم إرسال الكود إلى بريد العميل.", code_no_email:"لا يوجد بريد للعميل – تواصل مع صاحب المتجر.",
+    collect_cash:"اطلب هذا المبلغ نقداً", egp:"ج.م", none:"-",
+    ik_size:"المقاس", ik_color:"اللون", ik_qty:"الكمية", ik_fit:"القَصّة", ik_fabric:"القماش", ik_length:"الطول",
+    c_navy:"كحلي", c_black:"أسود", c_white:"أبيض", c_red:"أحمر", c_grey:"رمادي", c_beige:"بيج",
+    c_green:"أخضر", c_blue:"أزرق", c_brown:"بني", c_cream:"كريمي", c_gold:"ذهبي", c_pink:"وردي",
+    p_cod:"الدفع عند الاستلام", p_instapay_now:"إنستاباي (مدفوع)", p_instapay:"إنستاباي",
+    p_card:"بطاقة", p_visa:"فيزا", p_paid:"مدفوع", p_wallet:"محفظة",
+    st_obtaining_material:"تجهيز الخامة", st_cutting:"القص", st_assembling:"الخياطة والتجميع",
+    st_adding_product_photo:"إضافة صورة المنتج", st_ready_for_pickup:"جاهز للاستلام",
+    st_on_the_way_to_manufacturer:"في الطريق إلى المصنع", st_picked_up:"تم الاستلام من المصنع",
+    st_on_the_way_to_customer:"في الطريق إلى العميل", st_arrived_at_customer:"وصل إلى العميل"
+  }
+};
+</script>
 <link rel="stylesheet" href="tg-theme.css">
 <style>
 :root{--ink:#2a2114;--card:rgba(255,252,244,.9);--line:rgba(160,120,40,.3);--gold:#b8892f;--mut:rgba(42,33,20,.72);--bad:#a3231b}
 html[data-tg-theme=dark]{--ink:#f1e9d6;--card:rgba(24,19,12,.9);--line:rgba(232,207,134,.25);--gold:#e8cf86;--mut:rgba(241,233,214,.72);--bad:#f0847a}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--card);backdrop-filter:blur(8px)}
 header .brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto}
 header img{height:34px!important;width:auto;max-width:none;flex:none}
@@ -19,12 +80,18 @@ main{max-width:640px;margin:0 auto;padding:14px 14px 40px}
 .bar #cnt{font-size:13.5px;color:var(--mut)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 h3{margin:0 0 6px;font:600 17px/1.3 Georgia,serif;font-variant-numeric:tabular-nums}
+.num{direction:ltr;unicode-bidi:isolate}
 .items{margin:0 0 2px}
-.items div{font-size:14.5px}
+.items .line{font-size:14.5px;margin:0 0 2px}
+.items .k{color:var(--mut);font-size:13px}
 .meta{font-size:13px;color:var(--mut);margin:4px 0 0}
 .who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 2px}
 .addr{margin:2px 0 0}
-a.tel{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:99px;text-decoration:none;color:var(--gold);font-variant-numeric:tabular-nums;font-size:14px}
+a.tel{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:99px;text-decoration:none;color:var(--gold);font-variant-numeric:tabular-nums;font-size:14px;direction:ltr;unicode-bidi:isolate}
+.cash{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin:10px 0 0}
+.cash .amt{font:700 22px/1.15 Georgia,serif;font-variant-numeric:tabular-nums}
+.cash.is .amt{color:var(--gold)}
+.cashnote{font-size:12.5px;color:var(--mut)}
 .b{min-height:40px;padding:0 12px;border:1px solid var(--line);background:none;color:inherit;border-radius:10px;cursor:pointer;font:inherit;font-size:14px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
 .b.icon{padding:0;width:40px;font-size:17px}
 .b:disabled{opacity:.55;cursor:default}
@@ -44,7 +111,6 @@ small{font-size:12.5px;color:var(--mut)}
 a{color:var(--gold)}
 .errc{border-color:var(--bad)}
 .errc b{color:var(--bad)}
-/* loading skeleton */
 .sk .skl{height:14px;border-radius:7px;background:var(--line);opacity:.5;margin:0 0 10px;position:relative;overflow:hidden}
 .sk .skl.big{height:46px;border-radius:10px}
 .sk .skl.w40{width:40%}.sk .skl.w55{width:55%}.sk .skl.w70{width:70%}
@@ -52,21 +118,21 @@ a{color:var(--gold)}
 html[data-tg-theme=dark] .sk .skl::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent)}
 @keyframes sksh{to{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.sk .skl::after{animation:none}}
-/* toast */
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:min(520px,92vw);padding:12px 16px;border-radius:12px;background:#1c150b;color:#f1e9d6;border:1px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px;display:none}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;max-width:min(520px,92vw);padding:12px 16px;border-radius:12px;background:#1c150b;color:#f1e9d6;border:1px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px;display:none}
 #toast.on{display:block}
 html[data-tg-theme=light] #toast{background:#fffaf0;color:#2a2114}
-@media(max-width:360px){header{padding:8px 10px}header b{font-size:15px}main{padding:10px 10px 36px}}
+@media(max-width:360px){header{padding:8px 10px}header b{font-size:15px}main{padding:10px 10px 36px}.b{padding:0 9px;font-size:13px}.b.icon{width:36px}}
 </style></head><body>
 <header>
-  <div class="brand"><img src="MEBG-GOLDEN.png" alt="TELEGANT"><b id="ttl">Orders</b></div>
+  <div class="brand"><img src="MEBG-GOLDEN.png" alt="TELEGANT"><b id="ttl" data-i18n="title_orders">Orders</b></div>
   <div class="ctrls">
+    <button class="b" id="lang" aria-label="Switch language">AR</button>
     <button class="b icon" id="th" aria-label="Light or dark" title="Light or dark">&#9789;</button>
-    <button class="b" id="out">Sign out</button>
+    <button class="b" id="out" data-i18n="signout">Sign out</button>
   </div>
 </header>
 <main>
-  <div class="bar"><span id="cnt"></span><button class="b" id="rf">Refresh</button></div>
+  <div class="bar"><span id="cnt"></span><button class="b" id="rf" data-i18n="refresh">Refresh</button></div>
   <div id="v"></div>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -77,55 +143,90 @@ const $=s=>document.querySelector(s),sb=TG.sb;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const M=['obtaining material','cutting','assembling','adding product photo','ready for pickup'];
 const D=['on the way to manufacturer','picked up','on the way to customer'];
-let me,rows=[],loading=false;
+let me,rows=[],loading=false,lang='en';
 
-/* messages: a small toast for problems, the site's own pop-up for outcomes */
+/* ---- language ---- */
+const LK='telegant-lang';
+const T=k=>{const d=TELEGANT_I18N[lang]||TELEGANT_I18N.en;return d[k]!==undefined?d[k]:(TELEGANT_I18N.en[k]!==undefined?TELEGANT_I18N.en[k]:k);};
+const SK={size:'ik_size',color:'ik_color',qty:'ik_qty',quantity:'ik_qty',fit:'ik_fit',fabric:'ik_fabric',length:'ik_length'};
+const CK={navy:'c_navy',black:'c_black',white:'c_white',red:'c_red',grey:'c_grey',gray:'c_grey',beige:'c_beige',green:'c_green',blue:'c_blue',brown:'c_brown',cream:'c_cream',gold:'c_gold',pink:'c_pink'};
+const PK={cod:'p_cod',instapay_now:'p_instapay_now',instapay:'p_instapay',card:'p_card',visa:'p_visa',paid:'p_paid',wallet:'p_wallet'};
+const stl=s=>{const k='st_'+String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'_');const v=T(k);return v===k?String(s||''):v;};
+const pml=m=>{const k=PK[String(m||'').toLowerCase()];return k?T(k):String(m||'');};
+const fm=n=>{const x=Number(n);return isNaN(x)?String(n??''):x.toLocaleString('en-US');};
+function fdate(v){if(!v)return T('none');const s=String(v);const d=new Date(s.length<=10?s+'T00:00:00':s);if(isNaN(d))return s;try{return new Intl.DateTimeFormat(lang==='ar'?'ar-EG-u-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric'}).format(d);}catch(e){return s.slice(0,10);}}
+const countTxt=n=>{if(!n)return '';if(lang==='ar'){if(n===1)return T('orders_1');if(n===2)return T('orders_2');return T('orders_n').replace('{n}',n);}return n===1?T('orders_1'):T('orders_n').replace('{n}',n);};
+function setTitle(){const k=me?(me.role==='manufacturer'?'title_manu':'title_del'):'title_orders';const v=T(k);$('#ttl').textContent=v;document.title=v+' | TELEGANT';}
+function applyLang(l){
+  lang=l==='ar'?'ar':'en';try{localStorage.setItem(LK,lang);}catch(e){}
+  const h=document.documentElement;h.lang=lang;h.dir=lang==='ar'?'rtl':'ltr';
+  const b=$('#lang');b.textContent=lang==='ar'?'EN':'AR';b.setAttribute('aria-label',T('lang'));
+  $('#th').setAttribute('aria-label',T('theme'));$('#th').title=T('theme');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=T(el.dataset.i18n);});
+  setTitle();
+  if(me&&rows)render();
+}
+
+/* ---- messages ---- */
 let tId;
-function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(tId);tId=setTimeout(()=>t.classList.remove('on'),6000);}
-const errText=e=>{const m=(e&&(e.message||e.error_description||e.error))||e;const s=String(m||'').trim();return s||'Something went wrong. Please try again.';};
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.toggle('on',!!msg);clearTimeout(tId);if(msg)tId=setTimeout(()=>t.classList.remove('on'),6000);}
+const errText=e=>{const m=(e&&(e.message||e.error_description||e.error))||e;const s=String(m||'').trim();return s||T('err_generic');};
 const fail=e=>toast(errText(e));
 const say=m=>{toast('');return (TG.say?TG.say(m):Promise.resolve(alert(m)));};
 
-const items=a=>(Array.isArray(a)?a:[]).map(x=>'<div>'+esc(Object.entries(x||{}).filter(([k,v])=>v!==''&&v!=null&&!/img|image|price/i.test(k)).map(([k,v])=>k+': '+(typeof v==='object'?JSON.stringify(v):v)).join(' · '))+'</div>').join('');
+/* ---- items ---- */
+function itemLine(x){
+  const parts=Object.entries(x||{}).filter(([k,v])=>v!==''&&v!=null&&!/img|image|price/i.test(k)).map(([k,v])=>{
+    const lk=SK[k]?T(SK[k]):k;
+    let vv=typeof v==='object'?JSON.stringify(v):String(v);
+    if(k==='color'&&CK[vv.toLowerCase()])vv=T(CK[vv.toLowerCase()]);
+    return `<span class="k">${esc(lk)}</span> ${esc(vv)}`;
+  });
+  return parts.length?'<div class="line">'+parts.join(' · ')+'</div>':'<div class="line">'+esc(T('items_none'))+'</div>';
+}
+const items=a=>(Array.isArray(a)?a:[]).map(itemLine).join('');
 
+/* ---- data ---- */
 function skeleton(){$('#cnt').textContent='';$('#v').innerHTML=Array.from({length:3},()=>'<div class="card sk"><div class="skl w40"></div><div class="skl w70"></div><div class="skl w55"></div><div class="skl big"></div></div>').join('');}
-function showErr(msg){$('#cnt').textContent='';$('#v').innerHTML=`<div class="card errc"><b>Could not load your orders</b><div class="note">${esc(msg)}</div><button class="b" id="rtry" style="margin-top:10px">Try again</button></div>`;}
+function showErr(msg){$('#cnt').textContent='';$('#v').innerHTML=`<div class="card errc"><b>${esc(T('err_t'))}</b><div class="note">${esc(msg)}</div><button class="b" id="rtry" style="margin-top:10px">${esc(T('retry'))}</button></div>`;}
 
 async function load(){
-  if(loading)return;loading=true;$('#rf').disabled=true;$('#rf').textContent='Refreshing…';
+  if(loading)return;loading=true;$('#rf').disabled=true;$('#rf').textContent=T('refreshing');
   try{
     const r=await sb.rpc('staff_orders');
-    if(r.error){if(rows.length){toast('Could not refresh: '+errText(r.error));}else{showErr(errText(r.error));}return;}
+    if(r.error){if(rows.length){toast(T('err_refresh')+errText(r.error));}else{showErr(errText(r.error));}return;}
     rows=Array.isArray(r.data)?r.data:[];render();
-  }catch(e){if(rows.length){toast('Could not refresh: '+errText(e));}else{showErr(errText(e));}}
-  finally{loading=false;$('#rf').disabled=false;$('#rf').textContent='Refresh';}
+  }catch(e){if(rows.length){toast(T('err_refresh')+errText(e));}else{showErr(errText(e));}}
+  finally{loading=false;$('#rf').disabled=false;$('#rf').textContent=T('refresh');}
 }
 
-function opts(list,cur,lockKey){return (list.includes(cur)?'':`<option value="" disabled selected>${esc(cur)}</option>`)+list.map(s=>`<option value="${esc(s)}"${s===cur?' selected':''}${s===lockKey?' disabled':''}>${esc(s)}</option>`).join('');}
+function opts(list,cur,lockKey){return (list.includes(cur)?'':`<option value="" disabled selected>${esc(cur)}</option>`)+list.map(s=>`<option value="${esc(s)}"${s===cur?' selected':''}${s===lockKey?' disabled':''}>${esc(stl(s))}</option>`).join('');}
 
 function render(){
   const n=rows.length;
-  $('#cnt').textContent=n?(n===1?'1 order':n+' orders'):'';
-  if(!n){$('#v').innerHTML='<div class="card"><b>No orders right now.</b><div class="note">New orders appear here on their own. You can also tap Refresh.</div></div>';return;}
-  $('#v').innerHTML=rows.map(o=>me.role==='manufacturer'?`<div class="card"><h3>${esc(o.order_number)}</h3>
-    <div class="items">${items(o.items)}</div><div class="meta">Deliver by: ${esc(o.delivery_date||'-')}</div>
-    <label class="lbl">Status<select data-st="${o.id}" aria-label="Update status">${opts(M,o.status,o.product_photo?'':'ready for pickup')}</select></label>
-    ${!o.product_photo&&(o.status==='assembling'||o.status==='adding product photo')?'<div class="note warn">Upload the product photo before you choose "ready for pickup".</div>':''}
-    ${o.status==='adding product photo'||o.product_photo?`<div class="ph">${o.product_photo?`<img class="phimg" src="${esc(o.product_photo)}" alt="Product photo for ${esc(o.order_number)}">`:''}
-      <label class="filebtn"><input type="file" accept="image/*" data-ph="${o.id}" aria-label="Product photo for ${esc(o.order_number)}">Upload product photo</label>
-      <div class="filen" data-fn="${o.id}">${o.product_photo?'Photo uploaded':'No photo chosen yet'}</div>
-      <div class="note">The customer sees this photo, so take it in good light.</div></div>`:''}</div>`
-    :`<div class="card"><h3>${esc(o.order_number)}</h3><div class="who"><span>${esc(o.customer_name)}</span><a class="tel" href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>
-    <div class="addr">${esc(o.address)}</div><div class="meta">${esc(o.payment_method)} · ${esc(o.total)} EGP · deliver by ${esc(o.delivery_date||'-')}</div>
-    ${o.status==='arrived at customer'?`<label class="lbl">Customer's 6-digit code<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" id="c${o.id}" aria-label="Customer's 6-digit code"></label><button class="primary" data-cf="${o.id}">Confirm delivery</button>`
-    :`<label class="lbl">Status<select data-st="${o.id}" aria-label="Update status">${opts(D,o.status)}</select></label>`+(o.status==='on the way to customer'?`<button class="primary" data-arr="${o.id}">I'm at the customer – send code</button>`:'')}</div>`
+  $('#cnt').textContent=countTxt(n);
+  if(!n){$('#v').innerHTML=`<div class="card"><b>${esc(T('empty_t'))}</b><div class="note">${esc(T('empty_s'))}</div></div>`;return;}
+  $('#v').innerHTML=rows.map(o=>me.role==='manufacturer'?`<div class="card"><h3 class="num">${esc(o.order_number)}</h3>
+    <div class="items">${items(o.items)}</div><div class="meta">${esc(T('deliver_by'))}: ${esc(fdate(o.delivery_date))}</div>
+    <label class="lbl">${esc(T('status'))}<select data-st="${o.id}" aria-label="${esc(T('status'))}">${opts(M,o.status,o.product_photo?'':'ready for pickup')}</select></label>
+    ${!o.product_photo&&(o.status==='assembling'||o.status==='adding product photo')?'<div class="note warn">'+esc(T('photo_gate'))+'</div>':''}
+    ${o.status==='adding product photo'||o.product_photo?`<div class="ph">${o.product_photo?`<img class="phimg" src="${esc(o.product_photo)}" alt="${esc(o.order_number)}">`:''}
+      <label class="filebtn"><input type="file" accept="image/*" data-ph="${o.id}" aria-label="${esc(T('photo_upload'))}">${esc(T('photo_upload'))}</label>
+      <div class="filen" data-fn="${o.id}">${esc(o.product_photo?T('photo_yes'):T('photo_none'))}</div>
+      <div class="note">${esc(T('photo_hint'))}</div></div>`:''}</div>`
+    :`<div class="card"><h3 class="num">${esc(o.order_number)}</h3><div class="who"><span dir="auto">${esc(o.customer_name)}</span><a class="tel" href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>
+    <div class="addr" dir="auto">${esc(o.address)}</div>
+    <div class="cash${String(o.payment_method||'').toLowerCase()==='cod'?' is':''}"><span class="amt num">${esc(fm(o.total))} ${esc(T('egp'))}</span>${String(o.payment_method||'').toLowerCase()==='cod'?`<span class="cashnote">${esc(T('collect_cash'))}</span>`:''}</div>
+    <div class="meta">${esc(pml(o.payment_method))} · ${esc(T('deliver_by'))} ${esc(fdate(o.delivery_date))}</div>
+    ${o.status==='arrived at customer'?`<label class="lbl">${esc(T('code_label'))}<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" id="c${o.id}" aria-label="${esc(T('code_label'))}" class="num"></label><button class="primary" data-cf="${o.id}">${esc(T('confirm'))}</button>`
+    :`<label class="lbl">${esc(T('status'))}<select data-st="${o.id}" aria-label="${esc(T('status'))}">${opts(D,o.status)}</select></label>`+(o.status==='on the way to customer'?`<button class="primary" data-arr="${o.id}">${esc(T('at_customer'))}</button>`:'')}</div>`
   ).join('');
 }
 
 $('#v').addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.st){
     const id=+t.dataset.st,val=t.value,o=rows.find(x=>+x.id===id);
-    if(me.role==='manufacturer'&&val==='ready for pickup'&&o&&!o.product_photo){render();toast('Upload the product photo first, then choose "ready for pickup".');return;}
+    if(me.role==='manufacturer'&&val==='ready for pickup'&&o&&!o.product_photo){render();toast(T('photo_gate'));return;}
     t.disabled=true;
     const r=await sb.rpc('set_order_status',{p_order:id,p_status:val});
     if(r.error){fail(r.error);render();return;}
@@ -133,30 +234,30 @@ $('#v').addEventListener('change',async e=>{const t=e.target;
     sb.functions.invoke('swift-action',{body:{action:'status',order_id:id}});
     load();}
   if(t.dataset.ph&&t.files[0]){const f=t.files[0],path=`${t.dataset.ph}-${Date.now()}-${f.name.replace(/[^\w.-]/g,'_')}`;
-    const fn=document.querySelector(`[data-fn="${t.dataset.ph}"]`);if(fn)fn.textContent='Uploading '+f.name+'…';
+    const fn=document.querySelector(`[data-fn="${t.dataset.ph}"]`);if(fn)fn.textContent=T('uploading')+' '+f.name+'…';
     const u=await sb.storage.from('order-photos').upload(path,f);if(u.error)return fail(u.error);
     const r=await sb.rpc('set_order_photo',{p_order:+t.dataset.ph,p_url:sb.storage.from('order-photos').getPublicUrl(path).data.publicUrl});if(r.error)return fail(r.error);
-    toast('Photo saved.');load();}});
+    toast(T('photo_saved'));load();}});
 
 $('#v').addEventListener('click',async e=>{
   if(e.target.id==='rtry'){skeleton();load();return;}
   const d=e.target.dataset;
   if(d.arr){e.target.disabled=true;const r=await sb.functions.invoke('swift-action',{body:{action:'code',order_id:+d.arr}});
     const er=(r.data&&r.data.error)||(r.error&&r.error.message);e.target.disabled=false;
-    if(er)fail(er);else say(r.data.emailed?'Code sent to the customer by email.':'Customer has no email on file – ask the owner.');load();}
+    if(er)fail(er);else say(r.data.emailed?T('code_sent'):T('code_no_email'));load();}
   if(d.cf){const code=($('#c'+d.cf)||{}).value||'';
-    if(!/^\d{6}$/.test(code.trim())){toast("Enter the customer's 6-digit code.");return;}
+    if(!/^\d{6}$/.test(code.trim())){toast(T('code_bad'));return;}
     e.target.disabled=true;const r=await sb.rpc('confirm_delivery',{p_order:+d.cf,p_code:code});e.target.disabled=false;
     if(r.error)return fail(r.error);
-    if(r.data==='ok'){sb.functions.invoke('swift-action',{body:{action:'status',order_id:+d.cf}});say('Delivered ✔');}
-    else if(r.data==='wrong'){toast('Wrong code. Ask the customer to read it again.');}
-    else if(r.data==='locked'){toast('Too many wrong tries. Contact the owner.');}
-    else toast('The delivery was not confirmed. Please try again.');
+    if(r.data==='ok'){sb.functions.invoke('swift-action',{body:{action:'status',order_id:+d.cf}});say(T('delivered'));}
+    else if(r.data==='wrong'){toast(T('wrong'));}
+    else if(r.data==='locked'){toast(T('locked'));}
+    else toast(T('not_confirmed'));
     load();}});
 
 $('#rf').onclick=()=>load();
+$('#lang').onclick=()=>applyLang(lang==='ar'?'en':'ar');
 $('#th').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;localStorage.tg_theme=n;$('#th').textContent=n==='dark'?'☾':'☀';};
-/* keep the list current without wiping anything the person is typing */
 setInterval(()=>{
   if(document.visibilityState!=='visible'||loading)return;
   const a=document.activeElement;
@@ -167,11 +268,11 @@ setInterval(()=>{
 },60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&!loading)load();});
 
+applyLang((()=>{try{return localStorage.getItem(LK)==='ar'?'ar':'en';}catch(e){return 'en';}})());
 (async()=>{me=await TG.profile();
   if(!me||me.status!=='approved'){location.replace('login.html');return;}
   if(me.role==='owner'){location.replace('admin.html');return;}
   if(!['manufacturer','delivery'].includes(me.role)){location.replace('index.html');return;}
-  $('#ttl').textContent=me.role==='manufacturer'?'Manufacturing':'Deliveries';
   $('#th').textContent=document.documentElement.dataset.theme==='dark'?'☾':'☀';
-  skeleton();load();})();
+  applyLang(lang);skeleton();load();})();
 </script></body></html>
