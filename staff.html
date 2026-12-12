@@ -1,26 +1,52 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><title>Orders | TELEGANT</title>
 <script>try{var t=localStorage.tg_theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="tg-theme.css">
 <style>
-:root{--ink:#2a2114;--card:rgba(255,252,244,.88);--line:rgba(160,120,40,.3);--gold:#b8892f}
-html[data-tg-theme=dark]{--ink:#f1e9d6;--card:rgba(24,19,12,.88);--line:rgba(232,207,134,.25);--gold:#e8cf86}
-body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink)}
-header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
-header b{font:600 18px Georgia,serif;flex:1}
-main{max-width:640px;margin:0 auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
-h3{margin:0 0 6px;font:600 17px Georgia,serif}
-select,input,button{font:inherit;color:var(--ink)}
-select,input[type=text]{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;margin:8px 0}
-.b{padding:10px 14px;border:1px solid var(--line);background:none;border-radius:8px;cursor:pointer}
-.p{background:var(--gold);color:#16110a;border-color:var(--gold);font-weight:600}
-small{opacity:.8}a{color:var(--gold)}
+:root{--ink:#2a2114;--card:rgba(255,252,244,.9);--line:rgba(160,120,40,.3);--gold:#b8892f;--mut:rgba(42,33,20,.72)}
+html[data-tg-theme=dark]{--ink:#f1e9d6;--card:rgba(24,19,12,.9);--line:rgba(232,207,134,.25);--gold:#e8cf86;--mut:rgba(241,233,214,.72)}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--card);backdrop-filter:blur(8px)}
+header .brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto}
+header img{height:34px!important;width:auto;max-width:none;flex:none}
+header b{font:600 17px/1.2 Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .ctrls{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+main{max-width:640px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h3{margin:0 0 6px;font:600 17px/1.3 Georgia,serif;font-variant-numeric:tabular-nums}
+.items{margin:0 0 2px}
+.items div{font-size:14.5px}
+.meta{font-size:13px;color:var(--mut);margin:4px 0 0}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 2px}
+.addr{margin:2px 0 0}
+a.tel{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:99px;text-decoration:none;color:var(--gold);font-variant-numeric:tabular-nums;font-size:14px}
+.b{min-height:40px;padding:0 12px;border:1px solid var(--line);background:none;color:inherit;border-radius:10px;cursor:pointer;font:inherit;font-size:14px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.b.icon{padding:0;width:40px;font-size:17px}
+.b:disabled{opacity:.55;cursor:default}
+.lbl{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 0}
+select,input[type=text]{display:block;width:100%;min-height:46px;font:inherit;font-size:16px;color:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;margin:4px 0 0}
+.primary{width:100%;min-height:48px;margin:10px 0 0;border:1px solid var(--gold);background:var(--gold);color:#16110a;border-radius:10px;font:600 16px/1 system-ui,sans-serif;cursor:pointer}
+.primary:disabled{opacity:.55}
+.ph{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.phimg{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin:0 0 10px}
+.filebtn{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 14px;border:1px dashed var(--line);border-radius:10px;cursor:pointer;font-size:15px}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.filen{font-size:12.5px;color:var(--mut);margin:6px 0 0;text-align:center;word-break:break-all}
+small{font-size:12.5px;color:var(--mut)}
+.note{font-size:12.5px;color:var(--mut);margin:6px 0 0}
+a{color:var(--gold)}
+@media(max-width:360px){header{padding:8px 10px}header b{font-size:15px}main{padding:10px 10px 36px}}
 </style></head><body>
-<header><img src="MEBG-GOLDEN.png" alt="TELEGANT" style="height:40px"><b id="ttl">Orders</b>
-<button class="b" id="th">Light / dark</button><button class="b" id="out">Sign out</button></header>
+<header>
+  <div class="brand"><img src="MEBG-GOLDEN.png" alt="TELEGANT"><b id="ttl">Orders</b></div>
+  <div class="ctrls">
+    <button class="b icon" id="th" aria-label="Light or dark" title="Light or dark">&#9789;</button>
+    <button class="b" id="out">Sign out</button>
+  </div>
+</header>
 <main id="v">Loading…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="tg-core.js?v=1795560080"></script><script src="tg-ui.js"></script>
@@ -30,24 +56,27 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const M=['obtaining material','cutting','assembling','adding product photo','ready for pickup'];
 const D=['on the way to manufacturer','picked up','on the way to customer'];
 let me,rows=[];
-const items=a=>(Array.isArray(a)?a:[]).map(x=>esc(Object.entries(x||{}).filter(([k,v])=>v!==''&&v!=null&&!/img|image|price/i.test(k)).map(([k,v])=>k+': '+(typeof v==='object'?JSON.stringify(v):v)).join(' · '))).join('<br>');
+const items=a=>(Array.isArray(a)?a:[]).map(x=>'<div>'+esc(Object.entries(x||{}).filter(([k,v])=>v!==''&&v!=null&&!/img|image|price/i.test(k)).map(([k,v])=>k+': '+(typeof v==='object'?JSON.stringify(v):v)).join(' · '))+'</div>').join('');
 async function load(){const r=await sb.rpc('staff_orders');if(r.error){$('#v').textContent=r.error.message;return;}rows=r.data;render();}
 function opts(list,cur,first){return (first?`<option value="" disabled${list.includes(cur)?'':' selected'}>${esc(cur)}</option>`:'')+list.map(s=>`<option${s===cur?' selected':''}>${s}</option>`).join('');}
 function render(){
   $('#v').innerHTML=rows.map(o=>me.role==='manufacturer'?`<div class="card"><h3>${esc(o.order_number)}</h3>
-    <div>${items(o.items)}</div><small>Deliver by: ${esc(o.delivery_date||'-')}</small>
-    <select data-st="${o.id}">${opts(M,o.status,1)}</select>
-    ${o.status==='adding product photo'||o.product_photo?`<div>${o.product_photo?`<img src="${esc(o.product_photo)}" style="width:100%;max-height:260px;object-fit:cover;border-radius:8px">`:''}
-      <small>Product photo (required before "ready for pickup")</small><input type="file" accept="image/*" data-ph="${o.id}"></div>`:''}</div>`
-    :`<div class="card"><h3>${esc(o.order_number)}</h3><div>${esc(o.customer_name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>
-    <div>${esc(o.address)}</div><small>${esc(o.payment_method)} · ${esc(o.total)} EGP · deliver by ${esc(o.delivery_date||'-')}</small>
-    ${o.status==='arrived at customer'?`<input type="text" inputmode="numeric" maxlength="6" placeholder="Customer's 6-digit code" id="c${o.id}"><button class="b p" data-cf="${o.id}">Confirm delivery</button>`
-    :`<select data-st="${o.id}">${opts(D,o.status,1)}</select>`+(o.status==='on the way to customer'?`<button class="b p" data-arr="${o.id}">I'm at the customer – send code</button>`:'')}</div>`
+    <div class="items">${items(o.items)}</div><div class="meta">Deliver by: ${esc(o.delivery_date||'-')}</div>
+    <label class="lbl">Status<select data-st="${o.id}" aria-label="Update status">${opts(M,o.status,1)}</select></label>
+    ${o.status==='adding product photo'||o.product_photo?`<div class="ph">${o.product_photo?`<img class="phimg" src="${esc(o.product_photo)}" alt="Product photo for ${esc(o.order_number)}">`:''}
+      <label class="filebtn"><input type="file" accept="image/*" data-ph="${o.id}" aria-label="Product photo for ${esc(o.order_number)}">Upload product photo</label>
+      <div class="filen" data-fn="${o.id}">${o.product_photo?'Photo uploaded':'No photo chosen yet'}</div>
+      <div class="note">Required before "ready for pickup".</div></div>`:''}</div>`
+    :`<div class="card"><h3>${esc(o.order_number)}</h3><div class="who"><span>${esc(o.customer_name)}</span><a class="tel" href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>
+    <div class="addr">${esc(o.address)}</div><div class="meta">${esc(o.payment_method)} · ${esc(o.total)} EGP · deliver by ${esc(o.delivery_date||'-')}</div>
+    ${o.status==='arrived at customer'?`<label class="lbl">Customer's 6-digit code<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" id="c${o.id}" aria-label="Customer's 6-digit code"></label><button class="primary" data-cf="${o.id}">Confirm delivery</button>`
+    :`<label class="lbl">Status<select data-st="${o.id}" aria-label="Update status">${opts(D,o.status,1)}</select></label>`+(o.status==='on the way to customer'?`<button class="primary" data-arr="${o.id}">I'm at the customer – send code</button>`:'')}</div>`
   ).join('')||'<div class="card">No orders right now.</div>';}
 const fail=e=>alert(e.message||e);
 $('#v').addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.st){const r=await sb.rpc('set_order_status',{p_order:+t.dataset.st,p_status:t.value});if(r.error)fail(r.error);else sb.functions.invoke('swift-action',{body:{action:'status',order_id:+t.dataset.st}});load();}
   if(t.dataset.ph&&t.files[0]){const f=t.files[0],path=`${t.dataset.ph}-${Date.now()}-${f.name.replace(/[^\w.-]/g,'_')}`;
+    const fn=document.querySelector(`[data-fn="${t.dataset.ph}"]`);if(fn)fn.textContent=f.name;
     const u=await sb.storage.from('order-photos').upload(path,f);if(u.error)return fail(u.error);
     const r=await sb.rpc('set_order_photo',{p_order:+t.dataset.ph,p_url:sb.storage.from('order-photos').getPublicUrl(path).data.publicUrl});if(r.error)fail(r.error);load();}});
 $('#v').addEventListener('click',async e=>{const d=e.target.dataset;
@@ -55,11 +84,11 @@ $('#v').addEventListener('click',async e=>{const d=e.target.dataset;
     const er=r.data?.error||r.error?.message;if(er)fail(er);else alert(r.data.emailed?'Code sent to the customer by email.':'Customer has no email on file – ask the owner.');load();}
   if(d.cf){const r=await sb.rpc('confirm_delivery',{p_order:+d.cf,p_code:$('#c'+d.cf).value});
     if(r.error)return fail(r.error);if(r.data==='ok')sb.functions.invoke('swift-action',{body:{action:'status',order_id:+d.cf}});alert({ok:'Delivered ✔',wrong:'Wrong code.',locked:'Too many wrong tries – contact the owner.'}[r.data]);load();}});
-$('#th').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;localStorage.tg_theme=n};
-$('#out').onclick=async()=>{await TG.signOut();location.href='login.html'};
+$('#th').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;localStorage.tg_theme=n;$('#th').textContent=n==='dark'?'☾':'☀';};
 (async()=>{me=await TG.profile();
   if(!me||me.status!=='approved'){location.replace('login.html');return;}
   if(me.role==='owner'){location.replace('admin.html');return;}
   if(!['manufacturer','delivery'].includes(me.role)){location.replace('index.html');return;}
-  $('#ttl').textContent=me.role==='manufacturer'?'Manufacturing':'Deliveries';load();})();
+  $('#ttl').textContent=me.role==='manufacturer'?'Manufacturing':'Deliveries';
+  $('#th').textContent=document.documentElement.dataset.theme==='dark'?'☾':'☀';load();})();
 </script></body></html>
