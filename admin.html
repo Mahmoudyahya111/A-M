@@ -134,6 +134,25 @@ function statusCell(o,aw){
   return `<select data-st="${o.id}"${aw?' data-aw="1"':''}>${ST.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select>`+(aw?'<br><small>On hold: manufacturer cannot see it until payment is confirmed</small>':'')+refund+
     (o.status==='delivered'?'':`<br><button class="b" data-oc="${o.id}">Cancel order</button>`)+(canRefund?` <button class="b" data-orf="${o.id}">Refund</button>`:'')+em;}
 const PTK=['chest','length','shoulder','sleeve','neckW','frontDrop','backDrop','armhole','collarH','sleeveW'];
+/* payment cell: paid or not paid, the transfer reference, and the customer's own screenshot */
+function proofThumb(o,proofs,size){
+  if(!o.payment_proof)return '';
+  const url=proofs[o.payment_proof],px=size||76;
+  return url
+    ? `<a href="${esc(url)}" target="_blank" rel="noopener" style="display:inline-block"><img src="${esc(url)}" alt="Transfer screenshot" style="width:${px}px;height:${px}px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block"></a>`
+    : `<button class="b" data-pf="${esc(o.payment_proof)}">View transfer screenshot</button>`;
+}
+function payCell(o,proofs){
+  const aw=o.payment_status==='awaiting';
+  const head=aw?`<span class="tag" style="border-color:#c0392b;color:#c0392b">Not paid yet - waiting for you</span>`
+    :o.payment_status==='received'?`<span class="tag" style="border-color:#27ae60;color:#27ae60">Paid - confirmed</span>`
+    :o.payment_method==='instapay_delivery'?`<span class="tag">InstaPay at delivery</span>`
+    :`<span class="tag">Cash on delivery</span>`;
+  const ref=o.payment_ref?`<br><small>Transfer ref: <b>${esc(o.payment_ref)}</b></small>`:'';
+  const proof=o.payment_proof?`<br>${proofThumb(o,proofs)}<br><small>Transfer screenshot</small>`:'';
+  const confirm=aw?`<br><button class="b p" data-cp="${o.id}">Confirm payment received</button>`:'';
+  return esc(PM[o.payment_method]||o.payment_method)+'<br>'+head+ref+proof+confirm;
+}
 let PTMODEL='mock-neck';
 function ptFill(sz){const m=TGPattern.defaultsFor(PTMODEL,sz==='custom'?'m':sz);PTK.forEach(k=>{const e=$('#pt_'+k);if(e)e.value=m[k];});if($('#ptRefVal')&&$('#ptRefType').value==='chest')$('#ptRefVal').value=m.chest;}
 function ptModelSet(id){PTMODEL=id;const md=TGPattern.modelById(id),im=$('#ptModelImg');
@@ -161,7 +180,7 @@ const R=['owner','manufacturer','delivery','support','customer'];
 const fm=n=>Number(n||0).toLocaleString('en-EG',{maximumFractionDigits:0});
 const sum=(a,k)=>(a||[]).reduce((t,r)=>t+Number(r[k]||0),0);
 async function all(t,f){let o=[],i=0;for(;;){let q=sb.from(t).select('*');if(f)q=f(q);const{data}=await q.order('id').range(i,i+999);o=o.concat(data||[]);if(!data||data.length<1000)return o;i+=1000;}}
-const PM={cod:'Cash on delivery',instapay_now:'InstaPay - paid now',instapay_delivery:'InstaPay - pay at delivery'};
+const PM={cod:'Cash on delivery',instapay_now:'InstaPay (transfer before delivery)',instapay_delivery:'InstaPay - pay at delivery'};
 const SR={f:'',t:''};
 const itemParts=a=>(Array.isArray(a)?a:[]).map(x=>{const d=x.sizeDetail||{},sz=(x.size==='Custom'||d.label==='Custom')?`Custom (chest ${d.chest}, length ${d.length}, shoulder ${d.shoulder} cm)`:(x.size||'');return `${x.qty||1} x ${x.name||x.color||'item'}${sz?' / '+sz:''} @ ${fm(x.price)}`;});
 async function statement(){const[os,ls]=await Promise.all([all('orders'),all('ledger')]),rows=[];
@@ -294,13 +313,19 @@ const TABS={
    (data||[]).map(r=>[esc(r.page),r.views,r.visitors,r.engaged,Math.max(r.sessions-r.engaged,0),r.exits]))+await metaAds();},
  async 'Staff speed'(){return await speedTab();},
  async Orders(){const[{data},ip]=await Promise.all([sb.from('orders').select('*').order('created_at',{ascending:false}).limit(300),sb.from('site_settings').select('value').eq('key','instapay').maybeSingle()]);
+  const rows=data||[];
+  /* transfer screenshots sit in a private bucket: short-lived links, minted for the owner only */
+  const proofs={},paths=[...new Set(rows.filter(o=>o.payment_proof).map(o=>o.payment_proof))];
+  if(paths.length){const r=await sb.storage.from('payment-proofs').createSignedUrls(paths,3600);(r.data||[]).forEach(x=>{if(x.signedUrl&&!x.error)proofs[x.path]=x.signedUrl;});}
+  const waiting=rows.filter(o=>o.payment_status==='awaiting');
   const ipCard=`<div class="card"><h3>InstaPay account shown to customers</h3><div class="row"><input id="ipv" style="min-width:260px" placeholder="your InstaPay address or phone" value="${esc((ip.data&&ip.data.value&&ip.data.value.handle)||'')}"><button class="b p" id="saveIP">Save</button></div></div>`;
-  return ipCard+`<div class="card"><div class="row"><input id="osrch" placeholder="Search by order number, name, phone or email" style="min-width:260px"></div></div>`+tbl(['Order','Customer','Items','Shipping','Payment','Total','Status'],(data||[]).map(o=>{const aw=o.payment_status==='awaiting';
+  const waitCard=waiting?`<div class="card" style="border-color:#c0392b"><h3 style="color:#c0392b">${waiting.length} InstaPay order${waiting.length>1?'s':''} waiting for you to confirm the money</h3><p><small>Nothing goes to manufacturing or delivery until you press "Confirm payment received". Check the transfer screenshot against the amount, then confirm.</small></p>${waiting.map(o=>`<div class="row" style="gap:14px;border-top:1px solid var(--line);padding:12px 0;align-items:flex-start"><div style="min-width:130px"><b>${esc(o.order_number)}</b><br><small>${esc(o.customer_name||'')}</small><br><b>${fm(o.total)} EGP</b><br><small>Ref: ${esc(o.payment_ref||'-')}</small></div>${o.payment_proof?`<div>${proofThumb(o,proofs,84)}<br><small>Transfer screenshot</small></div>`:'<div><small>No screenshot attached</small></div>'}<div><button class="b p" data-cp="${o.id}">Confirm payment received</button></div></div>`).join('')}<button class="b" data-oswait="1">Show only these in the table</button></div>`:'';
+  return ipCard+waitCard+`<div class="card"><div class="row"><input id="osrch" placeholder="Search by order number, name, phone or email" style="min-width:260px"></div></div>`+tbl(['Order','Customer','Items','Shipping','Payment','Total','Status'],rows.map(o=>{const aw=o.payment_status==='awaiting';
    return [`<b>${esc(o.order_number)}</b><br><small>${new Date(o.created_at).toLocaleString()}<br>Deliver by ${esc(o.delivery_date||'-')}</small>`,
    `${esc(o.customer_name)}<br><small>${esc(o.phone)}<br>${esc(o.email||'')}<br>${esc(o.address||'')}</small>`,
    (itemParts(o.items).map(esc).join('<br>')||'-')+`<br><button class="b" data-rp="style" data-id="${o.id}" data-fmt="pdf">Styling PDF</button> <button class="b" data-rp="style" data-id="${o.id}" data-fmt="xlsx">Styling Excel</button>`,
    o.express?`<span class="tag">Express</span><br><small>+${fm(o.delivery_fee)} EGP</small>`:'Standard<br><small>no fee</small>',
-   esc(PM[o.payment_method]||o.payment_method)+'<br>'+(aw?`<span class="tag" style="border-color:#c0392b;color:#c0392b">Pending payment confirmation</span><br><small>Transfer ref: <b>${esc(o.payment_ref||'-')}</b></small><br>${o.payment_proof?`<button class="b" data-pf="${esc(o.payment_proof)}">View transfer proof</button> `:''}<button class="b p" data-cp="${o.id}">Confirm payment received</button>`:o.payment_status==='received'?'<span class="tag">Payment received</span>'+(o.payment_ref?`<br><small>Ref: ${esc(o.payment_ref)}</small>`:''):'<small>Collected on delivery</small>'),
+   payCell(o,proofs),
    `<b>${fm(o.total)} EGP</b><br><small>items ${fm(o.subtotal??o.total)}${+o.discount_amount?' &minus; code '+esc(o.discount_code||'')+' '+fm(o.discount_amount):''}${+o.delivery_fee?' + shipping '+fm(o.delivery_fee):''}</small>`,
    statusCell(o,aw)];}));},
  async Discounts(){const h=await window.TGDISC.render();setTimeout(()=>window.TGDISC.wire(),0);return h;},
@@ -454,6 +479,7 @@ $('#v').addEventListener('change',async e=>{const t=e.target;
   if(t.id==='pfil'){PF=t.value;show('Products');}
   if(t.dataset.nm){const r=await sb.from('profiles').update({full_name:t.value.trim()}).eq('id',t.dataset.nm);if(r.error)alert(r.error.message);}});
 $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.closest('button'))return;
+  if('oswait' in d){const s=document.getElementById('osrch');if(s){s.value='waiting for you';s.dispatchEvent(new Event('input',{bubbles:true}));}return;}
   if(d.oc){const o=(await sb.from('orders').select('*').eq('id',+d.oc).single()).data;
     const f=await TG.form({title:'Cancel order '+o.order_number,ok:'Cancel order',fields:[{id:'reason',label:'Reason (the customer sees it, it is in the email and in your reports)',type:'textarea',required:true},{id:'refund',label:'Refund',type:'select',options:[['no','No refund'],['full','Refund the full amount ('+fm(o.total)+' EGP)']]}]});if(!f)return;
     const r=await sb.rpc('cancel_order',{p_order:o.id,p_reason:f.reason});if(r.error)return alert(r.error.message);
