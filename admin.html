@@ -23,6 +23,8 @@ td input{width:90px}
 .row{display:flex;flex-wrap:wrap;align-items:center}
 h3{margin:0 0 10px;font:600 16px Georgia,serif}
 .tag{padding:2px 8px;border-radius:99px;border:1px solid var(--line);font-size:12px}
+.spgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:0 0 16px}
+@media(max-width:560px){table.tight{min-width:0;font-size:11.5px}table.tight th,table.tight td{padding:6px 3px}table.tight th{font-size:11px}table.tight td small{font-size:10.5px}}
 </style></head><body>
 <header><img src="MEBG-GOLDEN.png" alt="TELEGANT" style="height:44px"><b>Admin</b>
 <span id="who"></span><select id="staffGo" class="b" style="max-width:170px" title="Open the staff screen as the driver or the manufacturer sees it"><option value="">Staff views…</option><option value="staff.html?view=delivery">Staff: Delivery view</option><option value="staff.html?view=manufacturer">Staff: Manufacturing view</option></select><select id="repLang" class="b" title="Language of every PDF and Excel download"><option value="en">Reports: English</option><option value="ar">Reports: العربية</option></select><a class="b" href="index.html" id="backSite" style="text-decoration:none;color:var(--ink)">&larr; Back to website</a><a class="b" href="chat-admin.html" style="text-decoration:none;color:var(--ink)">Chat console</a><button class="b" id="th">Light / dark</button><button class="b" id="out">Sign out</button></header>
@@ -42,7 +44,7 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 <script>
 const $=s=>document.querySelector(s),sb=TG.sb,ST=['new','obtaining material','cutting','assembling','adding product photo','ready for pickup','on the way to manufacturer','picked up','on the way to customer','arrived at customer','delivered'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tbl=(h,r)=>`<div class="card"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
+const tbl=(h,r,cls)=>`<div class="card"><table${cls?' class="'+cls+'"':''}><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
 const val=(tr,n)=>tr.querySelector(`[name=${n}]`).value;
 let me;const slug=s=>String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||('x-'+Date.now());
 let PF='',PE=null;
@@ -202,11 +204,95 @@ async function metaAds(){
   tbl(['Page','Ad visitors','Ad views','Meta clicks (untagged)','Organic'],M.by_page.map(r=>[pg(r),'<b>'+r.paid_visitors+'</b>',r.paid_views,r.click_visitors,r.organic_visitors]))+
   '<h3 style="margin:18px 0 6px">Campaigns</h3>'+tbl(['Campaign','Source','Medium','Content','Platform','Visitors','Views'],M.campaigns.map(c=>[esc(c.campaign),esc(c.source||'-'),esc(c.medium||'-'),esc(c.content||'-'),esc(c.platform||'-'),c.visitors,c.views]))+
   '<p><small>Counts are a minimum: the Facebook/Instagram in-app browser and ad blockers hide some visits ('+M.inapp_views+' views came from in-app browsers). Campaign detail needs links with UTM tags. "Meta click without tags" has a Facebook click id but no ad tags, so it can be an ad or an ordinary post. Only visits since this tracking was added are classified.</small></p>';}
+/* ---- Staff speed: how long each side of the order actually takes, from order_events only ---- */
+const SP={f:'',t:''};
+const SPS=[['new','obtaining material','Placed &rarr; obtaining material','Manufacturing'],
+ ['obtaining material','cutting','Obtaining material &rarr; cutting','Manufacturing'],
+ ['cutting','assembling','Cutting &rarr; assembling','Manufacturing'],
+ ['assembling','adding product photo','Assembling &rarr; adding photo','Manufacturing'],
+ ['adding product photo','ready for pickup','Adding photo &rarr; ready for pickup','Manufacturing'],
+ ['ready for pickup','on the way to manufacturer','Ready &rarr; collected by delivery','Delivery'],
+ ['on the way to manufacturer','picked up','Collected &rarr; picked up','Delivery'],
+ ['picked up','on the way to customer','Picked up &rarr; on the way','Delivery'],
+ ['on the way to customer','arrived at customer','On the way &rarr; at the customer','Delivery'],
+ ['arrived at customer','delivered','At the customer &rarr; delivered','Delivery']];
+const hm=s=>{if(s==null||!isFinite(s))return '&mdash;';s=Math.round(s);if(s<60)return '&lt;1m';if(s<3600)return Math.round(s/60)+'m';if(s<86400){const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h+'h'+(m?' '+m+'m':'');}const d=Math.floor(s/86400),h=Math.round(s%86400/3600);return d+'d'+(h?' '+h+'h':'');};
+const med=a=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2;};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const mx=a=>a.length?Math.max.apply(null,a):null;
+const cairoDay=ts=>new Date(ts).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+const dayBack=n=>new Date(Date.now()-n*864e5).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+const shortDay=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const stepStatuses=SPS.map(s=>s[1]);
+async function speedRows(){
+  const[os,evs]=await Promise.all([all('orders'),all('order_events')]);
+  const by={};evs.forEach(e=>{(by[e.order_id]=by[e.order_id]||[]).push(e)});
+  return os.map(o=>{
+    const ev=(by[o.id]||[]).slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)),ft={new:+new Date(o.created_at)},role={new:'customer'};
+    ev.forEach(e=>{if(ft[e.status]==null){ft[e.status]=+new Date(e.created_at);role[e.status]=e.by_role;}});
+    const d=(a,b)=>ft[a]!=null&&ft[b]!=null?(ft[b]-ft[a])/1000:null;
+    const steps=ev.filter(e=>stepStatuses.indexOf(e.status)>-1);
+    return {o,ft,role,day:cairoDay(o.created_at),
+      make:d('new','ready for pickup'),wait:d('ready for pickup','picked up'),ride:d('picked up','delivered'),e2e:d('new','delivered'),
+      stage:SPS.map(s=>d(s[0],s[1])),steps:steps.length,ownerSteps:steps.filter(e=>e.by_role==='owner').length,
+      last:ev.length?+new Date(ev[ev.length-1].created_at):+new Date(o.created_at)};
+  });
+}
+async function speedTab(){
+  const rows=await speedRows(),inR=r=>(!SP.f||r.day>=SP.f)&&(!SP.t||r.day<=SP.t),R=rows.filter(inR),open=R.filter(r=>['delivered','cancelled'].indexOf(r.o.status)<0);
+  const pick=(a,k)=>a.map(r=>r[k]).filter(v=>v!=null&&v>=0);
+  const span=R.length?[R.map(r=>r.day).sort()[0],R.map(r=>r.day).sort().pop()]:null;
+  const bar=`<div class="card"><div class="row"><label>From <input id="spf" type="date" value="${esc(SP.f)}"></label><label>To <input id="spt" type="date" value="${esc(SP.t)}"></label><button class="b p" id="spApply">Show</button><button class="b" id="spAll">All orders</button></div>
+   <small>${SP.f||SP.t?`Orders placed ${SP.f?shortDay(SP.f):'from the start'} &ndash; ${SP.t?shortDay(SP.t):'today'}.`:`Every order: ${R.length} placed, ${span?shortDay(span[0])+' &ndash; '+shortDay(span[1]):'none'}.`} Times are Cairo time. Everything below comes from the order timeline, nothing is estimated.</small></div>`;
+  if(!R.length)return bar+`<div class="card"><h3>No orders in this range</h3><p>Nothing was placed in the dates above. Press <b>All orders</b> to see every order you have.</p></div>`;
+  const mk=pick(R,'make'),wt=pick(R,'wait'),rd=pick(R,'ride'),eo=pick(R,'e2e');
+  const kc=(t,v,n,sub)=>`<div class="card" style="margin:0"><small>${t}</small><h3 style="margin:4px 0 0">${v}</h3><small>${n} order${n===1?'':'s'}${sub?' &middot; '+sub:''}</small></div>`;
+  const head=`<div class="spgrid">`+
+    kc('Average make time',hm(avg(mk)),mk.length,'placed to ready for pickup')+
+    kc('Average pickup wait',hm(avg(wt)),wt.length,'ready to in the driver&rsquo;s hands')+
+    kc('Average delivery time',hm(avg(rd)),rd.length,'picked up to delivered')+
+    kc('Average order to delivered',hm(avg(eo)),eo.length,'placed to delivered')+`</div>`;
+  const d0=dayBack(0),d6=dayBack(6),d7=dayBack(7),d13=dayBack(13);
+  const wk=(a,b)=>{const s=rows.filter(r=>r.day>=a&&r.day<=b);const f=k=>pick(s,k);return{n:s.length,del:s.filter(r=>r.o.status==='delivered').length,make:avg(f('make')),ride:avg(f('ride')),e2e:avg(f('e2e'))};};
+  const TW=wk(d6,d0),LW=wk(d13,d7);
+  const chg=(a,b)=>{if(a==null||b==null)return '&mdash;';if(a===b)return 'no change';return (a>b?'+':'')+(a-b);};
+  const cmp=(a,b)=>{if(a==null||b==null)return '&mdash;';if(Math.abs(a-b)<30)return 'about the same';return (a<b?'faster':'slower')+' by '+hm(Math.abs(a-b));};
+  const weekTbl=tbl(['Measure',`Last 7 days<br><small>${shortDay(d6)} &ndash; ${shortDay(d0)}</small>`,`The 7 days before<br><small>${shortDay(d13)} &ndash; ${shortDay(d7)}</small>`,'Change'],[
+    ['Orders placed',TW.n,LW.n,chg(TW.n,LW.n)],
+    ['Delivered',TW.del,LW.del,chg(TW.del,LW.del)],
+    ['Average make time',hm(TW.make),hm(LW.make),cmp(TW.make,LW.make)],
+    ['Average delivery time',hm(TW.ride),hm(LW.ride),cmp(TW.ride,LW.ride)],
+    ['Average order to delivered',hm(TW.e2e),hm(LW.e2e),cmp(TW.e2e,LW.e2e)]],'tight');
+  const weekCard=`<h3 style="margin:18px 0 6px">This week against last week</h3>${weekTbl}`+
+    (TW.n||LW.n?'':`<div class="card"><small>No orders were placed in either week, so there is nothing to compare yet. The figures above cover ${R.length} order${R.length===1?'':'s'} in total.</small></div>`);
+  const stageRows=SPS.map((s,i)=>{const a=R.map(r=>r.stage[i]).filter(v=>v!=null&&v>=0);return [`${s[2]}<br><small>${s[3]}</small>`,a.length,hm(avg(a)),hm(med(a)),hm(mx(a))]});
+  const stageTbl=tbl(['Step','Orders','Average','Median','Slowest'],stageRows,'tight');
+  const slow=open.map(r=>{const cur=r.o.status,i=SPS.findIndex(s=>s[1]===cur),at=r.ft[cur]!=null?r.ft[cur]:r.ft.new,waited=(Date.now()-at)/1000,typ=i>-1?med(R.map(x=>x.stage[i]).filter(v=>v!=null&&v>=0)):null;
+    return {o:r.o,waited,typ,late:typ!=null&&waited>typ*2};}).sort((a,b)=>b.waited-a.waited);
+  const slowCard=`<h3 style="margin:18px 0 6px">Slow right now</h3>`+(open.length
+    ?tbl(['Order','Waiting','Typical for this step',''],slow.map(r=>[`<b>${esc(r.o.order_number)}</b><br><small>${esc(r.o.status)}</small>`,hm(r.waited),hm(r.typ),r.late?'<span class="tag" style="border-color:#c0392b;color:#c0392b">slower than usual</span>':'on pace']),'tight')
+    :`<div class="card"><small>No order is in progress at the moment, so nothing is waiting. This fills in as soon as a new order is placed.</small></div>`);
+  const del=R.filter(r=>r.o.status==='delivered'),withMake=del.filter(r=>r.make!=null).length,withRide=del.filter(r=>r.ride!=null).length;
+  const allSteps=R.reduce((s,r)=>s+r.steps,0),ownerSteps=R.reduce((s,r)=>s+r.ownerSteps,0);
+  const share=allSteps?ownerSteps/allSteps:0;
+  const ownerNote=ownerSteps&&share>=0.25?`<div class="card" style="border-color:#c0392b"><small><b>${ownerSteps} of the ${allSteps} step changes</b> in this range were pressed from your own owner account, not from the manufacturer or delivery login. Until staff press the steps themselves, these times measure your own clicking through the flow. <a href="#limits" style="color:inherit">What this page can and cannot know &darr;</a></small></div>`:'';
+  const limits=`<h3 id="limits" style="margin:18px 0 6px">What this page can and cannot know</h3><div class="card"><ul style="margin:0;padding-left:18px">
+   <li>Every figure is the gap between two status changes in the order timeline. Nothing is estimated or filled in.</li>
+   <li>The timeline records the <b>role</b> that pressed the step, not which person. Two drivers share one "delivery" figure, so it cannot rank staff against each other yet.</li>
+   <li>${del.length} order${del.length===1?'':'s'} delivered in this range: ${withMake} carr${withMake===1?'ies':'y'} a make time and ${withRide} a delivery time. The rest were closed without the steps being pressed, so they are not in the averages.</li>
+   ${ownerSteps?`<li>${ownerSteps} of the ${allSteps} step changes in this range were made by the owner account, not by the manufacturer or delivery login. Those measure your own clicking, so treat the averages as a test of the flow until staff use it.</li>`:''}
+   <li>A step with 0 orders was never used in this range. A cancelled order still counts in a step's average if it reached both ends of that step.</li>
+   <li>Delivery ends when the code is confirmed at the door. There is no separate record of the customer opening the door.</li>
+   <li>This page does not change anything. It only reads orders and their timeline, every time you open the tab, so with thousands of orders it will take a moment to load.</li></ul></div>`;
+  return bar+head+ownerNote+weekCard+`<h3 style="margin:18px 0 6px">Every step, on both sides</h3>${stageTbl}`+slowCard+limits;
+}
+
 const TABS={
  async Analytics(){const{data}=await sb.from('page_stats').select('*').order('views',{ascending:false});
   return await liveBlock()+`<h3 style="margin:18px 0 6px">Last 30 days</h3><p> "Engaged" = stayed 15s or scrolled. "Left without engaging" = viewed but did neither.</p>`+
    tbl(['Page','Views','Unique visitors','Engaged','Left without engaging','Clicked out of site'],
    (data||[]).map(r=>[esc(r.page),r.views,r.visitors,r.engaged,Math.max(r.sessions-r.engaged,0),r.exits]))+await metaAds();},
+ async 'Staff speed'(){return await speedTab();},
  async Orders(){const[{data},ip]=await Promise.all([sb.from('orders').select('*').order('created_at',{ascending:false}).limit(300),sb.from('site_settings').select('value').eq('key','instapay').maybeSingle()]);
   const ipCard=`<div class="card"><h3>InstaPay account shown to customers</h3><div class="row"><input id="ipv" style="min-width:260px" placeholder="your InstaPay address or phone" value="${esc((ip.data&&ip.data.value&&ip.data.value.handle)||'')}"><button class="b p" id="saveIP">Save</button></div></div>`;
   return ipCard+`<div class="card"><div class="row"><input id="osrch" placeholder="Search by order number, name, phone or email" style="min-width:260px"></div></div>`+tbl(['Order','Customer','Items','Shipping','Payment','Total','Status'],(data||[]).map(o=>{const aw=o.payment_status==='awaiting';
@@ -398,6 +484,7 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
     await TGPattern.pdf({m,size:sz==='custom'?'CUSTOM':TGSizes.chart[sz].label,model:md?md.name:'',ref:$('#ptRef').value.trim(),fabric:$('#ptFab').value.trim(),note:$('#ptNote').value.trim(),photo:await ptPhoto()||await ptModelPdfPhoto(),full:d.pt==='full',lang:RL()});
   }catch(e){alert(e.message||e);}finally{t.disabled=false;}return;}
   if(t.id==='applyD'){DR.f=$('#df').value;DR.t=$('#dt').value;return show(d.tab);}
+  if(t.id==='spApply'||t.id==='spAll'){SP.f=t.id==='spAll'?'':($('#spf')||{}).value||'';SP.t=t.id==='spAll'?'':($('#spt')||{}).value||'';return show('Staff speed');}
   if(t.id==='chatSw'){const r=await sb.from('site_settings').upsert({key:'chat_enabled',value:{on:d.on!=='1'}});if(r.error)return alert(r.error.message);return show('Chat');}
   if(t.id==='saveSch'){const days={};DAYS.forEach((n,i)=>{days[i]={on:document.querySelector(`[data-day="${i}"]`).checked,from:document.querySelector(`[data-from="${i}"]`).value||'10:00',to:document.querySelector(`[data-to="${i}"]`).value||'18:00'};});
     const r=await sb.from('site_settings').upsert({key:'chat_schedule',value:{mode:$('#schMode').value,days}});if(r.error)return alert(r.error.message);alert('Opening hours saved.');return;}
