@@ -79,9 +79,9 @@
     row('new', ar() ? 'استخدم عنواناً جديداً' : 'Use a new address', false);
     box.addEventListener('change', apply); h2.insertAdjacentElement('afterend', box); apply();
   };
-  TG.thanks = function (num, pending) {
+  TG.thanks = function (num, pending, note) {
     TG.celebrate({ title: ar() ? 'شكراً لطلبك!' : 'Thank you for your order!',
-      text: (ar() ? 'رقم طلبك ' : 'Your order number is ') + num + (ar() ? '. أرسلنا لك رسالة تأكيد على بريدك. احفظ الرقم لتتبع طلبك.' : '. A confirmation email is on its way. Save the number to track your order.') + (pending ? (ar() ? ' سنؤكد التحويل ثم نبدأ التصنيع.' : ' We will confirm your InstaPay transfer, then start making your order.') : ''),
+      text: (ar() ? 'رقم طلبك ' : 'Your order number is ') + num + (ar() ? '. أرسلنا لك رسالة تأكيد على بريدك. احفظ الرقم لتتبع طلبك.' : '. A confirmation email is on its way. Save the number to track your order.') + (pending ? (ar() ? ' سنؤكد التحويل ثم نبدأ التصنيع.' : ' We will confirm your InstaPay transfer, then start making your order.') : '') + (note ? ' ' + note : ''),
       buttons: [{ t: ar() ? 'تتبع طلبي' : 'Track my order', href: 'track.html?order=' + encodeURIComponent(num) }, { t: ar() ? 'متابعة التسوق' : 'Keep shopping', href: 'shop.html' }] });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncShop); else syncShop();

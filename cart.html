@@ -161,7 +161,9 @@ window.TELEGANT_I18N = {
     <div id="ip-box" style="display:none;margin:12px 0 18px;padding:16px;border:1px solid var(--accent,#c9a24b);border-radius:12px">
       <p id="ip-text" style="margin:0 0 12px"></p>
       <div class="field-group"><label id="ip-lbl-ref"></label><input type="text" id="ip-ref" maxlength="60"></div>
-      <div class="field-group"><label id="ip-lbl-file"></label><input type="file" id="ip-file" accept="image/*"></div>
+      <div class="field-group"><label id="ip-lbl-file"></label><input type="file" id="ip-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></div>
+      <div id="ip-prev" style="display:none;margin:-6px 0 12px"></div>
+      <p id="ip-file-msg" style="margin:-6px 0 10px;font-size:.82rem;line-height:1.45"></p>
       <small id="ip-note"></small>
     </div>
 
@@ -368,9 +370,45 @@ window.TELEGANT_I18N = {
       ? 'من فضلك حوّل ' + total + ' جنيه عبر إنستاباي إلى: ' + who + ' ثم اكتب رقم العملية هنا.'
       : 'Please transfer ' + total + ' EGP by InstaPay to: ' + who + ', then enter the transfer reference below.';
     document.getElementById('ip-lbl-ref').textContent = ar ? 'رقم عملية التحويل (مطلوب)' : 'Transfer reference number (required)';
-    document.getElementById('ip-lbl-file').textContent = ar ? 'صورة التحويل (اختياري)' : 'Screenshot of the transfer (optional)';
+    document.getElementById('ip-lbl-file').textContent = ar ? 'صورة التحويل (اختياري، JPG أو PNG حتى ٥ ميجابايت)' : 'Screenshot of the transfer (optional, JPG or PNG up to 5 MB)';
     document.getElementById('ip-note').textContent = ar ? 'سنبدأ تصنيع طلبك بعد تأكيد وصول المبلغ.' : 'We start making your order once we confirm the money arrived.';
   }
+
+  /* the transfer screenshot: checked in the browser, uploaded privately, and never in the way of the order */
+  const PROOF_MAX = 5 * 1024 * 1024;
+  const PROOF_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+  function proofProblem(f){
+    const ar = document.documentElement.lang === 'ar';
+    if (!f) return '';
+    const okType = PROOF_TYPES.indexOf((f.type || '').toLowerCase()) >= 0 || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name || '');
+    if (!okType) return ar ? 'الصورة يجب أن تكون JPG أو PNG أو WEBP.' : 'The picture has to be a JPG, PNG or WEBP image.';
+    if (f.size > PROOF_MAX) return ar ? 'الصورة أكبر من ٥ ميجابايت. اختر صورة أصغر.' : 'That picture is larger than 5 MB. Please choose a smaller one.';
+    return '';
+  }
+  function proofMsg(text, kind){
+    const el = document.getElementById('ip-file-msg'); if (!el) return;
+    el.textContent = text || '';
+    el.style.color = kind === 'bad' ? '#d9534f' : 'var(--accent)';
+  }
+  function proofPreview(f){
+    const box = document.getElementById('ip-prev'); if (!box) return;
+    box.innerHTML = '';
+    if (!f || proofProblem(f)){ box.style.display = 'none'; return; }
+    const img = document.createElement('img');
+    img.alt = 'transfer screenshot';
+    img.style.cssText = 'width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--border);display:block';
+    img.src = URL.createObjectURL(f);
+    box.appendChild(img); box.style.display = 'block';
+  }
+  document.getElementById('ip-file').addEventListener('change', (e) => {
+    const f = e.target.files[0], bad = proofProblem(f);
+    proofPreview(f);
+    if (bad){ proofMsg(bad, 'bad'); return; }
+    if (f){
+      const ar = document.documentElement.lang === 'ar';
+      proofMsg((ar ? 'تم اختيار الصورة: ' : 'Picture selected: ') + f.name, 'ok');
+    } else proofMsg('', 'ok');
+  });
   function toggleIP(){ const on = document.querySelector('input[name="payment"]:checked').value === 'instapay_now'; document.getElementById('ip-box').style.display = on ? 'block' : 'none'; if (on) fillIP(); }
   document.querySelectorAll('input[name="payment"]').forEach(r => r.addEventListener('change', toggleIP));
   document.getElementById('express-check').addEventListener('change', () => { if (document.getElementById('ip-box').style.display !== 'none') fillIP(); });
@@ -394,18 +432,31 @@ window.TELEGANT_I18N = {
       if (!payRef){ alert(ar ? 'من فضلك اكتب رقم عملية التحويل أولاً.' : 'Please enter your InstaPay transfer reference number first.'); return; }
     }
     const btn = document.getElementById('place-order-btn'); btn.disabled = true;
+    let proofNote = '';
     try {
       const pf = document.getElementById('ip-file').files[0];
       if (payment === 'instapay_now' && pf){
-        const path = (sess ? sess.user.id : 'guest') + '/' + Date.now() + '-' + pf.name.replace(/[^\w.-]/g, '_');
-        const up = await TG.sb.storage.from('payment-proofs').upload(path, pf); if (up.error) throw up.error; payProof = path;
+        const bad = proofProblem(pf);
+        if (bad){
+          proofNote = bad;                       // the order still goes through, without the picture
+        } else {
+          try {
+            const ext = (String(pf.name).split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+            const path = (sess ? sess.user.id : 'guest') + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+            const up = await TG.sb.storage.from('payment-proofs').upload(path, pf, { contentType: pf.type || undefined, upsert: false });
+            if (up.error) throw up.error;
+            payProof = path;
+          } catch (e) {
+            proofNote = ar ? 'لم نتمكن من رفع صورة التحويل. الطلب تم، ويمكنك إرسال الصورة لنا على واتساب.' : 'We could not upload your transfer screenshot. Your order is placed - you can send the picture to us on WhatsApp.';
+          }
+        }
       }
       const num = await TG.placeOrder({ customer_name: name, phone, email: email || (sess && sess.user.email) || '', address,
         payment_method: payment, payment_ref: payRef, payment_proof: payProof, items: Shop.Cart.all(), express: expressOn, delivery_date: date,
         discount_code: applied ? applied.code : null });
       Shop.Cart.clear();
       TG.sb.functions.invoke('swift-action', { body: { action: 'confirm', order_number: num, email: email || '' } });
-      TG.thanks(num, payment === 'instapay_now');
+      TG.thanks(num, payment === 'instapay_now', proofNote);
     } catch (err) {
       btn.disabled = false;
       const m = String((err && err.message) || err || '');
