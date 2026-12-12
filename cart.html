@@ -9,6 +9,20 @@
 <link rel="canonical" href="https://mahmoudyahya111.github.io/A-M/cart.html">
 <link rel="stylesheet" href="telegant.css">
 <link rel="stylesheet" href="tg-theme.css">
+<style>
+/* discount code box in the cart summary */
+.tg-disc{margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.tg-disc label{display:block;font-size:.82rem;font-weight:600;margin-bottom:8px;color:var(--text)}
+.tg-disc-row{display:flex;gap:8px}
+.tg-disc-row input{flex:1;min-width:0;padding:11px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.9rem;letter-spacing:.06em;text-transform:uppercase}
+.tg-disc-row input:focus{outline:none;border-color:var(--accent)}
+.tg-disc-row button{flex:0 0 auto;padding:11px 16px;border-radius:var(--radius-sm);border:1px solid var(--accent);background:none;color:var(--accent);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.tg-disc-row button:disabled{opacity:.5;cursor:default}
+.tg-disc-msg{margin:8px 0 0;font-size:.8rem;line-height:1.45}
+.tg-disc-msg.ok{color:var(--accent)}
+.tg-disc-msg.bad{color:#d9534f}
+.tg-disc-clear{border:0;background:none;color:var(--text-faint);cursor:pointer;font:inherit;font-size:1rem;line-height:1;padding:0 2px;margin-inline-start:6px}
+</style>
 <link rel="icon" type="image/png" href="MEBG-GOLDEN.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,6 +41,11 @@ window.TELEGANT_I18N = {
     details_h:"Delivery Details",
     lbl_name:"Full Name", lbl_phone:"Phone Number", lbl_address:"Full Address", lbl_email:"Email (for order updates)",
     place_order:"Place Order",
+    disc_h:"Discount code", disc_ph:"Enter your code", disc_apply:"Apply", disc_label:"Discount",
+    disc_applied:"Code applied.", disc_empty:"Please enter a code first.",
+    disc_not_found:"This code is not valid.", disc_inactive:"This code is no longer active.",
+    disc_expired:"This code has expired.", disc_used_up:"This code has reached its usage limit.",
+    disc_offline:"We could not check that code. Please try again.",
     orders_count:"orders so far", full_badge:"Full",
     alert_no_date:"Please choose a delivery date.", alert_fields:"Please fill in all delivery details.",
     order_placed_h:"Order placed!", order_placed_p:"Your order ID is", order_placed_p2:"Track it anytime from the Track Order page.",
@@ -48,6 +67,11 @@ window.TELEGANT_I18N = {
     details_h:"بيانات التوصيل",
     lbl_name:"الاسم الكامل", lbl_phone:"رقم الهاتف", lbl_address:"العنوان بالكامل", lbl_email:"البريد الإلكتروني (لتحديثات الطلب)",
     place_order:"إتمام الطلب",
+    disc_h:"كود الخصم", disc_ph:"اكتب الكود", disc_apply:"تطبيق", disc_label:"الخصم",
+    disc_applied:"تم تطبيق الكود.", disc_empty:"من فضلك اكتب الكود أولاً.",
+    disc_not_found:"هذا الكود غير صحيح.", disc_inactive:"هذا الكود لم يعد فعالاً.",
+    disc_expired:"انتهت صلاحية هذا الكود.", disc_used_up:"هذا الكود وصل للحد الأقصى للاستخدام.",
+    disc_offline:"تعذر التحقق من الكود. حاول مرة أخرى.",
     orders_count:"طلب حتى الآن", full_badge:"مكتمل",
     alert_no_date:"يرجى اختيار تاريخ التوصيل.", alert_fields:"يرجى إدخال جميع بيانات التوصيل.",
     order_placed_h:"تم تأكيد طلبك!", order_placed_p:"رقم طلبك هو", order_placed_p2:"يمكنك تتبعه في أي وقت من صفحة تتبع الطلب.",
@@ -107,7 +131,16 @@ window.TELEGANT_I18N = {
   <aside class="summary-box">
     <div class="summary-row"><span data-i18n="subtotal">Subtotal</span><span id="sum-subtotal">0 EGP</span></div>
     <div class="summary-row"><span data-i18n="delivery_fee">Delivery Fee</span><span id="sum-delivery">0 EGP</span></div>
+    <div class="summary-row" id="disc-row" style="display:none;color:var(--accent)"><span id="disc-row-label">Discount</span><span id="sum-discount">0 EGP</span></div>
     <div class="summary-row total"><span data-i18n="total">Total</span><span id="sum-total">0 EGP</span></div>
+    <div class="tg-disc">
+      <label for="disc-code" id="disc-label">Discount code</label>
+      <div class="tg-disc-row">
+        <input id="disc-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="Enter your code">
+        <button type="button" id="disc-apply">Apply</button>
+      </div>
+      <p class="tg-disc-msg" id="disc-msg" role="status" aria-live="polite"></p>
+    </div>
   </aside>
 
   <div class="checkout-section" id="checkout-section">
@@ -217,6 +250,7 @@ window.TELEGANT_I18N = {
           if (btn.dataset.act === 'remove') Shop.Cart.removeAt(i);
           renderCart();
           renderSummary();
+          refreshDisc();
         });
       });
     }
@@ -229,10 +263,73 @@ window.TELEGANT_I18N = {
   function renderSummary(){
     const sub = Shop.Cart.subtotal();
     const fee = deliveryFee();
+    const disc = discValue(sub);
     document.getElementById('sum-subtotal').textContent = sub + ' EGP';
     document.getElementById('sum-delivery').textContent = fee + ' EGP';
-    document.getElementById('sum-total').textContent = (sub + fee) + ' EGP';
+    const row = document.getElementById('disc-row');
+    if (disc > 0){
+      row.style.display = '';
+      const label = document.getElementById('disc-row-label');
+      label.textContent = t().disc_label + ' (' + applied.code + ')';
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = 'tg-disc-clear'; x.textContent = '\u00d7';
+      x.setAttribute('aria-label', 'Remove code'); x.title = 'Remove code';
+      x.onclick = function(){ applied = null; saveDisc(null); setMsg(null); renderSummary(); };
+      label.appendChild(x);
+      document.getElementById('sum-discount').textContent = '\u2212' + money(disc);
+    } else row.style.display = 'none';
+    document.getElementById('sum-total').textContent = money(sub - disc + fee);
   }
+
+  /* ---- discount code: the server checks the code and works out the amount ---- */
+  let applied = null;   // { code, discount } - the last answer the server gave for this cart
+  let discSeq = 0;      // ignores an older answer that arrives after a newer one
+  let discMsg = null;   // { key, kind } or { text, kind }, so the message follows the page language
+
+  function money(n){ return (Math.round(n * 100) / 100) + ' EGP'; }
+  function discValue(sub){ return applied ? Math.max(0, Math.min(applied.discount, sub)) : 0; }
+  function saveDisc(code){ try { if (code) sessionStorage.setItem('tg_disc', code); else sessionStorage.removeItem('tg_disc'); } catch (e) { } }
+  function setMsg(m){ discMsg = m; renderDiscMsg(); }
+  function renderDiscMsg(){
+    const el = document.getElementById('disc-msg'); if (!el) return;
+    const T = t(), m = discMsg;
+    el.textContent = m ? (m.text || T[m.key] || '') : '';
+    el.className = 'tg-disc-msg' + (m && m.kind ? ' ' + m.kind : '');
+  }
+  function renderDiscUi(){
+    const T = t();
+    const lab = document.getElementById('disc-label'), inp = document.getElementById('disc-code'), btn = document.getElementById('disc-apply');
+    if (lab) lab.textContent = T.disc_h;
+    if (inp) inp.placeholder = T.disc_ph;
+    if (btn) btn.textContent = T.disc_apply;
+    renderDiscMsg();
+  }
+  async function checkCode(code){
+    const seq = ++discSeq, btn = document.getElementById('disc-apply');
+    if (btn) btn.disabled = true;
+    let d = null, err = null;
+    try {
+      const r = await TG.sb.rpc('check_discount', { p_code: code, p_subtotal: Shop.Cart.subtotal() });
+      if (r.error) err = r.error; else d = r.data;
+    } catch (e) { err = e; }
+    if (seq !== discSeq) return;               // a newer check is already on its way
+    if (btn) btn.disabled = false;
+    if (err || !d){
+      applied = null; saveDisc(null); setMsg({ key: 'disc_offline', kind: 'bad' });
+    } else if (d.ok){
+      applied = { code: d.code, discount: Number(d.discount) };
+      saveDisc(d.code); setMsg({ key: 'disc_applied', kind: 'ok' });
+    } else {
+      applied = null; saveDisc(null); setMsg({ key: 'disc_' + (d.reason || 'not_found'), kind: 'bad' });
+    }
+    renderSummary();
+  }
+  function applyCode(){
+    const inp = document.getElementById('disc-code'), v = (inp ? inp.value : '').trim();
+    if (!v){ setMsg({ key: 'disc_empty', kind: 'bad' }); return; }
+    checkCode(v);
+  }
+  function refreshDisc(){ if (applied) checkCode(applied.code); }   // the cart changed: ask again
 
   function renderDates(){
     const T = t();
@@ -265,7 +362,7 @@ window.TELEGANT_I18N = {
   let ipHandle = '';
   TG.sb.from('site_settings').select('value').eq('key', 'instapay').maybeSingle().then(r => { ipHandle = (r.data && r.data.value && r.data.value.handle) || ''; fillIP(); });
   function fillIP(){
-    const ar = document.documentElement.lang === 'ar', total = Shop.Cart.subtotal() + (expressOn ? Shop.Delivery.EXPRESS_FEE : 0);
+    const ar = document.documentElement.lang === 'ar', sub = Shop.Cart.subtotal(), total = Math.round((sub - discValue(sub) + (expressOn ? Shop.Delivery.EXPRESS_FEE : 0)) * 100) / 100;
     const who = ipHandle || (ar ? '(سيتم إرسال بيانات الحساب – تواصل معنا)' : '(account details coming – please contact us)');
     document.getElementById('ip-text').textContent = ar
       ? 'من فضلك حوّل ' + total + ' جنيه عبر إنستاباي إلى: ' + who + ' ثم اكتب رقم العملية هنا.'
@@ -304,18 +401,36 @@ window.TELEGANT_I18N = {
         const up = await TG.sb.storage.from('payment-proofs').upload(path, pf); if (up.error) throw up.error; payProof = path;
       }
       const num = await TG.placeOrder({ customer_name: name, phone, email: email || (sess && sess.user.email) || '', address,
-        payment_method: payment, payment_ref: payRef, payment_proof: payProof, items: Shop.Cart.all(), express: expressOn, delivery_date: date });
+        payment_method: payment, payment_ref: payRef, payment_proof: payProof, items: Shop.Cart.all(), express: expressOn, delivery_date: date,
+        discount_code: applied ? applied.code : null });
       Shop.Cart.clear();
       TG.sb.functions.invoke('swift-action', { body: { action: 'confirm', order_number: num, email: email || '' } });
       TG.thanks(num, payment === 'instapay_now');
-    } catch (err) { btn.disabled = false; alert(err.message || err); }
+    } catch (err) {
+      btn.disabled = false;
+      const m = String((err && err.message) || err || '');
+      if (/discount code/i.test(m)) {          // the server refused the code: the order was not placed
+        applied = null; saveDisc(null); setMsg({ text: m, kind: 'bad' }); renderSummary();
+        const box = document.getElementById('disc-code'); if (box) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return;
+      }
+      alert(m);
+    }
   });
 
-  (window.TG && TG.prepCart ? TG.prepCart() : Promise.resolve()).then(() => { renderCart(); renderSummary(); renderDates(); });
+  document.getElementById('disc-apply').addEventListener('click', applyCode);
+  document.getElementById('disc-code').addEventListener('keydown', (e) => { if (e.key === 'Enter'){ e.preventDefault(); applyCode(); } });
+  renderDiscUi();
+
+  (window.TG && TG.prepCart ? TG.prepCart() : Promise.resolve()).then(() => {
+    renderCart(); renderSummary(); renderDates();
+    let saved = ''; try { saved = sessionStorage.getItem('tg_disc') || ''; } catch (e) { }
+    if (saved){ document.getElementById('disc-code').value = saved; checkCode(saved); }
+  });
 
   // re-render cart lines, totals and date grid when the language is toggled,
   // so item names and the "N orders so far" labels follow the current language
-  new MutationObserver(() => { renderCart(); renderSummary(); renderDates(); })
+  new MutationObserver(() => { renderCart(); renderSummary(); renderDates(); renderDiscUi(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();
 </script>
