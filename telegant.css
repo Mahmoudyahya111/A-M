@@ -420,7 +420,28 @@ main{display:block;}
   .custom-size-fields{grid-template-columns:1fr 1fr;}
 }
 
+
+/* ---------- Motion: the tap answers back ----------
+   Only transform, opacity and colour, on small elements, 90-160ms. No layout properties,
+   no filters, no will-change, so nothing here repaints a large area or runs on scroll. */
+.btn-gold,.Shop,.btn-outline,.Submission,.btn-primary,.tg-add,[name="buy-now"],button[type="submit"],.icon-btn,.cart-item .ci-qty button,.pagination a,.radio-row label{
+  transition:transform 90ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out,
+             border-color 160ms ease-out, color 160ms ease-out, filter 160ms ease-out;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-gold:active,.Shop:active,.btn-outline:active,.Submission:active,.btn-primary:active,.tg-add:active,
+[name="buy-now"]:active,button[type="submit"]:active,.pagination a:active,.radio-row label:active{transform:scale(.96); box-shadow:none}
+.icon-btn:active{transform:scale(.9)}
+.cart-item .ci-qty button:active{transform:scale(.88); border-color:var(--accent); color:var(--accent)}
+.navbar-links a:active,.navbar-links a:active span{opacity:.65}
+/* keyboard users get a ring that is impossible to miss; it costs nothing when not focused */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* the cart count pops when something lands in the cart (class added by telegant-shop.js) */
+.cart-count.tg-bump{animation:tgBump .34s cubic-bezier(.3,.7,.3,1)}
+@keyframes tgBump{0%{transform:scale(1)}40%{transform:scale(1.4)}70%{transform:scale(.94)}100%{transform:scale(1)}}
+
 /* ---------- Reduce motion ---------- */
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important; scroll-behavior:auto !important;}
+  .cart-count.tg-bump{animation:none !important}
 }
