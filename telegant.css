@@ -437,7 +437,11 @@ main{display:block;}
 /* keyboard users get a ring that is impossible to miss; it costs nothing when not focused */
 :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
+.cart-count.tg-bump{animation:tgBump .34s cubic-bezier(.3,.7,.3,1)}
+@keyframes tgBump{0%{transform:scale(1)}40%{transform:scale(1.4)}70%{transform:scale(.94)}100%{transform:scale(1)}}
+
 /* ---------- Reduce motion ---------- */
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important; scroll-behavior:auto !important;}
+  .cart-count.tg-bump{animation:none !important}
 }
