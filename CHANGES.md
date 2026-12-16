@@ -205,3 +205,8 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Overview gets two cards: "InstaPay fees covered (30 days)" with "Sales before those fees" under it, and "InstaPay fees covered (90 days)" with its share of revenue. "Costs & margin" adds the same two rows to the "Cross-check against the books" card, with a note saying the fee is already out of revenue and is a payment cost, not a promotion. English and Arabic.
   - The tab's PDF/Excel export carries both figures as KPIs. Gross margin, cost per unit and every existing number are unchanged.
   - Files: `tg-erp.js`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #79 Order emails: the InstaPay line on the confirmation, the payment mail and the invoice, next to the discount-code line (the same table every order mail uses). The line reads "InstaPay fee discount -0.60 EGP", and the confirmation adds one sentence: "InstaPay: we cover the transfer fee of 0.60 EGP, so please transfer 599.40 EGP."
+  - Added `money2()` for this, because the mail formatter rounded to whole pounds: 0.60 would have printed as "1 EGP" and a 599.40 total as "599", which would not add up against the items line. `money2` prints piasters only when there are any, so every existing whole-pound figure in every email is byte-identical to before. Items, shipping and the code discount still use the old formatter.
+  - The new line is written inline in the template (not on its own indented line), so it cannot reproduce the "=20" artefact fixed in #67 when the condition is false.
+  - Files: `index.ts`, `CHANGES.md`. Revert: `git revert <sha>`, then redeploy the function so the live one matches the reverted source.

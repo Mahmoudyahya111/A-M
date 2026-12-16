@@ -40,6 +40,8 @@ const esc = (s)=>String(s ?? '').replace(/[&<>"']/g, (c)=>({
       "'": '&#39;'
     })[c]);
 const money = (n)=>Math.round(Number(n || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' EGP';
+/* the same, but keeps the piasters: the InstaPay line and the totals it touches are not whole pounds */
+const money2 = (n)=>{ const v = Math.round(Number(n || 0) * 100) / 100; const s = v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); return (Number.isInteger(v) ? s.replace(/\.00$/, '') : s) + ' EGP'; };
 const PM = {
   cod: 'Cash on delivery',
   instapay_now: 'InstaPay (paid in advance)',
@@ -61,8 +63,8 @@ const table = (o)=>`<table style="width:100%;border-collapse:collapse;font-size:
  <table style="width:100%;font-size:14px;margin-top:10px"><tr><td style="text-align:right">Items</td><td style="text-align:right;width:130px">${money(o.subtotal ?? o.total)}</td></tr>
  <tr><td style="text-align:right">Shipping${o.express ? ' (express)' : ''}</td><td style="text-align:right">${Number(o.delivery_fee) ? money(o.delivery_fee) : 'Free'}</td></tr>
 ${Number(o.discount_amount) > 0 ? ` <tr><td style="text-align:right">Discount${o.discount_code ? ' (' + esc(o.discount_code) + ')' : ''}</td><td style="text-align:right">-${money(o.discount_amount)}</td></tr>
-` : ''}
- <tr><td style="text-align:right;font-weight:bold;font-size:16px">Total</td><td style="text-align:right;font-weight:bold;font-size:16px">${money(o.total)}</td></tr></table>`;
+` : ''}${Number(o.instapay_fee_discount) > 0 ? ` <tr><td style="text-align:right">InstaPay fee discount</td><td style="text-align:right">-${money2(o.instapay_fee_discount)}</td></tr>` : ''}
+ <tr><td style="text-align:right;font-weight:bold;font-size:16px">Total</td><td style="text-align:right;font-weight:bold;font-size:16px">${money2(o.total)}</td></tr></table>`;
 const STEP = {
   'obtaining material': 'We are sourcing the materials for your order.',
   'cutting': 'Your fabric is being cut to your size.',
@@ -204,6 +206,7 @@ Deno.serve(async (req)=>{
       if (!o.email) throw new Error('Order has no email');
       await mail(o.email, `Order confirmed ${o.order_number}`, shell('Thank you for your order!', `<p>Your order number is <b>${esc(o.order_number)}</b>. We will email you at every step.</p>${table(o)}
          <p style="font-size:14px"><b>Payment:</b> ${esc(PM[o.payment_method] || o.payment_method)}<br><b>Delivery date:</b> ${esc(o.delivery_date || '-')}</p>
+${Number(o.instapay_fee_discount) > 0 ? `<p style="background:#f7f2e6;padding:12px;border-radius:6px"><b>InstaPay:</b> we cover the transfer fee of ${money2(o.instapay_fee_discount)}, so please transfer <b>${money2(o.total)}</b>.</p>` : ''}
 ${o.payment_status === 'awaiting' ? `<p style="background:#fff7e0;padding:12px;border-radius:6px"><b>Next step:</b> we will confirm your InstaPay transfer (ref ${esc(o.payment_ref || '-')}) and then start making your order.</p>` : ''}
          <p>Track it any time: <a href="${SITE}my-orders.html">My orders</a></p>`));
       await db.from('orders').update({
