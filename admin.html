@@ -150,8 +150,11 @@ function payCell(o,proofs){
     :`<span class="tag">Cash on delivery</span>`;
   const ref=o.payment_ref?`<br><small>Transfer ref: <b>${esc(o.payment_ref)}</b></small>`:'';
   const proof=o.payment_proof?`<br>${proofThumb(o,proofs)}<br><small>Transfer screenshot</small>`:'';
+  /* what to expect on the screenshot: the reduced transfer, and the round total as an accepted alternative */
+  const ipd=+o.instapay_fee_discount||0, ipm=o.payment_method==='instapay_now'||o.payment_method==='instapay_delivery';
+  const expect=ipm?`<br><small>Transfer <b>${fm(o.total)} EGP</b>${ipd>0?` (we covered ${fm(ipd)})<br>${fm(+o.total+ipd)} EGP is also fine`:''}</small>`:'';
   const confirm=aw?`<br><button class="b p" data-cp="${o.id}">Confirm payment received</button>`:'';
-  return esc(PM[o.payment_method]||o.payment_method)+'<br>'+head+ref+proof+confirm;
+  return esc(PM[o.payment_method]||o.payment_method)+'<br>'+head+ref+proof+expect+confirm;
 }
 let PTMODEL='mock-neck';
 function ptFill(sz){const m=TGPattern.defaultsFor(PTMODEL,sz==='custom'?'m':sz);PTK.forEach(k=>{const e=$('#pt_'+k);if(e)e.value=m[k];});if($('#ptRefVal')&&$('#ptRefType').value==='chest')$('#ptRefVal').value=m.chest;}
@@ -319,14 +322,14 @@ const TABS={
   if(paths.length){const r=await sb.storage.from('payment-proofs').createSignedUrls(paths,3600);(r.data||[]).forEach(x=>{if(x.signedUrl&&!x.error)proofs[x.path]=x.signedUrl;});}
   const waiting=rows.filter(o=>o.payment_status==='awaiting');
   const ipCard=`<div class="card"><h3>InstaPay account shown to customers</h3><div class="row"><input id="ipv" style="min-width:260px" placeholder="your InstaPay address or phone" value="${esc((ip.data&&ip.data.value&&ip.data.value.handle)||'')}"><button class="b p" id="saveIP">Save</button></div></div>`;
-  const waitCard=waiting?`<div class="card" style="border-color:#c0392b"><h3 style="color:#c0392b">${waiting.length} InstaPay order${waiting.length>1?'s':''} waiting for you to confirm the money</h3><p><small>Nothing goes to manufacturing or delivery until you press "Confirm payment received". Check the transfer screenshot against the amount, then confirm.</small></p>${waiting.map(o=>`<div class="row" style="gap:14px;border-top:1px solid var(--line);padding:12px 0;align-items:flex-start"><div style="min-width:130px"><b>${esc(o.order_number)}</b><br><small>${esc(o.customer_name||'')}</small><br><b>${fm(o.total)} EGP</b><br><small>Ref: ${esc(o.payment_ref||'-')}</small></div>${o.payment_proof?`<div>${proofThumb(o,proofs,84)}<br><small>Transfer screenshot</small></div>`:'<div><small>No screenshot attached</small></div>'}<div><button class="b p" data-cp="${o.id}">Confirm payment received</button></div></div>`).join('')}<button class="b" data-oswait="1">Show only these in the table</button></div>`:'';
+  const waitCard=waiting?`<div class="card" style="border-color:#c0392b"><h3 style="color:#c0392b">${waiting.length} InstaPay order${waiting.length>1?'s':''} waiting for you to confirm the money</h3><p><small>Nothing goes to manufacturing or delivery until you press "Confirm payment received". Check the transfer screenshot against the amount, then confirm. The amount to expect is the transfer figure - the customer may also have sent the round total before the InstaPay fee was taken off, and either is correct.</small></p>${waiting.map(o=>`<div class="row" style="gap:14px;border-top:1px solid var(--line);padding:12px 0;align-items:flex-start"><div style="min-width:150px"><b>${esc(o.order_number)}</b><br><small>${esc(o.customer_name||'')}</small><br><b>${fm(o.total)} EGP</b><br><small>${+o.instapay_fee_discount?'transfer this (we covered '+fm(o.instapay_fee_discount)+' EGP)<br>'+fm(+o.total+ +o.instapay_fee_discount)+' EGP also fine':'transfer this'}</small><br><small>Ref: ${esc(o.payment_ref||'-')}</small></div>${o.payment_proof?`<div>${proofThumb(o,proofs,84)}<br><small>Transfer screenshot</small></div>`:'<div><small>No screenshot attached</small></div>'}<div><button class="b p" data-cp="${o.id}">Confirm payment received</button></div></div>`).join('')}<button class="b" data-oswait="1">Show only these in the table</button></div>`:'';
   return ipCard+waitCard+`<div class="card"><div class="row"><input id="osrch" placeholder="Search by order number, name, phone or email" style="min-width:260px"></div></div>`+tbl(['Order','Customer','Items','Shipping','Payment','Total','Status'],rows.map(o=>{const aw=o.payment_status==='awaiting';
    return [`<b>${esc(o.order_number)}</b><br><small>${new Date(o.created_at).toLocaleString()}<br>Deliver by ${esc(o.delivery_date||'-')}</small>`,
    `${esc(o.customer_name)}<br><small>${esc(o.phone)}<br>${esc(o.email||'')}<br>${esc(o.address||'')}</small>`,
    (itemParts(o.items).map(esc).join('<br>')||'-')+`<br><button class="b" data-rp="style" data-id="${o.id}" data-fmt="pdf">Styling PDF</button> <button class="b" data-rp="style" data-id="${o.id}" data-fmt="xlsx">Styling Excel</button>`,
    o.express?`<span class="tag">Express</span><br><small>+${fm(o.delivery_fee)} EGP</small>`:'Standard<br><small>no fee</small>',
    payCell(o,proofs),
-   `<b>${fm(o.total)} EGP</b><br><small>items ${fm(o.subtotal??o.total)}${+o.discount_amount?' &minus; code '+esc(o.discount_code||'')+' '+fm(o.discount_amount):''}${+o.delivery_fee?' + shipping '+fm(o.delivery_fee):''}</small>`,
+   `<b>${fm(o.total)} EGP</b><br><small>items ${fm(o.subtotal??o.total)}${+o.discount_amount?' &minus; code '+esc(o.discount_code||'')+' '+fm(o.discount_amount):''}${+o.instapay_fee_discount?' &minus; InstaPay fee '+fm(o.instapay_fee_discount):''}${+o.delivery_fee?' + shipping '+fm(o.delivery_fee):''}</small>`,
    statusCell(o,aw)];}));},
  async Discounts(){const h=await window.TGDISC.render();setTimeout(()=>window.TGDISC.wire(),0);return h;},
  async Users(){const{data}=await sb.from('profiles').select('*').order('created_at',{ascending:false});

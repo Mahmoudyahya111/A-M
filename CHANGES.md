@@ -191,3 +191,7 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Under the transfer instruction the customer now reads "We cover the InstaPay transfer fee (1.20 EGP), so send exactly 1,198.80 EGP. Your bank may still charge its own fee on the transfer." The transfer figure is the total, which is what he checks the screenshot against.
   - English and Arabic ("خصم رسوم إنستاباي" / "نتحمّل رسوم تحويل إنستاباي عنك"), and the line follows the language toggle.
   - Files: `cart.html`, `CHANGES.md`. Revert: `git revert <sha>` (the database side is #74).
+
+- #76 Admin > Orders: the InstaPay fee is visible where he checks the money. The Total cell's small print now reads `items 600 - InstaPay fee 0.60` next to the code discount, so a reduced total is explained rather than looking like a mistake. The payment column shows the figure to expect on the screenshot ("Transfer 599.40 EGP (we covered 0.60)") and names the round total as an accepted alternative ("600 EGP is also fine"), so a customer who ignored the reduction and sent 600 is not treated as short. The red waiting-payment card shows the same two amounts per order, and its intro now says either figure is correct.
+  - Nothing about the payment gate changed: only "Confirm payment received" marks an order paid, the screenshot is still private and owner-only, and an unconfirmed order still never reaches manufacturing or delivery.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
