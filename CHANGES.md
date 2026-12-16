@@ -230,3 +230,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 
 - #87 Store: the mobile menu's links arrive in order. The drawer itself already slid in from the edge its own button sits on; now each link fades and slides 10px in sequence (30ms apart, 220ms each) so the eye follows them instead of seeing a block of text appear at once. Five elements, transform and opacity only, nothing after they finish, and off under `prefers-reduced-motion: reduce`.
   - Files: `telegant.css`, the eleven store pages (hash), `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #88 Cart: the quantity number nods when it changes. Stepping the + or - adds a `tg-pop` class to that line's number and a 180ms scale plays and ends back at 1; nothing else about the line moves. Transform only, one small element, and off under `prefers-reduced-motion: reduce`. This is the smallest of the ten transitions from his reference reel and it is the one that makes the stepper feel connected to the number.
+  - Files: `cart.html`, `telegant.css`, the eleven store pages (hash), `CHANGES.md`. Revert: `git revert <sha>`.

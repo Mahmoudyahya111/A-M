@@ -7,7 +7,7 @@
 <meta name="description" content="Review your TELEGANT order, choose a delivery date, and pay by cash on delivery or InstaPay.">
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://mahmoudyahya111.github.io/A-M/cart.html">
-<link rel="stylesheet" href="telegant.css?v=eb7f3e60">
+<link rel="stylesheet" href="telegant.css?v=e1e3a656">
 <link rel="stylesheet" href="tg-theme.css">
 <style>
 /* discount code box in the cart summary */
@@ -241,7 +241,7 @@ window.TELEGANT_I18N = {
           </div>
           <div class="ci-qty">
             <button data-act="dec" data-i="${i}">−</button>
-            <span>${it.qty}</span>
+            <span data-i="${i}">${it.qty}</span>
             <button data-act="inc" data-i="${i}">+</button>
           </div>
           <button class="ci-remove" data-act="remove" data-i="${i}">${T.remove}</button>
@@ -254,9 +254,14 @@ window.TELEGANT_I18N = {
           if (btn.dataset.act === 'inc') Shop.Cart.setQty(i, items[i].qty + 1);
           if (btn.dataset.act === 'dec') Shop.Cart.setQty(i, items[i].qty - 1);
           if (btn.dataset.act === 'remove') Shop.Cart.removeAt(i);
+          const stepped = btn.dataset.act === 'inc' || btn.dataset.act === 'dec';
           renderCart();
           renderSummary();
           refreshDisc();
+          if (stepped) {                       // the number nods, so the change is what you notice
+            const sp = wrap.querySelector('.ci-qty span[data-i="' + i + '"]');
+            if (sp) sp.classList.add('tg-pop');
+          }
         });
       });
     }

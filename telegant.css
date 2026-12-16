@@ -451,6 +451,10 @@ main{display:block;}
 }
 @keyframes tgMenuIn{from{opacity:0; transform:translateX(10px)}}
 
+/* The quantity number gives a small nod when it changes, so the count is what you notice. */
+.cart-item .ci-qty span.tg-pop{animation:tgPop .18s ease-out}
+@keyframes tgPop{40%{transform:scale(1.18)}}
+
 /* ---------- Reduce motion ---------- */
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important; scroll-behavior:auto !important;}
