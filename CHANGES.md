@@ -200,3 +200,8 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - So it is reported, not re-deducted: new KPI cards "InstaPay fees covered" (with the order count and its share of revenue) and "Sales before InstaPay fees" (order value before the fee was covered), a card explaining in plain words that the fee is already out of Revenue and is a payment cost rather than a promotion, a new InstaPay fees column in the monthly table, and a new InstaPay fee covered column in the payment-methods table. Net profit, margins and every existing figure are unchanged.
   - The PDF/Excel report carries the same two KPIs and the same two columns, so a printed month shows what covering the fee cost.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #78 ERP tab: the InstaPay fee appears as a payment cost. Same reasoning as the accounting page: the tab's revenue is `sum(orders.total)` for delivered orders, which is money received, so the fee is already inside it and subtracting it again would double count.
+  - Overview gets two cards: "InstaPay fees covered (30 days)" with "Sales before those fees" under it, and "InstaPay fees covered (90 days)" with its share of revenue. "Costs & margin" adds the same two rows to the "Cross-check against the books" card, with a note saying the fee is already out of revenue and is a payment cost, not a promotion. English and Arabic.
+  - The tab's PDF/Excel export carries both figures as KPIs. Gross margin, cost per unit and every existing number are unchanged.
+  - Files: `tg-erp.js`, `CHANGES.md`. Revert: `git revert <sha>`.

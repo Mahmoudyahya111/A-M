@@ -54,6 +54,9 @@ window.TGERP = (function () {
       margin_note: 'Unit cost is what the supplier charges for one shirt. Margin is the price minus that cost. Leave it empty and the product is listed as having no cost.',
       real_check: 'Cross-check against the books (90 days)', real_rev: 'Revenue (delivered)',
       real_mat: 'Material purchases', real_gm: 'Gross margin', real_cpu: 'Cost per unit sold',
+      real_ip: 'InstaPay fees covered', real_sales: 'Sales before those fees',
+      k_ipfee: 'InstaPay fees covered (30 days)', of_revenue: 'of revenue',
+      ip_note: 'InstaPay orders have the transfer fee covered: 0.1% of the order, capped at 20 EGP. It is a payment cost, not a promotion. Revenue here is the money that actually arrived, so the fee is already out of it and is not subtracted again.',
       real_note: 'Straight from orders and the ledger, so these are true even for products with no cost set.',
       make_note: 'Rule: make enough to cover 45 days of sales at the last 90 days pace, less what is in stock.',
       h_topsize: 'Top size', h_reco: 'Recommendation', h_suggest: 'Units to make', h_soldweek: 'Per week',
@@ -97,6 +100,9 @@ window.TGERP = (function () {
       margin_note: 'تكلفة الوحدة هي ما يحسبه المورد للقميص الواحد. الهامش = السعر ناقص التكلفة. اتركها فارغة ليظهر المنتج بلا تكلفة.',
       real_check: 'مطابقة مع الدفاتر (90 يوماً)', real_rev: 'الإيرادات (مُسلَّمة)',
       real_mat: 'مشتريات المواد', real_gm: 'هامش الربح الإجمالي', real_cpu: 'التكلفة لكل وحدة مباعة',
+      real_ip: 'رسوم إنستاباي التي تحملناها', real_sales: 'المبيعات قبل هذه الرسوم',
+      k_ipfee: 'رسوم إنستاباي التي تحملناها (30 يوماً)', of_revenue: 'من الإيرادات',
+      ip_note: 'طلبات إنستاباي نتحمل عنها رسوم التحويل: ٠٫١٪ من الطلب بحد أقصى ٢٠ جنيهاً. هي تكلفة تحصيل وليست خصماً تجارياً. الإيرادات هنا هي المبلغ الذي وصل فعلاً، فالرسوم مخصومة منها بالفعل ولا تُخصم مرة أخرى.',
       real_note: 'مأخوذة مباشرة من الطلبات والدفاتر، فهي صحيحة حتى للمنتجات التي بلا تكلفة محددة.',
       make_note: 'القاعدة: أنتج ما يغطي 45 يوماً من المبيعات بوتيرة آخر 90 يوماً، ناقص المخزون.',
       h_topsize: 'المقاس الأكثر مبيعاً', h_reco: 'التوصية', h_suggest: 'وحدات للتصنيع', h_soldweek: 'أسبوعياً',
@@ -266,6 +272,9 @@ window.TGERP = (function () {
     var refundDue = orders.filter(function (o) { return o.refund_status === 'due'; });
 
     var rev30 = sumBy(del30, 'total'), rev90 = sumBy(del90, 'total'), u30 = del30.reduce(function (s, o) { return s + itemsOf(o).reduce(function (x, i) { return x + (Number(i.qty) || 1); }, 0); }, 0);
+    /* the InstaPay transfer fee the store covered. A payment cost, kept apart from discount codes.
+       rev30 / rev90 are money actually received, so the fee is already out of them: report it, never subtract it twice. */
+    var ipf30 = sumBy(del30, 'instapay_fee_discount'), ipf90 = sumBy(del90, 'instapay_fee_discount');
     var mat90 = sumBy(pur90, 'amount');
     var stockUnits = rows.reduce(function (s, r) { return s + r.stock; }, 0);
     var withCost = rows.filter(function (r) { return r.cost != null; });
@@ -278,6 +287,7 @@ window.TGERP = (function () {
     return {
       today: today, d30: d30, d90: d90, rows: rows, orphan: orphan, sizeRows: sizeRows, sizes: sizes, sizeTotal: sizeTotal, catRows: catRows,
       del30: del30.length, del90: del90.length, u30: u30, rev30: rev30, rev90: rev90, aov30: del30.length ? rev30 / del30.length : null,
+      ipf30: ipf30, ipf90: ipf90, sales30: rev30 + ipf30, sales90: rev90 + ipf90,
       openCount: open.length, openValue: sumBy(open, 'total'),
       collect: open.filter(function (o) { return o.payment_status !== 'received'; }).reduce(function (s, o) { return s + Number(o.total || 0); }, 0),
       stockUnits: stockUnits, stockCost: stockCost, missingCost: rows.length - withCost.length,
@@ -339,6 +349,9 @@ window.TGERP = (function () {
       kpi(t('k_stockval'), a.stockCost == null ? '-' : money(a.stockCost), a.missingCost ? a.missingCost + ' ' + t('no_cost') : ''),
       kpi(t('k_stockunits'), fm(a.stockUnits)),
       kpi(t('k_gm'), pct(a.gm90), t('real_mat') + ': ' + money(a.mat90))
+    ) + krow(
+      kpi(t('k_ipfee'), money(a.ipf30), t('real_sales') + ': ' + money(a.sales30)),
+      kpi(t('real_ip') + ' (90)', money(a.ipf90), a.rev90 ? pct(a.ipf90 / a.rev90) + ' ' + t('of_revenue') : '')
     ) + card('<h3>' + t('attention') + '</h3>' +
       (att.length ? '<table style="min-width:0">' + att.map(function (r) {
         return '<tr><td style="border:0;padding:6px 8px 6px 0;width:auto">' + r[0] + '</td><td style="border:0;padding:6px 8px;width:1%;white-space:nowrap"><b>' + r[1] + '</b></td><td style="border:0;padding:6px 0;font-size:12px;opacity:.8">' + r[2] + '</td></tr>';
@@ -412,7 +425,9 @@ window.TGERP = (function () {
         '<tr><td style="border:0">' + t('real_rev') + '</td><td style="border:0"><b>' + money(a.rev90) + '</b></td></tr>' +
         '<tr><td style="border:0">' + t('real_mat') + '</td><td style="border:0"><b>' + money(a.mat90) + '</b></td></tr>' +
         '<tr><td style="border:0">' + t('real_gm') + '</td><td style="border:0"><b>' + pct(a.gm90) + '</b></td></tr>' +
-        '<tr><td style="border:0">' + t('real_cpu') + '</td><td style="border:0"><b>' + money(a.cpu90) + '</b></td></tr></table>' + note(t('real_note')));
+        '<tr><td style="border:0">' + t('real_cpu') + '</td><td style="border:0"><b>' + money(a.cpu90) + '</b></td></tr>' +
+        '<tr><td style="border:0">' + t('real_ip') + '</td><td style="border:0"><b>' + money(a.ipf90) + '</b></td></tr>' +
+        '<tr><td style="border:0">' + t('real_sales') + '</td><td style="border:0"><b>' + money(a.sales90) + '</b></td></tr></table>' + note(t('real_note')) + note(t('ip_note')));
   }
 
   function secMake(a) {
@@ -578,7 +593,9 @@ window.TGERP = (function () {
         [t('k_collect'), money(a.collect), ''],
         [t('k_stockval'), a.stockCost == null ? t('no_cost') : money(a.stockCost), ''],
         [t('k_gm'), pct(a.gm90), t('real_mat') + ': ' + money(a.mat90)],
-        [t('k_costunit'), money(a.cpu90), '']
+        [t('k_costunit'), money(a.cpu90), ''],
+        [t('k_ipfee'), money(a.ipf30), t('real_sales') + ': ' + money(a.sales30)],
+        [t('real_ip'), money(a.ipf90), a.rev90 ? pct(a.ipf90 / a.rev90) + ' / 90 ' + t('days') : '']
       ],
       sections: secs
     };
