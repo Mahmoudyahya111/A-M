@@ -227,3 +227,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 
 - #86 Store: the cart count pops when something lands in it. `renderBadge()` adds a `tg-bump` class when the number goes up during the visit; the class plays a 340ms scale pop that ends back at 1. Skipped on a page's first render (so the badge is still when you land on a page that already has items), and it is one class toggle plus one `requestAnimationFrame` per add, with no forced reflow. Turned off under `prefers-reduced-motion: reduce`.
   - Files: `telegant-shop.js`, `telegant.css`, the eleven store pages (both hashes), `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #87 Store: the mobile menu's links arrive in order. The drawer itself already slid in from the edge its own button sits on; now each link fades and slides 10px in sequence (30ms apart, 220ms each) so the eye follows them instead of seeing a block of text appear at once. Five elements, transform and opacity only, nothing after they finish, and off under `prefers-reduced-motion: reduce`.
+  - Files: `telegant.css`, the eleven store pages (hash), `CHANGES.md`. Revert: `git revert <sha>`.
