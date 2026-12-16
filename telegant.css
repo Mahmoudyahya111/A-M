@@ -470,15 +470,6 @@ main{display:block;}
 #cat-grid.tg-loaded>*:nth-child(n+5){animation-delay:.12s}
 @keyframes tgIn{from{opacity:0; transform:translateY(4px)}}
 
-/* Removing something from the cart is destructive, so it is a hold, not a tap: the fill under the
-   finger is the countdown. 600ms, timed in cart.html; the fill only shows the time passing. */
-.cart-item .ci-remove{position:relative; isolation:isolate; overflow:hidden; border-radius:6px; padding:2px 6px; margin:-2px -6px}
-.cart-item .ci-remove::before{content:""; position:absolute; inset:0; z-index:-1; background:currentColor; opacity:.16;
-  transform:scaleX(0); transform-origin:left center; transition:transform .6s linear; pointer-events:none}
-[dir="rtl"] .cart-item .ci-remove::before{transform-origin:right center}
-.cart-item .ci-remove.holding::before{transform:scaleX(1)}
-.cart-item .ci-remove.holding{color:var(--accent)}
-
 /* ---------- Reduce motion ---------- */
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important; scroll-behavior:auto !important;}
