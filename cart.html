@@ -42,6 +42,7 @@ window.TELEGANT_I18N = {
     lbl_name:"Full Name", lbl_phone:"Phone Number", lbl_address:"Full Address", lbl_email:"Email (for order updates)",
     place_order:"Place Order",
     disc_h:"Discount code", disc_ph:"Enter your code", disc_apply:"Apply", disc_label:"Discount",
+    ip_fee_label:"InstaPay fee discount", ip_fee_cover:"We cover the InstaPay transfer fee", ip_fee_send:"so send exactly", ip_fee_bank:"your bank may still charge its own fee on the transfer.",
     disc_applied:"Code applied.", disc_empty:"Please enter a code first.",
     disc_not_found:"This code is not valid.", disc_inactive:"This code is no longer active.",
     disc_expired:"This code has expired.", disc_used_up:"This code has reached its usage limit.",
@@ -68,6 +69,7 @@ window.TELEGANT_I18N = {
     lbl_name:"الاسم الكامل", lbl_phone:"رقم الهاتف", lbl_address:"العنوان بالكامل", lbl_email:"البريد الإلكتروني (لتحديثات الطلب)",
     place_order:"إتمام الطلب",
     disc_h:"كود الخصم", disc_ph:"اكتب الكود", disc_apply:"تطبيق", disc_label:"الخصم",
+    ip_fee_label:"خصم رسوم إنستاباي", ip_fee_cover:"نتحمّل رسوم تحويل إنستاباي عنك", ip_fee_send:"أرسل بالضبط", ip_fee_bank:"قد يحسب بنكك رسومه على التحويل.",
     disc_applied:"تم تطبيق الكود.", disc_empty:"من فضلك اكتب الكود أولاً.",
     disc_not_found:"هذا الكود غير صحيح.", disc_inactive:"هذا الكود لم يعد فعالاً.",
     disc_expired:"انتهت صلاحية هذا الكود.", disc_used_up:"هذا الكود وصل للحد الأقصى للاستخدام.",
@@ -132,6 +134,7 @@ window.TELEGANT_I18N = {
     <div class="summary-row"><span data-i18n="subtotal">Subtotal</span><span id="sum-subtotal">0 EGP</span></div>
     <div class="summary-row"><span data-i18n="delivery_fee">Delivery Fee</span><span id="sum-delivery">0 EGP</span></div>
     <div class="summary-row" id="disc-row" style="display:none;color:var(--accent)"><span id="disc-row-label">Discount</span><span id="sum-discount">0 EGP</span></div>
+    <div class="summary-row" id="ipf-row" style="display:none;color:var(--accent)"><span id="ipf-row-label">InstaPay fee discount</span><span id="sum-ipf">0 EGP</span></div>
     <div class="summary-row total"><span data-i18n="total">Total</span><span id="sum-total">0 EGP</span></div>
     <div class="tg-disc">
       <label for="disc-code" id="disc-label">Discount code</label>
@@ -160,6 +163,7 @@ window.TELEGANT_I18N = {
     </div>
     <div id="ip-box" style="display:none;margin:12px 0 18px;padding:16px;border:1px solid var(--accent,#c9a24b);border-radius:12px">
       <p id="ip-text" style="margin:0 0 12px"></p>
+      <p id="ip-fee" style="margin:-6px 0 12px;font-size:.85rem;line-height:1.5;color:var(--accent,#c9a24b)"></p>
       <div class="field-group"><label id="ip-lbl-ref"></label><input type="text" id="ip-ref" maxlength="60"></div>
       <div class="field-group"><label id="ip-lbl-file"></label><input type="file" id="ip-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></div>
       <div id="ip-prev" style="display:none;margin:-6px 0 12px"></div>
@@ -262,10 +266,41 @@ window.TELEGANT_I18N = {
     return expressOn ? Shop.Delivery.EXPRESS_FEE : 0;
   }
 
+  /* ---- InstaPay transfer fee: the store covers it, 0.1% of the order capped at 20 EGP ----
+     The rule lives in public.instapay_fee() in the database. The page works it out the same way so
+     the line appears immediately, then asks the server for the same number and uses that one, so
+     what the customer sees is what place_order() records. */
+  const IP_METHODS = ['instapay_now', 'instapay_delivery'];
+  let ipServer = null;   // { base, fee } - the last answer the server gave for this amount
+  let ipSeq = 0;
+  function paySel(){ const el = document.querySelector('input[name="payment"]:checked'); return el ? el.value : ''; }
+  function isInstapay(){ return IP_METHODS.indexOf(paySel()) >= 0; }
+  function ipFeeOf(n){ n = Number(n) || 0; return n > 0 ? Math.min(Math.round(n * 0.1) / 100, 20) : 0; }
+  function baseTotal(){ const sub = Shop.Cart.subtotal(); return Math.max(0, Math.round((sub - discValue(sub) + deliveryFee()) * 100) / 100); }
+  function ipDiscount(){
+    if (!isInstapay()) return 0;
+    const base = baseTotal();
+    if (!(base > 0)) return 0;
+    const fee = (ipServer && Math.abs(ipServer.base - base) < 0.005) ? ipServer.fee : ipFeeOf(base);
+    return Math.min(fee, base);
+  }
+  async function syncIpFee(){
+    if (!isInstapay() || !(baseTotal() > 0)){ ipServer = null; return; }
+    const base = baseTotal(), seq = ++ipSeq;
+    try {
+      const r = await TG.sb.rpc('instapay_fee', { p_amount: base });
+      if (seq !== ipSeq || r.error || r.data == null) return;
+      ipServer = { base: base, fee: Number(r.data) };
+      renderSummary();
+      if (document.getElementById('ip-box').style.display !== 'none') fillIP();
+    } catch (e) { }
+  }
+
   function renderSummary(){
     const sub = Shop.Cart.subtotal();
     const fee = deliveryFee();
     const disc = discValue(sub);
+    const ipf = ipDiscount();
     document.getElementById('sum-subtotal').textContent = sub + ' EGP';
     document.getElementById('sum-delivery').textContent = fee + ' EGP';
     const row = document.getElementById('disc-row');
@@ -276,11 +311,17 @@ window.TELEGANT_I18N = {
       const x = document.createElement('button');
       x.type = 'button'; x.className = 'tg-disc-clear'; x.textContent = '\u00d7';
       x.setAttribute('aria-label', 'Remove code'); x.title = 'Remove code';
-      x.onclick = function(){ applied = null; saveDisc(null); setMsg(null); renderSummary(); };
+      x.onclick = function(){ applied = null; saveDisc(null); setMsg(null); renderSummary(); syncIpFee(); };
       label.appendChild(x);
       document.getElementById('sum-discount').textContent = '\u2212' + money(disc);
     } else row.style.display = 'none';
-    document.getElementById('sum-total').textContent = money(sub - disc + fee);
+    const irow = document.getElementById('ipf-row');
+    if (ipf > 0){
+      irow.style.display = '';
+      document.getElementById('ipf-row-label').textContent = t().ip_fee_label;
+      document.getElementById('sum-ipf').textContent = '\u2212' + money(ipf);
+    } else irow.style.display = 'none';
+    document.getElementById('sum-total').textContent = money(sub - disc - ipf + fee);
   }
 
   /* ---- discount code: the server checks the code and works out the amount ---- */
@@ -331,7 +372,7 @@ window.TELEGANT_I18N = {
     if (!v){ setMsg({ key: 'disc_empty', kind: 'bad' }); return; }
     checkCode(v);
   }
-  function refreshDisc(){ if (applied) checkCode(applied.code); }   // the cart changed: ask again
+  function refreshDisc(){ if (applied) checkCode(applied.code); syncIpFee(); }   // the cart changed: ask again
 
   function renderDates(){
     const T = t();
@@ -358,17 +399,23 @@ window.TELEGANT_I18N = {
     document.getElementById('date-grid').style.pointerEvents = expressOn ? 'none' : 'auto';
     if (expressOn) selectedDate = Shop.Delivery.expressDate();
     renderSummary();
+    syncIpFee();
   });
 
   /* InstaPay (pay now): ask for the transfer reference first */
   let ipHandle = '';
   TG.sb.from('site_settings').select('value').eq('key', 'instapay').maybeSingle().then(r => { ipHandle = (r.data && r.data.value && r.data.value.handle) || ''; fillIP(); });
   function fillIP(){
-    const ar = document.documentElement.lang === 'ar', sub = Shop.Cart.subtotal(), total = Math.round((sub - discValue(sub) + (expressOn ? Shop.Delivery.EXPRESS_FEE : 0)) * 100) / 100;
+    const ar = document.documentElement.lang === 'ar', T = t();
+    const base = baseTotal(), ipf = ipDiscount(), total = Math.round((base - ipf) * 100) / 100;
     const who = ipHandle || (ar ? '(سيتم إرسال بيانات الحساب – تواصل معنا)' : '(account details coming – please contact us)');
     document.getElementById('ip-text').textContent = ar
       ? 'من فضلك حوّل ' + total + ' جنيه عبر إنستاباي إلى: ' + who + ' ثم اكتب رقم العملية هنا.'
       : 'Please transfer ' + total + ' EGP by InstaPay to: ' + who + ', then enter the transfer reference below.';
+    const f = document.getElementById('ip-fee');
+    if (f) f.textContent = ipf > 0
+      ? T.ip_fee_cover + ' (' + money(ipf) + ')' + (ar ? '، ' : ', ') + T.ip_fee_send + ' ' + total + (ar ? ' جنيه. ' : ' EGP. ') + T.ip_fee_bank
+      : '';
     document.getElementById('ip-lbl-ref').textContent = ar ? 'رقم عملية التحويل (مطلوب)' : 'Transfer reference number (required)';
     document.getElementById('ip-lbl-file').textContent = ar ? 'صورة التحويل (اختياري، JPG أو PNG حتى ٥ ميجابايت)' : 'Screenshot of the transfer (optional, JPG or PNG up to 5 MB)';
     document.getElementById('ip-note').textContent = ar ? 'سنبدأ تصنيع طلبك بعد تأكيد وصول المبلغ.' : 'We start making your order once we confirm the money arrived.';
@@ -410,7 +457,8 @@ window.TELEGANT_I18N = {
     } else proofMsg('', 'ok');
   });
   function toggleIP(){ const on = document.querySelector('input[name="payment"]:checked').value === 'instapay_now'; document.getElementById('ip-box').style.display = on ? 'block' : 'none'; if (on) fillIP(); }
-  document.querySelectorAll('input[name="payment"]').forEach(r => r.addEventListener('change', toggleIP));
+  function paymentChanged(){ toggleIP(); renderSummary(); syncIpFee(); }
+  document.querySelectorAll('input[name="payment"]').forEach(r => r.addEventListener('change', paymentChanged));
   document.getElementById('express-check').addEventListener('change', () => { if (document.getElementById('ip-box').style.display !== 'none') fillIP(); });
 
   document.getElementById('place-order-btn').addEventListener('click', async () => {
@@ -474,14 +522,14 @@ window.TELEGANT_I18N = {
   renderDiscUi();
 
   (window.TG && TG.prepCart ? TG.prepCart() : Promise.resolve()).then(() => {
-    renderCart(); renderSummary(); renderDates();
+    renderCart(); renderSummary(); renderDates(); syncIpFee();
     let saved = ''; try { saved = sessionStorage.getItem('tg_disc') || ''; } catch (e) { }
     if (saved){ document.getElementById('disc-code').value = saved; checkCode(saved); }
   });
 
   // re-render cart lines, totals and date grid when the language is toggled,
   // so item names and the "N orders so far" labels follow the current language
-  new MutationObserver(() => { renderCart(); renderSummary(); renderDates(); renderDiscUi(); })
+  new MutationObserver(() => { renderCart(); renderSummary(); renderDates(); renderDiscUi(); if (document.getElementById('ip-box').style.display !== 'none') fillIP(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();
 </script>
