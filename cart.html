@@ -241,26 +241,53 @@ window.TELEGANT_I18N = {
           </div>
           <div class="ci-qty">
             <button data-act="dec" data-i="${i}">−</button>
-            <span>${it.qty}</span>
+            <span data-i="${i}">${it.qty}</span>
             <button data-act="inc" data-i="${i}">+</button>
           </div>
           <button class="ci-remove" data-act="remove" data-i="${i}">${T.remove}</button>
         </div>
       `).join('');
+      const redraw = () => { renderCart(); renderSummary(); refreshDisc(); };
       wrap.querySelectorAll('button[data-act]').forEach(btn => {
+        if (btn.dataset.act === 'remove') return;                 // removing is a hold, below
         btn.addEventListener('click', () => {
           const i = Number(btn.dataset.i);
           const items = Shop.Cart.all();
           if (btn.dataset.act === 'inc') Shop.Cart.setQty(i, items[i].qty + 1);
           if (btn.dataset.act === 'dec') Shop.Cart.setQty(i, items[i].qty - 1);
-          if (btn.dataset.act === 'remove') Shop.Cart.removeAt(i);
-          renderCart();
-          renderSummary();
-          refreshDisc();
+          const q = (btn.dataset.act === 'inc' || btn.dataset.act === 'dec') ? i : -1;
+          redraw();
+          if (q > -1) {                                            // the number nods, so you see it change
+            const sp = wrap.querySelector('.ci-qty span[data-i="' + q + '"]');
+            if (sp) sp.classList.add('tg-pop');
+          }
         });
+      });
+      /* Remove from cart: press and hold for 600ms. The fill under the finger is the countdown,
+         letting go early cancels, and a keyboard Enter/Space still removes in one go. */
+      wrap.querySelectorAll('.ci-remove').forEach(btn => {
+        let timer = null, lastPtr = 0, gone = false;
+        const cancel = () => { if (timer){ clearTimeout(timer); timer = null; } btn.classList.remove('holding'); if (holdStop === cancel) holdStop = null; };
+        const done = () => { if (gone) return; gone = true; cancel(); Shop.Cart.removeAt(Number(btn.dataset.i)); redraw(); };
+        btn.addEventListener('pointerdown', e => {
+          if (e.button) return;
+          lastPtr = Date.now(); btn.classList.add('holding');
+          holdStop = cancel;
+          timer = setTimeout(done, 600);
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, cancel));
+        /* a click that follows a pointer press is ignored: the hold above is the only way with a finger or mouse.
+           A keyboard Enter/Space, or a screen reader's click, arrives with no pointer press and removes at once. */
+        btn.addEventListener('click', () => { if (Date.now() - lastPtr < 900) return; done(); });
+        btn.addEventListener('contextmenu', cancel);
       });
     }
   }
+
+  /* one document-level stop for the press-and-hold on Remove, installed once:
+     the lift is caught wherever it happens, even if it leaves the button. */
+  let holdStop = null;
+  ['pointerup', 'pointercancel', 'blur'].forEach(ev => document.addEventListener(ev, () => { if (holdStop) holdStop(); }, true));
 
   function deliveryFee(){
     return expressOn ? Shop.Delivery.EXPRESS_FEE : 0;
@@ -484,7 +511,7 @@ window.TELEGANT_I18N = {
       payRef = document.getElementById('ip-ref').value.trim();
       if (!payRef){ alert(ar ? 'من فضلك اكتب رقم عملية التحويل أولاً.' : 'Please enter your InstaPay transfer reference number first.'); return; }
     }
-    const btn = document.getElementById('place-order-btn'); btn.disabled = true;
+    const btn = document.getElementById('place-order-btn'); btn.disabled = true; btn.classList.add('is-busy');
     let proofNote = '';
     try {
       const pf = document.getElementById('ip-file').files[0];
@@ -511,7 +538,7 @@ window.TELEGANT_I18N = {
       TG.sb.functions.invoke('swift-action', { body: { action: 'confirm', order_number: num, email: email || '' } });
       TG.thanks(num, payment === 'instapay_now', proofNote);
     } catch (err) {
-      btn.disabled = false;
+      btn.disabled = false; btn.classList.remove('is-busy');
       const m = String((err && err.message) || err || '');
       if (/discount code/i.test(m)) {          // the server refused the code: the order was not placed
         applied = null; saveDisc(null); setMsg({ text: m, kind: 'bad' }); renderSummary();

@@ -420,7 +420,77 @@ main{display:block;}
   .custom-size-fields{grid-template-columns:1fr 1fr;}
 }
 
+
+/* ---------- Motion: the tap answers back ----------
+   Only transform, opacity and colour, on small elements, 90-160ms. No layout properties,
+   no filters, no will-change, so nothing here repaints a large area or runs on scroll. */
+.btn-gold,.Shop,.btn-outline,.Submission,.btn-primary,.tg-add,[name="buy-now"],button[type="submit"],.icon-btn,.cart-item .ci-qty button,.pagination a,.radio-row label{
+  transition:transform 90ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out,
+             border-color 160ms ease-out, color 160ms ease-out, filter 160ms ease-out;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-gold:active,.Shop:active,.btn-outline:active,.Submission:active,.btn-primary:active,.tg-add:active,
+[name="buy-now"]:active,button[type="submit"]:active,.pagination a:active,.radio-row label:active{transform:scale(.96); box-shadow:none}
+.icon-btn:active{transform:scale(.9)}
+.cart-item .ci-qty button:active{transform:scale(.88); border-color:var(--accent); color:var(--accent)}
+.navbar-links a:active,.navbar-links a:active span{opacity:.65}
+/* keyboard users get a ring that is impossible to miss; it costs nothing when not focused */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* the cart count pops when something lands in the cart (class added by telegant-shop.js) */
+.cart-count.tg-bump{animation:tgBump .34s cubic-bezier(.3,.7,.3,1)}
+@keyframes tgBump{0%{transform:scale(1)}40%{transform:scale(1.4)}70%{transform:scale(.94)}100%{transform:scale(1)}}
+
+/* ---------- Motion, part 2: the four places the shop actually needed one ---------- */
+
+/* 1. Removing something from the cart is destructive, so it is a hold, not a tap.
+      The fill under the finger is the confirmation; letting go early cancels. 600ms, timed in cart.html. */
+.cart-item .ci-remove{position:relative; isolation:isolate; overflow:hidden; border-radius:6px; padding:2px 6px; margin:-2px -6px}
+.cart-item .ci-remove::before{content:""; position:absolute; inset:0; z-index:-1; background:currentColor; opacity:.16;
+  transform:scaleX(0); transform-origin:left center; transition:transform .6s linear; pointer-events:none}
+[dir="rtl"] .cart-item .ci-remove::before{transform-origin:right center}
+.cart-item .ci-remove.holding::before{transform:scaleX(1)}
+.cart-item .ci-remove.holding{color:var(--accent)}
+
+/* 2. Place Order turns into its own progress: a gold bar fills the button while the order is being placed.
+      It never reaches full until the page moves on, so it cannot claim a percentage it does not know. */
+.btn-gold.is-busy{position:relative; overflow:hidden; isolation:isolate; transform:scale(.99)}
+.btn-gold.is-busy::after{content:""; position:absolute; inset:0; z-index:-1; background:rgba(22,17,10,.3);
+  transform:scaleX(0); transform-origin:left center; animation:tgFill 1.5s cubic-bezier(.2,.8,.2,1) forwards}
+[dir="rtl"] .btn-gold.is-busy::after{transform-origin:right center}
+@keyframes tgFill{from{transform:scaleX(0)} to{transform:scaleX(.94)}}
+
+/* 3. Skeleton handoff: the product grid shows the shape of a card while the products load, and the real
+      cards take over with a short stagger. Opacity only, four elements, nothing runs after they are gone. */
+.sk{pointer-events:none}
+.sk .img-cont{background:var(--bg-elevated); animation:tgPulse 1.3s ease-in-out infinite}
+.sk .product-info i{display:block; height:11px; border-radius:6px; background:var(--border); margin:0 0 10px; animation:tgPulse 1.3s ease-in-out infinite}
+.sk .product-info i:nth-child(2){width:55%}
+.sk .product-info i:nth-child(3){height:38px; border-radius:999px; margin-bottom:0}
+@keyframes tgPulse{50%{opacity:.45}}
+#cat-grid.tg-loaded>*{animation:tgIn .18s ease-out both}
+#cat-grid.tg-loaded>*:nth-child(2){animation-delay:.03s}
+#cat-grid.tg-loaded>*:nth-child(3){animation-delay:.06s}
+#cat-grid.tg-loaded>*:nth-child(4){animation-delay:.09s}
+#cat-grid.tg-loaded>*:nth-child(n+5){animation-delay:.12s}
+@keyframes tgIn{from{opacity:0; transform:translateY(4px)}}
+
+/* 4. The mobile menu already slides in from the edge its button sits on; its links now arrive in order
+      so the eye follows them instead of seeing a block of text appear. */
+@media(max-width:820px){
+  .nav-menu-panel.show .navbar-links a{animation:tgMenuIn .22s ease-out both}
+  .nav-menu-panel.show .navbar-links a:nth-child(2){animation-delay:.03s}
+  .nav-menu-panel.show .navbar-links a:nth-child(3){animation-delay:.06s}
+  .nav-menu-panel.show .navbar-links a:nth-child(4){animation-delay:.09s}
+  .nav-menu-panel.show .navbar-links a:nth-child(n+5){animation-delay:.12s}
+}
+@keyframes tgMenuIn{from{opacity:0; transform:translateX(10px)}}
+
+/* 5. The quantity number gives a small nod when it changes, so the count is what you notice. */
+.cart-item .ci-qty span.tg-pop{animation:tgPop .18s ease-out}
+@keyframes tgPop{40%{transform:scale(1.18)}}
+
 /* ---------- Reduce motion ---------- */
 @media (prefers-reduced-motion: reduce){
-  *{transition:none !important; scroll-behavior:auto !important;}
+  *{transition:none !important; animation:none !important; scroll-behavior:auto !important;}
+  .sk .img-cont,.sk .product-info i{opacity:.6}
 }
