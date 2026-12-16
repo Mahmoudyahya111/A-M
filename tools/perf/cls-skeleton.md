@@ -104,3 +104,22 @@ Medians from three cold runs at the conditions above, on the live site before an
 
 After #82 (press feedback, since reverted) the same three pages were inside the run-to-run spread
 of those numbers, which is why the motion layer itself is not the risk here.
+
+## Hold-to-remove: what the first attempt got wrong (16 Dec, late)
+
+Two separate causes, both now understood:
+
+1. **The test lied first.** The harness took a screenshot between `mousePressed` and
+   `mouseReleased`, and `Page.captureScreenshot` takes about 600ms, so a "short press" was really
+   an 855ms hold. The timer firing was correct behaviour. Never screenshot inside the press
+   window: press, sleep, release, then capture. `tools/perf/hold-remove-check.py` is the corrected
+   version and it reports the real press duration in its output.
+2. **The click guard has to survive a re-render.** Holding past 600ms removes the item and the
+   list is redrawn, so the `click` that follows lands on a *newly created* button whose per-button
+   timestamp is still zero, the guard passes, and a second item disappears. The timestamp must live
+   outside the per-button closure (`lastPointerAt` on the cart page's IIFE scope, set on every
+   pointerdown, checked in every click handler) or a hold removes two lines.
+
+With both fixed, the check prints: start 2 items, a 157ms press leaves 2, a 752ms hold leaves 1,
+and a click with no pointer press before it (keyboard or screen reader) removes at once. That is
+the behaviour to land.
