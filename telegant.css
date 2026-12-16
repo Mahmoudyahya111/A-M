@@ -455,6 +455,21 @@ main{display:block;}
 .cart-item .ci-qty span.tg-pop{animation:tgPop .18s ease-out}
 @keyframes tgPop{40%{transform:scale(1.18)}}
 
+/* Skeleton handoff: the product grid shows the shape of a card while products load, then the real
+   cards take over with a short stagger. Opacity only, a handful of elements, nothing runs after. */
+.sk{pointer-events:none}
+.sk .img-cont{background:var(--bg-elevated); animation:tgPulse 1.3s ease-in-out infinite}
+.sk .product-info i{display:block; height:11px; border-radius:6px; background:var(--border); margin:0 0 10px; animation:tgPulse 1.3s ease-in-out infinite}
+.sk .product-info i:nth-child(2){width:55%}
+.sk .product-info i:nth-child(3){height:38px; border-radius:999px; margin-bottom:0}
+@keyframes tgPulse{50%{opacity:.45}}
+#cat-grid.tg-loaded>*{animation:tgIn .18s ease-out both}
+#cat-grid.tg-loaded>*:nth-child(2){animation-delay:.03s}
+#cat-grid.tg-loaded>*:nth-child(3){animation-delay:.06s}
+#cat-grid.tg-loaded>*:nth-child(4){animation-delay:.09s}
+#cat-grid.tg-loaded>*:nth-child(n+5){animation-delay:.12s}
+@keyframes tgIn{from{opacity:0; transform:translateY(4px)}}
+
 /* ---------- Reduce motion ---------- */
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important; scroll-behavior:auto !important;}

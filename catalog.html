@@ -13,7 +13,7 @@
 <meta property="og:description" content="Premium mock neck t-shirts in navy, white, black, grey and red — tailored to fit.">
 <meta property="og:image" content="https://mahmoudyahya111.github.io/A-M/Navy-Mock-Neck.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="telegant.css?v=e1e3a656">
+<link rel="stylesheet" href="telegant.css?v=b3762db1">
 <link rel="icon" type="image/png" href="MEBG-GOLDEN.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -115,7 +115,11 @@ window.TELEGANT_I18N = {
 
 <article class="hero-content"><h1 id="cat-title">&nbsp;</h1></article>
 
-<section id="products-container"><div id="cat-nav" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px"></div><div class="product-page" id="cat-grid"></div><p id="cat-msg" style="text-align:center"></p></section>
+<section id="products-container"><div id="cat-nav" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px"></div><div class="product-page" id="cat-grid">
+    <div class="product-card sk" aria-hidden="true"><div class="img-cont"></div><div class="product-info"><i></i><i></i><i></i></div></div>
+    <div class="product-card sk" aria-hidden="true"><div class="img-cont"></div><div class="product-info"><i></i><i></i><i></i></div></div>
+    <div class="product-card sk" aria-hidden="true"><div class="img-cont"></div><div class="product-info"><i></i><i></i><i></i></div></div>
+    <div class="product-card sk" aria-hidden="true"><div class="img-cont"></div><div class="product-info"><i></i><i></i><i></i></div></div></div><p id="cat-msg" style="text-align:center"></p></section>
 
 <div class="modal-overlay" id="size-modal">
   <div class="modal-box">
@@ -366,10 +370,11 @@ window.TELEGANT_I18N = {
     $('cat-title').textContent = (ar && p.name_ar) || p.name_en; list = [p];
   }
   if (!list.length) $('cat-msg').textContent = ar ? 'لا توجد منتجات هنا بعد.' : 'No products here yet.';
-  $('cat-grid').innerHTML = list.map(p => { const e = eff(p), off = e < Number(p.price), oos = p.stock <= 0;
+  const grid = $('cat-grid'); grid.classList.remove('tg-loaded'); grid.innerHTML = list.map(p => { const e = eff(p), off = e < Number(p.price), oos = p.stock <= 0;
     return `<div class="product-card" data-color="${esc(p.slug)}" data-price="${e}"><div class="img-cont"><img src="${esc(p.image_url || '')}" alt="${esc(p.name_en)}"></div>
      <div class="product-info"><h3>${esc((ar && p.name_ar) || p.name_en)}</h3><p>${off ? '<s style="opacity:.6">' + esc(p.price) + '</s> <b>' + e + ' EGP</b>' + (p.offer_label ? ' <span style="background:#c9a24b;color:#16110a;border-radius:99px;padding:1px 9px;font-size:.8em">' + esc(p.offer_label) + '</span>' : '') : e + ' EGP'}</p>
      <button name="buy-now" ${oos ? 'disabled style="opacity:.5"' : ''}>${oos ? (ar ? 'نفد المخزون' : 'Out of stock') : (ar ? 'اشتري الآن' : 'Buy Now')}</button></div></div>`; }).join('');
+  if (list.length) grid.classList.add('tg-loaded');   // the real cards take over from the skeletons
 })();
 </script>
 <script src="tg-cats.js"></script>
