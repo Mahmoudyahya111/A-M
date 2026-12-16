@@ -88,8 +88,11 @@ window.TelegantShop = (function () {
     renderBadge() {
       const n = Cart.count();
       document.querySelectorAll('#cart-count').forEach(el => {
+        const was = parseInt(el.textContent, 10);   // NaN on the first render of a page
         el.textContent = n;
         el.style.display = n > 0 ? 'flex' : 'none';
+        // pop the badge only when the count goes UP during the visit, never on page load
+        if (n > was) { el.classList.remove('tg-bump'); requestAnimationFrame(() => el.classList.add('tg-bump')); }
       });
     }
   };
