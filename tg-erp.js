@@ -123,6 +123,8 @@ window.TGERP = (function () {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fm(n) { return Number(n || 0).toLocaleString('en-EG', { maximumFractionDigits: 0 }); }
   function money(n) { return n == null || !isFinite(n) ? '-' : fm(n) + ' ' + cur(); }
+  /* keeps the piasters: the InstaPay fee is a fraction of a pound per order */
+  function money2(n) { if (n == null || !isFinite(n)) return '-'; var v = Math.round(n * 100) / 100; return v.toLocaleString('en-EG', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }) + ' ' + cur(); }
   function pct(x) { return x == null || !isFinite(x) ? '-' : (x * 100).toFixed(1) + '%'; }
   function n1(x) { return x == null || !isFinite(x) ? '-' : (Math.round(x * 10) / 10).toString(); }
   function iso(d) { return d.toISOString().slice(0, 10); }
@@ -350,8 +352,8 @@ window.TGERP = (function () {
       kpi(t('k_stockunits'), fm(a.stockUnits)),
       kpi(t('k_gm'), pct(a.gm90), t('real_mat') + ': ' + money(a.mat90))
     ) + krow(
-      kpi(t('k_ipfee'), money(a.ipf30), t('real_sales') + ': ' + money(a.sales30)),
-      kpi(t('real_ip') + ' (90)', money(a.ipf90), a.rev90 ? pct(a.ipf90 / a.rev90) + ' ' + t('of_revenue') : '')
+      kpi(t('k_ipfee'), money2(a.ipf30), t('real_sales') + ': ' + money2(a.sales30)),
+      kpi(t('real_ip') + ' (90)', money2(a.ipf90), a.rev90 ? pct(a.ipf90 / a.rev90) + ' ' + t('of_revenue') : '')
     ) + card('<h3>' + t('attention') + '</h3>' +
       (att.length ? '<table style="min-width:0">' + att.map(function (r) {
         return '<tr><td style="border:0;padding:6px 8px 6px 0;width:auto">' + r[0] + '</td><td style="border:0;padding:6px 8px;width:1%;white-space:nowrap"><b>' + r[1] + '</b></td><td style="border:0;padding:6px 0;font-size:12px;opacity:.8">' + r[2] + '</td></tr>';
@@ -426,8 +428,8 @@ window.TGERP = (function () {
         '<tr><td style="border:0">' + t('real_mat') + '</td><td style="border:0"><b>' + money(a.mat90) + '</b></td></tr>' +
         '<tr><td style="border:0">' + t('real_gm') + '</td><td style="border:0"><b>' + pct(a.gm90) + '</b></td></tr>' +
         '<tr><td style="border:0">' + t('real_cpu') + '</td><td style="border:0"><b>' + money(a.cpu90) + '</b></td></tr>' +
-        '<tr><td style="border:0">' + t('real_ip') + '</td><td style="border:0"><b>' + money(a.ipf90) + '</b></td></tr>' +
-        '<tr><td style="border:0">' + t('real_sales') + '</td><td style="border:0"><b>' + money(a.sales90) + '</b></td></tr></table>' + note(t('real_note')) + note(t('ip_note')));
+        '<tr><td style="border:0">' + t('real_ip') + '</td><td style="border:0"><b>' + money2(a.ipf90) + '</b></td></tr>' +
+        '<tr><td style="border:0">' + t('real_sales') + '</td><td style="border:0"><b>' + money2(a.sales90) + '</b></td></tr></table>' + note(t('real_note')) + note(t('ip_note')));
   }
 
   function secMake(a) {
@@ -594,8 +596,8 @@ window.TGERP = (function () {
         [t('k_stockval'), a.stockCost == null ? t('no_cost') : money(a.stockCost), ''],
         [t('k_gm'), pct(a.gm90), t('real_mat') + ': ' + money(a.mat90)],
         [t('k_costunit'), money(a.cpu90), ''],
-        [t('k_ipfee'), money(a.ipf30), t('real_sales') + ': ' + money(a.sales30)],
-        [t('real_ip'), money(a.ipf90), a.rev90 ? pct(a.ipf90 / a.rev90) + ' / 90 ' + t('days') : '']
+        [t('k_ipfee'), money2(a.ipf30), t('real_sales') + ': ' + money2(a.sales30)],
+        [t('real_ip'), money2(a.ipf90), a.rev90 ? pct(a.ipf90 / a.rev90) + ' / 90 ' + t('days') : '']
       ],
       sections: secs
     };
