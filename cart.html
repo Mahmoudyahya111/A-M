@@ -7,7 +7,7 @@
 <meta name="description" content="Review your TELEGANT order, choose a delivery date, and pay by cash on delivery or InstaPay.">
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://mahmoudyahya111.github.io/A-M/cart.html">
-<link rel="stylesheet" href="telegant.css?v=b3762db1">
+<link rel="stylesheet" href="telegant.css?v=c76c9dee">
 <link rel="stylesheet" href="tg-theme.css">
 <style>
 /* discount code box in the cart summary */
@@ -248,12 +248,12 @@ window.TELEGANT_I18N = {
         </div>
       `).join('');
       wrap.querySelectorAll('button[data-act]').forEach(btn => {
+        if (btn.dataset.act === 'remove') return;               // removing is a hold, below
         btn.addEventListener('click', () => {
           const i = Number(btn.dataset.i);
           const items = Shop.Cart.all();
           if (btn.dataset.act === 'inc') Shop.Cart.setQty(i, items[i].qty + 1);
           if (btn.dataset.act === 'dec') Shop.Cart.setQty(i, items[i].qty - 1);
-          if (btn.dataset.act === 'remove') Shop.Cart.removeAt(i);
           const stepped = btn.dataset.act === 'inc' || btn.dataset.act === 'dec';
           renderCart();
           renderSummary();
@@ -264,8 +264,25 @@ window.TELEGANT_I18N = {
           }
         });
       });
+      /* Remove is destructive, so it is a hold: 600ms with the fill under the finger as the countdown,
+         release cancels. lastPointerAt lives outside the per-button closure on purpose: a completed hold
+         redraws the list, and the click that follows lands on a freshly drawn button whose own timestamp
+         would still be zero, which would remove a second item. A click with no pointer press before it
+         (keyboard Enter, or a screen reader) removes at once. */
+      wrap.querySelectorAll('.ci-remove').forEach(btn => {
+        let timer = null, gone = false;
+        const cancel = () => { if (timer){ clearTimeout(timer); timer = null; } btn.classList.remove('holding'); };
+        const done = () => { if (gone) return; gone = true; cancel(); Shop.Cart.removeAt(Number(btn.dataset.i)); renderCart(); renderSummary(); refreshDisc(); };
+        btn.addEventListener('pointerdown', e => { if (e.button) return; lastPointerAt = Date.now(); btn.classList.add('holding'); timer = setTimeout(done, 600); });
+        btn.addEventListener('pointerup', cancel);
+        btn.addEventListener('pointercancel', cancel);
+        btn.addEventListener('pointerleave', cancel);
+        btn.addEventListener('click', () => { if (Date.now() - lastPointerAt < 900) return; done(); });
+      });
     }
   }
+
+  let lastPointerAt = 0;   // shared across re-renders, see the Remove hold in renderCart
 
   function deliveryFee(){
     return expressOn ? Shop.Delivery.EXPRESS_FEE : 0;
