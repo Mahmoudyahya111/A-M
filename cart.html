@@ -42,7 +42,7 @@ window.TELEGANT_I18N = {
     lbl_name:"Full Name", lbl_phone:"Phone Number", lbl_address:"Full Address", lbl_email:"Email (for order updates)",
     place_order:"Place Order",
     disc_h:"Discount code", disc_ph:"Enter your code", disc_apply:"Apply", disc_label:"Discount",
-    ip_fee_label:"InstaPay fee discount", ip_fee_cover:"We cover the InstaPay transfer fee", ip_fee_send:"so send exactly", ip_fee_bank:"your bank may still charge its own fee on the transfer.",
+    ip_fee_label:"InstaPay fee discount", ip_fee_cover:"We cover the InstaPay transfer fee", ip_fee_send:"so send exactly", ip_fee_bank:"Your bank may still charge its own fee on the transfer.",
     disc_applied:"Code applied.", disc_empty:"Please enter a code first.",
     disc_not_found:"This code is not valid.", disc_inactive:"This code is no longer active.",
     disc_expired:"This code has expired.", disc_used_up:"This code has reached its usage limit.",
@@ -313,15 +313,15 @@ window.TELEGANT_I18N = {
       x.setAttribute('aria-label', 'Remove code'); x.title = 'Remove code';
       x.onclick = function(){ applied = null; saveDisc(null); setMsg(null); renderSummary(); syncIpFee(); };
       label.appendChild(x);
-      document.getElementById('sum-discount').textContent = '\u2212' + money(disc);
+      document.getElementById('sum-discount').textContent = '\u2212' + money2(disc);
     } else row.style.display = 'none';
     const irow = document.getElementById('ipf-row');
     if (ipf > 0){
       irow.style.display = '';
       document.getElementById('ipf-row-label').textContent = t().ip_fee_label;
-      document.getElementById('sum-ipf').textContent = '\u2212' + money(ipf);
+      document.getElementById('sum-ipf').textContent = '\u2212' + money2(ipf);
     } else irow.style.display = 'none';
-    document.getElementById('sum-total').textContent = money(sub - disc - ipf + fee);
+    document.getElementById('sum-total').textContent = money2(sub - disc - ipf + fee);
   }
 
   /* ---- discount code: the server checks the code and works out the amount ---- */
@@ -330,6 +330,8 @@ window.TELEGANT_I18N = {
   let discMsg = null;   // { key, kind } or { text, kind }, so the message follows the page language
 
   function money(n){ return (Math.round(n * 100) / 100) + ' EGP'; }
+  /* the same, but keeps two decimals when the amount is not a whole pound: the InstaPay fee is a fraction */
+  function money2(n){ const v = Math.round(n * 100) / 100; return (Number.isInteger(v) ? v : v.toFixed(2)) + ' EGP'; }
   function discValue(sub){ return applied ? Math.max(0, Math.min(applied.discount, sub)) : 0; }
   function saveDisc(code){ try { if (code) sessionStorage.setItem('tg_disc', code); else sessionStorage.removeItem('tg_disc'); } catch (e) { } }
   function setMsg(m){ discMsg = m; renderDiscMsg(); }
@@ -366,6 +368,9 @@ window.TELEGANT_I18N = {
       applied = null; saveDisc(null); setMsg({ key: 'disc_' + (d.reason || 'not_found'), kind: 'bad' });
     }
     renderSummary();
+    /* the code changes the amount the transfer fee is worked out on, so the InstaPay lines follow it */
+    syncIpFee();
+    if (document.getElementById('ip-box').style.display !== 'none') fillIP();
   }
   function applyCode(){
     const inp = document.getElementById('disc-code'), v = (inp ? inp.value : '').trim();
@@ -410,11 +415,11 @@ window.TELEGANT_I18N = {
     const base = baseTotal(), ipf = ipDiscount(), total = Math.round((base - ipf) * 100) / 100;
     const who = ipHandle || (ar ? '(سيتم إرسال بيانات الحساب – تواصل معنا)' : '(account details coming – please contact us)');
     document.getElementById('ip-text').textContent = ar
-      ? 'من فضلك حوّل ' + total + ' جنيه عبر إنستاباي إلى: ' + who + ' ثم اكتب رقم العملية هنا.'
-      : 'Please transfer ' + total + ' EGP by InstaPay to: ' + who + ', then enter the transfer reference below.';
+      ? 'من فضلك حوّل ' + money2(total).replace(' EGP', '') + ' جنيه عبر إنستاباي إلى: ' + who + ' ثم اكتب رقم العملية هنا.'
+      : 'Please transfer ' + money2(total) + ' by InstaPay to: ' + who + ', then enter the transfer reference below.';
     const f = document.getElementById('ip-fee');
     if (f) f.textContent = ipf > 0
-      ? T.ip_fee_cover + ' (' + money(ipf) + ')' + (ar ? '، ' : ', ') + T.ip_fee_send + ' ' + total + (ar ? ' جنيه. ' : ' EGP. ') + T.ip_fee_bank
+      ? T.ip_fee_cover + ' (' + money2(ipf) + ')' + (ar ? '، ' : ', ') + T.ip_fee_send + ' ' + (ar ? money2(total).replace(' EGP', '') + ' جنيه. ' : money2(total) + '. ') + T.ip_fee_bank
       : '';
     document.getElementById('ip-lbl-ref').textContent = ar ? 'رقم عملية التحويل (مطلوب)' : 'Transfer reference number (required)';
     document.getElementById('ip-lbl-file').textContent = ar ? 'صورة التحويل (اختياري، JPG أو PNG حتى ٥ ميجابايت)' : 'Screenshot of the transfer (optional, JPG or PNG up to 5 MB)';
