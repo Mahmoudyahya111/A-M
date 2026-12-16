@@ -114,7 +114,12 @@ Two separate causes, both now understood:
    an 855ms hold. The timer firing was correct behaviour. Never screenshot inside the press
    window: press, sleep, release, then capture. `tools/perf/hold-remove-check.py` is the corrected
    version and it reports the real press duration in its output.
-2. **The click guard has to survive a re-render.** Holding past 600ms removes the item and the
+2. **The click guard has to survive a re-render, and this is the one that matters commercially.**
+   A completed hold removes the item and redraws the list, so the `click` that follows the release
+   lands on a *newly drawn* button. Any guard stored per button (a closure variable) is still zero
+   on that fresh element, so the guard passes and a second item is removed. On a cart that is one
+   press removing two lines; on anything that posts to the server it is a duplicated order. The
+   timestamp must live outside the per-button closure. Original note follows. Holding past 600ms removes the item and the
    list is redrawn, so the `click` that follows lands on a *newly created* button whose per-button
    timestamp is still zero, the guard passes, and a second item disappears. The timestamp must live
    outside the per-button closure (`lastPointerAt` on the cart page's IIFE scope, set on every
