@@ -37,7 +37,7 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 <script src="tg-report.js"></script>
 <script src="tg-ar.js"></script>
 <script src="tg-sizes.js"></script>
-<script src="tg-pattern.js?v=400c432a"></script>
+<script src="tg-pattern.js?v=7ae85e30"></script>
 <script src="tg-marketing.js?v=ce0c35c8"></script>
 <script src="tg-erp.js?v=8246dd2b"></script>
 <script src="tg-discounts.js"></script>
@@ -170,6 +170,7 @@ function ptRefSync(force){const t=$('#ptRefType'),v=$('#ptRefVal');if(!t||!v)ret
   if(k!=='height'){if(c)x=r.of(c);else{const f=$('#pt_'+k);x=(f&&+f.value>0)?+f.value:'';}}   // Custom size: use the measurement already typed in
   v.value=(x===''||x==null)?'':x;}
 function ptFill(sz){const m=TGPattern.defaultsFor(PTMODEL,sz==='custom'?'m':sz);PTK.forEach(k=>{const e=$('#pt_'+k);if(e)e.value=m[k];});ptRefSync(false);}
+function ptPromptSync(){const p=$('#ptPrompt');if(p)p.value=TGPattern.promptFor({type:$('#ptRefType')?$('#ptRefType').value:'chest',value:$('#ptRefVal')?+$('#ptRefVal').value:0});}
 function ptModelSet(id){PTMODEL=id;const md=TGPattern.modelById(id),im=$('#ptModelImg');
   if(im){if(md&&md.photo){im.src=md.photo;im.style.display='';}else im.style.display='none';}
   if(md&&md.fabric&&$('#ptFab'))$('#ptFab').value=md.fabric;
@@ -450,9 +451,10 @@ const TABS={
     <select id="ptRefType"><option value="chest">Scale: chest width (flat) is</option><option value="length">Scale: body length is</option><option value="height">Scale: person's height is</option></select><input id="ptRefVal" type="number" step="0.5" placeholder="cm" style="width:90px"></div>
    <div class="row"><button class="b p" data-pt="ai">Read measurements from the photo (AI)</button><button class="b" data-pt="hand">Measure on the photo by hand</button></div><p id="ptStatus" style="margin:6px 0 0;color:var(--gold)"></p>
    <div class="row"><button class="b p" data-pt="pdf">Pattern PDF (spec + overview)</button><button class="b" data-pt="full">Pattern PDF + full-size sheets (print at 100%)</button></div></div>
-  <div class="card"><h3>Prefer to use another AI tool yourself?</h3><small>Upload the photo to any AI that can see images (for example Claude or ChatGPT) together with this prompt, then paste the JSON it returns below.</small>
-   <textarea id="ptPrompt" readonly style="${ta};min-height:170px">${esc(TGPattern.PROMPT)}</textarea><div class="row" style="margin-top:8px"><button class="b" data-pt="copy">Copy prompt</button></div>
-   <textarea id="ptJson" placeholder="Paste the AI's JSON answer here" style="${ta}"></textarea><div class="row" style="margin-top:8px"><button class="b p" data-pt="fill">Fill the measurements from this JSON</button></div></div>`;},
+  <div class="card"><h3>Read the measurements in an AI you already use</h3><small>Copy the prompt below, which already carries your scale, send it to any AI that can see images together with the photo, then paste its answer back here. Nothing is filled until all ten measurements are present and they add up.</small>
+   <textarea id="ptPrompt" readonly style="${ta};min-height:170px">${esc(TGPattern.promptFor(null))}</textarea><div class="row" style="margin-top:8px"><button class="b" data-pt="copy">Copy prompt</button><button class="b" data-pt="prompt">Rebuild the prompt from the scale above</button></div>
+   <small>The answer must be exactly this shape, numbers in cm: <code style="font-size:11px">{"chest":0,"length":0,"shoulder":0,"sleeve":0,"neckW":0,"frontDrop":0,"backDrop":0,"armhole":0,"collarH":0,"sleeveW":0,"confidence":"low|medium|high","assumptions":"short text"}</code></small>
+   <textarea id="ptJson" placeholder="Paste the AI's answer here" style="${ta}"></textarea><div class="row" style="margin-top:8px"><button class="b p" data-pt="fill">Check and fill the measurements</button></div><p id="ptJsonMsg" class="note" style="margin:6px 0 0"></p></div>`;},
  async Marketing(){setTimeout(()=>window.TGMarketing.render().then(()=>{const p=document.querySelector('#mkroot details[data-s="pixel"]');if(p){const n=document.createElement('p');n.className='note';n.innerHTML='The Facebook Pixel and the campaign link builder moved to the <b>Settings</b> tab.';p.replaceWith(n);}}).catch(e=>{$('#mkroot').innerHTML='<div class="card">Could not load Marketing: '+esc(e.message||e)+'</div>'}),0);return '<div id="mkroot">Loading…</div>'},
  async Settings(){const al=await sb.from('chat_alert_cfg').select('enabled').eq('id',1).maybeSingle();const alOn=!(al.data&&al.data.enabled===false);const mc=(await sb.from('order_mail_cfg').select('*').eq('id',1).maybeSingle()).data||{types:{},provider:'gmail',from_name:'TELEGANT',from_email:''};window._mc=mc;
   setTimeout(()=>window.TGMarketing.render().then(()=>{const p=document.querySelector('#mkroot details[data-s="pixel"]'),h=document.getElementById('stPx');if(p&&h){p.open=true;h.appendChild(p);}}).catch(e=>{const h=document.getElementById('stPx');if(h)h.textContent='Could not load: '+(e.message||e);}),0);
@@ -500,7 +502,7 @@ function tgPreview(title, lines, foot){
   });
 }
 async function show(n){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
-  $('#v').innerHTML=await TABS[n]();$('#v').dataset.tab=n;if(n==='Pages')pgToggle();if(n==='Pattern maker')ptModelSet(PTMODEL);}
+  $('#v').innerHTML=await TABS[n]();$('#v').dataset.tab=n;if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptModelSet(PTMODEL);ptPromptSync();}}
 const done=(r,n)=>{if(r&&r.error)alert(r.error.message||r.error);show(n||$('#v').dataset.tab)};
 
 $('#v').addEventListener('change',e=>{if(!e.target.classList||!e.target.classList.contains('osel'))return;
@@ -517,7 +519,8 @@ $('#v').addEventListener('change',async e=>{const t=e.target;
   if(t.id==='pgT'||t.id==='gps')pgToggle();
   if(t.id==='ptModel')ptModelSet(t.value);
   if(t.id==='ptSize')ptFill(t.value);
-  if(t.id==='ptRefType')ptRefSync(true);
+  if(t.id==='ptRefType'){ptRefSync(true);ptPromptSync();}
+  if(t.id==='ptRefVal')ptPromptSync();
   if(t.id==='ptPhoto'&&t.files[0]){PTL={sig:'',json:null};const st=$('#ptStatus');if(st)st.textContent='Photo ready. Press "Read measurements from the photo (AI)" to read it, or "Measure on the photo by hand".';}
   if(t.id==='ptOrder'&&t.value){const[id,ix]=t.value.split('|'),o=(await sb.from('orders').select('items,order_number').eq('id',+id).single()).data,x=(o.items||[])[+ix]||{},sd=x.sizeDetail||{},key=String(x.size||'').toLowerCase();
     const m=(x.size==='Custom'||sd.label==='Custom')?TGPattern.fromMeasures(+sd.chest,+sd.length,+sd.shoulder):TGPattern.defaults(TGSizes.chart[key]?key:'m');PTK.forEach(k=>{$('#pt_'+k).value=m[k];});$('#ptSize').value=TGSizes.chart[key]?key:'custom';$('#ptRef').value=o.order_number;}
@@ -578,7 +581,15 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
       if(TGPattern.modelById(PTMODEL))return alert('"'+md.name+'" is built into the site code, not added on this page. Removing it is a one-line edit in tg-pattern.js (the MODELS list).');
       PTMODEL='mock-neck';return show('Pattern maker');}
     if(d.pt==='copy'){await navigator.clipboard.writeText($('#ptPrompt').value);return alert('Copied. Paste it into your AI tool together with the photo.');}
-    if(d.pt==='fill'){const raw=$('#ptJson').value.replace(/```json|```/g,'').trim(),j=JSON.parse(raw);PTK.forEach(k=>{if(+j[k]>0)$('#pt_'+k).value=+j[k];});$('#ptSize').value='custom';return alert('Measurements filled in. Check them, then create the PDF.'+(j.confidence?' AI confidence: '+j.confidence+'.':''));}
+    if(d.pt==='prompt'){ptPromptSync();return;}
+    if(d.pt==='fill'){const msg=$('#ptJsonMsg'),raw=$('#ptJson').value.replace(/```json|```/g,'').trim();let j=null;
+      try{j=JSON.parse(raw);}catch(e){const mm=raw.match(/\{[\s\S]*\}/);if(mm){try{j=JSON.parse(mm[0]);}catch(e2){j=null;}}}
+      if(!j){if(msg)msg.textContent='Not filled: that is not JSON.';return alert('Not filled. Paste the answer the AI gave, starting with { and ending with }.');}
+      const c=TGPattern.checkMeasures(j);
+      if(!c.ok){if(msg)msg.textContent='Not filled: '+c.errors.join('; ')+'.';return alert('Not filled, nothing was changed.\n\n'+c.errors.join('.\n')+'.\n\nAsk the AI again with the photo, or use "Measure on the photo by hand".');}
+      PTK.forEach(k=>{$('#pt_'+k).value=c.m[k];});$('#ptSize').value='custom';
+      if(msg)msg.textContent='Filled all ten measurements'+(j.confidence?' (AI confidence: '+j.confidence+')':'')+(j.assumptions?' - assumed: '+j.assumptions:'')+'. Check them, then create the PDF.';
+      return;}
     const m=ptRead(),sz=$('#ptSize').value,md=TGPattern.modelById(PTMODEL);t.disabled=true;
     await TGPattern.pdf({m,size:sz==='custom'?'CUSTOM':TGSizes.chart[sz].label,model:md?md.name:'',ref:$('#ptRef').value.trim(),fabric:$('#ptFab').value.trim(),note:$('#ptNote').value.trim(),photo:await ptPhoto()||await ptModelPdfPhoto(),full:d.pt==='full',lang:RL()});
   }catch(e){alert(e.message||e);}finally{t.disabled=false;}return;}

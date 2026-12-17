@@ -98,6 +98,39 @@ window.TGPattern = (function () {
     var base = (+j.chest > 0 && +j.length > 0 && +j.shoulder > 0) ? fromMeasures(+j.chest, +j.length, +j.shoulder) : defaults(TGSizes.nearest(+j.chest > 0 ? +j.chest : 51)), out = {}, k;
     for (k in base) out[k] = base[k]; for (k in out) if (+j[k] > 0) out[k] = Math.round(+j[k] * 2) / 2; return out;
   }
+  /* ---------- the same job done in an AI he already pays for: a ready prompt, a fixed answer shape, and a check ---------- */
+  var REFTEXT = { chest: function (v) { return 'The garment\'s chest width, flat, armpit to armpit, is exactly ' + v + ' cm.'; },
+    length: function (v) { return "The garment's body length (highest shoulder point to hem) is exactly " + v + ' cm.'; },
+    height: function (v) { return 'The person in the photo is ' + v + ' cm tall (use this to scale the garment).'; } };
+  var SHAPE = '{"chest":0,"length":0,"shoulder":0,"sleeve":0,"neckW":0,"frontDrop":0,"backDrop":0,"armhole":0,"collarH":0,"sleeveW":0,"confidence":"low|medium|high","assumptions":"short text"}';
+  function promptFor(ref) {                                         // the prompt with the scale already written in, and the exact answer shape
+    var v = ref && +ref.value > 0 ? +ref.value : 0, t = (ref && REFTEXT[ref.type]) ? ref.type : 'chest';
+    var scale = v > 0 ? REFTEXT[t](v) : '[TYPE THE REAL MEASUREMENT HERE, for example "chest width flat = 51 cm"]';
+    return 'You are a senior garment pattern maker and technologist. I am attaching a photo of a short-sleeve mock-neck T-shirt. Estimate its FLAT finished measurements in centimetres.\n' +
+      'Scale: ' + scale + '\n' +
+      'If the garment is worn or photographed at an angle, correct for perspective and for stretch on the body, and say what you assumed.\n' +
+      'Return ONLY this JSON, no other text, numbers in cm, same shape and same keys:\n' + SHAPE + '\n' +
+      'Definitions: chest = flat width armpit to armpit. length = highest shoulder point beside the neck to the hem. shoulder = seam to seam across the back. sleeve = shoulder seam to sleeve hem along the outside. neckW = neck opening width between the shoulder seams. frontDrop/backDrop = depth of the neck opening below the shoulder-neck point. armhole = straight depth from shoulder tip to underarm. collarH = finished height of the mock-neck collar. sleeveW = flat sleeve width at the underarm.';
+  }
+  var RANGE = { chest: [30, 90], length: [40, 110], shoulder: [25, 70], sleeve: [5, 45], neckW: [8, 30], frontDrop: [0.5, 25], backDrop: [0.5, 15], armhole: [10, 45], collarH: [1, 15], sleeveW: [10, 45] };
+  var LABEL = { chest: 'chest width', length: 'body length', shoulder: 'shoulder width', sleeve: 'sleeve length', neckW: 'neck width', frontDrop: 'front neck drop', backDrop: 'back neck drop', armhole: 'armhole depth', collarH: 'collar height', sleeveW: 'sleeve width' };
+  function checkMeasures(j) {                                       // nothing is filled unless all ten are there and they add up
+    var err = [], m = {}, k;
+    if (!j || typeof j !== 'object' || Array.isArray(j)) return { ok: false, errors: ['The answer is not a JSON object.'], m: m };
+    for (k in RANGE) {
+      var v = +j[k];
+      if (j[k] === null || j[k] === '' || j[k] === undefined || !(v > 0)) { err.push(LABEL[k] + ' is missing'); continue; }
+      if (v < RANGE[k][0] || v > RANGE[k][1]) { err.push(LABEL[k] + ' came back as ' + v + ' cm, which is outside ' + RANGE[k][0] + '-' + RANGE[k][1] + ' cm'); continue; }
+      m[k] = Math.round(v * 2) / 2;
+    }
+    if (!err.length) {
+      if (!(m.chest > m.shoulder)) err.push('chest (' + m.chest + ') is not wider than the shoulder (' + m.shoulder + ')');
+      if (!(m.shoulder > m.neckW)) err.push('shoulder (' + m.shoulder + ') is not wider than the neck (' + m.neckW + ')');
+      if (!(m.length > m.sleeve)) err.push('body length (' + m.length + ') is not longer than the sleeve (' + m.sleeve + ')');
+      if (!(m.chest / 2 > m.armhole)) err.push('armhole (' + m.armhole + ') is too deep for a chest of ' + m.chest + ' cm');
+    }
+    return { ok: !err.length, errors: err, m: m };
+  }
   async function fnError(err) {                                     // the function reports a failure as {error:"..."} with a 4xx; the library only keeps that body on err.context, and its own message is a bare "non-2xx"
     var res = err && err.context;
     if (res && typeof res.clone === 'function') { try { var j = await res.clone().json(); if (j && j.error) return String(j.error); } catch (e) { } }
@@ -183,5 +216,5 @@ window.TGPattern = (function () {
     var n = doc.getNumberOfPages(); for (var p = 1; p <= n; p++) { doc.setPage(p); doc.setFontSize(7); doc.setTextColor(130, 130, 130); var pw = doc.internal.pageSize.getWidth(), ph2 = doc.internal.pageSize.getHeight(); if (p <= 2) doc.text(L('TELEGANT · pattern ' + p + ' of ' + n + ' · confidential', 'TELEGANT · باترون ' + p + ' من ' + n + ' · سري'), ar ? pw - M : M, ph2 - 6, AL); }
     doc.save('telegant-pattern-' + (spec.ref || size) + (ar ? '-ar' : '') + '.pdf');
   }
-  return { PROMPT: PROMPT, defaults: defaults, defaultsFor: defaultsFor, fromMeasures: fromMeasures, complete: complete, analyze: analyze, measureOnPhoto: measureOnPhoto, build: build, pdf: pdf, bbox: bbox, models: models, modelById: modelById, saveModel: saveModel, removeModel: removeModel, loadPhoto: loadPhoto };
+  return { PROMPT: PROMPT, defaults: defaults, defaultsFor: defaultsFor, fromMeasures: fromMeasures, complete: complete, analyze: analyze, measureOnPhoto: measureOnPhoto, build: build, pdf: pdf, promptFor: promptFor, checkMeasures: checkMeasures, bbox: bbox, models: models, modelById: modelById, saveModel: saveModel, removeModel: removeModel, loadPhoto: loadPhoto };
 })();
