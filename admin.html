@@ -37,7 +37,7 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 <script src="tg-report.js"></script>
 <script src="tg-ar.js"></script>
 <script src="tg-sizes.js?v=295e986d"></script>
-<script src="tg-pattern.js?v=970e352d"></script>
+<script src="tg-pattern.js?v=5c1d7a3e"></script>
 <script src="tg-marketing.js?v=ce0c35c8"></script>
 <script src="tg-erp.js?v=8246dd2b"></script>
 <script src="tg-discounts.js"></script>
@@ -354,7 +354,92 @@ async function sizeStatsBlock(){
     '<div class="row"><b>'+d.total+'</b> suggestions &nbsp;·&nbsp; <b>'+d.inbody+'</b> with InBody figures ('+pct+'%) &nbsp;·&nbsp; <b>'+d.days+'</b> '+(d.days===1?'day':'days')+' with activity</div>'+
     (rows?'<div style="margin-top:10px">'+rows+'</div>':'')+'</div>';
 }
+/* ---------- Size tab: a request from the size guide, the measurements, the sheet, the send ---------- */
+var SZOPEN=null;
+function szWhen(ts){try{return new Date(ts).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'});}catch(e){return String(ts||'');}}
+function szChart(r){return TGSizes.chart[(r&&(r.size||r.suggested_size))||'']||null;}
+function szFigures(r){var p=[];if(r.height)p.push(r.height+' cm');if(r.weight)p.push(r.weight+' kg');if(r.fat_pct)p.push(r.fat_pct+'% fat');if(r.smm)p.push(r.smm+' kg muscle');if(r.inbody_date)p.push('InBody '+r.inbody_date);return p.join(' · ')||'not given';}
+var SZKEYS=[['chest','Chest width (flat)'],['length','Body length'],['shoulder','Shoulder width'],['sleeve','Sleeve length'],['sleeveW','Sleeve width (underarm)'],['neckW','Neck opening'],['frontDrop','Front neck drop'],['backDrop','Back neck drop'],['armhole','Armhole depth'],['collarH','Collar height']];
+var SZSHAPE='{"chest":0,"length":0,"shoulder":0,"sleeve":0,"neckW":0,"frontDrop":0,"backDrop":0,"armhole":0,"collarH":0,"sleeveW":0,"confidence":"low|medium|high","assumptions":"short text"}';
+function sizeOpen(id){SZOPEN=id;show('Size');}
+function sizeBack(){SZOPEN=null;show('Size');}
+function sizeCopy(){var t=document.getElementById('szPrompt');if(!t)return;t.select();try{document.execCommand('copy');}catch(e){}var m=document.getElementById('szMsg');if(m)m.textContent='Copied.';}
+function sizeCheck(){
+  var box=document.getElementById('szJson'),out=document.getElementById('szErr');
+  var raw=String(box?box.value:'').replace(/^[^{]*/,'').replace(/[^}]*$/,'');
+  var j=null;
+  try{j=JSON.parse(raw);}catch(e){if(out)out.textContent='That is not valid JSON. Paste the whole answer, outer braces included.';return;}
+  var c=TGPattern.checkMeasures(j);
+  if(!c.ok){if(out)out.textContent='Not filled: '+c.errors.join('; ');return;}
+  SZKEYS.forEach(function(k){var el=document.getElementById('szm_'+k[0]);if(el)el.value=c.m[k[0]];});
+  if(out)out.textContent='Filled all ten. Check them, then save.';
+}
+function szGather(){
+  var m={},bad=[];
+  SZKEYS.forEach(function(k){var el=document.getElementById('szm_'+k[0]),v=el?+el.value:0;if(!(v>0))bad.push(k[1]);m[k[0]]=v;});
+  return {m:m,ok:!bad.length,bad:bad};
+}
+function szSizePick(){var s=document.getElementById('szSize');return s?s.value:'m';}
+async function sizeSave(id){
+  var g=szGather(),msg=document.getElementById('szMsg');
+  if(!g.ok){if(msg)msg.textContent='Still missing: '+g.bad.join(', ');return;}
+  var r=await sb.from('pattern_measures').update({measures:g.m,size:szSizePick(),status:'ready'}).eq('id',id);
+  if(msg)msg.textContent=r.error?r.error.message:'Saved.';
+}
+async function sizeSheet(id){
+  var g=szGather(),msg=document.getElementById('szMsg');
+  if(!g.ok){if(msg)msg.textContent='Fill the ten measurements first: '+g.bad.join(', ');return;}
+  var row=await sb.from('pattern_measures').select('*').eq('id',id).maybeSingle();
+  var d=row.data||{};
+  try{
+    var uri=await TGPattern.pdfCustomer({m:g.m,size:szSizePick().toUpperCase(),model:'',ref:d.email||'',lang:d.lang||'en',ret:true});
+    var a=document.createElement('a');a.href=uri;a.download='telegant-measurements-'+(d.email||'size')+'.pdf';document.body.appendChild(a);a.click();a.remove();
+    if(msg)msg.textContent='Sheet ready.';
+  }catch(e){if(msg)msg.textContent='The sheet failed: '+(e.message||e);}
+}
+function szPrompt(r){
+  var c=szChart(r),L=[];
+  L.push('You are a senior garment pattern maker and technologist for a made-to-measure short-sleeve mock-neck T-shirt.');
+  L.push('Customer: '+(r.height?r.height+' cm tall':'height not given')+', '+(r.weight?r.weight+' kg':'weight not given')+(r.fat_pct?', body fat '+r.fat_pct+'%':'')+(r.smm?', skeletal muscle mass '+r.smm+' kg':'')+(r.inbody_date?' (InBody dated '+r.inbody_date+')':'')+'.');
+  if(c)L.push('Our size '+c.label+' is cut: chest '+c.chest+' cm flat (armpit to armpit), body length '+c.length+' cm, shoulder '+c.shoulder+' cm, sleeve '+c.sleeve+' cm.');
+  L.push('Give the finished flat measurements for this customer, in centimetres.');
+  L.push('Return ONLY this JSON, no other text, numbers in cm, same shape and same keys:');
+  L.push(SZSHAPE);
+  L.push('Definitions: chest = flat width armpit to armpit. length = highest shoulder point beside the neck to the hem. shoulder = seam to seam across the back. sleeve = shoulder seam to sleeve hem along the outside. neckW = neck opening width between the shoulder seams. frontDrop/backDrop = depth of the neck opening below the shoulder-neck point. armhole = straight depth from shoulder tip to underarm. collarH = finished height of the mock-neck collar. sleeveW = flat sleeve width at the underarm.');
+  return L.join('\n');
+}
+async function sizeTab(){
+  if(!SZOPEN){
+    var q=await sb.from('pattern_measures').select('*').order('created_at',{ascending:false}).limit(200);
+    if(q.error)return '<div class="card">'+esc(q.error.message)+'</div>';
+    var rows=q.data||[];
+    if(!rows.length)return '<h3 style="margin:6px 0">Size requests</h3><div class="card"><p style="margin:0">No size requests yet. When someone uses the size helper on the size guide and asks for a size, their numbers and their address land here.</p></div>';
+    return '<h3 style="margin:6px 0">Size requests</h3><p class="note" style="margin-top:0">Newest first. A request stays here until you send the sheet.</p>'+
+      tbl(['When','Address','Their figures','Page suggested','Status',''],rows.map(function(r){var c=szChart(r);return [szWhen(r.created_at),esc(r.email),szFigures(r),c?c.label:'-',r.status==='sent'?'sent':(r.measures?'ready':'new'),'<button class="b" onclick="sizeOpen(\''+r.id+'\')">Open</button>'];}));
+  }
+  var g=await sb.from('pattern_measures').select('*').eq('id',SZOPEN).maybeSingle();
+  if(g.error||!g.data)return '<div class="card">That request could not be loaded.</div><p><button class="b" onclick="sizeBack()">All requests</button></p>';
+  var r=g.data,c=szChart(r),m=r.measures||{},pick=r.size||r.suggested_size||'m';
+  return '<p style="margin:6px 0"><button class="b" onclick="sizeBack()">&larr; All requests</button></p>'+
+   '<h3 style="margin:10px 0 6px">Size request</h3>'+
+   '<div class="card"><p style="margin:0 0 6px"><b>'+esc(r.email)+'</b></p>'+
+    '<p style="margin:0" class="note">'+szWhen(r.created_at)+' · '+(r.lang==='ar'?'Arabic':'English')+'</p>'+
+    '<p style="margin:8px 0 0">'+szFigures(r)+'</p>'+
+    '<p style="margin:6px 0 0">The page suggested <b>'+(c?c.label:'-')+'</b>'+(r.by_h&&r.by_w?' (chart by height '+String(r.by_h).toUpperCase()+', by weight '+String(r.by_w).toUpperCase()+')':'')+(r.body_chest?' · estimated body chest '+Math.round(r.body_chest)+' cm':'')+'.</p></div>'+
+   '<h3 style="margin:18px 0 6px">1. Get the measurements</h3>'+
+   '<div class="card"><p class="note" style="margin-top:0">Copy this into the AI you use, then paste its answer in step 2.</p>'+
+    '<textarea id="szPrompt" rows="9" style="width:100%;font:inherit;font-size:12px">'+esc(szPrompt(r))+'</textarea>'+
+    '<p style="margin:8px 0 0"><button class="b" onclick="sizeCopy()">Copy the prompt</button></p></div>'+
+   '<h3 style="margin:18px 0 6px">2. Paste the answer</h3>'+
+   '<div class="card"><textarea id="szJson" rows="5" style="width:100%;font:inherit;font-size:12px" placeholder=\'{"chest":57,"length":72,"shoulder":49,"sleeve":22,"neckW":18,"frontDrop":4,"backDrop":2,"armhole":24,"collarH":5.5,"sleeveW":21}\'></textarea>'+
+    '<p style="margin:8px 0 0"><button class="b p" onclick="sizeCheck()">Check and fill</button> <span id="szErr" class="note"></span></p></div>'+
+   '<h3 style="margin:18px 0 6px">3. The ten measurements</h3>'+
+   '<div class="card"><div class="grid3">'+SZKEYS.map(function(k){return '<label><span>'+k[1]+' (cm)</span><input type="number" step="0.5" id="szm_'+k[0]+'" value="'+(m[k[0]]!=null?m[k[0]]:'')+'"></label>';}).join('')+'</div>'+
+    '<p style="margin:10px 0 0"><label>Size on the sheet <select id="szSize">'+TGSizes.order.map(function(k){return '<option value="'+k+'"'+(k===pick?' selected':'')+'>'+TGSizes.chart[k].label+'</option>';}).join('')+'</select></label></p>'+
+    '<p style="margin:10px 0 0"><button class="b" onclick="sizeSave(\''+r.id+'\')">Save the measurements</button> <button class="b" onclick="sizeSheet(\''+r.id+'\')">Download the sheet</button> <span id="szMsg" class="note"></span></p></div>';
+}
 const TABS={
+ async Size(){return await sizeTab();},
  async Analytics(){const{data}=await sb.from('page_stats').select('*').order('views',{ascending:false});
   return await liveBlock()+`<h3 style="margin:18px 0 6px">Last 30 days</h3><p> "Engaged" = stayed 15s or scrolled. "Left without engaging" = viewed but did neither.</p>`+
    tbl(['Page','Views','Unique visitors','Engaged','Left without engaging','Clicked out of site'],
@@ -742,8 +827,13 @@ $('#staffGo').onchange=e=>{if(e.target.value)location.href=e.target.value;};
 $('#th').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;localStorage.tg_theme=n};
 $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.html'}};
 (async()=>{me=await TG.profile();
-  if(!me||me.role!=='owner'||me.status!=='approved'){location.replace('login.html');return;}
+  if(!me||me.status!=='approved'){location.replace('login.html');return;}
+  const owner=me.role==='owner';let szok=false;
+  if(!owner){try{const q=await sb.rpc('size_tab_allowed');szok=!!(q&&q.data===true);}catch(e){}}
+  if(!owner&&!szok){location.replace('login.html');return;}
   $('#who').textContent=me.email;
-  $('#nav').innerHTML=Object.keys(TABS).map(n=>`<button>${n}</button>`).join('');
-  $('#nav').onclick=e=>e.target.tagName==='BUTTON'&&show(e.target.textContent);show('Analytics');})();
+  const names=Object.keys(TABS).filter(n=>owner||n==='Size');
+  $('#nav').innerHTML=names.map(n=>`<button>${n}</button>`).join('');
+  $('#nav').onclick=e=>e.target.tagName==='BUTTON'&&show(e.target.textContent);
+  show(names.indexOf('Analytics')>=0?'Analytics':'Size');})();
 </script></body></html>

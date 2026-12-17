@@ -260,6 +260,7 @@ window.TGPattern = (function () {
     doc.text(L('Every piece is cut and sewn to these numbers. Tolerance +/- 1 cm on every measurement.', 'كل قطعة تُقص وتُخاط على هذه الأرقام. التفاوت المسموح زائد أو ناقص 1 سم في كل قياس.'), TX, fy, AL);
     doc.text(L('Questions? Reply to this email and we will help.', 'لأي استفسار، رد على هذه الرسالة وسنساعدك.'), TX, fy + 5, AL);
     doc.setFontSize(7); doc.setTextColor(140, 140, 140); doc.text('TELEGANT - ' + TODAY, ar ? W - M : M, 288, AL);
+    if (spec.ret) return doc.output('datauristring');   // the admin sends it instead of downloading it
     doc.save('telegant-measurements-' + (spec.ref || spec.size || 'order') + (ar ? '-ar' : '') + '.pdf');
   }
 
