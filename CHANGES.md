@@ -376,3 +376,7 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 
 - #126 Cache: `telegant.css` carries a version query on every page, and #125 changed the file without changing the query, so browsers (and his phone) would have kept the cached copy with the old `@import` and gone on fetching Google's fonts. The query is bumped to the file's new hash. Same lesson as the scripts: a changed shared asset needs its `?v=` bumped in the same commit.
   - Files: the eleven store pages, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #127 Overlays: the mobile menu and the thank-you/welcome overlay now behave like dialogs. The menu drawer could only be dismissed by tapping the strip of page beside it (it covers the hamburger that opened it) and ignored Escape; the celebration overlay had no focus handling, ignored Escape and let the page scroll underneath. Escape now closes the drawer from anywhere on a store page (one handler in tg-core, so all of them), and the overlay takes focus on its first button, closes on Escape, restores focus to what opened it and locks the page scroll while it is up.
+  - Checked live at 384: opening the drawer and pressing Escape closes it; triggering the overlay puts focus inside it, Escape removes it, and body overflow returns to what it was.
+  - Files: `tg-core.js`, the pages that load it (version query), `CHANGES.md`. Revert: `git revert <sha>`.

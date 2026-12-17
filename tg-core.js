@@ -107,6 +107,13 @@
     });
   }
 
+  /* ---- the mobile menu is an overlay too: Escape has to close it ---- */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var p = document.getElementById('nav-menu');
+    if (p && p.classList.contains('show')) p.classList.remove('show');
+  });
+
   /* ---- celebration overlay (welcome + thank-you) ---- */
   TG.celebrate = function (o) {
     if (!document.getElementById('tg-fx')) {
@@ -133,7 +140,19 @@
       e.onclick = b.fn ? function () { close(); b.fn(); } : null; d.querySelector('.tgfx-b').appendChild(e);
     });
     d.addEventListener('click', function (e) { if (e.target === d && !o.sticky) close(); });
-    document.body.appendChild(d); if (o.auto) setTimeout(close, o.auto);
+    /* a dialog, not a picture: focus moves to its first button, Escape closes it, and the page
+       behind cannot scroll under it */
+    var prevOverflow = document.body.style.overflow, prevFocus = document.activeElement;
+    var esc = function (e) { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+    var close2 = function () { document.removeEventListener('keydown', esc); document.body.style.overflow = prevOverflow; if (prevFocus && prevFocus.focus) { try { prevFocus.focus(); } catch (e) {} } };
+    var origClose = close;
+    close = function () { close2(); origClose(); };
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(d);
+    var fb = d.querySelector('.tgfx-b .p') || d.querySelector('.tgfx-b button, .tgfx-b a');
+    if (fb && fb.focus) { try { fb.focus(); } catch (e) {} }
+    if (o.auto) setTimeout(close, o.auto);
   };
   /* welcome popup right after a customer signs in (login.html sets the flag) */
   document.addEventListener('DOMContentLoaded', function () {
