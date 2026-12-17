@@ -255,3 +255,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 
 - #94 Store buttons: pressing "Add to Cart" no longer wipes its gold outline. #85 cleared `box-shadow` on press so a raised button would look like it went down, but "Add to Cart" draws its edge with an inset box-shadow rather than a border, so on press the outline disappeared and the button looked broken for the moment the finger was on it. The shadow drop is removed from the press rule and the 96% dip is what carries the press. Found by looking at a pressed-state capture side by side with the resting one, which is exactly what a screenshot of the live page catches and a code review does not.
   - Files: `telegant.css`, the eleven store pages (hash), `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #95 Staff page: Sign out now actually signs out. The button has existed in the header since the rebuild with no handler attached to it at all, so pressing it did nothing on both the manufacturer and the delivery view, and the session stayed alive on the device. It now clears the session and lands on the login page, wrapped so the navigation happens even if the sign-out call misbehaves.
+  - Files: `staff.html`, `CHANGES.md`. Revert: `git revert <sha>`.
