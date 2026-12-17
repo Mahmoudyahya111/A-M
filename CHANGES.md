@@ -423,3 +423,7 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 - #136 Pattern maker, a measurements sheet for the customer: one button, "Measurements PDF for the customer", produces a single A4 page with the TELEGANT logo, the order number, the date, the size, the model, and the ten finished-garment measurements in a table, in the admin's current language, with the tolerance line underneath. It reads the numbers already on the page, so it works the same whether they came from the AI answer, from measuring on the photo by hand, or typed in. It is a separate function from the manufacturer's tech pack: that one stays as it is, with the pattern pieces and the full-size sheets.
   - Files: `tg-pattern.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 
+- #137 Pattern maker, the answer card on a phone: the line showing the JSON shape is one unbroken string, so at 384 it ran past the card and was cut off; it now breaks anywhere and stays inside. The prompt box was also left at its old height, which was too short for the longer prompt and hid most of it behind a scrollbar; it is taller now.
+  - Checked at 384 on the live admin with a temporary owner login: the card is 344 px wide, the page does not scroll sideways, and the whole shape line is visible.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
