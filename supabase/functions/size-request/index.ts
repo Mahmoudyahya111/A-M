@@ -120,6 +120,20 @@ Deno.serve(async (req) => {
  <p style="margin:16px 0 0;color:#777;font-size:12px">Their email address and these numbers are in this message only. The site does not store them.
  It recorded one anonymous count: the size and whether InBody figures were used.</p>`;
 
+  // The request is kept first, so a mail failure never loses it: it sits in the admin's Size tab.
+  let rowId: string | null = null;
+  try {
+    const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const dt = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date ?? '')) ? String(b.date) : null;
+    const ins = await sb.from('pattern_measures').insert({
+      email, lang: String(b.lang ?? '').toLowerCase() === 'ar' ? 'ar' : 'en',
+      height: h, weight: w, fat_pct: fat, smm, inbody_date: dt,
+      suggested_size: size, by_h: byH ? String(b.byH).toLowerCase() : null, by_w: byW ? String(b.byW).toLowerCase() : null,
+      body_chest: bodyChest, status: 'new'
+    }).select('id').single();
+    rowId = (ins && ins.data && ins.data.id) || null;
+  } catch { /* the mail below still goes out; he can ask them again from the tab */ }
+
   const client = new SMTPClient({
     connection: { hostname: 'smtp.gmail.com', port: 465, tls: true, auth: { username: user, password: Deno.env.get('SMTP_PASS') } }
   });
@@ -150,5 +164,5 @@ Deno.serve(async (req) => {
     await sb.rpc('count_sizing', { p_size: size, p_inbody: fat !== null });
   } catch { /* a lost count is not worth failing the visitor's request */ }
 
-  return reply({ ok: true });
+  return reply({ ok: true, ref: rowId });
 });
