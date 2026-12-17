@@ -14,6 +14,7 @@
 <meta property="og:image" content="https://mahmoudyahya111.github.io/A-M/MEBG-GOLDEN.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="telegant.css?v=e9cf4ebb">
+<link rel="stylesheet" href="tg-fixes.css?v=1">
 <link rel="icon" type="image/png" href="MEBG-GOLDEN.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,13 +58,16 @@ window.TELEGANT_I18N = {
       <img src="MEBG-GOLDEN.png" alt="TELEGANT logo" class="logo-icon">
       <span class="logo-text">TELEGANT<p>DEFINED BY ELEGANCE</p></span>
     </a>
-    <button class="hamburger" id="menu-btn" aria-label="Toggle Menu">
+    <div class="header-actions">
+      <a href="cart.html" class="cart-icon header-cart" aria-label="Cart"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span class="cart-count">0</span></a>
+      <button class="hamburger" id="menu-btn" aria-label="Toggle Menu">
       <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <line x1="3" y1="6" x2="21" y2="6"></line>
         <line x1="3" y1="12" x2="21" y2="12"></line>
         <line x1="3" y1="18" x2="21" y2="18"></line>
       </svg>
     </button>
+    </div>
     <div class="nav-menu-panel" id="nav-menu">
       <ul class="navbar-links">
       <li><a href="index.html" data-i18n="nav_home">HOME</a></li>
@@ -128,7 +132,7 @@ window.TELEGANT_I18N = {
   </div>
 </footer>
 
-<script src="telegant-shop.js?v=5a4d2615"></script>
+<script src="telegant-shop.js?v=2454788b"></script>
 <script>
 (function(){
   const root = document.documentElement;

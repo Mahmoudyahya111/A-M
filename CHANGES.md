@@ -304,3 +304,7 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 
 - #107 Header: the logo and the TELEGANT wordmark are a link home. Both were plain markup, so tapping the logo anywhere on the store did nothing, which is the first thing a thumb reaches for. On the eleven pages that share the navbar the whole logo block is now one anchor to `index.html` (with `aria-label="TELEGANT home"` and the anchor's underline and colour neutralised inline, so nothing about the look changes), and on `login.html` and `my-orders.html`, which carry a bare logo image, that image is now the same link.
   - Files: the eleven navbar pages, `login.html`, `my-orders.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #108 Header: the cart is visible on the phone. At 384 the header was hamburger and logo only, and the cart icon with its count lived inside the drawer, so a customer could not see the cart or how many items were in it without opening the menu. There is now a 44px cart button in the header (with the same count badge) next to the hamburger, shown only at 820px and below; the drawer keeps its own. The badge updater now matches `.cart-count` rather than the single id, so both badges stay in step.
+  - New `tg-fixes.css` holds this rule rather than the shared stylesheet, so the store's CSS is untouched.
+  - Files: `tg-fixes.css` (new), the eleven navbar pages, `telegant-shop.js` (selector), the pages that load it (version query), `CHANGES.md`. Revert: `git revert <sha>`.

@@ -1,0 +1,16 @@
+/* TELEGANT - cross-page UI fixes that do not belong in the theme.
+   Kept in its own file so the store's stylesheet stays untouched. */
+
+/* The cart lives in the phone header. Before this it existed only inside the drawer, so a
+   customer could not see the cart or its count while shopping without opening the menu. */
+.header-actions{display:flex; align-items:center; gap:6px;}
+.header-cart{display:none;}
+@media (max-width:820px){
+  .header-cart{
+    display:flex; align-items:center; justify-content:center;
+    width:44px; height:44px; border-radius:50%;
+    color:var(--text); text-decoration:none;
+  }
+  .header-cart:active{color:var(--accent);}
+  .header-cart .cart-count{top:5px; inset-inline-end:3px;}
+}

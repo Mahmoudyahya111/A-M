@@ -87,7 +87,7 @@ window.TelegantShop = (function () {
     },
     renderBadge() {
       const n = Cart.count();
-      document.querySelectorAll('#cart-count').forEach(el => {
+      document.querySelectorAll('.cart-count, #cart-count').forEach(el => {
         const was = parseInt(el.textContent, 10);   // NaN on a page's first render
         el.textContent = n;
         el.style.display = n > 0 ? 'flex' : 'none';
