@@ -36,10 +36,21 @@ const shell = (title: string, inner: string) => `<div style="background:#f4efe3;
 const row = (k: string, v: string) =>
   `<tr><td style="padding:7px 10px;border-bottom:1px solid #eee;color:#666;width:42%">${k}</td><td style="padding:7px 10px;border-bottom:1px solid #eee"><b>${v}</b></td></tr>`;
 
-// Best effort, per running copy of the function only: a global ceiling so a flood cannot turn this
-// into a mail relay filling his inbox. Holds timestamps in memory for ten minutes, never written
-// anywhere, and nothing about who sent them.
+// Best effort, per running copy of the function only, and never written anywhere:
+//   - per address: the same address can ask three times an hour, then it is refused
+//   - overall: the function mails at most 20 requests an hour, whatever the addresses are
+// Both hold timestamps in memory only. The address is kept as a short hash, never as the address
+// itself, and only so the same one can be recognised within the hour. Nothing here is logged.
+const perAddr = new Map<string, number[]>();
 let sent: number[] = [];
+const hash = (s: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+};
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -76,8 +87,11 @@ Deno.serve(async (req) => {
   if (elapsed > 0 && elapsed < 2500) return reply({ ok: false, error: 'fast' }, 429);
 
   const now = Date.now();
-  sent = sent.filter((t) => now - t < 600000);
-  if (sent.length >= 30) return reply({ ok: false, error: 'busy' }, 429);
+  const key = hash(email.toLowerCase());
+  const mine = (perAddr.get(key) || []).filter((t) => now - t < 3600000);
+  if (mine.length >= 3) return reply({ ok: false, error: 'throttle' }, 429);
+  sent = sent.filter((t) => now - t < 3600000);
+  if (sent.length >= 20) return reply({ ok: false, error: 'busy' }, 429);
 
   const to = Deno.env.get('SIZE_REQUEST_TO') || Deno.env.get('SMTP_USER');
   const user = Deno.env.get('SMTP_USER');
@@ -125,6 +139,9 @@ Deno.serve(async (req) => {
       await client.close();
     } catch { /* already closed */ }
   }
+  mine.push(now);
+  perAddr.set(key, mine);
+  if (perAddr.size > 2000) perAddr.clear();
   sent.push(now);
 
   // The anonymous counter, only after the mail actually went out: one number per size per day.
