@@ -427,3 +427,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Checked at 384 on the live admin with a temporary owner login: the card is 344 px wide, the page does not scroll sideways, and the whole shape line is visible.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 
+- #138 Pattern measures sheet, weight: the PDF was 1.0 MB for a single page. The logo is a PNG with transparency, and jsPDF stores that kind of image uncompressed (615x406 pixels became about 1 MB); the page's own content is 3 KB. The logo is now drawn onto the black band and embedded as a small JPEG, so the sheet is about 25 KB instead of 1 MB, which matters when he sends it on WhatsApp or email from a phone. The band looks the same because the logo already sat on that black background.
+  - Files: `tg-pattern.js`, `admin.html` (version query), `CHANGES.md`. Revert: `git revert <sha>`.
+

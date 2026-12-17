@@ -216,14 +216,29 @@ window.TGPattern = (function () {
     var n = doc.getNumberOfPages(); for (var p = 1; p <= n; p++) { doc.setPage(p); doc.setFontSize(7); doc.setTextColor(130, 130, 130); var pw = doc.internal.pageSize.getWidth(), ph2 = doc.internal.pageSize.getHeight(); if (p <= 2) doc.text(L('TELEGANT · pattern ' + p + ' of ' + n + ' · confidential', 'TELEGANT · باترون ' + p + ' من ' + n + ' · سري'), ar ? pw - M : M, ph2 - 6, AL); }
     doc.save('telegant-pattern-' + (spec.ref || size) + (ar ? '-ar' : '') + '.pdf');
   }
+  function logoForPdf(lg) {                                          // the PNG logo costs about 1 MB inside the PDF (jsPDF stores it raw); the same logo on the black band as a small JPEG costs about 20 KB
+    return new Promise(function (res) {
+      if (!lg) return res(null);
+      try {
+        var im = new Image();
+        im.onload = function () { var s = Math.min(1, 360 / im.width), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s));
+          var x = c.getContext('2d'); x.fillStyle = '#111111'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+          res({ data: c.toDataURL('image/jpeg', .9), w: c.width, h: c.height }); };
+        im.onerror = function () { res(lg); };
+        im.src = lg.data;
+      } catch (e) { res(lg); }
+    });
+  }
   /* ---------- one page for the customer: logo, order, size, the ten measurements ---------- */
   async function pdfCustomer(spec) {
     await Promise.all([TGReport.load('j'), TGReport.load('a')]); var lg = await TGReport.logo().catch(function () { return null; });
     var m = spec.m || {}, ar = spec.lang === 'ar', FN = ar ? 'Naskh' : 'helvetica', M = 14, W = 210, TX = ar ? W - M : M, AL = { align: ar ? 'right' : 'left' };
     var L = function (e, a) { return ar ? a : e; }, doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), TODAY = new Date().toISOString().slice(0, 10);
     if (ar) await TGReport.arabic(doc); doc.setFont(FN, 'normal');
+    lg = await logoForPdf(lg);
     doc.setFillColor(17, 17, 17); doc.rect(0, 0, W, 30, 'F');
-    if (lg) doc.addImage(lg.data, 'PNG', ar ? W - M - 18 * lg.w / lg.h : M, 6, 18 * lg.w / lg.h, 18);
+    if (lg) doc.addImage(lg.data, 'JPEG', ar ? W - M - 18 * lg.w / lg.h : M, 6, 18 * lg.w / lg.h, 18);
     doc.setTextColor(201, 162, 75); doc.setFont(FN, 'bold'); doc.setFontSize(15);
     doc.text(L('Your measurements', 'قياساتك'), ar ? M : W - M, 14, { align: ar ? 'left' : 'right' });
     doc.setFont(FN, 'normal'); doc.setFontSize(9); doc.setTextColor(220, 220, 220);
