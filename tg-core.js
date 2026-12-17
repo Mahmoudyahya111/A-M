@@ -137,7 +137,7 @@
     var close = function () { d.remove(); };
     (o.buttons || []).forEach(function (b, k) {
       var e = document.createElement(b.href ? 'a' : 'button'); e.textContent = b.t; if (b.href) e.href = b.href; if (k === 0) e.className = 'p';
-      e.onclick = b.fn ? function () { close(); b.fn(); } : null; d.querySelector('.tgfx-b').appendChild(e);
+      e.onclick = b.fn ? function () { close(); b.fn(); } : (b.href ? null : close); d.querySelector('.tgfx-b').appendChild(e);
     });
     d.addEventListener('click', function (e) { if (e.target === d && !o.sticky) close(); });
     /* a dialog, not a picture: focus moves to its first button, Escape closes it, and the page

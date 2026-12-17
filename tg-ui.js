@@ -20,6 +20,10 @@
       '@media(prefers-reduced-motion:reduce){.tgu i{display:none}.tgu-box,.tgu-ic circle,.tgu-ic path{animation:none;stroke-dashoffset:0}}';
     document.head.appendChild(s);
   }
+  /* one scroll lock for every dialog in here: the page behind must not move under an open box */
+  var sl = 0, slv = '';
+  var lockScroll = function () { if (!sl++) { slv = document.body.style.overflow; document.body.style.overflow = 'hidden'; } };
+  var unlockScroll = function () { if (sl && !--sl) document.body.style.overflow = slv; };
   var ICON = { ok: 'M14 27l8 8 16-17', warn: 'M26 14v17M26 37v1', ask: 'M20 20c0-8 12-8 12 0 0 5-6 5-6 11M26 37v1' };
   function modal(o) {
     css();
@@ -27,8 +31,9 @@
       var ar = TG.lang() === 'ar', d = document.createElement('div'); d.className = 'tgu';
       d.innerHTML = '<div class="tgu-box" dir="' + (ar ? 'rtl' : 'ltr') + '"><img class="tgu-logo" src="MEBG-GOLDEN.png" alt=""><svg class="tgu-ic" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="' + ICON[o.icon] + '"/></svg><p class="tgu-msg"></p><div class="tgu-btns"></div></div>';
       d.querySelector('.tgu-msg').textContent = o.msg;
-      var close = function (v) { document.removeEventListener('keydown', key); d.classList.add('out'); setTimeout(function () { d.remove(); res(v); }, 220); };
+      var close = function (v) { document.removeEventListener('keydown', key); unlockScroll(); d.classList.add('out'); setTimeout(function () { d.remove(); res(v); }, 220); };
       var key = function (e) { if (e.key === 'Escape') close(o.buttons.length > 1 ? false : true); };
+      lockScroll();
       o.buttons.forEach(function (b) { var e = document.createElement('button'); e.textContent = b.t; if (b.p) e.className = 'p'; e.onclick = function () { close(b.v); }; d.querySelector('.tgu-btns').appendChild(e); });
       document.addEventListener('keydown', key); document.body.appendChild(d); var f = d.querySelector('.p') || d.querySelector('button'); if (f) f.focus();
     });
@@ -53,8 +58,9 @@
         else if (f.type === 'textarea') { e = document.createElement('textarea'); e.rows = 4; } else { e = document.createElement('input'); e.type = f.type || 'text'; if (f.type === 'number') e.step = 'any'; }
         e.id = 'tgf_' + f.id; if (f.value != null) e.value = f.value; e.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border:1px solid #c9a24b;border-radius:10px;background:rgba(255,255,255,.06);color:inherit;font:inherit'; w.appendChild(e); box.appendChild(w);
       });
-      var close = function (v) { document.removeEventListener('keydown', key); d.classList.add('out'); setTimeout(function () { d.remove(); res(v); }, 220); };
+      var close = function (v) { document.removeEventListener('keydown', key); unlockScroll(); d.classList.add('out'); setTimeout(function () { d.remove(); res(v); }, 220); };
       var key = function (e) { if (e.key === 'Escape') close(null); };
+      lockScroll();
       var cb = document.createElement('button'); cb.textContent = L.cancel; cb.onclick = function () { close(null); };
       var ok = document.createElement('button'); ok.textContent = o.ok || L.ok; ok.className = 'p';
       ok.onclick = function () { var out = {}, bad = null; (o.fields || []).forEach(function (f) { var v = document.getElementById('tgf_' + f.id).value.trim(); out[f.id] = v; if (f.required && !v && !bad) bad = f.label; });
@@ -71,10 +77,25 @@
     for (var i = 0; i < 48; i++) h += '<i style="left:' + (Math.random() * 100) + '%;background:' + ['#e8cf86', '#c9a24b', '#fff', '#b8892f'][i % 4] + ';animation-delay:' + (Math.random() * 1.4) + 's;animation-duration:' + (2.6 + Math.random() * 2.2) + 's"></i>';
     d.innerHTML = h + '<div class="tgu-box" dir="' + (TG.lang() === 'ar' ? 'rtl' : 'ltr') + '"><img class="tgu-logo" src="MEBG-GOLDEN.png" alt=""><svg class="tgu-ic" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="' + ICON.ok + '"/></svg><h2></h2><p class="tgu-msg"></p><div class="tgu-btns"></div></div>';
     d.querySelector('h2').textContent = o.title; d.querySelector('.tgu-msg').textContent = o.text || '';
-    var close = function () { d.classList.add('out'); setTimeout(function () { d.remove(); }, 220); };
+    /* a dialog, not a picture: Escape closes it, focus moves inside it, the page behind cannot
+       scroll under it, and focus goes back where it was when it leaves. Every close path goes
+       through close(), so the scroll lock and the focus come back whichever way it is dismissed. */
+    var prevFocus = document.activeElement, gone = 0;
+    var remove = function () { d.classList.add('out'); setTimeout(function () { d.remove(); }, 220); };
+    var close = function () {
+      if (gone) return; gone = 1;
+      document.removeEventListener('keydown', esc); unlockScroll(); remove();
+      setTimeout(function () { if (prevFocus && prevFocus.focus) { try { prevFocus.focus(); } catch (e) {} } }, 240);
+    };
+    var esc = function (e) { if (e.key === 'Escape') { e.preventDefault(); close(); } };
     (o.buttons || []).forEach(function (b, k) { var e = document.createElement(b.href ? 'a' : 'button'); e.textContent = b.t; if (b.href) e.href = b.href; if (k === 0) e.className = 'p'; e.onclick = b.fn ? function () { close(); b.fn(); } : (b.href ? null : close); d.querySelector('.tgu-btns').appendChild(e); });
     d.addEventListener('click', function (e) { if (e.target === d && !o.sticky) close(); });
-    document.body.appendChild(d); if (o.auto) setTimeout(close, o.auto);
+    lockScroll();
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(d);
+    var fb = d.querySelector('.tgu-btns .p') || d.querySelector('.tgu-btns button, .tgu-btns a');
+    if (fb && fb.focus) { try { fb.focus(); } catch (e) {} }
+    if (o.auto) setTimeout(close, o.auto);
   };
   function welcome() {
     var n = sessionStorage.tg_welcome2; if (!n) return; sessionStorage.removeItem('tg_welcome2'); var ar = TG.lang() === 'ar';
