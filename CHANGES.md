@@ -459,3 +459,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - The page counts once per outcome per visit, 1.5 seconds after the visitor stops typing, and only when it has actually produced a size. Nothing else is sent: no id, no email, nothing about the visitor.
   - Files: `size-guide.html`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 
+- #145 Fix: the size guide's counter now actually sends its count. In this version of the Supabase library `sb.rpc(...)` only runs the request when something awaits it or calls `.then` on it; the page called it bare, so the promise was never started and every count was dropped. The table stayed empty while the page looked fine. The call now attaches an empty `.then`, so the row lands and a failure stays silent.
+  - Found on the live page, not in the code: the call was made and the arguments were right, but nothing reached the database.
+  - Files: `size-guide.html`, `CHANGES.md`. Revert: `git revert <sha>`.

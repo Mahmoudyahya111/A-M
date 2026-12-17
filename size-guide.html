@@ -222,7 +222,7 @@ function calc(){var l=D[lng()],c=+document.getElementById('bc').value,s=+documen
  o.innerHTML='<b>'+l.r1+g.chest+l.r2+g.shoulder+l.r3+g.length+'</b>'+l.r4+'<b>'+n+'</b>'+l.r5;}
 var sbTimer=null,sbSent={};
 function countSizing(r){var k=r.size+'|'+(r.fatPct>0?1:0);if(sbSent[k])return;sbSent[k]=1;
- try{if(window.TG&&TG.sb)TG.sb.rpc('count_sizing',{p_size:r.size,p_inbody:r.fatPct>0});}catch(e){}}
+ try{var q=window.TG&&TG.sb?TG.sb.rpc('count_sizing',{p_size:r.size,p_inbody:r.fatPct>0}):null;if(q&&q.then)q.then(function(){},function(){});}catch(e){}}
 function sizeBody(){
  var L=D[lng()],H=document.getElementById('sb_h').value,W=document.getElementById('sb_w').value,
      F=document.getElementById('sb_f').value,M=document.getElementById('sb_m').value,Dt=document.getElementById('sb_d').value,
