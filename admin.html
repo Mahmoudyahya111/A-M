@@ -343,11 +343,6 @@ async function speedTab(){
   return bar+head+ownerNote+weekCard+`<h3 style="margin:18px 0 6px">Every step, on both sides</h3>${stageTbl}`+slowCard+limits;
 }
 
-const TABS={
- async Analytics(){const{data}=await sb.from('page_stats').select('*').order('views',{ascending:false});
-  return await liveBlock()+`<h3 style="margin:18px 0 6px">Last 30 days</h3><p> "Engaged" = stayed 15s or scrolled. "Left without engaging" = viewed but did neither.</p>`+
-   tbl(['Page','Views','Unique visitors','Engaged','Left without engaging','Clicked out of site'],
-   (data||[]).map(r=>[esc(r.page),r.views,r.visitors,r.engaged,Math.max(r.sessions-r.engaged,0),r.exits]))+await metaAds()+await sizeStatsBlock();},
 async function sizeStatsBlock(){
   let d=null; try{ const r=await sb.rpc('sizing_stats',{p_days:30}); d=r.data||null; }catch(e){}
   const head='<h3 style="margin:22px 0 6px">Size guide helper</h3>';
@@ -359,7 +354,12 @@ async function sizeStatsBlock(){
     '<div class="row"><b>'+d.total+'</b> suggestions &nbsp;·&nbsp; <b>'+d.inbody+'</b> with InBody figures ('+pct+'%) &nbsp;·&nbsp; <b>'+d.days+'</b> '+(d.days===1?'day':'days')+' with activity</div>'+
     (rows?'<div style="margin-top:10px">'+rows+'</div>':'')+'</div>';
 }
- async 'Staff speed'(){return await speedTab();},
+const TABS={
+ async Analytics(){const{data}=await sb.from('page_stats').select('*').order('views',{ascending:false});
+  return await liveBlock()+`<h3 style="margin:18px 0 6px">Last 30 days</h3><p> "Engaged" = stayed 15s or scrolled. "Left without engaging" = viewed but did neither.</p>`+
+   tbl(['Page','Views','Unique visitors','Engaged','Left without engaging','Clicked out of site'],
+   (data||[]).map(r=>[esc(r.page),r.views,r.visitors,r.engaged,Math.max(r.sessions-r.engaged,0),r.exits]))+await metaAds()+await sizeStatsBlock();},
+async 'Staff speed'(){return await speedTab();},
  async Orders(){const[{data},ip]=await Promise.all([sb.from('orders').select('*').order('created_at',{ascending:false}).limit(300),sb.from('site_settings').select('value').eq('key','instapay').maybeSingle()]);
   const rows=data||[];
   const live=rows.filter(o=>!o.deleted_at), gone=rows.filter(o=>o.deleted_at), view=OSDEL?gone:live;
