@@ -404,3 +404,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 - #132 Pattern maker, scale reference: switching the scale from chest to body length or to the person's height used to leave the chest number sitting in the box, so the AI was told something like "the person is 51 cm tall" and every measurement it returned was scaled wrong, with nothing on the page to show it. The box now follows the choice: chest width and body length fill from the chosen size (or from the measurements already typed in when the size is Custom), and the person's height is cleared for the real number, with the field's hint naming what belongs there.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 
+- #133 Pattern maker, AI button: choosing a photo no longer spends an AI call by itself. It used to run the AI the moment a file was picked, before the scale was confirmed, and again every time the same file was picked. The pick now only says the photo is ready; the AI runs when the button is pressed, and pressing it again with the same photo and the same scale reuses the answer instead of paying for it twice. Nothing about this depends on whether an API key is ever added.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
