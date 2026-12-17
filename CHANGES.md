@@ -437,3 +437,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Checked with his own sheet: body chest 104 cm, flat 57.0, XL; a lean 86 kg man at 12% fat comes out at 55.8 flat, also XL; 70 kg at 18% comes out at exactly 51 flat, M. Nothing saved, nothing on the customer sheet.
   - Files: `tg-pattern.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 
+- #140 Pattern maker, the InBody comparison goes stale: it only re-ran when an InBody field changed or a pattern was filled, so typing a chest by hand, or switching the size, left the old verdict on screen. It now re-runs on both, so the comparison always describes the numbers actually in the form.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+

@@ -534,7 +534,8 @@ $('#v').addEventListener('change',async e=>{const t=e.target;if(!t.dataset.role)
 $('#v').addEventListener('change',async e=>{const t=e.target;
   if(t.id==='pgT'||t.id==='gps')pgToggle();
   if(t.id==='ptModel')ptModelSet(t.value);
-  if(t.id==='ptSize')ptFill(t.value);
+  if(t.id==='ptSize'){ptFill(t.value);ptIb();}
+  if(t.id==='pt_chest')ptIb();
   if(t.id==='ptRefType'){ptRefSync(true);ptPromptSync();}
   if(t.id==='ptRefVal')ptPromptSync();
   if(t.id&&t.id.indexOf('ib_')===0){ptIb();ptPromptSync();}
