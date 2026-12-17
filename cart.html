@@ -490,7 +490,7 @@ window.TELEGANT_I18N = {
       if (!payRef){ alert(ar ? 'من فضلك اكتب رقم عملية التحويل أولاً.' : 'Please enter your InstaPay transfer reference number first.'); return; }
     }
     const btn = document.getElementById('place-order-btn'); btn.disabled = true; btn.classList.add('is-busy');
-    let proofNote = '';
+    let proofNote = '', orderReq = null;
     try {
       const pf = document.getElementById('ip-file').files[0];
       if (payment === 'instapay_now' && pf){
@@ -509,21 +509,33 @@ window.TELEGANT_I18N = {
           }
         }
       }
-      const num = await TG.placeOrder({ customer_name: name, phone, email: email || (sess && sess.user.email) || '', address,
+      orderReq = TG.placeOrder({ customer_name: name, phone, email: email || (sess && sess.user.email) || '', address,
         payment_method: payment, payment_ref: payRef, payment_proof: payProof, items: Shop.Cart.all(), express: expressOn, delivery_date: date,
         discount_code: applied ? applied.code : null });
+      /* a request that never answers must not leave the button disabled for good: give it 30s */
+      const num = await Promise.race([orderReq, new Promise((_, rej) => setTimeout(() => { const e = new Error('tg-timeout'); e.tgTimeout = true; rej(e); }, 30000))]);
       Shop.Cart.clear();
-      TG.sb.functions.invoke('swift-action', { body: { action: 'confirm', order_number: num, email: email || '' } });
-      TG.thanks(num, payment === 'instapay_now', proofNote);
+      try { TG.sb.functions.invoke('swift-action', { body: { action: 'confirm', order_number: num, email: email || '' } }); } catch (e) { }
+      try { TG.thanks(num, payment === 'instapay_now', proofNote); }
+      catch (e) { alert((ar ? 'تم تسجيل طلبك. رقم الطلب: ' : 'Your order is placed. Order number: ') + num); }
     } catch (err) {
       btn.disabled = false; btn.classList.remove('is-busy');
       const m = String((err && err.message) || err || '');
+      if (err && err.tgTimeout) {              // no answer in 30s: the order may still land, so do not say it failed
+        if (orderReq) orderReq.then(n => { try { Shop.Cart.clear(); } catch (e) { } TG.thanks(n, payment === 'instapay_now', proofNote); }).catch(() => { });
+        alert(ar ? 'لم يصلنا رد من الخادم. تحقق من صفحة تتبع الطلب قبل إعادة المحاولة، فقد يكون طلبك قد سُجل.'
+                 : 'We did not get an answer from the server. Check Track Order before trying again - your order may already be saved.');
+        return;
+      }
       if (/discount code/i.test(m)) {          // the server refused the code: the order was not placed
         applied = null; saveDisc(null); setMsg({ text: m, kind: 'bad' }); renderSummary();
         const box = document.getElementById('disc-code'); if (box) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
         return;
       }
-      alert(m);
+      if (/failed to fetch|networkerror|load failed|network error/i.test(m))
+        alert(ar ? 'تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى، ولم يتم تسجيل أي طلب.'
+                 : 'We could not reach the server. Check your connection and try again - no order was placed.');
+      else alert(m);
     }
   });
 
