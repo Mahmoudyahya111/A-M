@@ -415,10 +415,40 @@ window.TELEGANT_I18N = {
     $('cat-title').textContent = (ar && p.name_ar) || p.name_en; list = [p];
   }
   if (!list.length) $('cat-msg').textContent = ar ? 'لا توجد منتجات هنا بعد.' : 'No products here yet.';
-  const grid = $('cat-grid'); grid.classList.remove('tg-loaded'); grid.innerHTML = list.map(p => { const e = eff(p), off = e < Number(p.price), oos = p.stock <= 0;
+  const grid = $('cat-grid'); grid.classList.remove('tg-loaded'); grid.innerHTML = '';
+  /* The grid is painted in chunks instead of all at once. A catalogue of a few hundred products
+     built as one innerHTML string costs the phone seconds of main-thread work before anything can
+     be tapped; forty cards at a time keeps the first screen fast and appends the rest as the
+     customer scrolls. Same markup, same styles, and a real "Load more" button so a keyboard or
+     screen-reader user can reach the rest without scrolling. */
+  const CARD = p => { const e = eff(p), off = e < Number(p.price), oos = p.stock <= 0;
     return `<div class="product-card" data-color="${esc(p.slug)}" data-price="${e}"><div class="img-cont"><img src="${esc(p.image_url || '')}" alt="${esc(p.name_en)}"></div>
      <div class="product-info"><h3>${esc((ar && p.name_ar) || p.name_en)}</h3><p>${off ? '<s style="opacity:.6">' + esc(p.price) + '</s> <b>' + e + ' EGP</b>' + (p.offer_label ? ' <span style="background:#c9a24b;color:#16110a;border-radius:99px;padding:1px 9px;font-size:.8em">' + esc(p.offer_label) + '</span>' : '') : e + ' EGP'}</p>
-     <button name="buy-now" ${oos ? 'disabled style="opacity:.5"' : ''}>${oos ? (ar ? 'نفد المخزون' : 'Out of stock') : (ar ? 'اشتري الآن' : 'Buy Now')}</button></div></div>`; }).join('');
+     <button name="buy-now" ${oos ? 'disabled style="opacity:.5"' : ''}>${oos ? (ar ? 'نفد المخزون' : 'Out of stock') : (ar ? 'اشتري الآن' : 'Buy Now')}</button></div></div>`; };
+  const CHUNK = 40;
+  let shown = 0, more = null, io = null;
+  function paintMore(){
+    const next = list.slice(shown, shown + CHUNK);
+    if (!next.length) return stopMore();
+    const box = document.createElement('div'); box.innerHTML = next.map(CARD).join('');
+    while (box.firstChild) grid.insertBefore(box.firstChild, more);
+    shown += next.length;
+    if (shown >= list.length) return stopMore();
+    if (!more){
+      more = document.createElement('div');
+      more.className = 'tg-more'; more.style.cssText = 'flex:0 0 100%;display:flex;justify-content:center;padding:16px 0';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-outline';
+      b.textContent = ar ? 'عرض المزيد' : 'Load more';
+      b.onclick = function(){ paintMore(); };
+      more.appendChild(b); grid.appendChild(more);
+      if ('IntersectionObserver' in window){
+        io = new IntersectionObserver(function(es){ if (es.some(function(x){return x.isIntersecting;})) paintMore(); }, { rootMargin: '600px 0px' });
+        io.observe(more);
+      }
+    }
+  }
+  function stopMore(){ if (io){ io.disconnect(); io = null; } if (more){ more.remove(); more = null; } }
+  paintMore();
   if (list.length) grid.classList.add('tg-loaded');   // the real cards take over from the skeletons
 })();
 </script>
