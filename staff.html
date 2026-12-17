@@ -202,12 +202,18 @@ const say=m=>{toast('');return (TG.say?TG.say(m):Promise.resolve(alert(m)));};
 
 /* ---- items ---- */
 function itemLine(x){
-  const parts=Object.entries(x||{}).filter(([k,v])=>v!==''&&v!=null&&!/img|image|price/i.test(k)).map(([k,v])=>{
+  const parts=Object.entries(x||{}).filter(([k,v])=>v!==''&&v!=null&&!/img|image|price|sizeDetail|size_detail/i.test(k)).map(([k,v])=>{
     const lk=SK[k]?T(SK[k]):k;
     let vv=typeof v==='object'?JSON.stringify(v):String(v);
     if(k==='color'&&CK[vv.toLowerCase()])vv=T(CK[vv.toLowerCase()]);
     return `<span class="k">${esc(lk)}</span> ${esc(vv)}`;
   });
+  /* the measurements used to be printed as raw JSON and ran off the card; they read as a size line now */
+  const sd=x&&x.sizeDetail;
+  if(sd&&typeof sd==='object'){
+    const mm=[['chest',T('chest')||'chest'],['length',T('length')||'length'],['shoulder',T('shoulder')||'shoulder']].filter(([k])=>sd[k]!=null).map(([k,l])=>l+' '+sd[k]);
+    if(mm.length)parts.push('<span class="k">'+esc(T('size'))+'</span> '+esc(mm.join(', ')+' cm'));
+  }
   return parts.length?'<div class="line">'+parts.join(' · ')+'</div>':'<div class="line">'+esc(T('items_none'))+'</div>';
 }
 const items=a=>(Array.isArray(a)?a:[]).map(itemLine).join('');
