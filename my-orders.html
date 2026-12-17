@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><title>My orders | TELEGANT</title>
+<script src="tg-lang.js?v=1"></script>
 <script>try{var t=localStorage.getItem('telegant-theme')||'dark';document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="tg-theme.css">
 <style>
@@ -26,14 +27,38 @@ ol li.now::before{background:var(--gold);box-shadow:0 0 0 5px rgba(201,162,75,.3
 .hid{display:none}
 </style>  <link rel="manifest" href="manifest.json">
 </head><body>
-<header><a href="index.html" aria-label="TELEGANT home"><img src="MEBG-GOLDEN.png" alt="TELEGANT" style="height:40px"></a><b>My orders</b><a href="shop.html">Shop</a><a href="login.html">Account</a></header>
-<main><div class="sum"><div><b id="n1">0</b>orders</div><div><b id="n2">0</b>in progress</div></div><div id="v">Loading…</div></main>
+<header><a href="index.html" aria-label="TELEGANT home"><img src="MEBG-GOLDEN.png" alt="TELEGANT" style="height:40px"></a><b id="hTitle">My orders</b><a href="shop.html" id="hShop">Shop</a><a href="cart.html" id="hCart" aria-label="Cart">Cart</a><a href="login.html" id="hAcct">Account</a><button class="b" id="hLang" style="margin:0;padding:4px 10px">AR</button></header>
+<main><div class="sum"><div><b id="n1">0</b><span id="sumLbl1">orders</span></div><div><b id="n2">0</b><span id="sumLbl2">in progress</span></div></div><div id="v">Loading…</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="tg-core.js?v=b12e6b3d"></script><script src="tg-pixel.js"></script><script src="tg-guard.js?v=1795556339"></script><script src="tg-ui.js"></script>
 <script>
 const sb=TG.sb,$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const STEPS=['Order placed','Getting materials','Cutting','Assembling','Product photo','Ready for pickup','On the way to you','Delivered'];
+const STEPS_EN=['Order placed','Getting materials','Cutting','Assembling','Product photo','Ready for pickup','On the way to you','Delivered'];
+const STEPS_AR=['تم الطلب','تجهيز المواد','القص','التركيب','صورة المنتج','جاهز للاستلام','في الطريق إليك','تم التسليم'];
+const T={
+ en:{title:'My orders',shop:'Shop',cart:'Cart',acct:'Account',orders:'orders',progress:'in progress',loading:'Loading…',
+     track:'Track order',hide:'Hide tracking',none:'No orders yet.',start:'Start shopping',await:'Awaiting payment confirmation',
+     awaitNote:'We start making your order as soon as we confirm your InstaPay transfer.',here:'Your delivery person is here.',
+     code:'Give them this code:',pending:'Pending payment confirmation',cancelled:'Cancelled',
+     st:{'new':'New','obtaining material':'Getting materials','cutting':'Cutting','assembling':'Assembling','adding product photo':'Product photo',
+         'ready for pickup':'Ready for pickup','on the way to manufacturer':'On the way to the maker','picked up':'Picked up',
+         'on the way to customer':'On the way to you','arrived at customer':'Arrived','delivered':'Delivered','cancelled':'Cancelled'}},
+ ar:{title:'طلباتي',shop:'المتجر',cart:'السلة',acct:'حسابي',orders:'طلب',progress:'قيد التنفيذ',loading:'جارٍ التحميل…',
+     track:'تتبع الطلب',hide:'إخفاء التتبع',none:'لا توجد طلبات بعد.',start:'ابدأ التسوق',await:'بانتظار تأكيد الدفع',
+     awaitNote:'نبدأ تصنيع طلبك بمجرد تأكيد تحويل إنستاباي.',here:'مندوب التوصيل وصل.',
+     code:'أعطه هذا الكود:',pending:'بانتظار تأكيد الدفع',cancelled:'ملغي',
+     st:{'new':'جديد','obtaining material':'تجهيز المواد','cutting':'القص','assembling':'التركيب','adding product photo':'صورة المنتج',
+         'ready for pickup':'جاهز للاستلام','on the way to manufacturer':'في الطريق للمصنع','picked up':'تم الاستلام',
+         'on the way to customer':'في الطريق إليك','arrived at customer':'وصل','delivered':'تم التسليم','cancelled':'ملغي'}}};
+const tr=()=>T[ar()?'ar':'en'];
+function paintChrome(){const L=tr(),A=ar();
+  document.documentElement.lang=A?'ar':'en';document.documentElement.dir=A?'rtl':'ltr';
+  $('#hTitle').textContent=L.title;$('#hShop').textContent=L.shop;$('#hCart').textContent=L.cart;$('#hAcct').textContent=L.acct;
+  $('#hLang').textContent=A?'EN':'AR';
+  document.querySelectorAll('#sumLbl1')[0].textContent=L.orders;document.querySelectorAll('#sumLbl2')[0].textContent=L.progress;
+  $('#v').textContent=L.loading;}
+const STEPS=()=>ar()?STEPS_AR:STEPS_EN;
 const IDX={'new':0,'obtaining material':1,'cutting':2,'assembling':3,'adding product photo':4,'ready for pickup':5,'on the way to manufacturer':5,'picked up':6,'on the way to customer':6,'arrived at customer':6,'delivered':7};
 const ar=()=>(TG.lang?TG.lang():'en')==='ar';
 const open=new Set(location.hash?[decodeURIComponent(location.hash.slice(1))]:[]);
@@ -42,17 +67,18 @@ async function load(){
   if(!session){location.replace('login.html?next='+encodeURIComponent('my-orders.html'));return;}
   const{data:o}=await sb.from('orders').select('*').is('deleted_at',null).order('created_at',{ascending:false});
   const codes={};((await sb.from('order_secrets').select('*')).data||[]).forEach(c=>codes[c.order_id]=c.delivery_code);
-  const list=o||[],act=x=>x.status!=='delivered'&&x.status!=='cancelled';
+  const list=o||[],act=x=>x.status!=='delivered'&&x.status!=='cancelled',L=tr();paintChrome();
   $('#n1').textContent=list.length;$('#n2').textContent=list.filter(act).length;
   $('#v').innerHTML=list.map(x=>{const i=IDX[x.status],items=(Array.isArray(x.items)?x.items:[]).map(it=>esc(it.name)+' ('+esc(it.size)+') ×'+esc(it.qty)).join('<br>');
     const show=open.has(x.order_number);
-    return `<div class="card"><h3><span>${esc(x.order_number)}</span><span class="tag">${x.status==='cancelled'?'Cancelled':x.payment_status==='awaiting'?'Pending payment confirmation':esc(x.status)}</span></h3>
-     <small>${new Date(x.created_at).toLocaleDateString()} · ${esc(x.total)} EGP · deliver by ${esc(x.delivery_date||'-')}</small><div style="margin-top:6px">${items}</div>${x.status==='cancelled'?`<p style="margin:8px 0 0;padding:10px;border:1px solid #c0392b;border-radius:8px"><b>${ar()?'تم إلغاء هذا الطلب':'This order was cancelled'}</b> <small>(${x.cancelled_by==='owner'?'TELEGANT':ar()?'بواسطتك':'by you'})</small><br>${ar()?'السبب':'Reason'}: ${esc(x.cancel_reason||'-')}${x.refund_status==='refunded'?`<br><b>${ar()?'تم الاسترداد':'Refunded'}: ${esc(x.refund_amount)} EGP</b>${x.refund_reason?' · '+esc(x.refund_reason):''}`:x.refund_status==='due'?`<br>${ar()?'سيتم رد المبلغ إليك قريباً.':'Your refund is being processed.'}`:''}</p>`:''}${x.payment_status==='awaiting'&&x.status!=='cancelled'?'<p style="margin:8px 0 0"><span class="tag">Awaiting payment confirmation</span><br><small>We start making your order as soon as we confirm your InstaPay transfer.</small></p>':''}
-     ${['new','obtaining material'].includes(x.status)?`<button class="b" data-cx="${x.id}" style="margin-inline-end:8px;border-color:#c0392b;color:#c0392b">${ar()?'إلغاء الطلب':'Cancel order'}</button>`:''}${act(x)?`<button class="b" data-t="${esc(x.order_number)}">${show?'Hide tracking':'Track order'}</button>`:''}
+    return `<div class="card"><h3><span>${esc(x.order_number)}</span><span class="tag">${x.status==='cancelled'?L.cancelled:x.payment_status==='awaiting'?L.pending:esc(L.st[x.status]||x.status)}</span></h3>
+     <small>${new Date(x.created_at).toLocaleDateString(ar()?'ar-EG-u-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric'})} · ${esc(x.total)} EGP · ${ar()?'التوصيل بحلول':'deliver by'} ${esc(x.delivery_date||'-')}</small><div style="margin-top:6px">${items}</div>${x.status==='cancelled'?`<p style="margin:8px 0 0;padding:10px;border:1px solid #c0392b;border-radius:8px"><b>${ar()?'تم إلغاء هذا الطلب':'This order was cancelled'}</b> <small>(${x.cancelled_by==='owner'?'TELEGANT':ar()?'بواسطتك':'by you'})</small><br>${ar()?'السبب':'Reason'}: ${esc(x.cancel_reason||'-')}${x.refund_status==='refunded'?`<br><b>${ar()?'تم الاسترداد':'Refunded'}: ${esc(x.refund_amount)} EGP</b>${x.refund_reason?' · '+esc(x.refund_reason):''}`:x.refund_status==='due'?`<br>${ar()?'سيتم رد المبلغ إليك قريباً.':'Your refund is being processed.'}`:''}</p>`:''}${x.payment_status==='awaiting'&&x.status!=='cancelled'?`<p style="margin:8px 0 0"><span class="tag">${L.await}</span><br><small>${L.awaitNote}</small></p>`:''}
+     ${['new','obtaining material'].includes(x.status)?`<button class="b" data-cx="${x.id}" style="margin-inline-end:8px;border-color:#c0392b;color:#c0392b">${ar()?'إلغاء الطلب':'Cancel order'}</button>`:''}${act(x)?`<button class="b" data-t="${esc(x.order_number)}">${show?L.hide:L.track}</button>`:''}
      <div class="${show&&act(x)?'':'hid'}">${x.product_photo&&i>=4?`<img src="${esc(x.product_photo)}" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:10px">`:''}
-     <ol>${STEPS.map((s,k)=>`<li class="${k<i||x.status==='delivered'?'done':k===i?'now':''}">${s}</li>`).join('')}</ol>
-     ${x.status==='arrived at customer'&&codes[x.id]?`<div class="code">Your delivery person is here.<br>Give them this code:<b>${esc(codes[x.id])}</b></div>`:''}</div></div>`;}).join('')||'<div class="card">No orders yet. <a href="shop.html" style="color:var(--gold)">Start shopping</a></div>';
+     <ol>${STEPS().map((s,k)=>`<li class="${k<i||x.status==='delivered'?'done':k===i?'now':''}">${s}</li>`).join('')}</ol>
+     ${x.status==='arrived at customer'&&codes[x.id]?`<div class="code">${L.here}<br>${L.code}<b>${esc(codes[x.id])}</b></div>`:''}</div></div>`;}).join('')||'<div class="card">'+L.none+' <a href="shop.html" style="color:var(--gold)">'+L.start+'</a></div>';
 }
+$('#hLang').onclick=()=>{try{localStorage.setItem('telegant-lang',ar()?'en':'ar');}catch(e){}load();};
 $('#v').addEventListener('click',async e=>{const cx=e.target.dataset.cx;if(cx){const A=ar(),f=await TG.form({title:A?'إلغاء الطلب':'Cancel this order',ok:A?'إلغاء الطلب':'Cancel order',fields:[{id:'why',label:A?'لماذا تريد الإلغاء؟':'Why are you cancelling?',type:'select',options:(A?['غيّرت رأيي','طلبته بالخطأ','وجدت سعراً أفضل','التوصيل متأخر','سبب آخر']:['I changed my mind','I ordered by mistake','I found a better price','Delivery is too slow','Other reason']).map(x=>[x,x])},{id:'more',label:A?'تفاصيل (اختياري)':'Details (optional)',type:'textarea'}]});if(!f)return;const r=await sb.rpc('cancel_order',{p_order:+cx,p_reason:f.why+(f.more?': '+f.more:'')});if(r.error)return alert(r.error.message);sb.functions.invoke('swift-action',{body:{action:'cancel',order_id:+cx}});alert(A?'تم إلغاء طلبك. أرسلنا لك رسالة بالتفاصيل.':'Your order was cancelled. We emailed you the details.');return load();}
   const t=e.target.dataset.t;if(!t)return;open.has(t)?open.delete(t):open.add(t);load();});
 load();setInterval(load,20000);
