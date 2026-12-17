@@ -9,7 +9,7 @@ window.TELEGANT_I18N = {
   en: {
     title_orders:"Orders", title_manu:"Manufacturing", title_del:"Deliveries",
     signout:"Sign out", refresh:"Refresh", refreshing:"Refreshing…", theme:"Light or dark", lang:"Switch language",
-    status:"Status", deliver_by:"Deliver by", items_none:"No item details",
+    status:"Status", now:"Now", deliver_by:"Deliver by", items_none:"No item details",
     orders_1:"1 order", orders_2:"2 orders", orders_n:"{n} orders",
     empty_t:"No orders right now.", empty_s:"New orders appear here on their own. You can also tap Refresh.",
     err_t:"Could not load your orders", err_s:"Check your connection and try again.", retry:"Try again",
@@ -41,7 +41,7 @@ window.TELEGANT_I18N = {
   ar: {
     title_orders:"الطلبات", title_manu:"التصنيع", title_del:"التوصيل",
     signout:"خروج", refresh:"تحديث", refreshing:"جارٍ التحديث…", theme:"الوضع الليلي أو النهاري", lang:"تغيير اللغة",
-    status:"الحالة", deliver_by:"التسليم قبل", items_none:"لا تفاصيل للمنتجات",
+    status:"الحالة", now:"الآن", deliver_by:"التسليم قبل", items_none:"لا تفاصيل للمنتجات",
     orders_1:"طلب واحد", orders_2:"طلبان", orders_n:"{n} طلبات",
     empty_t:"لا توجد طلبات الآن.", empty_s:"الطلبات الجديدة تظهر هنا تلقائياً. يمكنك أيضاً الضغط على تحديث.",
     err_t:"تعذّر تحميل طلباتك", err_s:"تأكد من الاتصال ثم حاول مرة أخرى.", retry:"إعادة المحاولة",
@@ -234,6 +234,12 @@ async function load(){
 }
 
 function opts(list,cur,lockKey){return (list.includes(cur)?'':`<option value="" disabled selected>${esc(cur)}</option>`)+list.map(s=>`<option value="${esc(s)}"${s===cur?' selected':''}${s===lockKey?' disabled':''}>${esc(stl(s))}</option>`).join('');}
+/* The server only ever accepts the next step in the flow, so the list offers the current status and
+   the one after it. Before this the manufacturer could pick any of the five and got a red
+   "This step is not allowed from the current status" back from the server. */
+const FLOW=['new','obtaining material','cutting','assembling','adding product photo','ready for pickup','on the way to manufacturer','picked up','on the way to customer','arrived at customer','delivered'];
+function stepList(list,cur){const i=FLOW.indexOf(cur);if(i<0)return list;const nxt=FLOW[i+1];
+  return [cur,nxt].filter((v,k,a)=>v&&a.indexOf(v)===k).filter(v=>v===cur||list.includes(v));}
 
 function render(){
   const n=rows.length;
@@ -241,7 +247,8 @@ function render(){
   if(!n){$('#v').innerHTML=`<div class="card"><b>${esc(T('empty_t'))}</b><div class="note">${esc(T('empty_s'))}</div></div>`;return;}
   $('#v').innerHTML=rows.map(o=>view==='manufacturer'?`<div class="card"><h3 class="num">${esc(o.order_number)}</h3>
     <div class="items">${items(o.items)}</div><div class="meta">${esc(T('deliver_by'))}: ${esc(fdate(o.delivery_date))}</div>
-    <label class="lbl">${esc(T('status'))}<select data-st="${o.id}" aria-label="${esc(T('status'))}">${opts(M,o.status,o.product_photo?'':'ready for pickup')}</select></label>
+    <div class="meta" style="margin:2px 0 6px">${esc(T('now'))}: <b>${esc(stl(o.status))}</b></div>
+    <label class="lbl">${esc(T('status'))}<select data-st="${o.id}" aria-label="${esc(T('status'))}">${opts(stepList(M,o.status),o.status,o.product_photo?'':'ready for pickup')}</select></label>
     ${!o.product_photo&&(o.status==='assembling'||o.status==='adding product photo')?'<div class="note warn">'+esc(T('photo_gate'))+'</div>':''}
     ${o.status==='adding product photo'||o.product_photo?`<div class="ph">${o.product_photo?`<img class="phimg" src="${esc(o.product_photo)}" alt="${esc(o.order_number)}">`:''}
       <label class="filebtn"><input type="file" accept="image/*" data-ph="${o.id}" aria-label="${esc(T('photo_upload'))}">${esc(T('photo_upload'))}</label>
@@ -252,7 +259,7 @@ function render(){
     ${(()=>{const pi=payInfo(o.payment_method);return `<div class="cash${pi.cash?' is':''}"><span class="amt num">${esc(fm(o.total))} ${esc(T('egp'))}</span>${pi.note?`<span class="cashnote">${esc(pi.note)}</span>`:''}</div>`;})()}
     <div class="meta">${esc(pml(o.payment_method))} · ${esc(T('deliver_by'))} ${esc(fdate(o.delivery_date))}</div>
     ${o.status==='arrived at customer'?`<label class="lbl">${esc(T('code_label'))}<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" id="c${o.id}" aria-label="${esc(T('code_label'))}" class="num"></label><button class="primary" data-cf="${o.id}">${esc(T('confirm'))}</button>`
-    :`<label class="lbl">${esc(T('status'))}<select data-st="${o.id}" aria-label="${esc(T('status'))}">${opts(D,o.status)}</select></label>`+(o.status==='on the way to customer'?`<button class="primary" data-arr="${o.id}">${esc(T('at_customer'))}</button>`:'')}</div>`
+    :`<div class="meta" style="margin:2px 0 6px">${esc(T('now'))}: <b>${esc(stl(o.status))}</b></div><label class="lbl">${esc(T('status'))}<select data-st="${o.id}" aria-label="${esc(T('status'))}">${opts(stepList(D,o.status),o.status)}</select></label>`+(o.status==='on the way to customer'?`<button class="primary" data-arr="${o.id}">${esc(T('at_customer'))}</button>`:'')}</div>`
   ).join('');
   if(owner){$('#v').querySelectorAll('select,input,button').forEach(el=>{if(el.id!=='rtry')el.disabled=true;});}
 }

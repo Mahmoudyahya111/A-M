@@ -512,3 +512,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Deployed as `swift-action` version 22, ACTIVE. Rollback: `POST /v1/projects/vjnaaubbxpqlolvgtweo/functions/swift-action/rollback` with `{"version":21}`.
   - Proven on the live function: with `confirm` switched off, `confirm` for TG-10001 returned `{ok:true, emailed:false}` and `confirm_sent` stayed false (before this change it flipped to true with no mail sent). `order_mail_cfg` put back to `{}` afterwards.
   - Files: `supabase/functions/swift-action/index.ts`, `CHANGES.md`. Revert: the rollback above, plus `git revert <sha>` for the source.
+
+- #162 Staff page: the step list offers only the step the server will accept, and the card says where the order is now. The dropdown listed all five manufacturing steps whatever the order's status, so picking a later one came back as a red "This step is not allowed from the current status (new)" from the server. Found while walking the flow. The list is now the current status plus the one after it, in the same order the database enforces, and each card shows "Now: <status>" above the select. Server-side gating unchanged.
+  - Files: `staff.html`, `CHANGES.md`. Revert: `git revert <sha>`.
