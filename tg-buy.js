@@ -58,14 +58,23 @@
     if (window.TelegantShop) window.TelegantShop.Cart.renderBadge();
     toast();
   };
+  var tgToastTimer = null;
   function toast() {
     if (!document.getElementById('tg-toast-css')) {
       var st = document.createElement('style'); st.id = 'tg-toast-css';
       st.textContent = '.tg-toast{position:fixed;inset-inline:0;bottom:26px;margin:auto;width:max-content;max-width:90vw;z-index:9500;background:#c9a24b;color:#16110a;padding:12px 20px;border-radius:99px;font:600 14px system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.45);animation:tgtoast .35s both}.tg-toast a{color:#16110a;margin-inline-start:14px;text-decoration:underline}@keyframes tgtoast{from{transform:translateY(24px);opacity:0}}';
       document.head.appendChild(st);
     }
-    var t = document.createElement('div'); t.className = 'tg-toast'; t.textContent = L().added;
+    /* one toast only: a second "added" replaces the first instead of stacking on top of it */
+    var t = document.getElementById('tg-toast');
+    if (!t) {
+      t = document.createElement('div'); t.id = 'tg-toast'; t.className = 'tg-toast';
+      t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite');
+      document.body.appendChild(t);
+    }
+    t.textContent = L().added;
     var v = document.createElement('a'); v.href = 'cart.html'; v.textContent = L().view; t.appendChild(v);
-    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3600);
+    clearTimeout(tgToastTimer);
+    tgToastTimer = setTimeout(function () { if (t.parentNode) t.remove(); }, 3600);
   }
 })();
