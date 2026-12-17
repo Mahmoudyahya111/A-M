@@ -26,6 +26,12 @@
 .date-option{transition:transform 90ms ease-out, border-color 160ms ease-out, color 160ms ease-out; -webkit-tap-highlight-color:transparent}
 .date-option:active:not(.full){transform:scale(.97)}
 .date-option:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* the InstaPay screenshot field is a bare file input: its button ignored the store's style and gave nothing back on a tap */
+#ip-file{width:100%;box-sizing:border-box;font-size:.85rem;color:var(--text);padding:9px 10px;border:1px dashed var(--accent);border-radius:var(--radius-sm);background:var(--input-bg);cursor:pointer}
+#ip-file::file-selector-button{margin-inline-end:10px;padding:7px 12px;border-radius:var(--radius-sm);border:1px solid var(--accent);background:none;color:var(--accent);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;
+  transition:transform 90ms ease-out, background-color 160ms ease-out, color 160ms ease-out}
+#ip-file::file-selector-button:active{transform:scale(.96)}
+#ip-file:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .tg-disc-row button:disabled{opacity:.5;cursor:default}
 .tg-disc-msg{margin:8px 0 0;font-size:.8rem;line-height:1.45}
 .tg-disc-msg.ok{color:var(--accent)}

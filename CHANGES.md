@@ -479,3 +479,7 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 - #151 Cart: the delivery-date cards answer a press and can be reached from a keyboard. They are plain divs, so they had no press feedback and no focus ring - a tap on a date did nothing visible until the gold border appeared after the fact. They now dip to 97% on press, take the same gold focus ring as the buttons when tabbed to, and Enter or Space picks the date. Full days are marked `aria-disabled` and skipped by the keyboard instead of being focusable dead ends.
   - Only `transform`, border and colour change, so nothing shifts position and nothing runs on scroll.
   - Files: `cart.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #152 Cart: the InstaPay screenshot field answers a press and shows it is a field. It was a bare `input type="file"` - a native "Choose File" button in the browser's own style, with no press feedback, no focus ring and nothing to say it belongs to the gold checkout around it. It now sits in a dashed gold frame, its button wears the store's outline style and dips on press, and the field takes the gold focus ring.
+  - Shown only when InstaPay is the chosen payment, and nothing else on the page moves.
+  - Files: `cart.html`, `CHANGES.md`. Revert: `git revert <sha>`.
