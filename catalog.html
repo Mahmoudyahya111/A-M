@@ -126,7 +126,7 @@ window.TELEGANT_I18N = {
     <div class="product-card sk" aria-hidden="true"><div class="img-cont"></div><div class="product-info"><i></i><i></i><i></i></div></div>
     <div class="product-card sk" aria-hidden="true"><div class="img-cont"></div><div class="product-info"><i></i><i></i><i></i></div></div></div><p id="cat-msg" style="text-align:center"></p></section>
 
-<div class="modal-overlay" id="size-modal">
+<div class="modal-overlay" id="size-modal" role="dialog" aria-modal="true" aria-labelledby="modal-product-name">
   <div class="modal-box">
     <button class="modal-close" id="modal-close" data-i18n="close">✕ Close</button>
     <h3 id="modal-product-name">Mock Neck</h3>
@@ -246,6 +246,26 @@ window.TELEGANT_I18N = {
 (function(){
   const chart = TelegantShop.SIZE_CHART;
   const modal = document.getElementById('size-modal');
+  /* A dialog has to behave like one: focus goes in, Escape closes it, the page behind stops
+     scrolling, and focus goes back to whatever opened it. */
+  let tgLastFocus = null;
+  function tgOpenModal(){
+    tgLastFocus = document.activeElement;
+    modal.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    const f = modal.querySelector('.size-option') || document.getElementById('modal-close');
+    if (f && f.focus) { try { f.focus(); } catch (e) {} }
+  }
+  function tgCloseModal(){
+    modal.classList.remove('show');
+    document.body.style.overflow = '';
+    if (tgLastFocus && tgLastFocus.focus) { try { tgLastFocus.focus(); } catch (e) {} }
+    tgLastFocus = null;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('show')) tgCloseModal();
+  });
+
   const optionsWrap = document.getElementById('size-options');
   const customFields = document.getElementById('custom-fields');
   const nameEl = document.getElementById('modal-product-name');
@@ -294,11 +314,11 @@ window.TELEGANT_I18N = {
       selectedSize = null;
       customFields.classList.remove('show');
       optionsWrap.querySelectorAll('.size-option').forEach(el => el.classList.remove('selected'));
-      modal.classList.add('show');
+      tgOpenModal();
   });
 
-  document.getElementById('modal-close').addEventListener('click', () => modal.classList.remove('show'));
-  modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('show'); });
+  document.getElementById('modal-close').addEventListener('click', tgCloseModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) tgCloseModal(); });
 
   document.getElementById('add-to-cart-btn').addEventListener('click', () => {
     const t = currentLang();
@@ -324,7 +344,7 @@ window.TELEGANT_I18N = {
       sizeDetail: sizeInfo,
       qty: 1
     });
-    modal.classList.remove('show');
+    tgCloseModal();
     if (window.TG && TG.afterAdd) TG.afterAdd(); else window.location.href = 'cart.html';
   });
 
