@@ -19,7 +19,9 @@
 .tg-disc-row{display:flex;flex-wrap:wrap;gap:8px}
 .tg-disc-row input{flex:1 1 160px;min-width:0;padding:11px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.9rem;letter-spacing:.06em;text-transform:uppercase}
 .tg-disc-row input:focus{outline:none;border-color:var(--accent)}
-.tg-disc-row button{flex:0 0 auto;padding:11px 16px;border-radius:var(--radius-sm);border:1px solid var(--accent);background:none;color:var(--accent);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.tg-disc-row button{flex:0 0 auto;padding:11px 16px;border-radius:var(--radius-sm);border:1px solid var(--accent);background:none;color:var(--accent);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;white-space:nowrap;
+  transition:transform 90ms ease-out, background-color 160ms ease-out, color 160ms ease-out; -webkit-tap-highlight-color:transparent}
+.tg-disc-row button:active{transform:scale(.96)}
 .tg-disc-row button:disabled{opacity:.5;cursor:default}
 .tg-disc-msg{margin:8px 0 0;font-size:.8rem;line-height:1.45}
 .tg-disc-msg.ok{color:var(--accent)}

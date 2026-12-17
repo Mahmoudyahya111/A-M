@@ -472,3 +472,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `supabase/functions/size-request/index.ts`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #149 Urgent fix: the admin page was dead. #144 put the `sizeStatsBlock()` function definition inside the TABS object literal in `admin.html`, which is a syntax error, so the whole admin script failed to parse: the nav never rendered, the page sat on "Loading…", and nothing on the admin worked. Found while checking the new card on the live site. The function is moved out, above the TABS object; the admin parses and loads again. Nothing else changed.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #150 Cart: the discount Apply button answers a press. It is a plain `button type="button"` with its own rule in the cart page, so none of the shared press rules in `telegant.css` reached it and tapping it did nothing visible. It now dips to 96% on press like the other buttons, and the dip is the only change (no colour flash, no size change).
+  - Files: `cart.html`, `CHANGES.md`. Revert: `git revert <sha>`.
