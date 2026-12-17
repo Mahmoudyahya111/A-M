@@ -93,7 +93,7 @@ $('#xl').onclick=async()=>{const[c,m]=await Promise.all([all('chats'),all('chat_
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(m.map(x=>({'Chat no.':nm[x.chat_id],Time:x.created_at,From:x.sender_role,Name:x.sender_name,Message:x.body}))),'Messages');
   XLSX.writeFile(wb,'telegant-chats-'+new Date().toISOString().slice(0,10)+'.xlsx');};
 $('#th').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;localStorage.tg_theme=n};
-$('#out').onclick=async()=>{await sb.rpc('agent_logout');await TG.signOut();location.href='login.html'};
+$('#out').onclick=async()=>{try{await sb.rpc('agent_logout')}catch(e){}try{await TG.signOut()}finally{location.href='login.html'}};
 (async()=>{me=await TG.profile();
   if(!me||me.status!=='approved'||!['owner','support'].includes(me.role)){location.replace('login.html?next=chat-admin.html');return;}
   await sb.rpc('agent_login');staff=(await sb.rpc('staff_list')).data||[];$('#al').value=me.chat_alias||'';

@@ -266,3 +266,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 
 - #97 Admin: Sign out navigates even when the sign-out call misbehaves. The handler awaited `TG.signOut()` before going to the login page, so a slow or failing call left the owner sitting on the admin with no visible change. It is now `try/finally`, so the page always leaves for login.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #98 Chat console: Sign out no longer depends on the logout RPC succeeding. The handler awaited `agent_logout` first, so when that call threw (bad connection, blocked request) neither the sign-out nor the navigation happened: the agent stayed signed in on the console with a dead button. It is now `try { agent_logout } catch {} try { signOut } finally { go to login }`, so the local session is always cleared and the page always leaves.
+  - Files: `chat-admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
