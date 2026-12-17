@@ -93,6 +93,7 @@ window.TELEGANT_I18N = {
 .card2{border:1px solid rgba(160,130,60,.4);border-radius:14px;padding:18px 20px;background:rgba(128,128,128,.07)}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .tw{overflow-x:auto}.tgp table{border-collapse:collapse;width:100%;min-width:640px}.tgp th,.tgp td{padding:10px 12px;text-align:center;border-bottom:1px solid rgba(160,130,60,.3)}.tgp th{color:#c9a24b;font-weight:600}.tgp tr:hover td{background:rgba(201,162,75,.08)}
 .tgp input[type=date]{width:100%;padding:9px;border-radius:8px;border:1px solid rgba(160,130,60,.5);background:transparent;color:inherit;font:inherit}
+.tgp input[type=email]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(160,130,60,.5);background:transparent;color:inherit;font:inherit}
 .tgp summary{cursor:pointer;color:#c9a24b;font-weight:600}
 .tgp input[type=number]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(160,130,60,.5);background:transparent;color:inherit;font:inherit}.btnl{display:inline-block;margin-top:14px;padding:11px 24px;border-radius:99px;background:#c9a24b;color:#16110a;text-decoration:none;font-weight:700}
 @media(max-width:760px){.grid3{grid-template-columns:1fr}.two{grid-template-columns:1fr!important}}
@@ -121,6 +122,10 @@ window.TELEGANT_I18N = {
    <label><span data-k="in_m"></span><input type="number" id="sb_m" min="5" max="60" step="0.1" placeholder="34.1" inputmode="decimal"></label>
    <label><span data-k="in_d"></span><input type="date" id="sb_d"></label>
   </div></details>
+ <div style="margin-top:12px"><label><span data-k="sb_em_l"></span><input type="email" id="sb_em" autocomplete="email" inputmode="email" placeholder="you@example.com"></label></div>
+ <input type="text" id="sb_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+ <div style="margin-top:10px"><button type="button" class="btnl" id="sb_send" data-k="sb_send" style="border:0;font:inherit;cursor:pointer"></button></div>
+ <div id="sb_msg" style="margin-top:8px;line-height:1.7" aria-live="polite"></div>
  <div id="sb_out" style="margin-top:14px;line-height:1.8" aria-live="polite"></div>
  <p data-k="sb_privacy" style="opacity:.7;font-size:.85em;margin:10px 0 0"></p>
 </div>
@@ -181,7 +186,11 @@ var D={en:{h1:'Size guide & pattern maker',sub:'Everything you need to choose th
  sb_assumed:'No body fat percentage was given, so an average 20% was assumed.',
  sb_dated:'The figures you entered are dated ',
  sb_note:'This is a starting point, not a measurement of you. If you are between two sizes, the chest is what decides: size up for a relaxed fit, down for a slim fit.',
- sb_privacy:'Nothing on this page is sent anywhere or saved. The numbers stay in your browser and are gone when you close it.',
+ sb_privacy:'Nothing is saved on this site. If you ask us for an answer, we email these numbers to ourselves and reply to you; your address is used only for that.',
+ sb_em_l:'Your email, so we can answer you with the size',sb_send:'Send my numbers and get the size by email',
+ sb_sending:'Sending…',sb_sent:'Thank you. Your numbers reached us and we will reply to your email with the size.',
+ sb_send_err:'The message did not go through. Please try again, or email us at mahmoudyahya66@gmail.com.',
+ sb_em_bad:'Write your email address so we can reply to you.',
  h_conv:'Body measurements to garment size',in_chest:'Your chest around (cm)',in_sh:'Your shoulder width (cm)',in_len:'Back length: neck to where the shirt ends (cm)',
  r1:'Recommended garment measurements: chest (flat) ',r2:', shoulder ',r3:', length ',r4:'. Closest standard size: ',r5:'. Choose Custom to use exact numbers.',
  h_tips:'Good to know',tips:['Always measure in centimetres, and keep the tape flat and snug, not tight.','If you are between sizes: broad shoulders, size up; slim build, size down.','Custom accepts chest 44-70, length 60-82 and shoulder 40-58 cm.','Custom sizes are made to your numbers, so please double check before ordering.'],shop:'Back to the shop'},
@@ -204,7 +213,11 @@ var D={en:{h1:'Size guide & pattern maker',sub:'Everything you need to choose th
  sb_assumed:'لم تُذكر نسبة الدهون، لذا افتُرض ٢٠٪ كمتوسط.',
  sb_dated:'الأرقام التي أدخلتها بتاريخ ',
  sb_note:'هذه نقطة بداية وليست قياساً لجسمك. إذا كنت بين مقاسين فالصدر هو الذي يحدد: الأكبر لقصّة مريحة والأصغر لقصّة ضيقة.',
- sb_privacy:'لا يُرسل أي شيء من هذه الصفحة ولا يُحفظ. الأرقام تبقى في متصفحك وتختفي عند إغلاقه.',
+ sb_privacy:'لا يُحفظ أي شيء على هذا الموقع. إذا طلبت منّا الرد، نرسل هذه الأرقام إلى بريدنا ونرد عليك؛ عنوانك يُستخدم لهذا فقط.',
+ sb_em_l:'بريدك الإلكتروني، لنرسل لك المقاس',sb_send:'أرسل أرقامي واحصل على المقاس بالبريد',
+ sb_sending:'جارٍ الإرسال…',sb_sent:'شكراً لك. وصلتنا أرقامك وسنرد على بريدك بالمقاس.',
+ sb_send_err:'لم تُرسل الرسالة. حاول مرة أخرى، أو راسلنا على mahmoudyahya66@gmail.com.',
+ sb_em_bad:'اكتب بريدك الإلكتروني حتى نستطيع الرد عليك.',
  h_conv:'من قياسات الجسم إلى مقاس القطعة',in_chest:'محيط صدرك (سم)',in_sh:'عرض كتفك (سم)',in_len:'طول الظهر: من الرقبة إلى نهاية التيشيرت (سم)',
  r1:'قياسات القطعة الموصى بها: عرض الصدر ',r2:'، الكتف ',r3:'، الطول ',r4:'. أقرب مقاس قياسي: ',r5:'. اختر المقاس المخصص لاستخدام الأرقام الدقيقة.',
  h_tips:'من المفيد معرفته',tips:['قِس دائماً بالسنتيمتر وأبقِ الشريط مستوياً ومشدوداً برفق وليس بقوة.','إذا كنت بين مقاسين: الأكتاف العريضة اختر الأكبر، والبنية النحيفة اختر الأصغر.','المقاس المخصص يقبل صدر ٤٤-٧٠ وطول ٦٠-٨٢ وكتف ٤٠-٥٨ سم.','المقاس المخصص يُصنع على أرقامك، لذا راجعها جيداً قبل الطلب.'],shop:'العودة إلى المتجر'}};
@@ -220,9 +233,24 @@ function render(){
 function calc(){var l=D[lng()],c=+document.getElementById('bc').value,s=+document.getElementById('bs').value,t=+document.getElementById('bl').value,o=document.getElementById('conv');
  if(!c||!s||!t){o.textContent='';return;}var g=S.fromBody(c,s,t),n=S.chart[S.nearest(g.chest)].label;
  o.innerHTML='<b>'+l.r1+g.chest+l.r2+g.shoulder+l.r3+g.length+'</b>'+l.r4+'<b>'+n+'</b>'+l.r5;}
-var sbTimer=null,sbSent={};
-function countSizing(r){var k=r.size+'|'+(r.fatPct>0?1:0);if(sbSent[k])return;sbSent[k]=1;
- try{var q=window.TG&&TG.sb?TG.sb.rpc('count_sizing',{p_size:r.size,p_inbody:r.fatPct>0}):null;if(q&&q.then)q.then(function(){},function(){});}catch(e){}}
+var sbLast=null,sbPageAt=Date.now();
+function sbMsg(t){var m=document.getElementById('sb_msg');if(m)m.textContent=t;}
+async function sbSend(){
+ var L=D[lng()],em=document.getElementById('sb_em'),btn=document.getElementById('sb_send'),hp=document.getElementById('sb_hp');
+ if(!sbLast){sbMsg(L.sb_none);return;}
+ var v=((em&&em.value)||'').trim();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)){sbMsg(L.sb_em_bad);if(em)em.focus();return;}
+ btn.disabled=true;sbMsg(L.sb_sending);
+ try{
+  var q=await TG.sb.functions.invoke('size-request',{body:{email:v,height:sbLast.height,weight:sbLast.weight,
+   fat:sbLast.fatPct||'',smm:sbLast.smm||'',date:document.getElementById('sb_d').value||'',
+   size:sbLast.size,byH:sbLast.byH,byW:sbLast.byW,bodyChest:sbLast.bodyChest,lang:lng(),
+   hp:hp?hp.value:'',elapsed:Date.now()-sbPageAt}});
+  if(q&&q.error)throw q.error;
+  sbMsg(L.sb_sent);
+ }catch(e){sbMsg(L.sb_send_err);}
+ finally{btn.disabled=false;}
+}
 function sizeBody(){
  var L=D[lng()],H=document.getElementById('sb_h').value,W=document.getElementById('sb_w').value,
      F=document.getElementById('sb_f').value,M=document.getElementById('sb_m').value,Dt=document.getElementById('sb_d').value,
@@ -236,9 +264,10 @@ function sizeBody(){
  if(!(+F>0))t+=' '+L.sb_noib; else if(r.assumedFat)t+=' '+L.sb_assumed;
  if(Dt)t+=' '+L.sb_dated+Dt+'.';
  o.innerHTML=t+'<br><span style="opacity:.75;font-size:.9em">'+L.sb_note+'</span>';
- clearTimeout(sbTimer);sbTimer=setTimeout(function(){countSizing(r);},1500);   // one count per outcome per visit, after they stop typing
+ sbLast=r;   // what the visitor can send to us; the count now happens when they submit, on the server
 }
 ['sb_h','sb_w','sb_f','sb_m','sb_d'].forEach(function(i){var e=document.getElementById(i);if(e)e.addEventListener('input',sizeBody);});
+var sbBtn=document.getElementById('sb_send');if(sbBtn)sbBtn.addEventListener('click',sbSend);
 ['bc','bs','bl'].forEach(function(i){document.getElementById(i).addEventListener('input',calc);});
 render();
 })();
