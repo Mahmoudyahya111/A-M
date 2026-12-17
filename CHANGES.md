@@ -308,3 +308,7 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 - #108 Header: the cart is visible on the phone. At 384 the header was hamburger and logo only, and the cart icon with its count lived inside the drawer, so a customer could not see the cart or how many items were in it without opening the menu. There is now a 44px cart button in the header (with the same count badge) next to the hamburger, shown only at 820px and below; the drawer keeps its own. The badge updater now matches `.cart-count` rather than the single id, so both badges stay in step.
   - New `tg-fixes.css` holds this rule rather than the shared stylesheet, so the store's CSS is untouched.
   - Files: `tg-fixes.css` (new), the eleven navbar pages, `telegant-shop.js` (selector), the pages that load it (version query), `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #109 Cart: touch targets (shipped inside #108's commit by mistake, recorded here). The quantity − and + buttons were 26x26, the Remove link 56x17 and the express-delivery row short, all well under the 44px a thumb needs. The buttons keep their 26px look and answer a 44px area through a transparent `::after` ring, Remove gets padding (39px tall), and the express row is a 44px flex row so the whole line toggles the box.
+  - Measured on the live cart at 384: a point 6px outside the + button still resolves to that button, Remove 17 -> 39px, express row 44px.
+  - Files: `cart.html` (style block), `CHANGES.md`. Revert: `git revert <sha>` for the record only; the CSS itself came in #108.
