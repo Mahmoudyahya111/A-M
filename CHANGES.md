@@ -450,3 +450,8 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Checked live at 384 after the fix: 172 and 86 give XL with the reasoning, adding 39.7% fat and 34.1 kg muscle keeps XL and changes the explanation, and the page makes no network request when the fields are typed in.
   - Files: `size-guide.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 
+- #143 Size guide counts, the database side: one new table, `public.sizing_stats`, whose only columns are the day, the size, whether the InBody figures were used, and a number. No id, no session, no visitor id, no email, no address, no IP, no exact time, and no row per visit: it is a counter, not a log, so nothing in it can be tied back to a person even by elimination.
+  - `count_sizing(size, inbody)` is the only thing a browser can call; it accepts one of the six chart sizes and a boolean, ignores anything else, and adds one to that day's row. `sizing_stats(days)` is the owner-only read. Every privilege on the table itself is revoked from anon and authenticated, so the owner reads through the function and nobody else can read it at all.
+  - Checked on the live project: an anonymous call counts (204), a junk size counts nothing, an anonymous read of the function answers "Owner only", an anonymous read of the table answers "permission denied". The two rows the test created were deleted, so his counts start at zero.
+  - Files: `sql/sizing-stats.sql` (new), `CHANGES.md`. Revert: `git revert <sha>`, then in the SQL editor `drop function if exists public.sizing_stats(integer); drop function if exists public.count_sizing(text, boolean); drop table if exists public.sizing_stats;`
+
