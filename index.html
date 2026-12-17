@@ -2,6 +2,7 @@
 <html lang="en" dir="ltr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
+<script src="tg-lang.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TELEGANT | Premium Mock Neck T-Shirts, Tailored to Fit — Egypt</title>
 <meta name="description" content="TELEGANT crafts premium mock neck t-shirts in Egypt, tailored to your exact measurements. Elegant fabrics, custom sizing, and live order tracking — shop the new collection now.">
@@ -191,11 +192,11 @@ window.TELEGANT_I18N = {
   applyTheme(savedTheme);
 
   /* ---- Language / i18n ---- */
-  function applyLang(lang){
+  function applyLang(lang, remember){
     const t = window.TELEGANT_I18N && window.TELEGANT_I18N[lang];
     root.setAttribute('lang', lang);
     root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-    localStorage.setItem(LANG_KEY, lang);
+    if (remember !== false) localStorage.setItem(LANG_KEY, lang);
     const btn = document.getElementById('lang-toggle');
     if(btn) btn.textContent = lang === 'ar' ? 'EN' : 'AR';
     if(!t) return;
@@ -212,8 +213,7 @@ window.TELEGANT_I18N = {
       if(t[key] !== undefined) el.setAttribute('aria-label', t[key]);
     });
   }
-  const savedLang = localStorage.getItem(LANG_KEY) || 'en';
-  applyLang(savedLang);
+  applyLang(window.TG_storedLang ? TG_storedLang() : (localStorage.getItem(LANG_KEY) || 'en'), false);
 
   window.addEventListener('load', () => {
     const menuBtn = document.getElementById('menu-btn');

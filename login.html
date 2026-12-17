@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
+<script src="tg-lang.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><title>TELEGANT</title>
 <script>try{var t=localStorage.getItem('telegant-theme')||localStorage.tg_theme||'dark';document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -52,7 +53,7 @@ const D={en:{t_in:'Sign in',t_up:'Create account',c_customer:'Customer',c_manufa
  m_mail:'أدخل بريدك الإلكتروني أولاً.',m_sent:'تحقق من بريدك الإلكتروني للحصول على رابط كلمة المرور.',m_saved:'تم حفظ كلمة المرور.',m_nf:'الحساب غير موجود.',m_pend:'حسابك بانتظار موافقة المالك.',m_rej:'لم تتم الموافقة على هذا الحساب.',
  so:'تسجيل الخروج',signed:'تم تسجيل الدخول',admin:'فتح لوحة الإدارة',chat:'فتح وحدة الدعم',staff:'فتح شاشة الطلبات',orders:'طلباتي',shop:'المتجر',
  err:{'Invalid login credentials':'البريد الإلكتروني أو كلمة المرور غير صحيحة','Email not confirmed':'لم يتم تأكيد البريد الإلكتروني بعد'}}};
-const lang=()=>localStorage.getItem('telegant-lang')==='ar'?'ar':'en',T=k=>D[lang()][k];
+const lang=()=>(window.TG_storedLang?TG_storedLang():(localStorage.getItem('telegant-lang')==='ar'?'ar':'en')),T=k=>D[lang()][k];
 const NEXT=(()=>{try{const n=new URLSearchParams(location.search).get('next')||document.referrer;const u=new URL(n,location.href);
   if(u.origin===location.origin&&!/\/(login|account|admin|staff|chat-admin)\.html$/.test(u.pathname))return u.href}catch(e){}return 'index.html'})();
 let mode='in',role='customer',signed=null,lastMsg=null;

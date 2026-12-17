@@ -2,6 +2,7 @@
 <html lang="en" dir="ltr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
+<script src="tg-lang.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Size guide & pattern maker | TELEGANT</title>
 <meta name="description" content="How to measure yourself and a full size chart from S to XXXL for TELEGANT mock neck T-shirts.">
@@ -184,11 +185,11 @@ render();
     if(btn) btn.textContent = theme === 'dark' ? '☀' : '☾';
   }
   applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
-  function applyLang(lang){
+  function applyLang(lang, remember){
     const t = window.TELEGANT_I18N && window.TELEGANT_I18N[lang];
     root.setAttribute('lang', lang);
     root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-    localStorage.setItem(LANG_KEY, lang);
+    if (remember !== false) localStorage.setItem(LANG_KEY, lang);
     const btn = document.getElementById('lang-toggle');
     if(btn) btn.textContent = lang === 'ar' ? 'EN' : 'AR';
     if(!t) return;
@@ -197,7 +198,7 @@ render();
       if(t[key] !== undefined) el.innerHTML = t[key];
     });
   }
-  applyLang(localStorage.getItem(LANG_KEY) || 'en');
+  applyLang(window.TG_storedLang ? TG_storedLang() : (localStorage.getItem(LANG_KEY) || 'en'), false);
   window.addEventListener('load', () => {
     const menuBtn = document.getElementById('menu-btn');
     const navMenu = document.getElementById('nav-menu');
