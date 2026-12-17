@@ -1,7 +1,7 @@
 /* TELEGANT live chat widget – loaded automatically by tg-core.js. Shows only when the owner turns chat ON. */
 (function () {
   var TG = window.TG; if (!TG || TG.chatOn) return; TG.chatOn = 1;
-  if (!TG.uiOn) { var us = document.createElement('script'); us.src = 'tg-ui.js'; us.defer = true; document.head.appendChild(us); }
+  if (!TG.uiOn) { var us = document.createElement('script'); us.src = 'tg-ui.js?v=849733e0'; us.defer = true; document.head.appendChild(us); }
   var ask = function (m) { return window.TG && TG.ask ? TG.ask(m) : Promise.resolve(confirm(m)); };
   if (!TG.navOn && document.querySelector('.navbar-links')) { var ns = document.createElement('script'); ns.src = 'tg-nav.js?v=2'; ns.defer = true; document.head.appendChild(ns); }
   var sb = TG.sb, ar = document.documentElement.lang === 'ar', cur = null, timer = null, note = false, lastN = -1;

@@ -167,7 +167,7 @@
           when the page is idle, or the moment the visitor touches the page, whichever comes first. */
        var loadChat = function () {
          if (window.__tgChatLoaded) return; window.__tgChatLoaded = 1;
-         var cs = document.createElement('script'); cs.src = 'tg-chat.js'; cs.defer = true; document.head.appendChild(cs);
+         var cs = document.createElement('script'); cs.src = 'tg-chat.js?v=3fdcb952'; cs.defer = true; document.head.appendChild(cs);
        };
        if ('requestIdleCallback' in window) requestIdleCallback(loadChat, { timeout: 3000 }); else setTimeout(loadChat, 2500);
        ['pointerdown', 'keydown', 'scroll'].forEach(function (t) { window.addEventListener(t, loadChat, { once: true, passive: true }); });

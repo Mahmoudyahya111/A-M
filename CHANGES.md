@@ -386,3 +386,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Every close path goes through one `close()` (button, backdrop tap, Escape, auto-close), so the scroll lock and the focus always come back. A plain button with no handler now closes the box; in `tg-core.js`'s copy it did nothing.
   - Checked live at 384 on shop, cart, account and login: overlay takes focus, Escape closes it, button closes it, auto-close closes it, and body overflow returns to empty on every path; `TG.say`, `TG.ask` and `TG.form` lock the page while open and unlock on Escape; the menu drawer still opens and closes on Escape; no console errors on any of the 16 pages.
   - Files: `tg-ui.js`, `tg-core.js`, the pages that load them (version query), `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #129 Two scripts were loaded without a version query, so a fix to them could sit unseen in a returning visitor's cache: `tg-chat.js` injected `tg-ui.js` bare, and `tg-core.js` injected `tg-chat.js` bare. Both now carry the version of the file they load. This is why the #128 overlay fix also needed the pages that never mention `tg-ui.js` in their HTML (index, account, about) to pick it up.
+  - Files: `tg-chat.js`, `tg-core.js`, the pages that load `tg-core.js` (version query), `CHANGES.md`. Revert: `git revert <sha>`.
