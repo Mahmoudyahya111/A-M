@@ -483,3 +483,7 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 - #152 Cart: the InstaPay screenshot field answers a press and shows it is a field. It was a bare `input type="file"` - a native "Choose File" button in the browser's own style, with no press feedback, no focus ring and nothing to say it belongs to the gold checkout around it. It now sits in a dashed gold frame, its button wears the store's outline style and dips on press, and the field takes the gold focus ring.
   - Shown only when InstaPay is the chosen payment, and nothing else on the page moves.
   - Files: `cart.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #153 Size picker: the size chips answer a tap and show focus. The picker became real radios, but the chips are labels around them and none of the shared press rules named `.size-option`, so pressing a size did nothing visible until the gold border landed afterwards. Each chip now dips on press and takes the gold focus ring when the radio inside it is focused from the keyboard, so a keyboard user sees the chip rather than a tiny dot.
+  - Only transform, border and colour; no layout property, nothing on scroll.
+  - Files: `telegant.css`, plus the `?v=` stamp on the 11 pages that load it (`d0b7642f` -> `a1485540`), `CHANGES.md`. Revert: `git revert <sha>`.
