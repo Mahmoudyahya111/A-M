@@ -396,3 +396,8 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Note for later: the bar is 174px tall plus its 38px margin (212px) once category pages are published, so the 82px slot will under-reserve by 130px on a catalogue page at that point, and `shop.html` has no slot at all. Worth revisiting when he publishes categories; nothing renders there today because the `pages` table is empty.
   - Checked live at 384: 0.501 -> 0.000 on `catalog.html` and `catalog.html?c=mock-necks`; shop 0.023 -> 0.000. Screenshot checked: the unavailable page shows one message, holds its height, footer below the fold.
   - Files: `catalog.html`, `tg-cats.js` (+ version query in the pages that load it), `CHANGES.md`. Revert: `git revert <sha>`.
+- #131 Pattern maker, AI button: the real reason for a failure now reaches the page. The Supabase function answers a failure with a JSON body `{"error":"..."}` and a 4xx, but the bundled client only keeps that body on the error object and reports a bare "Edge Function returned a non-2xx status code", which is all the page ever showed. `TGPattern.analyze` now reads the body and throws that message, and it also refuses an empty answer instead of quietly filling nothing.
+  - Why it matters: the useful message is the one the function returns (for example "The AI key is not set yet. In Supabase open Edge Functions > Secrets and add ANTHROPIC_API_KEY."), and the same swallowing would hide a wrong model name or a spent quota.
+  - `tg-pattern.js` was loaded with no version query on `admin.html`, so a fix to it could sit unseen in the browser cache; the include is versioned in this commit.
+  - Files: `tg-pattern.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+

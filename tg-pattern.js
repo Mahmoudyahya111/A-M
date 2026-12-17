@@ -98,9 +98,17 @@ window.TGPattern = (function () {
     var base = (+j.chest > 0 && +j.length > 0 && +j.shoulder > 0) ? fromMeasures(+j.chest, +j.length, +j.shoulder) : defaults(TGSizes.nearest(+j.chest > 0 ? +j.chest : 51)), out = {}, k;
     for (k in base) out[k] = base[k]; for (k in out) if (+j[k] > 0) out[k] = Math.round(+j[k] * 2) / 2; return out;
   }
+  async function fnError(err) {                                     // the function reports a failure as {error:"..."} with a 4xx; the library only keeps that body on err.context, and its own message is a bare "non-2xx"
+    var res = err && err.context;
+    if (res && typeof res.clone === 'function') { try { var j = await res.clone().json(); if (j && j.error) return String(j.error); } catch (e) { } }
+    return (err && err.message) || 'The request failed.';
+  }
   async function analyze(photo, ref) {                              // AI reads the garment in the photo (runs in your Supabase function; needs ANTHROPIC_API_KEY)
     var r = await TG.sb.functions.invoke('swift-action', { body: { action: 'analyze', image: photo.data.split(',')[1], mediaType: 'image/jpeg', reference: ref } });
-    var e = (r.data && r.data.error) || (r.error && r.error.message); if (e) throw new Error(e); return r.data.data;
+    if (r.error) throw new Error(await fnError(r.error));           // show the real reason (no key, bad model, quota) instead of "non-2xx"
+    if (r.data && r.data.error) throw new Error(r.data.error);
+    if (!r.data || !r.data.data) throw new Error('The AI answered with nothing. Try a clearer photo.');
+    return r.data.data;
   }
   function measureOnPhoto(src) {                                    // click points on a flat-lay photo, calibrated with one known width
     return new Promise(function (res) {
