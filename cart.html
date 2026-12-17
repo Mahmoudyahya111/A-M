@@ -391,7 +391,7 @@ window.TELEGANT_I18N = {
     const dates = Shop.Delivery.candidates(10);
     grid.innerHTML = dates.map(d => `
       <div class="date-option ${d.full ? 'full' : ''}" data-date="${d.date}">
-        <strong>${d.label}</strong>${d.full ? T.full_badge : d.count + ' ' + T.orders_count}
+        <strong>${d.label}</strong>${d.full ? T.full_badge : ''}
       </div>
     `).join('');
     grid.querySelectorAll('.date-option').forEach(el => {
