@@ -343,7 +343,7 @@ const TABS={
   const waiting=live.filter(o=>o.payment_status==='awaiting');
   const ipCard=`<div class="card"><h3>InstaPay account shown to customers</h3><div class="row"><input id="ipv" style="min-width:260px" placeholder="your InstaPay address or phone" value="${esc((ip.data&&ip.data.value&&ip.data.value.handle)||'')}"><button class="b p" id="saveIP">Save</button></div></div>`;
   const waitCard=waiting?`<div class="card" style="border-color:#c0392b"><h3 style="color:#c0392b">${waiting.length} InstaPay order${waiting.length>1?'s':''} waiting for you to confirm the money</h3><p><small>Nothing goes to manufacturing or delivery until you press "Confirm payment received". Check the transfer screenshot against the amount, then confirm. The amount to expect is the transfer figure - the customer may also have sent the round total before the InstaPay fee was taken off, and either is correct.</small></p>${waiting.map(o=>`<div class="row" style="gap:14px;border-top:1px solid var(--line);padding:12px 0;align-items:flex-start"><div style="min-width:150px"><b>${esc(o.order_number)}</b><br><small>${esc(o.customer_name||'')}</small><br><b>${fm2(o.total)} EGP</b><br><small>${+o.instapay_fee_discount?'transfer this (we covered '+fm2(o.instapay_fee_discount)+' EGP)<br>'+fm2(+o.total+ +o.instapay_fee_discount)+' EGP also fine':'transfer this'}</small><br><small>Ref: ${esc(o.payment_ref||'-')}</small></div>${o.payment_proof?`<div>${proofThumb(o,proofs,84)}<br><small>Transfer screenshot</small></div>`:'<div><small>No screenshot attached</small></div>'}<div><button class="b p" data-cp="${o.id}">Confirm payment received</button></div></div>`).join('')}<button class="b" data-oswait="1">Show only these in the table</button></div>`:'';
-  return ipCard+waitCard+`<div class="card"><div class="row"><input id="osrch" placeholder="Search by order number, name, phone or email" style="min-width:260px"><button class="b" type="button" data-ostog="1">${OSDEL?'Show live orders':'Show deleted ('+gone.length+')'}</button></div>${OSDEL?'<p><small>Deleted orders are out of every total, the staff queues and the customer\'s own list. Restore puts one back exactly as it was.</small></p>':'<p><small>Deleting an order is not switched on yet: the record email that has to go out with every deletion is not wired, so nothing on this page can hide an order today.</small></p>'}</div>`+tbl([OSDEL?'':'✓','Order','Customer','Items','Shipping','Payment','Total','Status'],view.map(o=>{const aw=o.payment_status==='awaiting';
+  return ipCard+waitCard+`<div class="card"><div class="row"><input id="osrch" placeholder="Search by order number, name, phone or email" style="min-width:260px"><button class="b" type="button" data-ostog="1">${OSDEL?'Show live orders':'Show deleted ('+gone.length+')'}</button></div>${OSDEL?'<p><small>Deleted orders are out of every total, the staff queues and the customer\'s own list. Restore puts one back exactly as it was.</small></p>':'<p><small>Deleting takes an order out of every total, the staff queues and the customer\'s own list, and keeps a full record of it. Every deletion emails you that record, and you can restore the order from "Show deleted" at any time.</small></p>'}</div>`+tbl([OSDEL?'':'✓','Order','Customer','Items','Shipping','Payment','Total','Status'],view.map(o=>{const aw=o.payment_status==='awaiting';
    return [OSDEL?'':`<input type="checkbox" class="osel" data-id="${o.id}" data-num="${esc(o.order_number)}" data-total="${o.total}" aria-label="Select ${esc(o.order_number)}">`,
    `<b>${esc(o.order_number)}</b><br><small>${new Date(o.created_at).toLocaleString()}<br>Deliver by ${esc(o.delivery_date||'-')}</small>`,
    `${esc(o.customer_name)}<br><small>${esc(o.phone)}<br>${esc(o.email||'')}<br>${esc(o.address||'')}</small>`,
@@ -352,7 +352,7 @@ const TABS={
    payCell(o,proofs),
    `<b>${fm2(o.total)} EGP</b><br><small>items ${fm(o.subtotal??o.total)}${+o.discount_amount?' &minus; code '+esc(o.discount_code||'')+' '+fm(o.discount_amount):''}${+o.instapay_fee_discount?' &minus; InstaPay fee '+fm2(o.instapay_fee_discount):''}${+o.delivery_fee?' + shipping '+fm(o.delivery_fee):''}</small>`,
    o.deleted_at?`<span class="tag" style="border-color:#c0392b;color:#c0392b">Deleted</span><br><small>by ${esc(o.deleted_by||'')} · ${new Date(o.deleted_at).toLocaleDateString()}</small><br><button class="b" data-orest="${o.id}">Restore</button>`:statusCell(o,aw)];}))
-   +(OSDEL?'':`<div class="card"><div class="row"><b id="oselCount">0 selected</b><button class="b" type="button" id="oselPreview" disabled>Preview deletion</button><button class="b" type="button" disabled title="The record email that has to go out with every deletion is not wired yet">Delete selected</button></div><p><small>Deleting is not switched on yet: every deletion has to email you a full record of what was removed, and that mail is not wired. You can select orders and preview exactly what a deletion would remove.</small></p></div>`);},
+   +(OSDEL?'':`<div class="card"><div class="row"><b id="oselCount">0 selected</b><button class="b" type="button" id="oselPreview" disabled>Preview deletion</button><button class="b" type="button" id="oselDelete" disabled>Delete selected</button></div><p><small>At most 100 at a time. The record of what was removed is saved before the order leaves, and the same record is emailed to you; if the email fails the order is still deleted and the record is kept, so nothing is ever lost.</small></p></div>`);},
  async Discounts(){const h=await window.TGDISC.render();setTimeout(()=>window.TGDISC.wire(),0);return h;},
  async Users(){const{data}=await sb.from('profiles').select('*').order('created_at',{ascending:false});
   return `<div id="adrBox"></div><div class="card"><h3>Add user (manufacturer, delivery, support or another owner)</h3><div class="row">
@@ -505,7 +505,8 @@ const done=(r,n)=>{if(r&&r.error)alert(r.error.message||r.error);show(n||$('#v')
 
 $('#v').addEventListener('change',e=>{if(!e.target.classList||!e.target.classList.contains('osel'))return;
   var n=document.querySelectorAll('.osel:checked').length,c=document.getElementById('oselCount'),b=document.getElementById('oselPreview');
-  if(c)c.textContent=n+' selected'; if(b)b.disabled=!n;});
+  if(c)c.textContent=n+' selected'; if(b)b.disabled=!n;
+  var dl=document.getElementById('oselDelete'); if(dl)dl.disabled=!n;});
 $('#v').addEventListener('input',e=>{if(e.target.id!=='osrch')return;const q=e.target.value.trim().toLowerCase();const tb=[...document.querySelectorAll('#v table')].pop();if(!tb)return;[...tb.rows].slice(1).forEach(r=>{r.style.display=!q||r.textContent.toLowerCase().includes(q)?'':'none';});});
 $('#v').addEventListener('change',async e=>{const id=e.target.dataset.st;
   if(id){if(e.target.dataset.aw&&!await TG.ask('Payment is not confirmed yet. Move this order anyway?')){show('Orders');return;}const r=await sb.rpc('set_order_status',{p_order:+id,p_status:e.target.value});if(!r.error)sb.functions.invoke('swift-action',{body:{action:'status',order_id:+id}});done(r);}});
@@ -525,6 +526,21 @@ $('#v').addEventListener('change',async e=>{const t=e.target;
 $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.closest('button'))return;
   if('oswait' in d){const s=document.getElementById('osrch');if(s){s.value='waiting for you';s.dispatchEvent(new Event('input',{bubbles:true}));}return;}
   if('ostog' in d){OSDEL=!OSDEL;return show('Orders');}
+  if(t.id==='oselDelete'){
+    var ids=[...document.querySelectorAll('.osel:checked')].map(c=>+c.dataset.id).filter(Boolean);
+    if(!ids.length) return alert('Tick the orders you want to delete first.');
+    if(ids.length>100) return alert('At most 100 orders can be deleted at a time.');
+    var tot=[...document.querySelectorAll('.osel:checked')].reduce((a,c)=>a+Number(c.dataset.total||0),0);
+    if(!await TG.ask('Delete '+ids.length+' order'+(ids.length>1?'s':'')+' worth '+fm(tot)+' EGP?\n\nThey leave every total, the staff queues and the customer\'s own list. A full record is saved and emailed to you, and you can restore them from "Show deleted".')) return;
+    var r=await sb.rpc('delete_orders',{p_ids:ids});
+    if(r.error) return alert(r.error.message);
+    var gone=(r.data||[]).map(x=>x.order_id);
+    show('Orders');
+    var res=await sb.functions.invoke('swift-action',{body:{action:'order_deleted',order_ids:gone}});
+    var er=(res.data&&res.data.error)||(res.error&&res.error.message);
+    if(er) alert('The order'+(gone.length>1?'s are':' is')+' deleted and the record is saved, but the record email did not go out: '+er+'\n\nNothing is lost: the record is in the database and the order can be restored.');
+    return;
+  }
   if(t.id==='oselPreview'){
     var sel=[...document.querySelectorAll('.osel:checked')];
     var lines=sel.map(function(c){return c.dataset.num+'  ·  '+(c.dataset.total||'0')+' EGP';});
@@ -532,7 +548,7 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
     return tgPreview('Deletion preview',
       lines.length?lines:['Nothing selected'],
       lines.length
-        ? (lines.length>100 ? lines.length+' orders selected. At most 100 can be deleted at a time, so this would have to be split.' : lines.length+' order'+(lines.length>1?'s':'')+' · '+sum+' EGP in total. Nothing is deleted: the record email is not wired yet.')
+        ? (lines.length>100 ? lines.length+' orders selected. At most 100 can be deleted at a time, so this would have to be split.' : lines.length+' order'+(lines.length>1?'s':'')+' · '+sum+' EGP in total. Nothing has been deleted yet.')
         : 'Tick the orders you would remove.');
   }
   if(d.orest){if(!await TG.ask('Put this order back in the live list? It returns to every total, the staff queues and the customer, exactly as it was.'))return;
