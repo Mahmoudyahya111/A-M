@@ -37,7 +37,25 @@
       emailRedirectTo: new URL('login.html', location.href).href } });
   };
   TG.signIn = function (email, password) { return sb.auth.signInWithPassword({ email: email, password: password }); };
-  TG.signOut = function () { return sb.auth.signOut(); };
+  /* Sign out must never leave the browser signed in, whatever the server does.
+     The server call can fail, throw or hang (bad connection, blocked endpoint), and in that case
+     supabase leaves the session in localStorage, which is a live session on a shared phone.
+     So: try the server, always drop the local session, and never reject, so callers can navigate. */
+  TG.signOut = function () {
+    var strip = function () {
+      try {
+        Object.keys(localStorage).forEach(function (k) { if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k); });
+      } catch (e) { }
+    };
+    var localOnly = function () { try { return sb.auth.signOut({ scope: 'local' }); } catch (e) { return null; } };
+    var p = null;
+    try { p = sb.auth.signOut(); } catch (e) { p = null; }
+    var settle = function () { strip(); var q = localOnly(); return q && q.then ? q.then(strip, strip) : null; };
+    return Promise.race([
+      Promise.resolve(p).then(settle, settle),
+      new Promise(function (res) { setTimeout(function () { strip(); res(null); }, 4000); })
+    ]).then(function () { return true; });
+  };
   TG.resetPassword = function (email) {
     return sb.auth.resetPasswordForEmail(email, { redirectTo: new URL('login.html', location.href).href });
   };
