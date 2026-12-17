@@ -335,3 +335,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - admin.html is deliberately NOT in this commit: the owner has to see deleted orders under a filter, and the admin list, its totals, the delete button and the restore action have to land together so the screen and the numbers never disagree.
   - Checked: the four changed scripts pass `node --check`, and the deployed files carry the filter (version query bumped on the pages that load them).
   - Files: `my-orders.html`, `staff.html`, `tg-store.js`, `tg-discounts.js`, `tg-marketing.js`, `tg-erp.js`, the pages that load them (version query), `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #115 Cart: an empty cart no longer shows a summary and a discount box. It said "your cart is empty" and then, underneath, Subtotal 0 / Delivery 0 / Total 0 with a code field, which reads as a page that half-loaded. The summary box is now hidden with the checkout section when the cart is empty, and comes back the moment there is an item.
+  - Files: `cart.html`, `CHANGES.md`. Revert: `git revert <sha>`.

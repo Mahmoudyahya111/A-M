@@ -244,8 +244,11 @@ window.TELEGANT_I18N = {
     if (items.length === 0){
       wrap.innerHTML = '<p class="cart-empty">' + T.empty + ' <a href="shop.html" class="btn-outline">' + T.browse + '</a></p>';
       document.getElementById('checkout-section').style.display = 'none';
+      /* an empty cart has nothing to total and no code to apply: hide the summary and the discount box too */
+      const sb = document.querySelector('.summary-box'); if (sb) sb.style.display = 'none';
     } else {
       document.getElementById('checkout-section').style.display = '';
+      const sb2 = document.querySelector('.summary-box'); if (sb2) sb2.style.display = '';
       wrap.innerHTML = items.map((it, i) => `
         <div class="cart-item">
           <img src="${it.image}" alt="${Shop.displayName(it)}">
