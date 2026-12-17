@@ -31,7 +31,7 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 <nav id="nav"></nav><main id="v">Loading…</main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="tg-core.js?v=1795560080"></script>
+<script src="tg-core.js?v=b12e6b3d"></script>
 <script src="tg-ui.js"></script><script src="tg-chartfx.js?v=1795561850"></script>
 <script src="tg-colors.js"></script>
 <script src="tg-report.js"></script>
@@ -631,7 +631,7 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
 $('#repLang').value=RL();$('#repLang').onchange=()=>localStorage.setItem('tg_replang',$('#repLang').value);
 $('#staffGo').onchange=e=>{if(e.target.value)location.href=e.target.value;};
 $('#th').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;localStorage.tg_theme=n};
-$('#out').onclick=async()=>{await TG.signOut();location.href='login.html'};
+$('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.html'}};
 (async()=>{me=await TG.profile();
   if(!me||me.role!=='owner'||me.status!=='approved'){location.replace('login.html');return;}
   $('#who').textContent=me.email;
