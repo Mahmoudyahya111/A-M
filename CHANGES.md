@@ -282,3 +282,7 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Network-level failures get plain wording ("no order was placed"), other errors keep their server message, and the discount-code branch is untouched.
   - The confirm ping and the thank-you overlay can no longer turn a placed order into an error alert; if the overlay itself fails the customer is told the order number.
   - Files: `cart.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #102 Cart: switching express delivery off no longer leaves the order on the express date. Ticking "arrive tomorrow" set the internal delivery date to tomorrow and unticking it only put the fee back to 0: the date stayed tomorrow while the grid still showed the standard date the customer had picked as selected. So the order was placed for next-day delivery on the standard fee, or the customer believed they had next-day when they had not. The page now remembers the standard date that was chosen and restores it (and its highlight) when express is switched off; if no standard date was chosen yet, nothing stays selected and Place Order asks for a date as it should.
+  - Found by ticking and unticking express on the live cart at 384 with a date already picked: fee returned to 0 EGP, the 19 Dec card stayed highlighted, and the internal date was still the 18 Dec express date.
+  - Files: `cart.html`, `CHANGES.md`. Revert: `git revert <sha>`.

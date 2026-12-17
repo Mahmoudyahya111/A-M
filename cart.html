@@ -216,6 +216,7 @@ window.TELEGANT_I18N = {
 (function(){
   const Shop = window.TelegantShop;
   let selectedDate = null;
+  let lastStandardDate = null;   // the standard date to come back to when express is switched off
   let expressOn = false;
 
   function t(){
@@ -397,6 +398,7 @@ window.TELEGANT_I18N = {
       el.addEventListener('click', () => {
         if (el.classList.contains('full')) return;
         selectedDate = el.dataset.date;
+        lastStandardDate = selectedDate;
         grid.querySelectorAll('.date-option').forEach(o => o.classList.remove('selected'));
         el.classList.add('selected');
       });
@@ -405,9 +407,17 @@ window.TELEGANT_I18N = {
 
   document.getElementById('express-check').addEventListener('change', (e) => {
     expressOn = e.target.checked;
-    document.getElementById('date-grid').style.opacity = expressOn ? .35 : 1;
-    document.getElementById('date-grid').style.pointerEvents = expressOn ? 'none' : 'auto';
-    if (expressOn) selectedDate = Shop.Delivery.expressDate();
+    const grid = document.getElementById('date-grid');
+    grid.style.opacity = expressOn ? .35 : 1;
+    grid.style.pointerEvents = expressOn ? 'none' : 'auto';
+    if (expressOn) {
+      selectedDate = Shop.Delivery.expressDate();
+    } else {
+      /* back to standard: restore the date that was chosen before express, or nothing at all.
+         Leaving the express date here quietly shipped a next-day order on the standard fee. */
+      selectedDate = lastStandardDate;
+      grid.querySelectorAll('.date-option').forEach(o => o.classList.toggle('selected', !!lastStandardDate && o.dataset.date === lastStandardDate));
+    }
     renderSummary();
     syncIpFee();
   });
