@@ -7,7 +7,7 @@
 <meta name="description" content="Review your TELEGANT order, choose a delivery date, and pay by cash on delivery or InstaPay.">
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://mahmoudyahya111.github.io/A-M/cart.html">
-<link rel="stylesheet" href="telegant.css?v=214cd818">
+<link rel="stylesheet" href="telegant.css?v=e9cf4ebb">
 <link rel="stylesheet" href="tg-theme.css">
 <style>
 /* discount code box in the cart summary */
@@ -489,7 +489,7 @@ window.TELEGANT_I18N = {
       payRef = document.getElementById('ip-ref').value.trim();
       if (!payRef){ alert(ar ? 'من فضلك اكتب رقم عملية التحويل أولاً.' : 'Please enter your InstaPay transfer reference number first.'); return; }
     }
-    const btn = document.getElementById('place-order-btn'); btn.disabled = true;
+    const btn = document.getElementById('place-order-btn'); btn.disabled = true; btn.classList.add('is-busy');
     let proofNote = '';
     try {
       const pf = document.getElementById('ip-file').files[0];
@@ -516,7 +516,7 @@ window.TELEGANT_I18N = {
       TG.sb.functions.invoke('swift-action', { body: { action: 'confirm', order_number: num, email: email || '' } });
       TG.thanks(num, payment === 'instapay_now', proofNote);
     } catch (err) {
-      btn.disabled = false;
+      btn.disabled = false; btn.classList.remove('is-busy');
       const m = String((err && err.message) || err || '');
       if (/discount code/i.test(m)) {          // the server refused the code: the order was not placed
         applied = null; saveDisc(null); setMsg({ text: m, kind: 'bad' }); renderSummary();

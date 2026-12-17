@@ -269,3 +269,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 
 - #98 Chat console: Sign out no longer depends on the logout RPC succeeding. The handler awaited `agent_logout` first, so when that call threw (bad connection, blocked request) neither the sign-out nor the navigation happened: the agent stayed signed in on the console with a dead button. It is now `try { agent_logout } catch {} try { signOut } finally { go to login }`, so the local session is always cleared and the page always leaves.
   - Files: `chat-admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #99 Cart: Place Order shows its own progress while the order is being placed. The button fills with a darker bar from the reading edge for as long as the request is in flight, and the bar deliberately stops short of the end because the page does not know the real progress; when the server answers, the thank-you screen replaces it. It is a transform on a pseudo-element, so no layout work, and reduced-motion turns it off like everything else. If the order fails, the class is removed with the disabled state, so the button returns to normal.
+  - Files: `cart.html`, `telegant.css`, the eleven store pages (hash), `CHANGES.md`. Revert: `git revert <sha>`.

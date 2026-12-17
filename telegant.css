@@ -472,6 +472,15 @@ main{display:block;}
 #cat-grid.tg-loaded>*:nth-child(n+5){animation-delay:.12s}
 @keyframes tgIn{from{opacity:0; transform:translateY(4px)}}
 
+/* Place Order turns into its own progress while the order is being placed: a darker bar fills the
+   button from the edge it reads from. It stops short of the end because it does not know the real
+   progress, and the page moves on to the thank-you screen when the server answers. */
+.btn-gold.is-busy{position:relative; overflow:hidden; isolation:isolate; transform:scale(.99)}
+.btn-gold.is-busy::after{content:""; position:absolute; inset:0; z-index:-1; background:rgba(22,17,10,.3);
+  transform:scaleX(0); transform-origin:left center; animation:tgFill 1.5s cubic-bezier(.2,.8,.2,1) forwards}
+[dir="rtl"] .btn-gold.is-busy::after{transform-origin:right center}
+@keyframes tgFill{from{transform:scaleX(0)} to{transform:scaleX(.94)}}
+
 /* ---------- Reduce motion ---------- */
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important; scroll-behavior:auto !important;}
