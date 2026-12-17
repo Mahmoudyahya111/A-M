@@ -43,6 +43,15 @@ create table if not exists public.pattern_measures (
 );
 create index if not exists pattern_measures_created_idx on public.pattern_measures (created_at desc);
 
+-- Who moved a request and when: a request is never deleted, it is cancelled or marked resolved,
+-- and both keep the row with the account and the time.
+alter table public.pattern_measures add column if not exists status_at timestamptz;
+alter table public.pattern_measures add column if not exists status_by uuid;
+alter table public.pattern_measures add column if not exists status_by_email text;
+alter table public.pattern_measures drop constraint if exists pattern_measures_status_chk;
+alter table public.pattern_measures add constraint pattern_measures_status_chk
+  check (status in ('new','ready','sent','resolved','cancelled'));
+
 alter table public.pattern_measures enable row level security;
 revoke all on public.pattern_measures from anon;
 grant select, update on public.pattern_measures to authenticated;
@@ -97,3 +106,26 @@ begin
 end $$;
 revoke all on function public.size_tab_revoke(text) from public;
 grant execute on function public.size_tab_revoke(text) to authenticated;
+
+-- Moving a request on. The statuses are:
+--   new        a request arrived, nothing done yet            (set by the size-request function)
+--   ready      the measurements are saved, the sheet can go   (Save the measurements in the tab)
+--   sent       the sheet went to the customer                 (the send button)
+--   resolved   he dealt with it by hand, email or in person   (Mark resolved)
+--   cancelled  it went nowhere and should not be acted on     (Cancel)
+-- Whoever moves it is recorded with the time, and the row is kept either way.
+create or replace function public.size_request_set_status(p_id uuid, p_status text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare em text;
+begin
+  if not (public.is_owner() or public.size_tab_allowed()) then raise exception 'Not allowed'; end if;
+  if p_status not in ('new','ready','sent','resolved','cancelled') then raise exception 'Unknown status: %', p_status; end if;
+  select email into em from public.profiles where id = auth.uid();
+  update public.pattern_measures
+     set status = p_status, status_at = now(), status_by = auth.uid(), status_by_email = coalesce(em, auth.jwt() ->> 'email')
+   where id = p_id;
+  if not found then raise exception 'No such request'; end if;
+  return jsonb_build_object('ok', true, 'status', p_status);
+end $$;
+revoke all on function public.size_request_set_status(uuid, text) from public;
+grant execute on function public.size_request_set_status(uuid, text) to authenticated;

@@ -355,14 +355,17 @@ async function sizeStatsBlock(){
     (rows?'<div style="margin-top:10px">'+rows+'</div>':'')+'</div>';
 }
 /* ---------- Size tab: a request from the size guide, the measurements, the sheet, the send ---------- */
-var SZOPEN=null;
+var SZOPEN=null,SZFILTER='waiting';
 function szWhen(ts){try{return new Date(ts).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'});}catch(e){return String(ts||'');}}
 function szChart(r){return TGSizes.chart[(r&&(r.size||r.suggested_size))||'']||null;}
 function szFigures(r){var p=[];if(r.height)p.push(r.height+' cm');if(r.weight)p.push(r.weight+' kg');if(r.fat_pct)p.push(r.fat_pct+'% fat');if(r.smm)p.push(r.smm+' kg muscle');if(r.inbody_date)p.push('InBody '+r.inbody_date);return p.join(' · ')||'not given';}
+function szStatusLabel(s){return {new:'new',ready:'ready to send',sent:'sent to the customer',resolved:'resolved by hand',cancelled:'cancelled'}[s]||String(s||'');}
+function szWaiting(r){return r.status==='new'||r.status==='ready';}
 var SZKEYS=[['chest','Chest width (flat)'],['length','Body length'],['shoulder','Shoulder width'],['sleeve','Sleeve length'],['sleeveW','Sleeve width (underarm)'],['neckW','Neck opening'],['frontDrop','Front neck drop'],['backDrop','Back neck drop'],['armhole','Armhole depth'],['collarH','Collar height']];
 var SZSHAPE='{"chest":0,"length":0,"shoulder":0,"sleeve":0,"neckW":0,"frontDrop":0,"backDrop":0,"armhole":0,"collarH":0,"sleeveW":0,"confidence":"low|medium|high","assumptions":"short text"}';
 function sizeOpen(id){SZOPEN=id;show('Size');}
 function sizeBack(){SZOPEN=null;show('Size');}
+function sizeFilter(f){SZFILTER=f;SZOPEN=null;show('Size');}
 function sizeCopy(){var t=document.getElementById('szPrompt');if(!t)return;t.select();try{document.execCommand('copy');}catch(e){}var m=document.getElementById('szMsg');if(m)m.textContent='Copied.';}
 function sizeCheck(){
   var box=document.getElementById('szJson'),out=document.getElementById('szErr');
@@ -383,8 +386,10 @@ function szSizePick(){var s=document.getElementById('szSize');return s?s.value:'
 async function sizeSave(id){
   var g=szGather(),msg=document.getElementById('szMsg');
   if(!g.ok){if(msg)msg.textContent='Still missing: '+g.bad.join(', ');return;}
-  var r=await sb.from('pattern_measures').update({measures:g.m,size:szSizePick(),status:'ready'}).eq('id',id);
-  if(msg)msg.textContent=r.error?r.error.message:'Saved.';
+  var r=await sb.from('pattern_measures').update({measures:g.m,size:szSizePick()}).eq('id',id);
+  if(r.error){if(msg)msg.textContent=r.error.message;return;}
+  var s=await sb.rpc('size_request_set_status',{p_id:id,p_status:'ready'});
+  if(msg)msg.textContent=s.error?s.error.message:'Saved.';
 }
 async function sizeSheet(id){
   var g=szGather(),msg=document.getElementById('szMsg');
@@ -397,6 +402,15 @@ async function sizeSheet(id){
     if(msg)msg.textContent='Sheet ready.';
   }catch(e){if(msg)msg.textContent='The sheet failed: '+(e.message||e);}
 }
+async function sizeSetStatus(id,st,ask){
+  if(ask!==false&&window.TG&&TG.ask){var ok=await TG.ask(ask);if(!ok)return;}
+  var r=await sb.rpc('size_request_set_status',{p_id:id,p_status:st});
+  if(r.error){alert(r.error.message);return;}
+  show('Size');
+}
+function sizeResolve(id){return sizeSetStatus(id,'resolved','Mark this request resolved? Use it when you dealt with it by hand, by email or in person. It keeps the row and moves out of the waiting list.');}
+function sizeCancel(id){return sizeSetStatus(id,'cancelled','Cancel this request? Use it when it went nowhere and should not be acted on. It keeps the row and nothing is sent.');}
+function sizeReopen(id,st){return sizeSetStatus(id,st||'new','Put this request back in the waiting list?',false);}
 function szPrompt(r){
   var c=szChart(r),L=[];
   L.push('You are a senior garment pattern maker and technologist for a made-to-measure short-sleeve mock-neck T-shirt.');
@@ -410,22 +424,33 @@ function szPrompt(r){
 }
 async function sizeTab(){
   if(!SZOPEN){
-    var q=await sb.from('pattern_measures').select('*').order('created_at',{ascending:false}).limit(200);
+    var q=await sb.from('pattern_measures').select('*').order('created_at',{ascending:false}).limit(300);
     if(q.error)return '<div class="card">'+esc(q.error.message)+'</div>';
-    var rows=q.data||[];
-    if(!rows.length)return '<h3 style="margin:6px 0">Size requests</h3><div class="card"><p style="margin:0">No size requests yet. When someone uses the size helper on the size guide and asks for a size, their numbers and their address land here.</p></div>';
-    return '<h3 style="margin:6px 0">Size requests</h3><p class="note" style="margin-top:0">Newest first. A request stays here until you send the sheet.</p>'+
-      tbl(['When','Address','Their figures','Page suggested','Status',''],rows.map(function(r){var c=szChart(r);return [szWhen(r.created_at),esc(r.email),szFigures(r),c?c.label:'-',r.status==='sent'?'sent':(r.measures?'ready':'new'),'<button class="b" onclick="sizeOpen(\''+r.id+'\')">Open</button>'];}));
+    var rows=q.data||[],waiting=rows.filter(szWaiting).length;
+    var shown=rows.filter(function(r){return SZFILTER==='all'?true:(SZFILTER==='waiting'?szWaiting(r):r.status===SZFILTER);});
+    var FILTERS=[['waiting','Waiting on me'],['sent','Sent'],['resolved','Resolved'],['cancelled','Cancelled'],['all','Everything']];
+    var bar='<p style="margin:6px 0 10px">'+FILTERS.map(function(f){return '<button class="b'+(SZFILTER===f[0]?' p':'')+'" onclick="sizeFilter(\''+f[0]+'\')">'+f[1]+(f[0]==='waiting'&&waiting?' ('+waiting+')':'')+'</button>';}).join(' ')+'</p>';
+    var head='<h3 style="margin:6px 0">Size requests</h3>'+bar;
+    if(!rows.length)return head+'<div class="card"><p style="margin:0">No size requests yet. When someone uses the size helper on the size guide and asks for a size, their numbers and their address land here.</p></div>';
+    if(!shown.length)return head+'<div class="card"><p style="margin:0">'+(SZFILTER==='waiting'?'Nothing is waiting on you.':'Nothing here.')+'</p></div>';
+    return head+'<p class="note" style="margin-top:0">'+(SZFILTER==='waiting'?'Newest first. These are the ones that still need you.':'Newest first.')+'</p>'+
+      tbl(['When','Address','Their figures','Page suggested','Status',''],shown.map(function(r){var c=szChart(r);return [szWhen(r.created_at),esc(r.email),szFigures(r),c?c.label:'-',szStatusLabel(r.status)+(r.status_by_email?'<br><small>'+esc(r.status_by_email)+' · '+szWhen(r.status_at)+'</small>':''),'<button class="b" onclick="sizeOpen(\''+r.id+'\')">Open</button>'];}));
   }
   var g=await sb.from('pattern_measures').select('*').eq('id',SZOPEN).maybeSingle();
   if(g.error||!g.data)return '<div class="card">That request could not be loaded.</div><p><button class="b" onclick="sizeBack()">All requests</button></p>';
   var r=g.data,c=szChart(r),m=r.measures||{},pick=r.size||r.suggested_size||'m';
+  var closed=r.status==='resolved'||r.status==='cancelled';
+  var actions=closed
+    ? '<button class="b" onclick="sizeReopen(\''+r.id+'\',\''+(r.measures?'ready':'new')+'\')">Put it back in the waiting list</button>'
+    : '<button class="b" onclick="sizeResolve(\''+r.id+'\')">Mark resolved (dealt with by hand)</button> <button class="b" onclick="sizeCancel(\''+r.id+'\')">Cancel (should not be acted on)</button>';
   return '<p style="margin:6px 0"><button class="b" onclick="sizeBack()">&larr; All requests</button></p>'+
    '<h3 style="margin:10px 0 6px">Size request</h3>'+
    '<div class="card"><p style="margin:0 0 6px"><b>'+esc(r.email)+'</b></p>'+
     '<p style="margin:0" class="note">'+szWhen(r.created_at)+' · '+(r.lang==='ar'?'Arabic':'English')+'</p>'+
     '<p style="margin:8px 0 0">'+szFigures(r)+'</p>'+
-    '<p style="margin:6px 0 0">The page suggested <b>'+(c?c.label:'-')+'</b>'+(r.by_h&&r.by_w?' (chart by height '+String(r.by_h).toUpperCase()+', by weight '+String(r.by_w).toUpperCase()+')':'')+(r.body_chest?' · estimated body chest '+Math.round(r.body_chest)+' cm':'')+'.</p></div>'+
+    '<p style="margin:6px 0 0">The page suggested <b>'+(c?c.label:'-')+'</b>'+(r.by_h&&r.by_w?' (chart by height '+String(r.by_h).toUpperCase()+', by weight '+String(r.by_w).toUpperCase()+')':'')+(r.body_chest?' · estimated body chest '+Math.round(r.body_chest)+' cm':'')+'.</p>'+
+    '<p style="margin:10px 0 0">Status: <b>'+szStatusLabel(r.status)+'</b>'+(r.status_by_email?' · '+esc(r.status_by_email)+' · '+szWhen(r.status_at):'')+'</p>'+
+    '<p style="margin:8px 0 0">'+actions+'</p></div>'+
    '<h3 style="margin:18px 0 6px">1. Get the measurements</h3>'+
    '<div class="card"><p class="note" style="margin-top:0">Copy this into the AI you use, then paste its answer in step 2.</p>'+
     '<textarea id="szPrompt" rows="9" style="width:100%;font:inherit;font-size:12px">'+esc(szPrompt(r))+'</textarea>'+
