@@ -51,7 +51,9 @@
     var bk = document.createElement('a'); bk.className = 'tgcat-back'; bk.href = 'shop.html';
     bk.textContent = ar ? 'العودة إلى المتجر ←' : '← Back to shop'; var bw = document.createElement('div'); bw.appendChild(bk); bar.appendChild(bw);
   }
-  if (!tops.length) { host.insertBefore(bar, host.firstChild); return; }
+  var slot = document.getElementById('tgcat-slot');   // the reserved space: filling it moves nothing below
+  var put = function (el) { if (slot) { slot.appendChild(el); } else { host.insertBefore(el, host.firstChild); } };
+  if (!tops.length) { put(bar); return; }
   var top = document.createElement('div'); top.className = 'tgcat-rule'; top.textContent = '◆'; bar.appendChild(top);
   var main = document.createElement('div'); main.className = 'tgcat-main';
   var all = document.createElement('div'); all.className = 'tgcat-g';                  // "All" = the full shop
@@ -66,6 +68,6 @@
   });
   bar.appendChild(main);
   var bot = document.createElement('div'); bot.className = 'tgcat-rule'; bot.textContent = '◆'; bar.appendChild(bot);
-  host.insertBefore(bar, host.firstChild);
+  put(bar);
   try { var cur = bar.querySelector('.on'); if (cur) cur.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
 })();

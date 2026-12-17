@@ -65,6 +65,7 @@ window.TELEGANT_I18N = {
 <style>
 /* category / product pages: centred title and centred product grid */
 .hero-content{text-align:center}
+#tgcat-slot{min-height:82px}
 #cat-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
 #cat-grid .product-card{flex:0 0 calc((100% - 66px)/4)}
 @media(max-width:1024px){#cat-grid .product-card{flex-basis:calc((100% - 44px)/3)}}
@@ -119,7 +120,7 @@ window.TELEGANT_I18N = {
 
 <article class="hero-content"><h1 id="cat-title">&nbsp;</h1></article>
 
-<section id="products-container"><div id="cat-nav" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px"></div><div class="product-page" id="cat-grid">
+<section id="products-container"><div id="tgcat-slot"><!-- the category bar lands here; the slot holds its height so the grid below does not move when it arrives --></div><div id="cat-nav" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px"></div><div class="product-page" id="cat-grid">
     <div class="product-card sk" aria-hidden="true"><div class="img-cont"></div><div class="product-info"><i></i><i></i><i></i></div></div>
     <div class="product-card sk" aria-hidden="true"><div class="img-cont"></div><div class="product-info"><i></i><i></i><i></i></div></div>
     <div class="product-card sk" aria-hidden="true"><div class="img-cont"></div><div class="product-info"><i></i><i></i><i></i></div></div>
@@ -379,7 +380,16 @@ window.TELEGANT_I18N = {
   /* the skeleton cards must never outlive the load: every early exit clears them, or a shopper
      sees four grey placeholders and thinks the page is still loading */
   const clearSk = () => { const g = document.getElementById('cat-grid'); if (g && g.querySelector('.sk')) g.innerHTML = ''; };
-  const gone = () => { clearSk(); $('cat-title').textContent = ar ? 'الصفحة غير متاحة' : 'This page is unavailable'; };
+  /* Nothing to show: the four skeleton cards are the only thing holding the page open, so clearing
+     them and leaving an empty box made everything below (the footer) jump up the screen. The box
+     keeps the skeletons' exact height and the message goes inside it. */
+  const holdSpace = msg => { const g = document.getElementById('cat-grid');
+    const h = g ? Math.round(g.getBoundingClientRect().height) : 0;
+    if (!g) return;
+    g.innerHTML = '';
+    if (h) { g.style.minHeight = h + 'px'; g.style.display = 'flex'; g.style.alignItems = 'center'; g.style.justifyContent = 'center'; }
+    if (msg) { const p = document.createElement('p'); p.textContent = msg; p.style.cssText = 'text-align:center;opacity:.85;padding:0 24px;margin:0'; g.appendChild(p); } };
+  const gone = () => { $('cat-title').textContent = ar ? 'الصفحة غير متاحة' : 'This page is unavailable'; holdSpace(null); };
   const cs = q.get('c'), ps = q.get('p'), cp = q.get('page');
   const pr = await sb.from('pages').select('*').eq('slug', cp ? cp : (cs ? 'c-' + cs : 'p-' + ps)).maybeSingle();
   if (!pr.data) return gone();
@@ -413,7 +423,7 @@ window.TELEGANT_I18N = {
     const cat = C.find(c => c.id === p.category_id); if (cat && !live(cat)) return gone();
     $('cat-title').textContent = (ar && p.name_ar) || p.name_en; list = [p];
   }
-  if (!list.length) $('cat-msg').textContent = ar ? 'لا توجد منتجات هنا بعد.' : 'No products here yet.';
+  if (!list.length) holdSpace(ar ? 'لا توجد منتجات هنا بعد.' : 'No products here yet.');
   const grid = $('cat-grid'); grid.classList.remove('tg-loaded'); grid.innerHTML = '';
   /* The grid is painted in chunks instead of all at once. A catalogue of a few hundred products
      built as one innerHTML string costs the phone seconds of main-thread work before anything can
@@ -451,7 +461,7 @@ window.TELEGANT_I18N = {
   if (list.length) grid.classList.add('tg-loaded');   // the real cards take over from the skeletons
 })();
 </script>
-<script src="tg-cats.js"></script>
+<script src="tg-cats.js?v=80a8bf19"></script>
 <script src="tg-buy.js?v=b816bae7"></script>
 </body>
 </html>
