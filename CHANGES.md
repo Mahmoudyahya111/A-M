@@ -475,3 +475,7 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 
 - #150 Cart: the discount Apply button answers a press. It is a plain `button type="button"` with its own rule in the cart page, so none of the shared press rules in `telegant.css` reached it and tapping it did nothing visible. It now dips to 96% on press like the other buttons, and the dip is the only change (no colour flash, no size change).
   - Files: `cart.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #151 Cart: the delivery-date cards answer a press and can be reached from a keyboard. They are plain divs, so they had no press feedback and no focus ring - a tap on a date did nothing visible until the gold border appeared after the fact. They now dip to 97% on press, take the same gold focus ring as the buttons when tabbed to, and Enter or Space picks the date. Full days are marked `aria-disabled` and skipped by the keyboard instead of being focusable dead ends.
+  - Only `transform`, border and colour change, so nothing shifts position and nothing runs on scroll.
+  - Files: `cart.html`, `CHANGES.md`. Revert: `git revert <sha>`.

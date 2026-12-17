@@ -22,6 +22,10 @@
 .tg-disc-row button{flex:0 0 auto;padding:11px 16px;border-radius:var(--radius-sm);border:1px solid var(--accent);background:none;color:var(--accent);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;white-space:nowrap;
   transition:transform 90ms ease-out, background-color 160ms ease-out, color 160ms ease-out; -webkit-tap-highlight-color:transparent}
 .tg-disc-row button:active{transform:scale(.96)}
+/* the delivery-date cards are divs, so they had neither a press nor a focus ring */
+.date-option{transition:transform 90ms ease-out, border-color 160ms ease-out, color 160ms ease-out; -webkit-tap-highlight-color:transparent}
+.date-option:active:not(.full){transform:scale(.97)}
+.date-option:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .tg-disc-row button:disabled{opacity:.5;cursor:default}
 .tg-disc-msg{margin:8px 0 0;font-size:.8rem;line-height:1.45}
 .tg-disc-msg.ok{color:var(--accent)}
@@ -407,7 +411,7 @@ window.TELEGANT_I18N = {
     const grid = document.getElementById('date-grid');
     const dates = Shop.Delivery.candidates(10);
     grid.innerHTML = dates.map(d => `
-      <div class="date-option ${d.full ? 'full' : ''}" data-date="${d.date}">
+      <div class="date-option ${d.full ? 'full' : ''}" data-date="${d.date}" ${d.full ? 'aria-disabled="true" tabindex="-1"' : 'role="button" tabindex="0"'}>
         <strong>${d.label}</strong>${d.full ? T.full_badge : ''}
       </div>
     `).join('');
@@ -416,8 +420,12 @@ window.TELEGANT_I18N = {
         if (el.classList.contains('full')) return;
         selectedDate = el.dataset.date;
         lastStandardDate = selectedDate;
-        grid.querySelectorAll('.date-option').forEach(o => o.classList.remove('selected'));
-        el.classList.add('selected');
+        grid.querySelectorAll('.date-option').forEach(o => { o.classList.remove('selected'); o.removeAttribute('aria-pressed'); });
+        el.classList.add('selected'); el.setAttribute('aria-pressed', 'true');
+      });
+      /* the card is a div, so a keyboard needs Enter and Space to pick it */
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); el.click(); }
       });
     });
   }
