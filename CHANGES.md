@@ -487,3 +487,7 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 - #153 Size picker: the size chips answer a tap and show focus. The picker became real radios, but the chips are labels around them and none of the shared press rules named `.size-option`, so pressing a size did nothing visible until the gold border landed afterwards. Each chip now dips on press and takes the gold focus ring when the radio inside it is focused from the keyboard, so a keyboard user sees the chip rather than a tiny dot.
   - Only transform, border and colour; no layout property, nothing on scroll.
   - Files: `telegant.css`, plus the `?v=` stamp on the 11 pages that load it (`d0b7642f` -> `a1485540`), `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #154 Sign-in page: presses answer and the keyboard shows where it is. `login.html` never loaded `telegant.css` - it carries its own styles, with `tg-theme.css` and the aurora sheet - so none of the store's press or focus rules reached it and every button on the page was silent to a tap. I did not link the storefront sheet: it would have replaced this page's own type, spacing and card with the shop's, which is a redesign, not a fix. The page now gets the same three behaviours from its own style block: tabs, role chips, Show, Sign in and the link buttons dip on press, and every button, input and link takes a gold focus ring from the keyboard.
+  - The language toggle and the role chips keep their gold "on" state exactly as they were.
+  - Files: `login.html`, `CHANGES.md`. Revert: `git revert <sha>`.

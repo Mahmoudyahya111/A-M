@@ -19,6 +19,12 @@ input{width:100%;box-sizing:border-box;padding:10px;margin-bottom:10px;border:1p
 .go{width:100%;padding:11px;border:0;border-radius:8px;background:var(--btn);color:var(--btnt);font:inherit;font-weight:600;cursor:pointer}
 .msg{min-height:20px;margin:10px 0 0;font-size:13px;text-align:center}.lnk{background:none;border:0;color:var(--gold);cursor:pointer;font:inherit;font-size:13px;display:block;margin:10px auto 0}
 small{display:block;opacity:.75;margin:-4px 0 12px;font-size:12px}.h{display:none}a{color:var(--gold)}
+/* this page carries its own styles instead of the storefront sheet, so it had no press feedback and no focus ring */
+.tabs button,.chips button,.go,.lnk,.pwrap button{transition:transform 90ms ease-out, background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out; -webkit-tap-highlight-color:transparent}
+.tabs button:active,.chips button:active,.pwrap button:active{transform:scale(.96)}
+.go:active{transform:scale(.97)}
+.lnk:active{opacity:.65}
+:where(button,input,a):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 </style>  <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="tg-aurora.css?v=7">
 </head><body>
