@@ -338,3 +338,7 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 
 - #115 Cart: an empty cart no longer shows a summary and a discount box. It said "your cart is empty" and then, underneath, Subtotal 0 / Delivery 0 / Total 0 with a code field, which reads as a page that half-loaded. The summary box is now hidden with the checkout section when the cart is empty, and comes back the moment there is an item.
   - Files: `cart.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #116 Admin Orders: a deleted-orders filter and a Restore action, with deleting itself honestly switched off. The tab now splits the list into live and deleted, carries a "Show deleted (n)" button that swaps the table, and shows each deleted row with who deleted it, when, and a Restore button that calls `restore_orders` after a confirmation. The InstaPay waiting card only counts live orders, so a hidden order can never sit in "waiting for you to confirm the money".
+  - Deleting is not offered yet, and the page says so in plain words: the record email that has to accompany a deletion is not wired, so nothing on this page can hide an order today. That keeps the promise of the feature and the state of the code in the same place.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

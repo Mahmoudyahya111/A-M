@@ -324,20 +324,21 @@ const TABS={
  async 'Staff speed'(){return await speedTab();},
  async Orders(){const[{data},ip]=await Promise.all([sb.from('orders').select('*').order('created_at',{ascending:false}).limit(300),sb.from('site_settings').select('value').eq('key','instapay').maybeSingle()]);
   const rows=data||[];
+  const live=rows.filter(o=>!o.deleted_at), gone=rows.filter(o=>o.deleted_at), view=OSDEL?gone:live;
   /* transfer screenshots sit in a private bucket: short-lived links, minted for the owner only */
   const proofs={},paths=[...new Set(rows.filter(o=>o.payment_proof).map(o=>o.payment_proof))];
   if(paths.length){const r=await sb.storage.from('payment-proofs').createSignedUrls(paths,3600);(r.data||[]).forEach(x=>{if(x.signedUrl&&!x.error)proofs[x.path]=x.signedUrl;});}
-  const waiting=rows.filter(o=>o.payment_status==='awaiting');
+  const waiting=live.filter(o=>o.payment_status==='awaiting');
   const ipCard=`<div class="card"><h3>InstaPay account shown to customers</h3><div class="row"><input id="ipv" style="min-width:260px" placeholder="your InstaPay address or phone" value="${esc((ip.data&&ip.data.value&&ip.data.value.handle)||'')}"><button class="b p" id="saveIP">Save</button></div></div>`;
   const waitCard=waiting?`<div class="card" style="border-color:#c0392b"><h3 style="color:#c0392b">${waiting.length} InstaPay order${waiting.length>1?'s':''} waiting for you to confirm the money</h3><p><small>Nothing goes to manufacturing or delivery until you press "Confirm payment received". Check the transfer screenshot against the amount, then confirm. The amount to expect is the transfer figure - the customer may also have sent the round total before the InstaPay fee was taken off, and either is correct.</small></p>${waiting.map(o=>`<div class="row" style="gap:14px;border-top:1px solid var(--line);padding:12px 0;align-items:flex-start"><div style="min-width:150px"><b>${esc(o.order_number)}</b><br><small>${esc(o.customer_name||'')}</small><br><b>${fm2(o.total)} EGP</b><br><small>${+o.instapay_fee_discount?'transfer this (we covered '+fm2(o.instapay_fee_discount)+' EGP)<br>'+fm2(+o.total+ +o.instapay_fee_discount)+' EGP also fine':'transfer this'}</small><br><small>Ref: ${esc(o.payment_ref||'-')}</small></div>${o.payment_proof?`<div>${proofThumb(o,proofs,84)}<br><small>Transfer screenshot</small></div>`:'<div><small>No screenshot attached</small></div>'}<div><button class="b p" data-cp="${o.id}">Confirm payment received</button></div></div>`).join('')}<button class="b" data-oswait="1">Show only these in the table</button></div>`:'';
-  return ipCard+waitCard+`<div class="card"><div class="row"><input id="osrch" placeholder="Search by order number, name, phone or email" style="min-width:260px"></div></div>`+tbl(['Order','Customer','Items','Shipping','Payment','Total','Status'],rows.map(o=>{const aw=o.payment_status==='awaiting';
+  return ipCard+waitCard+`<div class="card"><div class="row"><input id="osrch" placeholder="Search by order number, name, phone or email" style="min-width:260px"><button class="b" type="button" data-ostog="1">${OSDEL?'Show live orders':'Show deleted ('+gone.length+')'}</button></div>${OSDEL?'<p><small>Deleted orders are out of every total, the staff queues and the customer\'s own list. Restore puts one back exactly as it was.</small></p>':'<p><small>Deleting an order is not switched on yet: the record email that has to go out with every deletion is not wired, so nothing on this page can hide an order today.</small></p>'}</div>`+tbl(['Order','Customer','Items','Shipping','Payment','Total','Status'],view.map(o=>{const aw=o.payment_status==='awaiting';
    return [`<b>${esc(o.order_number)}</b><br><small>${new Date(o.created_at).toLocaleString()}<br>Deliver by ${esc(o.delivery_date||'-')}</small>`,
    `${esc(o.customer_name)}<br><small>${esc(o.phone)}<br>${esc(o.email||'')}<br>${esc(o.address||'')}</small>`,
    (itemParts(o.items).map(esc).join('<br>')||'-')+`<br><button class="b" data-rp="style" data-id="${o.id}" data-fmt="pdf">Styling PDF</button> <button class="b" data-rp="style" data-id="${o.id}" data-fmt="xlsx">Styling Excel</button>`,
    o.express?`<span class="tag">Express</span><br><small>+${fm(o.delivery_fee)} EGP</small>`:'Standard<br><small>no fee</small>',
    payCell(o,proofs),
    `<b>${fm2(o.total)} EGP</b><br><small>items ${fm(o.subtotal??o.total)}${+o.discount_amount?' &minus; code '+esc(o.discount_code||'')+' '+fm(o.discount_amount):''}${+o.instapay_fee_discount?' &minus; InstaPay fee '+fm2(o.instapay_fee_discount):''}${+o.delivery_fee?' + shipping '+fm(o.delivery_fee):''}</small>`,
-   statusCell(o,aw)];}));},
+   o.deleted_at?`<span class="tag" style="border-color:#c0392b;color:#c0392b">Deleted</span><br><small>by ${esc(o.deleted_by||'')} · ${new Date(o.deleted_at).toLocaleDateString()}</small><br><button class="b" data-orest="${o.id}">Restore</button>`:statusCell(o,aw)];}));},
  async Discounts(){const h=await window.TGDISC.render();setTimeout(()=>window.TGDISC.wire(),0);return h;},
  async Users(){const{data}=await sb.from('profiles').select('*').order('created_at',{ascending:false});
   return `<div id="adrBox"></div><div class="card"><h3>Add user (manufacturer, delivery, support or another owner)</h3><div class="row">
@@ -469,6 +470,7 @@ async function clSearch(){const q=document.getElementById('clq').value,box=docum
  box.innerHTML=`<div class="card"><h3 dir="ltr">${esc(d.key)}</h3>${d.blocked?'<p><b style="color:#c0392b">Blocked: cannot place new orders.</b></p>':''}<div class="row">${kpi('Orders',os.length)}${kpi('Total (excl. cancelled)',fm(tot)+' EGP')}${kpi('First order',os.length?esc(String(os[os.length-1].created_at).slice(0,10)):'-')}</div>
   ${d.blocked?'<button class="b" id="clUb">Unblock</button>':'<div class="row"><input id="clNote" placeholder="Note (optional)"><button class="b" id="clBl">Block this customer</button></div>'}</div>`+
  (os.length?tbl(['Order','Date','Items','Total','Status'],os.map(o=>[`<b>${esc(o.number)}</b>`,esc(String(o.created_at).slice(0,10)),itemParts(o.items).map(esc).join('<br>')||'-',fm(o.total)+' EGP',esc(o.status)])):'<div class="card">No data yet. No orders for this contact.</div>');}
+var OSDEL=false;   /* the Orders tab: false = live orders, true = the deleted ones */
 async function show(n){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
   $('#v').innerHTML=await TABS[n]();$('#v').dataset.tab=n;if(n==='Pages')pgToggle();if(n==='Pattern maker')ptModelSet(PTMODEL);}
 const done=(r,n)=>{if(r&&r.error)alert(r.error.message||r.error);show(n||$('#v').dataset.tab)};
@@ -490,6 +492,9 @@ $('#v').addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.nm){const r=await sb.from('profiles').update({full_name:t.value.trim()}).eq('id',t.dataset.nm);if(r.error)alert(r.error.message);}});
 $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.closest('button'))return;
   if('oswait' in d){const s=document.getElementById('osrch');if(s){s.value='waiting for you';s.dispatchEvent(new Event('input',{bubbles:true}));}return;}
+  if('ostog' in d){OSDEL=!OSDEL;return show('Orders');}
+  if(d.orest){if(!await TG.ask('Put this order back in the live list? It returns to every total, the staff queues and the customer, exactly as it was.'))return;
+    const r=await sb.rpc('restore_orders',{p_ids:[+d.orest]});if(r.error)return alert(r.error.message);return show('Orders');}
   if(d.oc){const o=(await sb.from('orders').select('*').eq('id',+d.oc).single()).data;
     const f=await TG.form({title:'Cancel order '+o.order_number,ok:'Cancel order',fields:[{id:'reason',label:'Reason (the customer sees it, it is in the email and in your reports)',type:'textarea',required:true},{id:'refund',label:'Refund',type:'select',options:[['no','No refund'],['full','Refund the full amount ('+fm(o.total)+' EGP)']]}]});if(!f)return;
     const r=await sb.rpc('cancel_order',{p_order:o.id,p_reason:f.reason});if(r.error)return alert(r.error.message);
