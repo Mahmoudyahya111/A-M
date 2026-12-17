@@ -289,3 +289,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 
 - #103 Cart: the delivery-date cards no longer print an order counter. Every card read "0 orders so far" / "0 طلب حتى الآن" under the date. The number came from `Shop.Delivery.getCounts()`, which is a per-browser localStorage count, so for a real customer it is always 0, it says nothing to them, and it exposes the capacity rule behind the grid. The card now shows the date alone, and "Full" only when the day really is at capacity.
   - Files: `cart.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #104 Footer: the phone number no longer scrambles in Arabic. Every page's footer prints "+20 110 163 2040" inside a right-to-left paragraph, and the browser's bidi reordering turned it into "2040 163 110 20+", so the number a customer would copy or dial by eye was wrong on all ten store pages. The anchor now carries `dir="ltr"`, which isolates the number from the paragraph direction while leaving it in the same place in the footer. No styling change.
+  - Files: `index.html`, `shop.html`, `cart.html`, `about.html`, `terms.html`, `colors.html`, `size-guide.html`, `track.html`, `Survey.html`, `catalog.html`, `CHANGES.md`. `account.html` is the dead redirect and is not touched. Revert: `git revert <sha>`.
