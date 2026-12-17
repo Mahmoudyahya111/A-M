@@ -33,7 +33,8 @@ const MAILTYPE = {
 async function mail(to, subject, html) {
   // owner settings (order_mail_cfg): a missing key means ON, so default behaviour is unchanged. Manual owner emails are never blocked.
   let t = MAILTYPE[CUR] || (CUR === 'status' ? /invoice/i.test(subject) ? 'invoice' : 'status' : '');
-  if (t && CFG.types && CFG.types[t] === false) return;
+  /* a type the owner switched off is not sent, and the caller must not record it as sent */
+  if (t && CFG.types && CFG.types[t] === false) return false;
   const name = (CFG.from_name || 'TELEGANT').replace(/[<>"\r\n]/g, '').slice(0, 60) || 'TELEGANT';
   if (CFG.provider === 'resend' && Deno.env.get('RESEND_API_KEY') && CFG.from_email) {
     const r = await fetch('https://api.resend.com/emails', {
@@ -52,7 +53,7 @@ async function mail(to, subject, html) {
       })
     });
     if (!r.ok) throw new Error('Resend error ' + r.status);
-    return;
+    return true;
   }
   const user = Deno.env.get('SMTP_USER');
   const c = new SMTPClient({
@@ -74,6 +75,7 @@ async function mail(to, subject, html) {
     html
   });
   await c.close();
+  return true;
 }
 const esc = (s)=>String(s ?? '').replace(/[&<>"']/g, (c)=>({
       '&': '&amp;',
@@ -224,13 +226,14 @@ Deno.serve(async (req)=>{
    <p style="font-size:13px;color:#555;line-height:1.7"><b>Customer</b> ${esc(o.customer_name || '-')} · ${esc(o.phone || '-')} · ${esc(o.email || '-')}<br><b>Status when deleted</b> ${esc(o.status || '-')} · <b>Payment</b> ${esc(PM[o.payment_method] || o.payment_method || '-')} (${esc(o.payment_status || '-')})<br><b>Deleted by</b> ${esc(d.deleted_by || '')}${d.deleted_by_email ? ' (' + esc(d.deleted_by_email) + ')' : ''} on ${new Date(d.deleted_at).toISOString().slice(0, 16).replace('T', ' ')} UTC<br><b>Record</b> #${d.id} in order_deletions</p>`;
       }).join('');
       const n = recs.length;
-      await mail(to, `Deleted: ${n} order${n > 1 ? 's' : ''}`, shell('Order' + (n > 1 ? 's' : '') + ' deleted', `<p style="font-size:14px">${n} order${n > 1 ? 's were' : ' was'} removed from the store by <b>${esc(ownerMail || 'the owner')}</b>. The full record is below and stays in <code>order_deletions</code>: Restore in the admin puts the order back exactly as it was.</p>${rows}`));
-      await db.from('order_deletions').update({
+      const sentDel = await mail(to, `Deleted: ${n} order${n > 1 ? 's' : ''}`, shell('Order' + (n > 1 ? 's' : '') + ' deleted', `<p style="font-size:14px">${n} order${n > 1 ? 's were' : ' was'} removed from the store by <b>${esc(ownerMail || 'the owner')}</b>. The full record is below and stays in <code>order_deletions</code>: Restore in the admin puts the order back exactly as it was.</p>${rows}`));
+      if (sentDel) await db.from('order_deletions').update({
         emailed: true
       }).in('id', recs.map((r)=>r.id));
       return reply({
         ok: true,
-        emailed: n
+        emailed: sentDel ? n : 0,
+        blocked: sentDel ? undefined : true
       });
     }
     /* ---------- live chat ---------- */ if (b.action === 'chat_new' || b.action === 'chat_close') {
@@ -255,8 +258,8 @@ Deno.serve(async (req)=>{
         let to = (team || []).filter((t)=>t.role === 'owner' || ids.has(t.id)).map((t)=>t.email);
         if (!(av || []).length) to = (team || []).map((t)=>t.email);
         to = to.filter(Boolean);
-        if (to.length) await mail(to, `New chat ${ch.code} waiting`, shell('New customer chat', `<p><b>${esc(ch.code)}</b> from ${esc(ch.customer_name)} is waiting for an agent.</p><p><a href="${SITE}chat-admin.html?c=${ch.id}" style="background:#c9a24b;color:#111;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold">Open the console</a></p>`));
-        await db.from('chats').update({
+        const sentNew = to.length ? await mail(to, `New chat ${ch.code} waiting`, shell('New customer chat', `<p><b>${esc(ch.code)}</b> from ${esc(ch.customer_name)} is waiting for an agent.</p><p><a href="${SITE}chat-admin.html?c=${ch.id}" style="background:#c9a24b;color:#111;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold">Open the console</a></p>`)) : false;
+        if (sentNew) await db.from('chats').update({
           notified: true
         }).eq('id', ch.id);
         return reply({
@@ -269,8 +272,8 @@ Deno.serve(async (req)=>{
         ok: true,
         skipped: true
       });
-      await mail(ch.customer_email, `How was your TELEGANT chat? (${ch.code})`, shell('How did we do?', `<p>Thanks for chatting with us (reference <b>${esc(ch.code)}</b>).</p><p>Please rate your experience, it takes 20 seconds:</p><p><a href="${SITE}survey-chat.html?c=${ch.id}" style="background:#c9a24b;color:#111;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold">Take the survey</a></p>`));
-      await db.from('chats').update({
+      const sentSurvey = await mail(ch.customer_email, `How was your TELEGANT chat? (${ch.code})`, shell('How did we do?', `<p>Thanks for chatting with us (reference <b>${esc(ch.code)}</b>).</p><p>Please rate your experience, it takes 20 seconds:</p><p><a href="${SITE}survey-chat.html?c=${ch.id}" style="background:#c9a24b;color:#111;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold">Take the survey</a></p>`));
+      if (sentSurvey) await db.from('chats').update({
         survey_sent: true
       }).eq('id', ch.id);
       return reply({
@@ -288,16 +291,17 @@ Deno.serve(async (req)=>{
         skipped: true
       });
       if (!o.email) throw new Error('Order has no email');
-      await mail(o.email, `Order confirmed ${o.order_number}`, shell('Thank you for your order!', `<p>Your order number is <b>${esc(o.order_number)}</b>. We will email you at every step.</p>${table(o)}
+      const sentConfirm = await mail(o.email, `Order confirmed ${o.order_number}`, shell('Thank you for your order!', `<p>Your order number is <b>${esc(o.order_number)}</b>. We will email you at every step.</p>${table(o)}
          <p style="font-size:14px"><b>Payment:</b> ${esc(PM[o.payment_method] || o.payment_method)}<br><b>Delivery date:</b> ${esc(o.delivery_date || '-')}</p>
 ${Number(o.instapay_fee_discount) > 0 ? `<p style="background:#f7f2e6;padding:12px;border-radius:6px"><b>InstaPay:</b> we cover the transfer fee of ${money2(o.instapay_fee_discount)}, so please transfer <b>${money2(o.total)}</b>.</p>` : ''}
 ${o.payment_status === 'awaiting' ? `<p style="background:#fff7e0;padding:12px;border-radius:6px"><b>Next step:</b> we will confirm your InstaPay transfer (ref ${esc(o.payment_ref || '-')}) and then start making your order.</p>` : ''}
          <p>Track it any time: <a href="${SITE}my-orders.html">My orders</a></p>`));
-      await db.from('orders').update({
+      if (sentConfirm) await db.from('orders').update({
         confirm_sent: true
       }).eq('id', o.id);
       return reply({
-        ok: true
+        ok: true,
+        emailed: sentConfirm
       });
     }
     if (b.action === 'payment') {
@@ -306,8 +310,8 @@ ${o.payment_status === 'awaiting' ? `<p style="background:#fff7e0;padding:12px;b
         ok: true,
         skipped: true
       });
-      await mail(o.email, `Payment received ${o.order_number}`, shell('Payment received', `<p>We confirmed your InstaPay transfer for order <b>${esc(o.order_number)}</b>. Production starts now.</p><p>We will keep you updated at every step.</p>`));
-      await db.from('orders').update({
+      const sentPaid = await mail(o.email, `Payment received ${o.order_number}`, shell('Payment received', `<p>We confirmed your InstaPay transfer for order <b>${esc(o.order_number)}</b>. Production starts now.</p><p>We will keep you updated at every step.</p>`));
+      if (sentPaid) await db.from('orders').update({
         payment_email_sent: true
       }).eq('id', o.id);
       return reply({
@@ -323,14 +327,15 @@ ${o.payment_status === 'awaiting' ? `<p style="background:#fff7e0;padding:12px;b
       });
       const by = o.cancelled_by === 'owner' ? 'TELEGANT' : 'the customer';
       const refundLine = o.refund_status === 'due' ? `<p style="background:#fff7e0;padding:12px;border-radius:6px">You already paid ${money(o.total)}. We will refund it and email you as soon as it is done.</p>` : '';
-      if (o.email) await mail(o.email, `Order ${o.order_number} cancelled`, shell('Your order was cancelled', `<p>Order <b>${esc(o.order_number)}</b> was cancelled by ${by}.</p><p><b>Reason:</b> ${esc(o.cancel_reason)}</p>${refundLine}<p>If this is a surprise, just reply to this email and we will help.</p>`));
+      let sentCancel = false;
+      if (o.email) sentCancel = await mail(o.email, `Order ${o.order_number} cancelled`, shell('Your order was cancelled', `<p>Order <b>${esc(o.order_number)}</b> was cancelled by ${by}.</p><p><b>Reason:</b> ${esc(o.cancel_reason)}</p>${refundLine}<p>If this is a surprise, just reply to this email and we will help.</p>`));
       const { data: team } = await db.from('profiles').select('email,role').in('role', [
         'owner',
         'manufacturer'
       ]).eq('status', 'approved');
       const to = (team || []).map((t)=>t.email).filter(Boolean);
-      if (to.length) await mail(to, `CANCELLED: order ${o.order_number}`, shell('Order cancelled: stop work', `<p>Order <b>${esc(o.order_number)}</b> was cancelled by <b>${by}</b>. Do not continue making it.</p><p><b>Reason:</b> ${esc(o.cancel_reason)}</p><p><b>Status when cancelled:</b> ${esc(o.last_emailed_status || 'new')}</p><ul>${itemsHtml(o.items)}</ul>${o.refund_status === 'due' ? '<p><b>Owner:</b> this order was paid, so a refund is due.</p>' : ''}`));
-      await db.from('orders').update({
+      if (to.length) sentCancel = (await mail(to, `CANCELLED: order ${o.order_number}`, shell('Order cancelled: stop work', `<p>Order <b>${esc(o.order_number)}</b> was cancelled by <b>${by}</b>. Do not continue making it.</p><p><b>Reason:</b> ${esc(o.cancel_reason)}</p><p><b>Status when cancelled:</b> ${esc(o.last_emailed_status || 'new')}</p><ul>${itemsHtml(o.items)}</ul>${o.refund_status === 'due' ? '<p><b>Owner:</b> this order was paid, so a refund is due.</p>' : ''}`)));
+      if (sentCancel) await db.from('orders').update({
         cancel_notified: true
       }).eq('id', o.id);
       return reply({
@@ -343,8 +348,8 @@ ${o.payment_status === 'awaiting' ? `<p style="background:#fff7e0;padding:12px;b
         ok: true,
         skipped: true
       });
-      await mail(o.email, `Refund for order ${o.order_number}`, shell('Your refund', `<p>We refunded <b>${money(o.refund_amount)}</b> for order <b>${esc(o.order_number)}</b>.</p><p><b>Note:</b> ${esc(o.refund_reason)}</p><p>Depending on your bank or InstaPay it can take a little while to show.</p>`));
-      await db.from('orders').update({
+      const sentRefund = await mail(o.email, `Refund for order ${o.order_number}`, shell('Your refund', `<p>We refunded <b>${money(o.refund_amount)}</b> for order <b>${esc(o.order_number)}</b>.</p><p><b>Note:</b> ${esc(o.refund_reason)}</p><p>Depending on your bank or InstaPay it can take a little while to show.</p>`));
+      if (sentRefund) await db.from('orders').update({
         refund_emailed: true
       }).eq('id', o.id);
       return reply({
@@ -378,14 +383,14 @@ ${o.payment_status === 'awaiting' ? `<p style="background:#fff7e0;padding:12px;b
         skipped: true
       });
       if (o.status === 'delivered') {
-        if (!o.invoice_sent) await mail(o.email, `Your TELEGANT invoice ${o.order_number}`, invoiceHtml(o));
-        await db.from('orders').update({
+        const sentInv = o.invoice_sent ? false : await mail(o.email, `Your TELEGANT invoice ${o.order_number}`, invoiceHtml(o));
+        if (sentInv) await db.from('orders').update({
           invoice_sent: true,
           last_emailed_status: 'delivered'
         }).eq('id', o.id);
       } else if (STEP[o.status]) {
-        await mail(o.email, `Order ${o.order_number}: ${o.status}`, shell('Order update', `<p>Order <b>${esc(o.order_number)}</b></p><p style="font-size:16px"><b>${esc(o.status)}</b></p><p>${STEP[o.status]}</p><p><a href="${SITE}my-orders.html">Track your order</a></p>`));
-        await db.from('orders').update({
+        const sentStep = await mail(o.email, `Order ${o.order_number}: ${o.status}`, shell('Order update', `<p>Order <b>${esc(o.order_number)}</b></p><p style="font-size:16px"><b>${esc(o.status)}</b></p><p>${STEP[o.status]}</p><p><a href="${SITE}my-orders.html">Track your order</a></p>`));
+        if (sentStep) await db.from('orders').update({
           last_emailed_status: o.status
         }).eq('id', o.id);
       }
@@ -419,8 +424,7 @@ ${o.payment_status === 'awaiting' ? `<p style="background:#fff7e0;padding:12px;b
       });
       let emailed = false;
       if (o.email) {
-        await mail(o.email, `Your delivery code ${o.order_number}`, shell('Your delivery is here', `<p>Your delivery person has arrived with order <b>${esc(o.order_number)}</b>.</p><p>Your confirmation code:</p><p style="font-size:30px;letter-spacing:6px;font-weight:bold;color:#b8892f">${code}</p><p>Give this code to the delivery person only when you have your order in hand.</p>`));
-        emailed = true;
+        emailed = await mail(o.email, `Your delivery code ${o.order_number}`, shell('Your delivery is here', `<p>Your delivery person has arrived with order <b>${esc(o.order_number)}</b>.</p><p>Your confirmation code:</p><p style="font-size:30px;letter-spacing:6px;font-weight:bold;color:#b8892f">${code}</p><p>Give this code to the delivery person only when you have your order in hand.</p>`));
       }
       return reply({
         ok: true,
