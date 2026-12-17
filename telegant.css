@@ -430,7 +430,9 @@ main{display:block;}
   -webkit-tap-highlight-color:transparent;
 }
 .btn-gold:active,.Shop:active,.btn-outline:active,.Submission:active,.btn-primary:active,.tg-add:active,
-[name="buy-now"]:active,button[type="submit"]:active,.pagination a:active,.radio-row label:active{transform:scale(.96); box-shadow:none}
+[name="buy-now"]:active,button[type="submit"]:active,.pagination a:active,.radio-row label:active{transform:scale(.96)}
+/* no box-shadow:none here: "Add to Cart" draws its gold edge with an inset box-shadow, so clearing it
+   on press made the outline vanish. The dip alone is the press. */
 .icon-btn:active{transform:scale(.9)}
 .cart-item .ci-qty button:active{transform:scale(.88); border-color:var(--accent); color:var(--accent)}
 .navbar-links a:active,.navbar-links a:active span{opacity:.65}
