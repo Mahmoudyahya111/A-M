@@ -40,7 +40,7 @@ const open=new Set(location.hash?[decodeURIComponent(location.hash.slice(1))]:[]
 async function load(){
   const{data:{session}}=await sb.auth.getSession();
   if(!session){location.replace('login.html?next='+encodeURIComponent('my-orders.html'));return;}
-  const{data:o}=await sb.from('orders').select('*').order('created_at',{ascending:false});
+  const{data:o}=await sb.from('orders').select('*').is('deleted_at',null).order('created_at',{ascending:false});
   const codes={};((await sb.from('order_secrets').select('*')).data||[]).forEach(c=>codes[c.order_id]=c.delivery_code);
   const list=o||[],act=x=>x.status!=='delivered'&&x.status!=='cancelled';
   $('#n1').textContent=list.length;$('#n2').textContent=list.filter(act).length;

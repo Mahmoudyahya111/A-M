@@ -58,7 +58,7 @@
     var h2 = document.querySelector('[data-i18n="details_h"]'), nI = document.getElementById('cust-name'), pI = document.getElementById('cust-phone'), aI = document.getElementById('cust-address');
     if (!h2 || !nI || !pI || !aI || document.getElementById('addr-pick')) return;
     var s = (await sb.auth.getSession()).data.session; if (!s) return;
-    var q = await sb.from('orders').select('customer_name,phone,address,created_at').order('created_at', { ascending: false }).limit(40);
+    var q = await sb.from('orders').select('customer_name,phone,address,created_at').is('deleted_at', null).order('created_at', { ascending: false }).limit(40);
     var seen = {}, list = [];
     (q.data || []).forEach(function (o) { var k = String(o.address || '').toLowerCase().replace(/\s+/g, ' ').trim(); if (k && !seen[k] && list.length < 3) { seen[k] = 1; list.push(o); } });
     if (!list.length) return;

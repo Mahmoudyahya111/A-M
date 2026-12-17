@@ -220,7 +220,7 @@ async function fetchRows(){
   if(!owner){const r=await sb.rpc('staff_orders');return {data:r.data,error:r.error};}
   const cols=view==='manufacturer'?'id,order_number,status,items,delivery_date,product_photo':'id,order_number,status,customer_name,phone,address,payment_method,total,delivery_date';
   const st=view==='manufacturer'?['new',...M]:D;
-  const r=await sb.from('orders').select(cols).neq('payment_status','awaiting').in('status',st).order('created_at');
+  const r=await sb.from('orders').select(cols).neq('payment_status','awaiting').is('deleted_at',null).in('status',st).order('created_at');
   return {data:r.data,error:r.error};
 }
 async function load(){

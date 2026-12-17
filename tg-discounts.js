@@ -34,7 +34,7 @@ window.TGDISC = (function () {
     var c = await sb().from('discount_codes').select('*').order('created_at', { ascending: false });
     if (c.error) { S.err = c.error.message; S.codes = []; S.uses = {}; return; }
     S.codes = c.data || [];
-    var o = await sb().from('orders').select('discount_code,discount_amount,cancelled_at').not('discount_code', 'is', null).limit(2000);
+    var o = await sb().from('orders').select('discount_code,discount_amount,cancelled_at').is('deleted_at', null).not('discount_code', 'is', null).limit(2000);
     var u = {};
     (o.data || []).forEach(function (r) {
       if (r.cancelled_at) return;                    // a cancelled order gives the use back

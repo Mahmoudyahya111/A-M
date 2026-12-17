@@ -158,7 +158,8 @@ window.TGERP = (function () {
     try {
       var r = await Promise.all([all('orders'), all('products'), all('ledger'), all('categories')]);
       var cs = await db().from('site_settings').select('value').eq('key', CK).maybeSingle();
-      S.raw = { orders: r[0], products: r[1], ledger: r[2], cats: r[3], costs: (cs.data && cs.data.value) || {} };
+      /* a deleted order is not part of any ERP figure: revenue, stock, what to make, fulfilment */
+      S.raw = { orders: (r[0] || []).filter(function (o) { return !o.deleted_at; }), products: r[1], ledger: r[2], cats: r[3], costs: (cs.data && cs.data.value) || {} };
       S.a = analyse(S.raw);
     } catch (e) {
       S.raw = null; S.a = null; S.err = (e && e.message) || String(e);
