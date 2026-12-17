@@ -253,7 +253,7 @@ window.TELEGANT_I18N = {
     tgLastFocus = document.activeElement;
     modal.classList.add('show');
     document.body.style.overflow = 'hidden';
-    const f = modal.querySelector('.size-option') || document.getElementById('modal-close');
+    const f = document.getElementById('modal-close') || modal.querySelector('button, a[href], input');
     if (f && f.focus) { try { f.focus(); } catch (e) {} }
   }
   function tgCloseModal(){
