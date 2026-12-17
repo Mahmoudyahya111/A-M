@@ -177,15 +177,7 @@ var D={en:{h1:'Size guide & pattern maker',sub:'Everything you need to choose th
  ib_note:'Optional. Body fat percentage and skeletal muscle mass from an InBody sheet. They are used only to work out your size, they are never shown to anyone, and nothing on this page is sent or saved.',
  in_f:'Body fat %',in_m:'Skeletal muscle (kg)',in_d:'Date on the sheet',
  sb_none:'Enter your height and weight to see your size.',sb_fix:'Check these numbers: ',
- sb_size:'The page suggests: ',sb_why_chart:'On the chart alone your height falls in ',sb_and:' and your weight in ',
- sb_disagree:'. The two disagree, which is common when height and weight do not grow together, so the body composition is what decides. ',
- sb_agree:'. Both point the same way. ',
- sb_comp:'With the figures you entered, your chest works out at about ',sb_comp2:' cm, which is the ',sb_garment:' garment: ',
- sb_flat:' cm flat chest, ',sb_len:' cm long, ',sb_sh:' cm shoulder.',
- sb_noib:'You did not add InBody figures, so this assumes an average build. Adding them makes it more precise.',
- sb_assumed:'No body fat percentage was given, so an average 20% was assumed.',
- sb_dated:'The figures you entered are dated ',
- sb_note:'This is a starting point, not a measurement of you. If you are between two sizes, the chest is what decides: size up for a relaxed fit, down for a slim fit.',
+ sb_size:'Suggested size: ',
  sb_privacy:'Nothing is saved on this site. If you ask us for an answer, we email these numbers to ourselves and reply to you; your address is used only for that.',
  sb_em_l:'Your email, so we can answer you with the size',sb_send:'Send my numbers and get the size by email',
  sb_sending:'Sending…',sb_sent:'Thank you. We will email you your size.',
@@ -204,15 +196,7 @@ var D={en:{h1:'Size guide & pattern maker',sub:'Everything you need to choose th
  ib_note:'اختياري. نسبة الدهون وكتلة العضلات من تقرير InBody. تُستخدم فقط لمعرفة مقاسك، ولا تُعرض لأحد، ولا يُرسل أي شيء من هذه الصفحة أو يُحفظ.',
  in_f:'نسبة الدهون ٪',in_m:'العضلات (كجم)',in_d:'تاريخ التقرير',
  sb_none:'أدخل طولك ووزنك لترى مقاسك.',sb_fix:'راجع هذه الأرقام: ',
- sb_size:'الصفحة تقترح: ',sb_why_chart:'حسب الجدول وحده يقع طولك في ',sb_and:' ووزنك في ',
- sb_disagree:'. الرقمان مختلفان، وهذا شائع عندما لا يتناسبان معاً، ولهذا يحسم تكوين الجسم الأمر. ',
- sb_agree:'. الرقمان متفقان. ',
- sb_comp:'بالأرقام التي أدخلتها يخرج صدرك بحوالي ',sb_comp2:' سم، أي مقاس ',sb_garment:' وهو: ',
- sb_flat:' سم عرض صدر، ',sb_len:' سم طول، ',sb_sh:' سم كتف.',
- sb_noib:'لم تُضف أرقام InBody، لذا افتُرضت بنية جسم متوسطة. إضافتها تجعل التوصية أدق.',
- sb_assumed:'لم تُذكر نسبة الدهون، لذا افتُرض ٢٠٪ كمتوسط.',
- sb_dated:'الأرقام التي أدخلتها بتاريخ ',
- sb_note:'هذه نقطة بداية وليست قياساً لجسمك. إذا كنت بين مقاسين فالصدر هو الذي يحدد: الأكبر لقصّة مريحة والأصغر لقصّة ضيقة.',
+ sb_size:'المقاس المقترح: ',
  sb_privacy:'لا يُحفظ أي شيء على هذا الموقع. إذا طلبت منّا الرد، نرسل هذه الأرقام إلى بريدنا ونرد عليك؛ عنوانك يُستخدم لهذا فقط.',
  sb_em_l:'بريدك الإلكتروني، لنرسل لك المقاس',sb_send:'أرسل أرقامي واحصل على المقاس بالبريد',
  sb_sending:'جارٍ الإرسال…',sb_sent:'شكراً لك. سنرسل لك المقاس على بريدك.',
@@ -259,12 +243,8 @@ function sizeBody(){
  var r=S.suggestSize({height:H,weight:W,fatPct:F,smm:M});
  if(!r.ok){o.textContent=L.sb_fix+r.errors.join('; ')+'.';return;}
  var c=S.chart[r.size];
- var t=L.sb_size+'<b>'+c.label+'</b>. '+L.sb_why_chart+S.chart[r.byH].label+L.sb_and+S.chart[r.byW].label+(r.byH!==r.byW?L.sb_disagree:L.sb_agree);
- t+=L.sb_comp+Math.round(r.bodyChest)+L.sb_comp2+c.label+L.sb_garment+c.chest+L.sb_flat+c.length+L.sb_len+c.shoulder+L.sb_sh;
- if(!(+F>0))t+=' '+L.sb_noib; else if(r.assumedFat)t+=' '+L.sb_assumed;
- if(Dt)t+=' '+L.sb_dated+Dt+'.';
- o.innerHTML=t+'<br><span style="opacity:.75;font-size:.9em">'+L.sb_note+'</span>';
- sbLast=r;   // what the visitor can send to us; the count now happens when they submit, on the server
+ o.innerHTML=L.sb_size+'<b>'+c.label+'</b>';   // one line for the customer: the reasoning travels with the request
+ sbLast=r;   // the whole suggestion still goes with the request; only this one line is shown here
 }
 ['sb_h','sb_w','sb_f','sb_m','sb_d'].forEach(function(i){var e=document.getElementById(i);if(e)e.addEventListener('input',sizeBody);});
 var sbBtn=document.getElementById('sb_send');if(sbBtn)sbBtn.addEventListener('click',sbSend);
