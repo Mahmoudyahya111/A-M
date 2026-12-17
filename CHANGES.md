@@ -455,3 +455,7 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Checked on the live project: an anonymous call counts (204), a junk size counts nothing, an anonymous read of the function answers "Owner only", an anonymous read of the table answers "permission denied". The two rows the test created were deleted, so his counts start at zero.
   - Files: `sql/sizing-stats.sql` (new), `CHANGES.md`. Revert: `git revert <sha>`, then in the SQL editor `drop function if exists public.sizing_stats(integer); drop function if exists public.count_sizing(text, boolean); drop table if exists public.sizing_stats;`
 
+- #144 Size guide counts, shown where he looks: the Analytics tab now ends with a "Size guide helper" card, under the 30-day traffic table and the Meta ads numbers, because that is the page he already opens to see whether the site is being used. It shows the number of suggestions, how many used InBody figures and what share, how many days had activity, and the split by size. When nothing has been counted it says "No one has used the size helper yet" instead of a row of zeros.
+  - The page counts once per outcome per visit, 1.5 seconds after the visitor stops typing, and only when it has actually produced a size. Nothing else is sent: no id, no email, nothing about the visitor.
+  - Files: `size-guide.html`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
