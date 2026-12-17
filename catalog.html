@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://mahmoudyahya111.github.io/A-M/Navy-Mock-Neck.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="telegant.css?v=e9cf4ebb">
-<link rel="stylesheet" href="tg-fixes.css?v=1">
+<link rel="stylesheet" href="tg-fixes.css?v=2">
 <link rel="icon" type="image/png" href="MEBG-GOLDEN.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -280,24 +280,31 @@ window.TELEGANT_I18N = {
   function renderOptions(){
     optionsWrap.innerHTML = '';
     Object.entries(chart).forEach(([key, s]) => {
-      const div = document.createElement('div');
-      div.className = 'size-option';
-      div.dataset.size = key;
-      div.innerHTML = '<strong>' + s.label + '</strong>';
-      div.addEventListener('click', () => selectSize(key));
-      optionsWrap.appendChild(div);
+      const lab = document.createElement('label');
+      lab.className = 'size-option';
+      lab.dataset.size = key;
+      lab.innerHTML = '<input type="radio" name="tg-size" value="' + key + '"><strong>' + s.label + '</strong>';
+      optionsWrap.appendChild(lab);
     });
-    const customDiv = document.createElement('div');
-    customDiv.className = 'size-option';
-    customDiv.dataset.size = 'custom';
-    customDiv.innerHTML = '<strong data-i18n="custom_lbl">Custom</strong>';
-    customDiv.addEventListener('click', () => selectSize('custom'));
-    optionsWrap.appendChild(customDiv);
+    const customLab = document.createElement('label');
+    customLab.className = 'size-option';
+    customLab.dataset.size = 'custom';
+    customLab.innerHTML = '<input type="radio" name="tg-size" value="custom"><strong data-i18n="custom_lbl">Custom</strong>';
+    optionsWrap.appendChild(customLab);
   }
 
+  optionsWrap.addEventListener('change', (e) => {
+    const inp = e.target.closest && e.target.closest('input[name="tg-size"]');
+    if (inp) selectSize(inp.value);
+  });
   function selectSize(key){
     selectedSize = key;
-    optionsWrap.querySelectorAll('.size-option').forEach(el => el.classList.toggle('selected', el.dataset.size === key));
+    optionsWrap.querySelectorAll('.size-option').forEach(el => {
+      const on = el.dataset.size === key;
+      el.classList.toggle('selected', on);
+      const inp = el.querySelector('input');
+      if (inp) inp.checked = on;
+    });
     customFields.classList.toggle('show', key === 'custom');
   }
 
@@ -313,7 +320,7 @@ window.TELEGANT_I18N = {
       nameEl.textContent = currentProduct.name;
       selectedSize = null;
       customFields.classList.remove('show');
-      optionsWrap.querySelectorAll('.size-option').forEach(el => el.classList.remove('selected'));
+      optionsWrap.querySelectorAll('.size-option').forEach(el => { el.classList.remove('selected'); const i = el.querySelector('input'); if (i) i.checked = false; });
       tgOpenModal();
   });
 

@@ -14,3 +14,9 @@
   .header-cart:active{color:var(--accent);}
   .header-cart .cart-count{top:5px; inset-inline-end:3px;}
 }
+
+/* Size options are real radio buttons: a keyboard and a screen reader can pick a size.
+   The input is visually hidden but still focusable, so the whole card is one control. */
+.size-option{position:relative;cursor:pointer;}
+.size-option input[type="radio"]{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none;}
+.size-option:focus-within{outline:2px solid var(--accent);outline-offset:2px;}
