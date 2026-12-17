@@ -440,3 +440,9 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 - #140 Pattern maker, the InBody comparison goes stale: it only re-ran when an InBody field changed or a pattern was filled, so typing a chest by hand, or switching the size, left the old verdict on screen. It now re-runs on both, so the comparison always describes the numbers actually in the form.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 
+- #141 Size guide: a new block that turns height and weight, plus the InBody figures if the visitor has them, into a size and shows the reasoning. It sits under the standard chart, above the body-to-garment converter, and the chart itself is untouched. Two fields are enough to get an answer; the four InBody fields are inside a collapsed "optional" section that says what they are for and that nothing is sent or saved.
+  - The arithmetic is the same model the pattern page uses, moved into `tg-sizes.js` so the two pages cannot drift apart: fat takes more room per kilo than muscle, so body volume is fat/0.9 + lean/1.06, the chest is proportional to the square root of volume over height, and the one constant is calibrated to reproduce the chart exactly at M. With no body fat given it assumes 20% and says so.
+  - It prints what the chart alone says too, because for some bodies the chart's own bands disagree: his own numbers (172 cm, 86 kg) fall in M by height and XL by weight, and the block says so rather than picking one silently. Both languages, and at 384 the three-column grid stacks.
+  - The pattern page keeps working exactly as before: its `inbodyCheck` now calls the shared model, and the two were compared over 300 combinations of height, weight, fat and muscle with identical results.
+  - Files: `tg-sizes.js`, `size-guide.html`, `tg-pattern.js`, `admin.html` (version queries), `CHANGES.md`. Revert: `git revert <sha>`.
+

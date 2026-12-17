@@ -92,6 +92,8 @@ window.TELEGANT_I18N = {
 .chip i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(128,128,128,.6);display:inline-block}.chip.on{border-color:#c9a24b;box-shadow:0 0 0 2px rgba(201,162,75,.4)}.chip.x{opacity:.75;cursor:default;border-style:dashed}.dots{letter-spacing:2px;color:#c9a24b;font-size:.75em}
 .card2{border:1px solid rgba(160,130,60,.4);border-radius:14px;padding:18px 20px;background:rgba(128,128,128,.07)}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .tw{overflow-x:auto}.tgp table{border-collapse:collapse;width:100%;min-width:640px}.tgp th,.tgp td{padding:10px 12px;text-align:center;border-bottom:1px solid rgba(160,130,60,.3)}.tgp th{color:#c9a24b;font-weight:600}.tgp tr:hover td{background:rgba(201,162,75,.08)}
+.tgp input[type=date]{width:100%;padding:9px;border-radius:8px;border:1px solid rgba(160,130,60,.5);background:transparent;color:inherit;font:inherit}
+.tgp summary{cursor:pointer;color:#c9a24b;font-weight:600}
 .tgp input[type=number]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(160,130,60,.5);background:transparent;color:inherit;font:inherit}.btnl{display:inline-block;margin-top:14px;padding:11px 24px;border-radius:99px;background:#c9a24b;color:#16110a;text-decoration:none;font-weight:700}
 @media(max-width:760px){.grid3{grid-template-columns:1fr}.two{grid-template-columns:1fr!important}}
 </style><main class="tgp"><h1 data-k="h1"></h1><p class="lead" data-k="sub"></p>
@@ -105,6 +107,23 @@ window.TELEGANT_I18N = {
   <div class="card2"><b>C · <span data-k="c_t"></span></b><p data-k="c_p"></p></div><div class="card2"><b>D · <span data-k="d_t"></span></b><p data-k="d_p"></p></div></div></div>
 <h2 data-k="h_m"></h2><div class="grid3"><div class="card2"><b data-k="m1_t"></b><p data-k="m1_p"></p></div><div class="card2"><b data-k="m2_t"></b><p data-k="m2_p"></p></div><div class="card2"><b data-k="m3_t"></b><p data-k="m3_p"></p></div></div>
 <h2 data-k="h_chart"></h2><div class="tw"><table id="chart"></table></div><p style="opacity:.75;font-size:.9em" data-k="chart_note"></p>
+<h2 data-k="h_body"></h2>
+<div class="card2">
+ <p data-k="body_intro" style="margin-top:0"></p>
+ <div class="grid3">
+  <label><span data-k="in_h"></span><input type="number" id="sb_h" min="120" max="220" step="0.5" placeholder="172" inputmode="decimal"></label>
+  <label><span data-k="in_w"></span><input type="number" id="sb_w" min="30" max="200" step="0.1" placeholder="86" inputmode="decimal"></label>
+ </div>
+ <details style="margin-top:12px"><summary data-k="ib_sum"></summary>
+  <p data-k="ib_note" style="opacity:.75;font-size:.9em"></p>
+  <div class="grid3">
+   <label><span data-k="in_f"></span><input type="number" id="sb_f" min="3" max="60" step="0.1" placeholder="39.7" inputmode="decimal"></label>
+   <label><span data-k="in_m"></span><input type="number" id="sb_m" min="5" max="60" step="0.1" placeholder="34.1" inputmode="decimal"></label>
+   <label><span data-k="in_d"></span><input type="date" id="sb_d"></label>
+  </div></details>
+ <div id="sb_out" style="margin-top:14px;line-height:1.8" aria-live="polite"></div>
+ <p data-k="sb_privacy" style="opacity:.7;font-size:.85em;margin:10px 0 0"></p>
+</div>
 <h2 data-k="h_conv"></h2><div class="card2"><div class="grid3"><label><span data-k="in_chest"></span><input type="number" id="bc" min="60" max="160" placeholder="95"></label><label><span data-k="in_sh"></span><input type="number" id="bs" min="30" max="70" placeholder="44"></label><label><span data-k="in_len"></span><input type="number" id="bl" min="40" max="90" placeholder="64"></label></div><div id="conv" style="margin-top:14px;line-height:1.8"></div></div>
 <h2 data-k="h_tips"></h2><div class="card2"><ul style="margin:0;padding-inline-start:20px;line-height:1.9" id="tips"></ul></div>
 <p style="text-align:center"><a class="btnl" href="shop.html" data-k="shop"></a></p></main>
@@ -139,7 +158,7 @@ window.TELEGANT_I18N = {
 <script src="supabase.min.js?v=2.45.4"></script>
 <script src="tg-core.js?v=627c374b"></script><script src="tg-pixel.js"></script><script src="tg-guard.js?v=1795556339"></script>
 <script src="tg-ui.js?v=849733e0"></script>
-<script src="tg-sizes.js"></script>
+<script src="tg-sizes.js?v=295e986d"></script>
 <script>
 (function(){
 var S=window.TGSizes;
@@ -148,6 +167,21 @@ var D={en:{h1:'Size guide & pattern maker',sub:'Everything you need to choose th
  h_m:'Two easy ways to get your numbers',m1_t:'1. Measure a T-shirt you love (best)',m1_p:'Lay your favourite T-shirt flat on a table, smooth it out, and take A, B and C as shown. Type those three numbers into the Custom option. This is how pattern makers copy a fit.',m2_t:'2. Measure your body',m2_p:'Ask someone to help. Chest: around the fullest part, tape level and snug. Shoulder: bone to bone across the back. Back length: base of the neck to where you want the shirt to end. Use the converter below.',m3_t:'3. Still unsure?',m3_p:'Between two sizes? Choose the larger for a relaxed fit, the smaller for a slim fit. Or use Custom and we make it to your numbers.',
  h_chart:'Standard size chart',chart_note:'Garment measurements, flat, in cm. "Chest around" is the flat chest doubled. Body ranges show the chest that fits comfortably in each size. Height and weight are a guide only; chest is what decides fit.',
  th:['Size','Chest (flat)','Chest around','Length','Shoulder','Sleeve','Body chest','Height','Weight (kg)'],
+ h_body:'Find your size from your body',body_intro:'Two numbers are enough: your height and your weight. If you have an InBody sheet or a similar body-composition report, add its figures and the suggestion gets sharper.',
+ in_h:'Your height (cm)',in_w:'Your weight (kg)',ib_sum:'I have InBody figures (optional)',
+ ib_note:'Optional. Body fat percentage and skeletal muscle mass from an InBody sheet. They are used only to work out your size, they are never shown to anyone, and nothing on this page is sent or saved.',
+ in_f:'Body fat %',in_m:'Skeletal muscle (kg)',in_d:'Date on the sheet',
+ sb_none:'Enter your height and weight to see your size.',sb_fix:'Check these numbers: ',
+ sb_size:'Your size: ',sb_why_chart:'On the chart alone your height falls in ',sb_and:' and your weight in ',
+ sb_disagree:'. The two disagree, which is common when height and weight do not grow together, so the body composition is what decides. ',
+ sb_agree:'. Both point the same way. ',
+ sb_comp:'With the figures you entered, your chest works out at about ',sb_comp2:' cm, which is the ',sb_garment:' garment: ',
+ sb_flat:' cm flat chest, ',sb_len:' cm long, ',sb_sh:' cm shoulder.',
+ sb_noib:'You did not add InBody figures, so this assumes an average build. Adding them makes it more precise.',
+ sb_assumed:'No body fat percentage was given, so an average 20% was assumed.',
+ sb_dated:'The figures you entered are dated ',
+ sb_note:'This is a starting point, not a measurement of you. If you are between two sizes, the chest is what decides: size up for a relaxed fit, down for a slim fit.',
+ sb_privacy:'Nothing on this page is sent anywhere or saved. The numbers stay in your browser and are gone when you close it.',
  h_conv:'Body measurements to garment size',in_chest:'Your chest around (cm)',in_sh:'Your shoulder width (cm)',in_len:'Back length: neck to where the shirt ends (cm)',
  r1:'Recommended garment measurements: chest (flat) ',r2:', shoulder ',r3:', length ',r4:'. Closest standard size: ',r5:'. Choose Custom to use exact numbers.',
  h_tips:'Good to know',tips:['Always measure in centimetres, and keep the tape flat and snug, not tight.','If you are between sizes: broad shoulders, size up; slim build, size down.','Custom accepts chest 44-70, length 60-82 and shoulder 40-58 cm.','Custom sizes are made to your numbers, so please double check before ordering.'],shop:'Back to the shop'},
@@ -156,6 +190,21 @@ var D={en:{h1:'Size guide & pattern maker',sub:'Everything you need to choose th
  h_m:'طريقتان سهلتان لمعرفة قياساتك',m1_t:'١. قِس تيشيرتاً تحبه (الأفضل)',m1_p:'افرد تيشيرتك المفضل على طاولة وسوّيه وخذ A وB وC كما في الرسم. اكتب الأرقام الثلاثة في خيار المقاس المخصص. هكذا يقلّد صانعو الباترون المقاس.',m2_t:'٢. قِس جسمك',m2_p:'اطلب المساعدة. الصدر: حول أعرض جزء والشريط مستوٍ ومشدود برفق. الكتف: من عظمة إلى عظمة عبر الظهر. طول الظهر: من أسفل الرقبة إلى حيث تريد أن ينتهي التيشيرت. استخدم المحوّل بالأسفل.',m3_t:'٣. ما زلت غير متأكد؟',m3_p:'بين مقاسين؟ اختر الأكبر للقصّة المريحة والأصغر للقصّة الضيقة. أو اختر المقاس المخصص ونصنعه على أرقامك.',
  h_chart:'جدول المقاسات القياسي',chart_note:'قياسات القطعة وهي مفرودة بالسنتيمتر. "محيط الصدر" هو عرض الصدر مضروباً في ٢. مدى الجسم يوضح الصدر الذي يناسب كل مقاس براحة. الطول والوزن للإرشاد فقط والصدر هو الذي يحدد المقاس.',
  th:['المقاس','عرض الصدر','محيط الصدر','الطول','الكتف','الكم','صدر الجسم','الطول (سم)','الوزن (كجم)'],
+ h_body:'اعرف مقاسك من جسمك',body_intro:'رقمان يكفيان: طولك ووزنك. وإذا كان لديك تقرير InBody أو تقرير مشابه لتكوين الجسم، أضف أرقامه لتصبح التوصية أدق.',
+ in_h:'طولك (سم)',in_w:'وزنك (كجم)',ib_sum:'لدي أرقام InBody (اختياري)',
+ ib_note:'اختياري. نسبة الدهون وكتلة العضلات من تقرير InBody. تُستخدم فقط لمعرفة مقاسك، ولا تُعرض لأحد، ولا يُرسل أي شيء من هذه الصفحة أو يُحفظ.',
+ in_f:'نسبة الدهون ٪',in_m:'العضلات (كجم)',in_d:'تاريخ التقرير',
+ sb_none:'أدخل طولك ووزنك لترى مقاسك.',sb_fix:'راجع هذه الأرقام: ',
+ sb_size:'مقاسك: ',sb_why_chart:'حسب الجدول وحده يقع طولك في ',sb_and:' ووزنك في ',
+ sb_disagree:'. الرقمان مختلفان، وهذا شائع عندما لا يتناسبان معاً، ولهذا يحسم تكوين الجسم الأمر. ',
+ sb_agree:'. الرقمان متفقان. ',
+ sb_comp:'بالأرقام التي أدخلتها يخرج صدرك بحوالي ',sb_comp2:' سم، أي مقاس ',sb_garment:' وهو: ',
+ sb_flat:' سم عرض صدر، ',sb_len:' سم طول، ',sb_sh:' سم كتف.',
+ sb_noib:'لم تُضف أرقام InBody، لذا افتُرضت بنية جسم متوسطة. إضافتها تجعل التوصية أدق.',
+ sb_assumed:'لم تُذكر نسبة الدهون، لذا افتُرض ٢٠٪ كمتوسط.',
+ sb_dated:'الأرقام التي أدخلتها بتاريخ ',
+ sb_note:'هذه نقطة بداية وليست قياساً لجسمك. إذا كنت بين مقاسين فالصدر هو الذي يحدد: الأكبر لقصّة مريحة والأصغر لقصّة ضيقة.',
+ sb_privacy:'لا يُرسل أي شيء من هذه الصفحة ولا يُحفظ. الأرقام تبقى في متصفحك وتختفي عند إغلاقه.',
  h_conv:'من قياسات الجسم إلى مقاس القطعة',in_chest:'محيط صدرك (سم)',in_sh:'عرض كتفك (سم)',in_len:'طول الظهر: من الرقبة إلى نهاية التيشيرت (سم)',
  r1:'قياسات القطعة الموصى بها: عرض الصدر ',r2:'، الكتف ',r3:'، الطول ',r4:'. أقرب مقاس قياسي: ',r5:'. اختر المقاس المخصص لاستخدام الأرقام الدقيقة.',
  h_tips:'من المفيد معرفته',tips:['قِس دائماً بالسنتيمتر وأبقِ الشريط مستوياً ومشدوداً برفق وليس بقوة.','إذا كنت بين مقاسين: الأكتاف العريضة اختر الأكبر، والبنية النحيفة اختر الأصغر.','المقاس المخصص يقبل صدر ٤٤-٧٠ وطول ٦٠-٨٢ وكتف ٤٠-٥٨ سم.','المقاس المخصص يُصنع على أرقامك، لذا راجعها جيداً قبل الطلب.'],shop:'العودة إلى المتجر'}};
@@ -166,11 +215,26 @@ new MutationObserver(function(){render();}).observe(document.documentElement,{at
 function render(){
  var l=D[lng()];fillK(l);var rows=S.order.map(function(k){var c=S.chart[k];return '<tr><td><b>'+c.label+'</b></td><td>'+c.chest+'</td><td>'+(c.chest*2)+'</td><td>'+c.length+'</td><td>'+c.shoulder+'</td><td>'+c.sleeve+'</td><td>'+c.body+'</td><td>'+c.height+'</td><td>'+c.weight+'</td></tr>';}).join('');
  document.getElementById('chart').innerHTML='<tr>'+l.th.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr>'+rows;
- document.getElementById('tips').innerHTML=l.tips.map(function(t){return '<li>'+t+'</li>';}).join('');calc();
+ document.getElementById('tips').innerHTML=l.tips.map(function(t){return '<li>'+t+'</li>';}).join('');calc();sizeBody();
 }
 function calc(){var l=D[lng()],c=+document.getElementById('bc').value,s=+document.getElementById('bs').value,t=+document.getElementById('bl').value,o=document.getElementById('conv');
  if(!c||!s||!t){o.textContent='';return;}var g=S.fromBody(c,s,t),n=S.chart[S.nearest(g.chest)].label;
  o.innerHTML='<b>'+l.r1+g.chest+l.r2+g.shoulder+l.r3+g.length+'</b>'+l.r4+'<b>'+n+'</b>'+l.r5;}
+function sizeBody(){
+ var L=D[lng()],H=document.getElementById('sb_h').value,W=document.getElementById('sb_w').value,
+     F=document.getElementById('sb_f').value,M=document.getElementById('sb_m').value,Dt=document.getElementById('sb_d').value,
+     o=document.getElementById('sb_out');if(!o)return;
+ if(!(+H>0)||!(+W>0)){o.textContent=L.sb_none;return;}
+ var r=S.suggestSize({height:H,weight:W,fatPct:F,smm:M});
+ if(!r.ok){o.textContent=L.sb_fix+r.errors.join('; ')+'.';return;}
+ var c=S.chart[r.size];
+ var t=L.sb_size+'<b>'+c.label+'</b>. '+L.sb_why_chart+L.chart[r.byH].label+L.sb_and+L.chart[r.byW].label+(r.byH!==r.byW?L.sb_disagree:L.sb_agree);
+ t+=L.sb_comp+Math.round(r.bodyChest)+L.sb_comp2+c.label+L.sb_garment+c.chest+L.sb_flat+c.length+L.sb_len+c.shoulder+L.sb_sh;
+ if(!(+F>0))t+=' '+L.sb_noib; else if(r.assumedFat)t+=' '+L.sb_assumed;
+ if(Dt)t+=' '+L.sb_dated+Dt+'.';
+ o.innerHTML=t+'<br><span style="opacity:.75;font-size:.9em">'+L.sb_note+'</span>';
+}
+['sb_h','sb_w','sb_f','sb_m','sb_d'].forEach(function(i){var e=document.getElementById(i);if(e)e.addEventListener('input',sizeBody);});
 ['bc','bs','bl'].forEach(function(i){document.getElementById(i).addEventListener('input',calc);});
 render();
 })();

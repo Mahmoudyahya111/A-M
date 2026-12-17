@@ -16,5 +16,31 @@ window.TGSizes = {
   },
   nearest: function (chestFlat) {
     var best = 's', d = 1e9; for (var k in this.chart) { var x = Math.abs(this.chart[k].chest - chestFlat); if (x < d) { d = x; best = k; } } return best;
+  },
+
+  /* Size from the body: height, weight, and the InBody figures when the customer has them.
+     Fat takes more room per kilo than muscle, so the body volume is fat mass / 0.9 + lean mass / 1.06
+     and the chest is taken as proportional to the square root of volume over height. The one constant
+     is calibrated so this reproduces the chart exactly at M (70 kg, 172.5 cm, 18% fat -> 51 flat), so
+     it is the chart extended, not a different scale. Used by the size guide and by the pattern page. */
+  COMP: { fatDensity: 0.9, leanDensity: 1.06, ease: 10, assumedFat: 20, cal: { weight: 70, height: 172.5, fat: 18, bodyChest: 92 } },
+  bandOf: function (sz, key, val) { var r = this.chart[sz] && this.chart[sz][key]; if (!r) return false; var a = String(r).split(/[^0-9.]+/).filter(Boolean).map(Number); return a.length >= 2 && val >= a[0] && val <= a[1]; },
+  suggestSize: function (v) {
+    var C = this.COMP, h = +v.height || 0, w = +v.weight || 0, f = v.fatPct === '' || v.fatPct == null ? 0 : +v.fatPct, m = v.smm === '' || v.smm == null ? 0 : +v.smm, out = { ok: false, errors: [] };
+    if (!(h >= 120 && h <= 220)) out.errors.push('height should be 120-220 cm');
+    if (!(w >= 30 && w <= 200)) out.errors.push('weight should be 30-200 kg');
+    if (f && !(f >= 3 && f <= 60)) out.errors.push('body fat % should be 3-60');
+    if (m && !(m >= 5 && m <= 60)) out.errors.push('skeletal muscle should be 5-60 kg');
+    if (out.errors.length) return out;
+    var fatKg = f > 0 ? w * f / 100 : w * C.assumedFat / 100, leanKg = w - fatKg, vol = fatKg / C.fatDensity + leanKg / C.leanDensity;
+    var cF = C.cal.weight * C.cal.fat / 100, cV = cF / C.fatDensity + (C.cal.weight - cF) / C.leanDensity;
+    var k = C.cal.bodyChest / Math.sqrt(cV / C.cal.height);
+    var bodyChest = k * Math.sqrt(vol / h), flat = Math.round((bodyChest + C.ease) / 2 * 10) / 10;
+    out.ok = true; out.height = h; out.weight = w; out.fatPct = f; out.smm = m; out.assumedFat = !(f > 0);
+    out.bodyChest = bodyChest; out.flat = flat; out.size = this.nearest(flat);
+    out.byH = this.order.filter(function (x) { return TGSizes.bandOf(x, 'height', h); })[0] || 'm';
+    out.byW = this.order.filter(function (x) { return TGSizes.bandOf(x, 'weight', w); })[0] || 'm';
+    out.figures = h + ' cm, ' + w + ' kg' + (f > 0 ? ', ' + f + '% fat' : ', fat % not given') + (m > 0 ? ', ' + m + ' kg muscle' : '');
+    return out;
   }
 };

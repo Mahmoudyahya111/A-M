@@ -133,27 +133,7 @@ window.TGPattern = (function () {
     }
     return { ok: !err.length, errors: err, m: m };
   }
-  /* ---------- optional InBody figures: an independent size check, never a scale ---------- */
-  var IB = { fatDensity: 0.9, leanDensity: 1.06, ease: 10, cal: { weight: 70, height: 172.5, fat: 18, bodyChest: 92 } };   // calibrated on his own M: 51 flat + 10 cm ease = 102 circumference = 92 cm body chest
-  function ibBand(sz, key, val) { var r = TGSizes.chart[sz] && TGSizes.chart[sz][key]; if (!r) return false; var a = String(r).split(/[^0-9.]+/).filter(Boolean).map(Number); return a.length >= 2 && val >= a[0] && val <= a[1]; }
-  function inbodyCheck(v) {                                         // fat takes more room per kilo than muscle, so the same weight in a fatter body is a bigger chest
-    var h = +v.height || 0, w = +v.weight || 0, f = v.fatPct === '' || v.fatPct == null ? 0 : +v.fatPct, m = v.smm === '' || v.smm == null ? 0 : +v.smm, out = { ok: false, errors: [] };
-    if (!(h >= 120 && h <= 220)) out.errors.push('height should be 120-220 cm');
-    if (!(w >= 30 && w <= 200)) out.errors.push('weight should be 30-200 kg');
-    if (f && !(f >= 3 && f <= 60)) out.errors.push('body fat % should be 3-60');
-    if (m && !(m >= 5 && m <= 60)) out.errors.push('skeletal muscle should be 5-60 kg');
-    if (out.errors.length) return out;
-    var fatKg = f > 0 ? w * f / 100 : w * 0.2, leanKg = w - fatKg, vol = fatKg / IB.fatDensity + leanKg / IB.leanDensity;
-    var cF = IB.cal.weight * IB.cal.fat / 100, cV = cF / IB.fatDensity + (IB.cal.weight - cF) / IB.leanDensity;
-    var k = IB.cal.bodyChest / Math.sqrt(cV / IB.cal.height);
-    var bodyChest = k * Math.sqrt(vol / h), flat = Math.round((bodyChest + IB.ease) / 2 * 10) / 10;
-    out.ok = true; out.height = h; out.weight = w; out.fatPct = f; out.smm = m; out.assumedFat = !(f > 0);
-    out.bodyChest = bodyChest; out.flat = flat; out.size = TGSizes.nearest(flat);
-    out.byH = TGSizes.order.filter(function (x) { return ibBand(x, 'height', h); })[0] || 'm';
-    out.byW = TGSizes.order.filter(function (x) { return ibBand(x, 'weight', w); })[0] || 'm';
-    out.figures = h + ' cm, ' + w + ' kg' + (f > 0 ? ', ' + f + '% fat' : ', fat % not given') + (m > 0 ? ', ' + m + ' kg muscle' : '');
-    return out;
-  }
+  function inbodyCheck(v) { return TGSizes.suggestSize(v); }               // the model lives in tg-sizes.js so the size guide and this page cannot drift apart
   async function fnError(err) {                                     // the function reports a failure as {error:"..."} with a 4xx; the library only keeps that body on err.context, and its own message is a bare "non-2xx"
     var res = err && err.context;
     if (res && typeof res.clone === 'function') { try { var j = await res.clone().json(); if (j && j.error) return String(j.error); } catch (e) { } }
