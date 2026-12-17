@@ -401,3 +401,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - `tg-pattern.js` was loaded with no version query on `admin.html`, so a fix to it could sit unseen in the browser cache; the include is versioned in this commit.
   - Files: `tg-pattern.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 
+- #132 Pattern maker, scale reference: switching the scale from chest to body length or to the person's height used to leave the chest number sitting in the box, so the AI was told something like "the person is 51 cm tall" and every measurement it returned was scaled wrong, with nothing on the page to show it. The box now follows the choice: chest width and body length fill from the chosen size (or from the measurements already typed in when the size is Custom), and the person's height is cleared for the real number, with the field's hint naming what belongs there.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+

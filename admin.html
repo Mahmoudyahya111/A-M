@@ -162,7 +162,13 @@ function payCell(o,proofs){
   return esc(PM[o.payment_method]||o.payment_method)+'<br>'+head+ref+proof+expect+confirm;
 }
 let PTMODEL='mock-neck';
-function ptFill(sz){const m=TGPattern.defaultsFor(PTMODEL,sz==='custom'?'m':sz);PTK.forEach(k=>{const e=$('#pt_'+k);if(e)e.value=m[k];});if($('#ptRefVal')&&$('#ptRefType').value==='chest')$('#ptRefVal').value=m.chest;}
+const PTREF={chest:{ph:'chest width in cm',of:c=>c.chest},length:{ph:'body length in cm',of:c=>c.length},height:{ph:"the person's height in cm",of:()=>''}};
+function ptRefSync(force){const t=$('#ptRefType'),v=$('#ptRefVal');if(!t||!v)return;const k=PTREF[t.value]?t.value:'chest',r=PTREF[k],c=TGSizes.chart[$('#ptSize')?$('#ptSize').value:'m'];v.placeholder=r.ph;
+  if(k==='height'&&!force)return;                                  // a person's height does not follow the size picker
+  let x='';
+  if(k!=='height'){if(c)x=r.of(c);else{const f=$('#pt_'+k);x=(f&&+f.value>0)?+f.value:'';}}   // Custom size: use the measurement already typed in
+  v.value=(x===''||x==null)?'':x;}
+function ptFill(sz){const m=TGPattern.defaultsFor(PTMODEL,sz==='custom'?'m':sz);PTK.forEach(k=>{const e=$('#pt_'+k);if(e)e.value=m[k];});ptRefSync(false);}
 function ptModelSet(id){PTMODEL=id;const md=TGPattern.modelById(id),im=$('#ptModelImg');
   if(im){if(md&&md.photo){im.src=md.photo;im.style.display='';}else im.style.display='none';}
   if(md&&md.fabric&&$('#ptFab'))$('#ptFab').value=md.fabric;
@@ -504,6 +510,7 @@ $('#v').addEventListener('change',async e=>{const t=e.target;
   if(t.id==='pgT'||t.id==='gps')pgToggle();
   if(t.id==='ptModel')ptModelSet(t.value);
   if(t.id==='ptSize')ptFill(t.value);
+  if(t.id==='ptRefType')ptRefSync(true);
   if(t.id==='ptPhoto'&&t.files[0])ptAuto();
   if(t.id==='ptOrder'&&t.value){const[id,ix]=t.value.split('|'),o=(await sb.from('orders').select('items,order_number').eq('id',+id).single()).data,x=(o.items||[])[+ix]||{},sd=x.sizeDetail||{},key=String(x.size||'').toLowerCase();
     const m=(x.size==='Custom'||sd.label==='Custom')?TGPattern.fromMeasures(+sd.chest,+sd.length,+sd.shoulder):TGPattern.defaults(TGSizes.chart[key]?key:'m');PTK.forEach(k=>{$('#pt_'+k).value=m[k];});$('#ptSize').value=TGSizes.chart[key]?key:'custom';$('#ptRef').value=o.order_number;}
