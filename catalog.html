@@ -336,12 +336,16 @@ window.TELEGANT_I18N = {
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const eff = p => (p.sale_price != null && (!p.offer_ends_at || p.offer_ends_at >= new Date().toISOString().slice(0, 10))) ? Number(p.sale_price) : Number(p.price);
-  const gone = () => { $('cat-title').textContent = ar ? 'الصفحة غير متاحة' : 'This page is unavailable'; };
+  /* the skeleton cards must never outlive the load: every early exit clears them, or a shopper
+     sees four grey placeholders and thinks the page is still loading */
+  const clearSk = () => { const g = document.getElementById('cat-grid'); if (g && g.querySelector('.sk')) g.innerHTML = ''; };
+  const gone = () => { clearSk(); $('cat-title').textContent = ar ? 'الصفحة غير متاحة' : 'This page is unavailable'; };
   const cs = q.get('c'), ps = q.get('p'), cp = q.get('page');
   const pr = await sb.from('pages').select('*').eq('slug', cp ? cp : (cs ? 'c-' + cs : 'p-' + ps)).maybeSingle();
   if (!pr.data) return gone();
   document.title = pr.data.title + ' | TELEGANT';
   if (cp) {                                                 // text pages: about / terms / blank
+    clearSk();                                              // a text page has no products: no skeletons
     const T = pr.data.template || 'text', ttl = (ar && pr.data.title_ar) || pr.data.title;
     $('cat-title').textContent = ttl; document.title = ttl + ' | TELEGANT';
     let secs = [];
