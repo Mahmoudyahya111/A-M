@@ -37,7 +37,7 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 <script src="tg-report.js"></script>
 <script src="tg-ar.js"></script>
 <script src="tg-sizes.js"></script>
-<script src="tg-pattern.js?v=7ae85e30"></script>
+<script src="tg-pattern.js?v=7bcb4b3c"></script>
 <script src="tg-marketing.js?v=ce0c35c8"></script>
 <script src="tg-erp.js?v=8246dd2b"></script>
 <script src="tg-discounts.js"></script>
@@ -450,7 +450,7 @@ const TABS={
    <div class="row"><label>Photo of the item <input id="ptPhoto" type="file" accept="image/*"></label>
     <select id="ptRefType"><option value="chest">Scale: chest width (flat) is</option><option value="length">Scale: body length is</option><option value="height">Scale: person's height is</option></select><input id="ptRefVal" type="number" step="0.5" placeholder="cm" style="width:90px"></div>
    <div class="row"><button class="b p" data-pt="ai">Read measurements from the photo (AI)</button><button class="b" data-pt="hand">Measure on the photo by hand</button></div><p id="ptStatus" style="margin:6px 0 0;color:var(--gold)"></p>
-   <div class="row"><button class="b p" data-pt="pdf">Pattern PDF (spec + overview)</button><button class="b" data-pt="full">Pattern PDF + full-size sheets (print at 100%)</button></div></div>
+   <div class="row"><button class="b p" data-pt="pdf">Pattern PDF (spec + overview)</button><button class="b" data-pt="full">Pattern PDF + full-size sheets (print at 100%)</button><button class="b" data-pt="cspdf">Measurements PDF for the customer</button></div></div>
   <div class="card"><h3>Read the measurements in an AI you already use</h3><small>Copy the prompt below, which already carries your scale, send it to any AI that can see images together with the photo, then paste its answer back here. Nothing is filled until all ten measurements are present and they add up.</small>
    <textarea id="ptPrompt" readonly style="${ta};min-height:170px">${esc(TGPattern.promptFor(null))}</textarea><div class="row" style="margin-top:8px"><button class="b" data-pt="copy">Copy prompt</button><button class="b" data-pt="prompt">Rebuild the prompt from the scale above</button></div>
    <small>The answer must be exactly this shape, numbers in cm: <code style="font-size:11px">{"chest":0,"length":0,"shoulder":0,"sleeve":0,"neckW":0,"frontDrop":0,"backDrop":0,"armhole":0,"collarH":0,"sleeveW":0,"confidence":"low|medium|high","assumptions":"short text"}</code></small>
@@ -590,6 +590,8 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
       PTK.forEach(k=>{$('#pt_'+k).value=c.m[k];});$('#ptSize').value='custom';
       if(msg)msg.textContent='Filled all ten measurements'+(j.confidence?' (AI confidence: '+j.confidence+')':'')+(j.assumptions?' - assumed: '+j.assumptions:'')+'. Check them, then create the PDF.';
       return;}
+    if(d.pt==='cspdf'){const m=ptRead(),sz=$('#ptSize').value,md=TGPattern.modelById(PTMODEL);t.disabled=true;
+      try{await TGPattern.pdfCustomer({m:m,size:sz==='custom'?'CUSTOM':TGSizes.chart[sz].label,model:md?md.name:'',ref:$('#ptRef').value.trim(),lang:RL()});}catch(e){alert(e.message||e);}finally{t.disabled=false;}return;}
     const m=ptRead(),sz=$('#ptSize').value,md=TGPattern.modelById(PTMODEL);t.disabled=true;
     await TGPattern.pdf({m,size:sz==='custom'?'CUSTOM':TGSizes.chart[sz].label,model:md?md.name:'',ref:$('#ptRef').value.trim(),fabric:$('#ptFab').value.trim(),note:$('#ptNote').value.trim(),photo:await ptPhoto()||await ptModelPdfPhoto(),full:d.pt==='full',lang:RL()});
   }catch(e){alert(e.message||e);}finally{t.disabled=false;}return;}

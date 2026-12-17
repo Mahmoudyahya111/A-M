@@ -420,3 +420,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - The prompt is rebuilt when the scale or the size changes, and there is a button to rebuild it on demand. The answer shape is shown under the prompt so it can be compared with what the AI returns.
   - Files: `tg-pattern.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 
+- #136 Pattern maker, a measurements sheet for the customer: one button, "Measurements PDF for the customer", produces a single A4 page with the TELEGANT logo, the order number, the date, the size, the model, and the ten finished-garment measurements in a table, in the admin's current language, with the tolerance line underneath. It reads the numbers already on the page, so it works the same whether they came from the AI answer, from measuring on the photo by hand, or typed in. It is a separate function from the manufacturer's tech pack: that one stays as it is, with the pattern pieces and the full-size sheets.
+  - Files: `tg-pattern.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+

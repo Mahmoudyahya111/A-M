@@ -216,5 +216,34 @@ window.TGPattern = (function () {
     var n = doc.getNumberOfPages(); for (var p = 1; p <= n; p++) { doc.setPage(p); doc.setFontSize(7); doc.setTextColor(130, 130, 130); var pw = doc.internal.pageSize.getWidth(), ph2 = doc.internal.pageSize.getHeight(); if (p <= 2) doc.text(L('TELEGANT · pattern ' + p + ' of ' + n + ' · confidential', 'TELEGANT · باترون ' + p + ' من ' + n + ' · سري'), ar ? pw - M : M, ph2 - 6, AL); }
     doc.save('telegant-pattern-' + (spec.ref || size) + (ar ? '-ar' : '') + '.pdf');
   }
-  return { PROMPT: PROMPT, defaults: defaults, defaultsFor: defaultsFor, fromMeasures: fromMeasures, complete: complete, analyze: analyze, measureOnPhoto: measureOnPhoto, build: build, pdf: pdf, promptFor: promptFor, checkMeasures: checkMeasures, bbox: bbox, models: models, modelById: modelById, saveModel: saveModel, removeModel: removeModel, loadPhoto: loadPhoto };
+  /* ---------- one page for the customer: logo, order, size, the ten measurements ---------- */
+  async function pdfCustomer(spec) {
+    await Promise.all([TGReport.load('j'), TGReport.load('a')]); var lg = await TGReport.logo().catch(function () { return null; });
+    var m = spec.m || {}, ar = spec.lang === 'ar', FN = ar ? 'Naskh' : 'helvetica', M = 14, W = 210, TX = ar ? W - M : M, AL = { align: ar ? 'right' : 'left' };
+    var L = function (e, a) { return ar ? a : e; }, doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), TODAY = new Date().toISOString().slice(0, 10);
+    if (ar) await TGReport.arabic(doc); doc.setFont(FN, 'normal');
+    doc.setFillColor(17, 17, 17); doc.rect(0, 0, W, 30, 'F');
+    if (lg) doc.addImage(lg.data, 'PNG', ar ? W - M - 18 * lg.w / lg.h : M, 6, 18 * lg.w / lg.h, 18);
+    doc.setTextColor(201, 162, 75); doc.setFont(FN, 'bold'); doc.setFontSize(15);
+    doc.text(L('Your measurements', 'قياساتك'), ar ? M : W - M, 14, { align: ar ? 'left' : 'right' });
+    doc.setFont(FN, 'normal'); doc.setFontSize(9); doc.setTextColor(220, 220, 220);
+    doc.text(L('TELEGANT - made to your measurements', 'تيليجانت - مصنوع على مقاسك'), ar ? M : W - M, 21, { align: ar ? 'left' : 'right' });
+    var y = 42;
+    [[L('Order', 'الطلب'), spec.ref || '-'], [L('Date', 'التاريخ'), TODAY], [L('Size', 'المقاس'), spec.size || 'CUSTOM'], [L('Model', 'الموديل'), spec.model || L('Mock neck T-shirt', 'تيشيرت بياقة عالية')]].forEach(function (r) {
+      doc.setTextColor(110, 90, 50); doc.setFont(FN, 'bold'); doc.setFontSize(9.5); doc.text(r[0], TX, y, AL);
+      doc.setTextColor(30, 24, 12); doc.setFont(FN, 'normal'); doc.text(String(r[1]), ar ? TX - 34 : TX + 34, y, AL); y += 6;
+    });
+    var rows = [['chest', L('Chest width (flat, armpit to armpit)', 'عرض الصدر (مسطح، من الإبط إلى الإبط)')], ['length', L('Body length (highest shoulder point to hem)', 'طول الجسم (من أعلى الكتف إلى الحافة)')], ['shoulder', L('Shoulder width (seam to seam)', 'عرض الكتف (من درزة إلى درزة)')], ['sleeve', L('Sleeve length (shoulder seam to hem)', 'طول الكم (من درزة الكتف إلى الحافة)')], ['sleeveW', L('Sleeve width at underarm (flat)', 'عرض الكم عند الإبط (مسطح)')], ['neckW', L('Neck opening width', 'عرض فتحة الرقبة')], ['frontDrop', L('Front neck drop', 'انخفاض الرقبة من الأمام')], ['backDrop', L('Back neck drop', 'انخفاض الرقبة من الخلف')], ['armhole', L('Armhole depth (straight)', 'عمق فتحة الإبط (مستقيم)')], ['collarH', L('Collar height (finished)', 'ارتفاع الياقة (نهائي)')]];
+    doc.autoTable({ startY: y + 4, margin: { left: M, right: M }, head: [[L('Point of measure (finished, flat)', 'نقطة القياس (نهائي، مسطح)'), L('cm', 'سم')]], body: rows.map(function (r) { return [r[1], m[r[0]]]; }),
+      styles: { font: FN, fontSize: 9, cellPadding: 2.2, halign: ar ? 'right' : 'left' }, headStyles: { fillColor: [201, 162, 75], textColor: [17, 17, 17], halign: ar ? 'right' : 'left' },
+      columnStyles: ar ? { 1: { halign: 'left', cellWidth: 22, fontStyle: 'bold' } } : { 1: { halign: 'right', cellWidth: 22, fontStyle: 'bold' } }, alternateRowStyles: { fillColor: [250, 247, 240] } });
+    var fy = doc.lastAutoTable.finalY + 9;
+    doc.setFont(FN, 'normal'); doc.setFontSize(8.5); doc.setTextColor(110, 90, 50);
+    doc.text(L('Every piece is cut and sewn to these numbers. Tolerance +/- 1 cm on every measurement.', 'كل قطعة تُقص وتُخاط على هذه الأرقام. التفاوت المسموح زائد أو ناقص 1 سم في كل قياس.'), TX, fy, AL);
+    doc.text(L('Questions? Reply to this email and we will help.', 'لأي استفسار، رد على هذه الرسالة وسنساعدك.'), TX, fy + 5, AL);
+    doc.setFontSize(7); doc.setTextColor(140, 140, 140); doc.text('TELEGANT - ' + TODAY, ar ? W - M : M, 288, AL);
+    doc.save('telegant-measurements-' + (spec.ref || spec.size || 'order') + (ar ? '-ar' : '') + '.pdf');
+  }
+
+  return { PROMPT: PROMPT, defaults: defaults, defaultsFor: defaultsFor, fromMeasures: fromMeasures, complete: complete, analyze: analyze, measureOnPhoto: measureOnPhoto, build: build, pdf: pdf, pdfCustomer: pdfCustomer, promptFor: promptFor, checkMeasures: checkMeasures, bbox: bbox, models: models, modelById: modelById, saveModel: saveModel, removeModel: removeModel, loadPhoto: loadPhoto };
 })();
