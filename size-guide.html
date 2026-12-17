@@ -228,7 +228,7 @@ function sizeBody(){
  var r=S.suggestSize({height:H,weight:W,fatPct:F,smm:M});
  if(!r.ok){o.textContent=L.sb_fix+r.errors.join('; ')+'.';return;}
  var c=S.chart[r.size];
- var t=L.sb_size+'<b>'+c.label+'</b>. '+L.sb_why_chart+L.chart[r.byH].label+L.sb_and+L.chart[r.byW].label+(r.byH!==r.byW?L.sb_disagree:L.sb_agree);
+ var t=L.sb_size+'<b>'+c.label+'</b>. '+L.sb_why_chart+S.chart[r.byH].label+L.sb_and+S.chart[r.byW].label+(r.byH!==r.byW?L.sb_disagree:L.sb_agree);
  t+=L.sb_comp+Math.round(r.bodyChest)+L.sb_comp2+c.label+L.sb_garment+c.chest+L.sb_flat+c.length+L.sb_len+c.shoulder+L.sb_sh;
  if(!(+F>0))t+=' '+L.sb_noib; else if(r.assumedFat)t+=' '+L.sb_assumed;
  if(Dt)t+=' '+L.sb_dated+Dt+'.';

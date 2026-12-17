@@ -446,3 +446,7 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - The pattern page keeps working exactly as before: its `inbodyCheck` now calls the shared model, and the two were compared over 300 combinations of height, weight, fat and muscle with identical results.
   - Files: `tg-sizes.js`, `size-guide.html`, `tg-pattern.js`, `admin.html` (version queries), `CHANGES.md`. Revert: `git revert <sha>`.
 
+- #142 Size guide block, the bug #141 shipped: the size itself was computed correctly but the sentence that explains it asked the language dictionary for the chart labels instead of the size chart, threw, and left the block saying "enter your height and weight" no matter what was typed. #141 was pushed before it was checked on the live page; the live check found it in one input.
+  - Checked live at 384 after the fix: 172 and 86 give XL with the reasoning, adding 39.7% fat and 34.1 kg muscle keeps XL and changes the explanation, and the page makes no network request when the fields are typed in.
+  - Files: `size-guide.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
