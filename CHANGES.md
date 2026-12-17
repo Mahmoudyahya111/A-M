@@ -362,3 +362,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 
 - #122 Performance: supabase-js is served from the site instead of a CDN. Every page pulled `@supabase/supabase-js@2.45.4` from cdn.jsdelivr.net, which meant a third origin to resolve, connect to and fetch before any of the store's own scripts could use it. The library is now in the repo as `supabase.min.js` and all seventeen pages load it from there. Same version, same API, one less origin and one less third-party dependency on every visit.
   - Files: `supabase.min.js` (new), the seventeen pages, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #123 Performance: the chat widget no longer loads with the page. tg-core.js pulled `tg-chat.js` on every page except the admin and staff ones, and that script immediately makes three requests of its own (the open-state check, a page-event ping and a presence ping) before the customer has done anything. It now loads when the page goes idle (with a three second ceiling) or the moment the visitor first touches the page, whichever comes first, so the widget still appears the same way for anyone who looks for it, and the shop's first paint is not waiting on it.
+  - Files: `tg-core.js`, the pages that load it (version query), `CHANGES.md`. Revert: `git revert <sha>`.
