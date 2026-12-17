@@ -37,7 +37,7 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 <script src="tg-report.js"></script>
 <script src="tg-ar.js"></script>
 <script src="tg-sizes.js"></script>
-<script src="tg-pattern.js?v=b566295d"></script>
+<script src="tg-pattern.js?v=817a8f2e"></script>
 <script src="tg-marketing.js?v=ce0c35c8"></script>
 <script src="tg-erp.js?v=8246dd2b"></script>
 <script src="tg-discounts.js"></script>
@@ -170,13 +170,27 @@ function ptRefSync(force){const t=$('#ptRefType'),v=$('#ptRefVal');if(!t||!v)ret
   if(k!=='height'){if(c)x=r.of(c);else{const f=$('#pt_'+k);x=(f&&+f.value>0)?+f.value:'';}}   // Custom size: use the measurement already typed in
   v.value=(x===''||x==null)?'':x;}
 function ptFill(sz){const m=TGPattern.defaultsFor(PTMODEL,sz==='custom'?'m':sz);PTK.forEach(k=>{const e=$('#pt_'+k);if(e)e.value=m[k];});ptRefSync(false);}
-function ptPromptSync(){const p=$('#ptPrompt');if(p)p.value=TGPattern.promptFor({type:$('#ptRefType')?$('#ptRefType').value:'chest',value:$('#ptRefVal')?+$('#ptRefVal').value:0});}
+function ptIbVals(){const g=id=>{const e=$('#'+id);return e?e.value:''};return {height:+g('ib_h')||0,weight:+g('ib_w')||0,fatPct:g('ib_f'),smm:g('ib_m'),date:g('ib_d')};}
+let PTIB=null;
+function ptIb(){const v=ptIbVals(),msg=$('#ptIbMsg');if(!msg)return;PTIB=null;
+  if(!(v.height>0)&&!(v.weight>0)){msg.textContent='';return;}
+  const c=TGPattern.inbodyCheck(v);
+  if(!c.ok){msg.textContent='InBody: '+c.errors.join('; ')+'.';return;}
+  PTIB=c;const L=TGSizes.chart;
+  let s='InBody: body chest about '+Math.round(c.bodyChest)+' cm, so garment chest '+c.flat.toFixed(1)+' cm flat, which is '+L[c.size].label+'.'+(c.assumedFat?' (no body fat % given, assumed 20%.)':'');
+  s+=' The chart on its own: height '+v.height+' cm gives '+L[c.byH].label+', weight '+v.weight+' kg gives '+L[c.byW].label+(c.byH!==c.byW?' - the two disagree, so the body composition decides.':' - the two agree.');
+  if(v.date)s+=' Sheet dated '+v.date+'.';
+  const chest=+($('#pt_chest')||{}).value||0,ps=chest>0?TGSizes.nearest(chest):null;
+  if(ps&&ps!==c.size){s+=' The photo and the InBody disagree: the photo numbers read '+L[ps].label+' (chest '+chest+' flat), the InBody says '+L[c.size].label+' (garment chest '+c.flat.toFixed(1)+' flat). The photo is measured with the scale you gave; the InBody is an estimate from body composition. Which do you want? ';
+    msg.innerHTML=s+'<button class="b" data-ib="keep">Keep the photo numbers ('+L[ps].label+')</button> <button class="b p" data-ib="use">Use '+L[c.size].label+' and fill from the chart</button>';
+  } else { msg.textContent=s+(ps?' The photo agrees: '+L[ps].label+'.':''); }}
+function ptPromptSync(){const p=$('#ptPrompt');if(p)p.value=TGPattern.promptFor({type:$('#ptRefType')?$('#ptRefType').value:'chest',value:$('#ptRefVal')?+$('#ptRefVal').value:0},PTIB);}
 function ptModelSet(id){PTMODEL=id;const md=TGPattern.modelById(id),im=$('#ptModelImg');
   if(im){if(md&&md.photo){im.src=md.photo;im.style.display='';}else im.style.display='none';}
   if(md&&md.fabric&&$('#ptFab'))$('#ptFab').value=md.fabric;
   ptFill($('#ptSize')?$('#ptSize').value:'m');}
 async function ptModelPdfPhoto(){const md=TGPattern.modelById(PTMODEL);if(!md||!md.photo)return null;try{return await TGPattern.loadPhoto(md.photo,900);}catch(e){return null;}}
-function ptApply(j,note){const m=TGPattern.complete(j);PTK.forEach(k=>{const e=$('#pt_'+k);if(e&&m[k])e.value=m[k];});$('#ptSize').value='custom';if($('#ptStatus'))$('#ptStatus').textContent=note;}
+function ptApply(j,note){const m=TGPattern.complete(j);PTK.forEach(k=>{const e=$('#pt_'+k);if(e&&m[k])e.value=m[k];});$('#ptSize').value='custom';if($('#ptStatus'))$('#ptStatus').textContent=note+(PTIB?' InBody used as a size check: '+PTIB.figures+'.':'');ptIb();}
 function ptSig(ph,ref){let h=0;const s=ph.data;for(let i=0;i<s.length;i+=997)h=(h*31+s.charCodeAt(i))|0;return s.length+':'+h+':'+ref.type+':'+ref.value;}
 function ptNote(j,again){return (again?'Filled from the photo again (same photo and scale, no new AI call)':'Filled from the photo')+(j.confidence?' (AI confidence: '+j.confidence+')':'')+'. Check the numbers, then create the PDF.'+(j.assumptions?' Assumed: '+j.assumptions:'');}
 async function ptAuto(){const st=$('#ptStatus');try{const ph=await ptPhoto(1400);if(!ph)return alert('Choose a photo first.');
@@ -449,6 +463,8 @@ const TABS={
    <div class="row"><input id="ptFab" style="min-width:300px" placeholder="Fabric (e.g. cotton jersey 95/5, 190 gsm)"><input id="ptNote" style="min-width:300px" placeholder="Extra notes for the manufacturer"></div>
    <div class="row"><label>Photo of the item <input id="ptPhoto" type="file" accept="image/*"></label>
     <select id="ptRefType"><option value="chest">Scale: chest width (flat) is</option><option value="length">Scale: body length is</option><option value="height">Scale: person's height is</option></select><input id="ptRefVal" type="number" step="0.5" placeholder="cm" style="width:90px"></div>
+   <div class="row"><label>InBody sheet (optional) height <input id="ib_h" type="number" step="0.5" placeholder="cm" style="width:76px"></label><label>weight <input id="ib_w" type="number" step="0.1" placeholder="kg" style="width:76px"></label><label>body fat <input id="ib_f" type="number" step="0.1" placeholder="%" style="width:66px"></label><label>muscle <input id="ib_m" type="number" step="0.1" placeholder="kg" style="width:66px"></label><label>date on it <input id="ib_d" type="date" style="width:140px"></label></div>
+   <p id="ptIbMsg" class="note" style="margin:6px 0 0"></p>
    <div class="row"><button class="b p" data-pt="ai">Read measurements from the photo (AI)</button><button class="b" data-pt="hand">Measure on the photo by hand</button></div><p id="ptStatus" style="margin:6px 0 0;color:var(--gold)"></p>
    <div class="row"><button class="b p" data-pt="pdf">Pattern PDF (spec + overview)</button><button class="b" data-pt="full">Pattern PDF + full-size sheets (print at 100%)</button><button class="b" data-pt="cspdf">Measurements PDF for the customer</button></div></div>
   <div class="card"><h3>Read the measurements in an AI you already use</h3><small>Copy the prompt below, which already carries your scale, send it to any AI that can see images together with the photo, then paste its answer back here. Nothing is filled until all ten measurements are present and they add up.</small>
@@ -502,7 +518,7 @@ function tgPreview(title, lines, foot){
   });
 }
 async function show(n){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
-  $('#v').innerHTML=await TABS[n]();$('#v').dataset.tab=n;if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptModelSet(PTMODEL);ptPromptSync();}}
+  $('#v').innerHTML=await TABS[n]();$('#v').dataset.tab=n;if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptModelSet(PTMODEL);ptIb();ptPromptSync();}}
 const done=(r,n)=>{if(r&&r.error)alert(r.error.message||r.error);show(n||$('#v').dataset.tab)};
 
 $('#v').addEventListener('change',e=>{if(!e.target.classList||!e.target.classList.contains('osel'))return;
@@ -521,12 +537,17 @@ $('#v').addEventListener('change',async e=>{const t=e.target;
   if(t.id==='ptSize')ptFill(t.value);
   if(t.id==='ptRefType'){ptRefSync(true);ptPromptSync();}
   if(t.id==='ptRefVal')ptPromptSync();
+  if(t.id&&t.id.indexOf('ib_')===0){ptIb();ptPromptSync();}
   if(t.id==='ptPhoto'&&t.files[0]){PTL={sig:'',json:null};const st=$('#ptStatus');if(st)st.textContent='Photo ready. Press "Read measurements from the photo (AI)" to read it, or "Measure on the photo by hand".';}
   if(t.id==='ptOrder'&&t.value){const[id,ix]=t.value.split('|'),o=(await sb.from('orders').select('items,order_number').eq('id',+id).single()).data,x=(o.items||[])[+ix]||{},sd=x.sizeDetail||{},key=String(x.size||'').toLowerCase();
     const m=(x.size==='Custom'||sd.label==='Custom')?TGPattern.fromMeasures(+sd.chest,+sd.length,+sd.shoulder):TGPattern.defaults(TGSizes.chart[key]?key:'m');PTK.forEach(k=>{$('#pt_'+k).value=m[k];});$('#ptSize').value=TGSizes.chart[key]?key:'custom';$('#ptRef').value=o.order_number;}
   if(t.id==='pfil'){PF=t.value;show('Products');}
   if(t.dataset.nm){const r=await sb.from('profiles').update({full_name:t.value.trim()}).eq('id',t.dataset.nm);if(r.error)alert(r.error.message);}});
 $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.closest('button'))return;
+  if(d.ib){const m=$('#ptIbMsg');
+    if(d.ib==='use'&&PTIB){$('#ptSize').value=PTIB.size;ptFill(PTIB.size);if(m)m.textContent='Size set to '+TGSizes.chart[PTIB.size].label+' from the InBody figures, and the chart values are filled in. The photo numbers were not used.';}
+    if(d.ib==='keep'&&PTIB&&m)m.textContent='Keeping the photo numbers. The InBody said '+TGSizes.chart[PTIB.size].label+' (garment chest '+PTIB.flat.toFixed(1)+' cm flat).';
+    ptPromptSync();return;}
   if('oswait' in d){const s=document.getElementById('osrch');if(s){s.value='waiting for you';s.dispatchEvent(new Event('input',{bubbles:true}));}return;}
   if('ostog' in d){OSDEL=!OSDEL;return show('Orders');}
   if(t.id==='oselDelete'){

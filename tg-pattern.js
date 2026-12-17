@@ -103,14 +103,16 @@ window.TGPattern = (function () {
     length: function (v) { return "The garment's body length (highest shoulder point to hem) is exactly " + v + ' cm.'; },
     height: function (v) { return 'The person in the photo is ' + v + ' cm tall (use this to scale the garment).'; } };
   var SHAPE = '{"chest":0,"length":0,"shoulder":0,"sleeve":0,"neckW":0,"frontDrop":0,"backDrop":0,"armhole":0,"collarH":0,"sleeveW":0,"confidence":"low|medium|high","assumptions":"short text"}';
-  function promptFor(ref) {                                         // the prompt with the scale already written in, and the exact answer shape
+  function promptFor(ref, ib) {                                     // the prompt with the scale already written in, and the exact answer shape
     var v = ref && +ref.value > 0 ? +ref.value : 0, t = (ref && REFTEXT[ref.type]) ? ref.type : 'chest';
     var scale = v > 0 ? REFTEXT[t](v) : '[TYPE THE REAL MEASUREMENT HERE, for example "chest width flat = 51 cm"]';
-    return 'You are a senior garment pattern maker and technologist. I am attaching a photo of a short-sleeve mock-neck T-shirt. Estimate its FLAT finished measurements in centimetres.\n' +
+    var txt = 'You are a senior garment pattern maker and technologist. I am attaching a photo of a short-sleeve mock-neck T-shirt. Estimate its FLAT finished measurements in centimetres.\n' +
       'Scale: ' + scale + '\n' +
-      'If the garment is worn or photographed at an angle, correct for perspective and for stretch on the body, and say what you assumed.\n' +
-      'Return ONLY this JSON, no other text, numbers in cm, same shape and same keys:\n' + SHAPE + '\n' +
+      'If the garment is worn or photographed at an angle, correct for perspective and for stretch on the body, and say what you assumed.\n';
+    if (ib && ib.ok) txt += 'Extra data from the customer\'s InBody sheet, for the SIZE only, never for scaling the photo: height ' + ib.height + ' cm, weight ' + ib.weight + ' kg' + (ib.fatPct > 0 ? ', body fat ' + ib.fatPct + '%' : '') + (ib.smm > 0 ? ', skeletal muscle mass ' + ib.smm + ' kg' : '') + '. Use it only to sanity-check which size the measurements point to.\n';
+    txt += 'Return ONLY this JSON, no other text, numbers in cm, same shape and same keys:\n' + SHAPE + '\n' +
       'Definitions: chest = flat width armpit to armpit. length = highest shoulder point beside the neck to the hem. shoulder = seam to seam across the back. sleeve = shoulder seam to sleeve hem along the outside. neckW = neck opening width between the shoulder seams. frontDrop/backDrop = depth of the neck opening below the shoulder-neck point. armhole = straight depth from shoulder tip to underarm. collarH = finished height of the mock-neck collar. sleeveW = flat sleeve width at the underarm.';
+    return txt;
   }
   var RANGE = { chest: [30, 90], length: [40, 110], shoulder: [25, 70], sleeve: [5, 45], neckW: [8, 30], frontDrop: [0.5, 25], backDrop: [0.5, 15], armhole: [10, 45], collarH: [1, 15], sleeveW: [10, 45] };
   var LABEL = { chest: 'chest width', length: 'body length', shoulder: 'shoulder width', sleeve: 'sleeve length', neckW: 'neck width', frontDrop: 'front neck drop', backDrop: 'back neck drop', armhole: 'armhole depth', collarH: 'collar height', sleeveW: 'sleeve width' };
@@ -130,6 +132,27 @@ window.TGPattern = (function () {
       if (!(m.chest / 2 > m.armhole)) err.push('armhole (' + m.armhole + ') is too deep for a chest of ' + m.chest + ' cm');
     }
     return { ok: !err.length, errors: err, m: m };
+  }
+  /* ---------- optional InBody figures: an independent size check, never a scale ---------- */
+  var IB = { fatDensity: 0.9, leanDensity: 1.06, ease: 10, cal: { weight: 70, height: 172.5, fat: 18, bodyChest: 92 } };   // calibrated on his own M: 51 flat + 10 cm ease = 102 circumference = 92 cm body chest
+  function ibBand(sz, key, val) { var r = TGSizes.chart[sz] && TGSizes.chart[sz][key]; if (!r) return false; var a = String(r).split(/[^0-9.]+/).filter(Boolean).map(Number); return a.length >= 2 && val >= a[0] && val <= a[1]; }
+  function inbodyCheck(v) {                                         // fat takes more room per kilo than muscle, so the same weight in a fatter body is a bigger chest
+    var h = +v.height || 0, w = +v.weight || 0, f = v.fatPct === '' || v.fatPct == null ? 0 : +v.fatPct, m = v.smm === '' || v.smm == null ? 0 : +v.smm, out = { ok: false, errors: [] };
+    if (!(h >= 120 && h <= 220)) out.errors.push('height should be 120-220 cm');
+    if (!(w >= 30 && w <= 200)) out.errors.push('weight should be 30-200 kg');
+    if (f && !(f >= 3 && f <= 60)) out.errors.push('body fat % should be 3-60');
+    if (m && !(m >= 5 && m <= 60)) out.errors.push('skeletal muscle should be 5-60 kg');
+    if (out.errors.length) return out;
+    var fatKg = f > 0 ? w * f / 100 : w * 0.2, leanKg = w - fatKg, vol = fatKg / IB.fatDensity + leanKg / IB.leanDensity;
+    var cF = IB.cal.weight * IB.cal.fat / 100, cV = cF / IB.fatDensity + (IB.cal.weight - cF) / IB.leanDensity;
+    var k = IB.cal.bodyChest / Math.sqrt(cV / IB.cal.height);
+    var bodyChest = k * Math.sqrt(vol / h), flat = Math.round((bodyChest + IB.ease) / 2 * 10) / 10;
+    out.ok = true; out.height = h; out.weight = w; out.fatPct = f; out.smm = m; out.assumedFat = !(f > 0);
+    out.bodyChest = bodyChest; out.flat = flat; out.size = TGSizes.nearest(flat);
+    out.byH = TGSizes.order.filter(function (x) { return ibBand(x, 'height', h); })[0] || 'm';
+    out.byW = TGSizes.order.filter(function (x) { return ibBand(x, 'weight', w); })[0] || 'm';
+    out.figures = h + ' cm, ' + w + ' kg' + (f > 0 ? ', ' + f + '% fat' : ', fat % not given') + (m > 0 ? ', ' + m + ' kg muscle' : '');
+    return out;
   }
   async function fnError(err) {                                     // the function reports a failure as {error:"..."} with a 4xx; the library only keeps that body on err.context, and its own message is a bare "non-2xx"
     var res = err && err.context;
@@ -260,5 +283,5 @@ window.TGPattern = (function () {
     doc.save('telegant-measurements-' + (spec.ref || spec.size || 'order') + (ar ? '-ar' : '') + '.pdf');
   }
 
-  return { PROMPT: PROMPT, defaults: defaults, defaultsFor: defaultsFor, fromMeasures: fromMeasures, complete: complete, analyze: analyze, measureOnPhoto: measureOnPhoto, build: build, pdf: pdf, pdfCustomer: pdfCustomer, promptFor: promptFor, checkMeasures: checkMeasures, bbox: bbox, models: models, modelById: modelById, saveModel: saveModel, removeModel: removeModel, loadPhoto: loadPhoto };
+  return { PROMPT: PROMPT, defaults: defaults, defaultsFor: defaultsFor, fromMeasures: fromMeasures, complete: complete, analyze: analyze, measureOnPhoto: measureOnPhoto, build: build, pdf: pdf, pdfCustomer: pdfCustomer, promptFor: promptFor, checkMeasures: checkMeasures, inbodyCheck: inbodyCheck, bbox: bbox, models: models, modelById: modelById, saveModel: saveModel, removeModel: removeModel, loadPhoto: loadPhoto };
 })();
