@@ -711,3 +711,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-materials.js`, `tg-bookpdf.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #212 Bumped the three Book tabs' script versions (tg-materials, tg-cost, tg-factory to 211a) so a phone or a browser that already had the old files asks for the new ones. Without it the new materials card and the PDF buttons stayed invisible on a browser that had visited before.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #213 Excel beside every Book PDF. Each Book section now offers four buttons: PDF and Excel, each in English and Arabic. The Excel file is built by the same report engine the Documents tab uses, so it opens cleanly, keeps the TELEGANT logo and the store name on every sheet, freezes the heading row, and leaves the measurement numbers as numbers rather than text. Pattern pieces stay PDF only: a pattern is a drawing, and a spreadsheet of it would be a worse document, not a second one.
+  - Files: `tg-bookpdf.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

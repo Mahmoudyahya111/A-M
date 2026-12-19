@@ -23,11 +23,13 @@ window.TGBookPdf = (function () {
 
   /* the two buttons, the same shape on every Book tab */
   function buttons(kind, lang, quiet) {
-    var note = L(lang, 'Save or print this page as a PDF', 'احفظ أو اطبع الصفحة دي PDF');
-    return '<div class="row" style="margin:10px 0;align-items:center;gap:8px">' +
+    var note = L(lang, 'Save, print or send this page: PDF or Excel, with the TELEGANT logo', 'احفظ أو اطبع أو ابعت الصفحة دي: PDF أو إكسل، وعليها لوجو TELEGANT');
+    return '<div class="row" style="margin:10px 0;align-items:center;gap:8px;flex-wrap:wrap">' +
       (quiet ? '' : '<span class="note" style="margin:0">' + note + '</span>') +
       '<button class="b" data-bookpdf="' + kind + '|en">PDF English</button>' +
-      '<button class="b" data-bookpdf="' + kind + '|ar">PDF \u0639\u0631\u0628\u064a</button></div>';
+      '<button class="b" data-bookpdf="' + kind + '|ar">PDF \u0639\u0631\u0628\u064a</button>' +
+      '<button class="b" data-bookxlsx="' + kind + '|en">Excel English</button>' +
+      '<button class="b" data-bookxlsx="' + kind + '|ar">Excel \u0639\u0631\u0628\u064a</button></div>';
   }
 
   function head(lang, en, ar, extra) { return L(lang, en, ar) + (extra ? ' \u00b7 ' + extra : ''); }
@@ -355,7 +357,7 @@ window.TGBookPdf = (function () {
     try { return (window.TGBookPdfExtra && window.TGBookPdfExtra()) || {}; } catch (e) { return {}; }
   }
 
-  async function go(kind, lang) {
+  async function go(kind, lang, fmt) {
     var specObj;
     try {
       if (kind === 'fabrics') specObj = fabrics(lang);
@@ -365,7 +367,8 @@ window.TGBookPdf = (function () {
       else if (kind === 'spec') specObj = spec(lang, extra());
       else throw new Error('Unknown page: ' + kind);
       specObj.lang = lang;
-      await window.TGReport.pdf(specObj);
+      if (fmt === 'xlsx') await window.TGReport.xlsx(specObj);
+      else await window.TGReport.pdf(specObj);
       return true;
     } catch (e) {
       alert((e && e.message) || String(e));
@@ -374,13 +377,14 @@ window.TGBookPdf = (function () {
   }
 
   document.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest ? e.target.closest('[data-bookpdf]') : null;
+    var b = e.target && e.target.closest ? e.target.closest('[data-bookpdf],[data-bookxlsx]') : null;
     if (!b) return;
     e.preventDefault();
-    var p = String(b.getAttribute('data-bookpdf')).split('|');
+    var xl = b.hasAttribute('data-bookxlsx');
+    var p = String(b.getAttribute(xl ? 'data-bookxlsx' : 'data-bookpdf')).split('|');
     b.disabled = true;
-    setTimeout(function () { b.disabled = false; }, 1200);
-    go(p[0], p[1] === 'ar' ? 'ar' : 'en');
+    setTimeout(function () { b.disabled = false; }, 1500);
+    go(p[0], p[1] === 'ar' ? 'ar' : 'en', xl ? 'xlsx' : 'pdf');
   });
 
   return { buttons: buttons, go: go };
