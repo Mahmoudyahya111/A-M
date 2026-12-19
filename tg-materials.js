@@ -61,6 +61,11 @@ window.TGMaterials = (function () {
       col_item: 'Item', col_what: 'What it is', col_use: 'What it is for', col_test: 'The test',
       col_weight: 'Weight', col_meaning: 'What it means', col_yarn: 'Count', col_fabric: 'Fabric',
       col_comp: 'Composition', col_finish: 'Process', col_trim: 'Trim', col_demand: 'What to demand',
+      col_how: 'How to check it', col_q: 'The question', col_why: 'Why it matters',
+      roll_h: 'Check the roll when it arrives', roll_lead: 'Six checks the book gives before any fabric is cut. Each one takes a minute, and each one has cost a brand money before.',
+      ask_h: 'What to ask the fabric supplier', ask_lead: 'The questions from the book that stop a supplier padding the price or the consumption.',
+      mine_yarn: 'Yarn count', mine_nap: 'Has a direction (nap)', mine_moq: 'Smallest order', mine_lead: 'Lead time (days)', mine_defect: 'Defects seen on the sample',
+      mine_unknown: 'not known', mine_yes: 'yes', mine_no: 'no',
       from_book: 'From the book', from_me: 'Your own materials', col_src: 'Source', src_book: 'Book, chapters 5 and 6', src_mine: 'Yours',
       mine_h: 'Materials you added', mine_lead: 'Add the fabrics and materials you actually buy. They sit beside the book rows in the picker above, in this list, in Cost and price, and in the PDF, marked as yours so you always know which is which.',
       mine_en: 'Name in English', mine_ar: 'Name in Arabic', mine_comp_en: 'Composition (English)', mine_comp_ar: 'Composition (Arabic)',
@@ -109,6 +114,11 @@ window.TGMaterials = (function () {
       col_item: 'البند', col_what: 'إيه هو', col_use: 'لإيه', col_test: 'الاختبار',
       col_weight: 'الوزن', col_meaning: 'معناه إيه', col_yarn: 'النمرة', col_fabric: 'الخامة',
       col_comp: 'المكوّنات', col_finish: 'العملية', col_trim: 'الإكسسوار', col_demand: 'اطلب إيه',
+      col_how: 'إزاي تفحصه', col_q: 'السؤال', col_why: 'بيفرق في إيه',
+      roll_h: 'افحص الرول لما يوصل', roll_lead: 'ست فحوصات من الكتاب قبل أي قص. كل واحد بياخد دقيقة، وكل واحد فيهم كلّف براندات فلوس قبل كده.',
+      ask_h: 'تسأل مورد القماش إيه', ask_lead: 'الأسئلة اللي الكتاب بيقولها عشان المورد مايزوّدش السعر ولا الاستهلاك.',
+      mine_yarn: 'نمرة الخيط', mine_nap: 'له اتجاه (وبرة)', mine_moq: 'أقل كمية', mine_lead: 'مدة التوريد (يوم)', mine_defect: 'عيوب شوفتها في العينة',
+      mine_unknown: 'مش معروف', mine_yes: 'آه', mine_no: 'لأ',
       from_book: 'من الكتاب', from_me: 'موادك انت', col_src: 'المصدر', src_book: 'الكتاب، فصل 5 و6', src_mine: 'إضافتك',
       mine_h: 'مواد ضفتها بنفسك', mine_lead: 'ضيف الأقمشة والمواد اللي بتشتريها فعلاً. بتظهر جنب صفوف الكتاب في القائمة فوق، وفي الجدول ده، وفي التكلفة والسعر، وفي الـ PDF، ومكتوب عليها إنها بتاعتك عشان تفضل عارف مين مين.',
       mine_en: 'الاسم بالإنجليزي', mine_ar: 'الاسم بالعربي', mine_comp_en: 'المكوّنات (إنجليزي)', mine_comp_ar: 'المكوّنات (عربي)',
@@ -204,6 +214,26 @@ window.TGMaterials = (function () {
     { h: { en: 'Relax the roll', ar: 'ترييح القماش' }, en: 'Leave the fabric unrolled and unstretched for 12 to 24 hours before cutting. Cut it straight off the roll and the pieces shrink on the table.', ar: 'افرد القماش من غير شد لمدة 12 لـ 24 ساعة قبل القص. لو قصيته على طول من الرول، القطع تنكمش على الترابيزة.' }
   ];
 
+  /* chapter 6 and 13: the checks on the roll before it is cut */
+  var ROLL = [
+    { h: { en: 'Weigh a square metre', ar: 'زِن متر مربع' }, en: 'Cut exactly 1 x 1 m and weigh it on a kitchen scale. The grams you read are the real weight; if the ticket says 180 and the scale says 160, the ticket is wrong.', ar: 'اقص متر × متر بالظبط وزنه على ميزان مطبخ. الجرامات اللي تقراها هي الوزن الحقيقي؛ لو التيكت بيقول 180 والميزان بيقول 160، يبقى التيكت غلط.' },
+    { h: { en: 'Measure the width', ar: 'قيس العرض' }, en: 'Open the roll flat and measure across. Under 100 cm is usually tubular fabric, and the same shirt then takes about twice the metres the book quotes for open width.', ar: 'افرد الرول وقيس العرض. أقل من 100 سم غالبًا قماش تيوب، وساعتها نفس القميص ياخد تقريبًا ضعف الأمتار اللي الكتاب بيقولها للعرض المفتوح.' },
+    { h: { en: 'Look at the nap', ar: 'بص على اتجاه الوبرة' }, en: 'Run your hand down the fabric and then up. If one way is smooth and the other rough, the fabric has a direction: the cutting must all run one way or the two halves of a garment come out different shades.', ar: 'مرّر إيدك على القماش لتحت وبعدين لفوق. لو اتجاه ناعم والتاني خشن، يبقى للقماش اتجاه: القص لازم يمشي في اتجاه واحد وإلا نص القطعة يطلع لونه مختلف عن النص.' },
+    { h: { en: 'Check the twist', ar: 'بص على الفتلة' }, en: 'Look along the knit lines: straight, or leaning? Leaning fabric makes the side seam travel to the front of the belly after washing.', ar: 'بص على خطوط النسيج: مستقيمة ولا مايلة؟ القماش المايل بيخلي خياطة الجنب تلف وتيجي في نص البطن بعد الغسيل.' },
+    { h: { en: 'Let it rest before cutting', ar: 'سيبه يرتاح قبل القص' }, en: 'Unroll it and leave it flat for 12 to 24 hours. Cut it straight off a stretched roll and the pieces shrink smaller than the pattern.', ar: 'افرده وسيبه 12 لـ 24 ساعة. لو قصيته على طول من رول مشدود، القطع تنكمش وتطلع أصغر من الباترون.' },
+    { h: { en: 'The one-metre wash test', ar: 'اختبار الغسيل على متر' }, en: '50 x 50 cm, washed at 40 degrees and dried. Under 47.5 cm means more than 5% shrinkage, and the roll goes back.', ar: 'مربع 50 × 50 سم، يتغسل على 40 درجة ويتجفف. أقل من 47.5 سم يعني انكماش أكتر من 5%، والرول يرجع.' }
+  ];
+
+  /* chapters 10 and 13: the questions that stop a supplier padding the price */
+  var ASK = [
+    { q: { en: 'What is the consumption of one shirt?', ar: 'استهلاك القميص كام متر؟' }, en: 'The book puts a tee at 0.70 to 0.90 m. If he says 1 m while it is really 0.80, the 20 cm is 200 m of fabric in 1,000 pieces, and you paid for it.', ar: 'الكتاب بيقول التيشيرت من 0.70 لـ 0.90 متر. لو قال متر وهو في الحقيقة 0.80، الـ 20 سم دي 200 متر في 1000 قطعة، وانت اللي دفعتها.' },
+    { q: { en: 'Show me the mini marker with the efficiency printed on it', ar: 'وريني الميني ماركر ومكتوب عليه كفاءة التعشيق' }, en: 'A picture of the lay with the percentage on it. Under 75% is a bad marker; 85-90% is excellent. Every 1% gained is fabric back in your pocket.', ar: 'صورة الفرشة ومكتوب عليها النسبة. أقل من 75% تعشيق سيء، و85-90% ممتاز. كل 1% تكسبها قماش بيرجع لجيبك.' },
+    { q: { en: 'Price per kilo or per metre?', ar: 'السعر بالكيلو ولا بالمتر؟' }, en: 'Ask for both. With the weight and the width in hand you can turn one into the other here, so nobody hides a price rise in the unit.', ar: 'اطلب الاتنين. بوزن القماش وعرضه تحوّل واحد للتاني هنا، فمحدش يخبي زيادة سعر في الوحدة.' },
+    { q: { en: 'One metre of sample before the roll', ar: 'متر عينة قبل الرول' }, en: 'Wash it, rub it, weigh it, measure it. The book calls this the cheapest insurance in the business.', ar: 'اغسله وافركه وزِنه وقيسه. الكتاب بيسميه أرخص تأمين في الشغل.' },
+    { q: { en: 'Smallest order per colour', ar: 'أقل كمية للون الواحد' }, en: 'The book puts the factory minimum at 500 pieces for one colour. Below that, expect a workshop, and expect the quality to move from piece to piece.', ar: 'الكتاب بيقول أقل كمية للمصنع 500 قطعة للون الواحد. تحت كده توقع ورشة، وتوقع جودة متغيرة من قطعة لقطعة.' },
+    { q: { en: 'What finishing is on it?', ar: 'التجهيز إيه؟' }, en: 'Compacting, enzyme wash, and light or hydrophilic silicone. Say it in the order; without compacting a 70 cm shirt becomes 60 after one wash.', ar: 'كومباكت، بيو-ووش، وسليكون خفيف أو هايدروفيليك. اكتبها في الطلبية؛ من غير كومباكت التيشيرت 70 سم يبقى 60 بعد أول غسلة.' }
+  ];
+
   var TRIMS = [
     { tr: { en: 'Main label', ar: 'تيكت الرقبة' }, d: { en: 'Damask, cut and fold, so the edges turn inward. Taffeta is out: its sharp edges choke the neck.', ar: 'دامات، قص وطي، فتكون الأطراف مطوية للداخل. التفتة ممنوعة: حوافها الحادة بتخنق الرقبة.' } },
     { tr: { en: 'Care label', ar: 'تيكت الغسيل' }, d: { en: 'Soft satin, in the left side seam, with country of origin, fibre content and the international wash symbols. Without it the product is not legal to export.', ar: 'ساتان ناعم في الجنب الداخلي الشمال، مع بلد المنشأ ومكونات القماش ورموز الغسيل الدولية. من غيره المنتج ممنوع من التصدير.' } },
@@ -258,7 +288,8 @@ window.TGMaterials = (function () {
       yarn: '', band: [0, 0], use: { en: '', ar: '' }, test: { en: '', ar: '' },
       gsm: Number(x.gsm) || 0, width: Number(x.width) || 0, shrink: Number(x.shrink) || 0,
       priceKg: Number(x.priceKg) || 0, shirtsKg: Number(x.shirtsKg) || 0,
-      supplier: x.supplier || '', note: x.note || '', retired: !!x.retired };
+      supplier: x.supplier || '', note: x.note || '', retired: !!x.retired,
+      yarnTxt: x.yarn || '', nap: x.nap === true ? true : (x.nap === false ? false : null), moq: Number(x.moq) || 0, lead: Number(x.lead) || 0, defect: x.defect || '' };
   }
   function allFab() { return FAB.concat(MINE.map(asFab)); }
   function liveFab() { return FAB.concat(MINE.filter(function (x) { return !x.retired; }).map(asFab)); }
@@ -363,6 +394,11 @@ window.TGMaterials = (function () {
       '<label>' + t('mine_pricekg') + '<input id="matMpriceKg" type="number" min="0" step="1" inputmode="decimal" value="' + (e.priceKg || '') + '"></label>' +
       '<label>' + t('mine_shirtskg') + '<input id="matMshirtsKg" type="number" min="0" step="0.5" inputmode="decimal" value="' + (e.shirtsKg || '') + '"></label>' +
       '<label>' + t('mine_supplier') + '<input id="matMsupplier" value="' + esc(e.supplier || '') + '"></label>' +
+      '<label>' + t('mine_yarn') + '<input id="matMyarn" value="' + esc(e.yarn || '') + '"></label>' +
+      '<label>' + t('mine_nap') + '<select id="matMnap"><option value="">' + t('mine_unknown') + '</option><option value="1"' + (e.nap ? ' selected' : '') + '>' + t('mine_yes') + '</option><option value="0"' + (e.nap === false ? ' selected' : '') + '>' + t('mine_no') + '</option></select></label>' +
+      '<label>' + t('mine_moq') + '<input id="matMmoq" type="number" min="0" step="50" inputmode="numeric" value="' + (e.moq || '') + '"></label>' +
+      '<label>' + t('mine_lead') + '<input id="matMlead" type="number" min="0" step="1" inputmode="numeric" value="' + (e.lead || '') + '"></label>' +
+      '<label class="mat-wide">' + t('mine_defect') + '<input id="matMdefect" value="' + esc(e.defect || '') + '"></label>' +
       '<label class="mat-wide">' + t('mine_note') + '<input id="matMnote" value="' + esc(e.note || '') + '"></label>' +
       '</div>' +
       '<div class="row" style="margin:10px 0 0;gap:8px"><button class="b p" data-mat="save">' + (EDIT ? t('mine_save') : t('mine_add')) + '</button>' +
@@ -411,6 +447,9 @@ window.TGMaterials = (function () {
     o.shrink = Number(fv('matMshrink')) || 0;
     o.priceKg = Number(fv('matMpriceKg')) || 0; o.shirtsKg = Number(fv('matMshirtsKg')) || 0;
     o.supplier = fv('matMsupplier').trim(); o.note = fv('matMnote').trim();
+    o.yarn = fv('matMyarn').trim(); o.moq = Number(fv('matMmoq')) || 0; o.lead = Number(fv('matMlead')) || 0;
+    o.defect = fv('matMdefect').trim();
+    var nap = fv('matMnap'); o.nap = nap === '' ? null : nap === '1';
     o.retired = !!o.retired;
     return o;
   }
@@ -489,6 +528,18 @@ window.TGMaterials = (function () {
       }).join('') +
       mineFabBlocks() +
       '<p class="mat-src">' + t('ch5') + ' · ' + t('ch6') + '</p></div>';
+
+    /* what to check when the roll arrives (chapters 6 and 13) */
+    h += '<div class="card"><h3>' + t('roll_h') + '</h3><p class="mat-note">' + t('roll_lead') + '</p>' +
+      '<table class="tight"><tr><th>' + t('col_item') + '</th><th>' + t('col_how') + '</th></tr>' +
+      ROLL.map(function (x) { return '<tr><td><b>' + L(x.h) + '</b></td><td>' + L(x) + '</td></tr>'; }).join('') +
+      '</table><p class="mat-src">' + t('ch6') + ' · ' + t('ch13') + '</p></div>';
+
+    /* what to ask the fabric supplier (chapter 10 and 13) */
+    h += '<div class="card"><h3>' + t('ask_h') + '</h3><p class="mat-note">' + t('ask_lead') + '</p>' +
+      '<table class="tight"><tr><th>' + t('col_q') + '</th><th>' + t('col_why') + '</th></tr>' +
+      ASK.map(function (x) { return '<tr><td><b>' + L(x.q) + '</b></td><td>' + L(x) + '</td></tr>'; }).join('') +
+      '</table><p class="mat-src">' + t('ch10') + ' · ' + t('ch13') + '</p></div>';
 
     /* blends */
     h += '<div class="card"><h3>' + t('blend_h') + '</h3><p class="mat-note">' + t('blend_lead') + '</p>' +
@@ -631,7 +682,7 @@ window.TGMaterials = (function () {
   function pdfData() {
     var c = calc();
     return { S: JSON.parse(JSON.stringify(S)), c: c, warns: warnings(c), sentence: sentence(), fab: fab(S.fab),
-      FAB: FAB, MINE: MINE.map(asFab), WEIGHTS: WEIGHTS, YARNS: YARNS, SPINS: SPINS, BLENDS: BLENDS, FINS: FINS, TESTS: TESTS, TRIMS: TRIMS };
+      FAB: FAB, MINE: MINE.map(asFab), ROLL: ROLL, ASK: ASK, WEIGHTS: WEIGHTS, YARNS: YARNS, SPINS: SPINS, BLENDS: BLENDS, FINS: FINS, TESTS: TESTS, TRIMS: TRIMS };
   }
   /* the names a pattern maker can pick from: the book's and his own */
   function fabricNames() { return allFab().filter(function (x) { return !x.retired; }).map(function (x) { return L(x); }); }
