@@ -99,6 +99,23 @@
     return nat ? (nat.value || '') : '';
   }
 
+  /* the buttons are laid over the card, so a card that scrolls sideways must not clip them */
+  function openAct(w) {
+    if (!w) return;
+    w.classList.add('act');
+    var c = w.closest('.card');
+    if (c) { if (!c.hasAttribute('data-tgd-ovf')) c.setAttribute('data-tgd-ovf', c.style.overflow || ''); c.style.overflow = 'visible'; }
+  }
+  function closeAct(w) {
+    if (!w) return;
+    w.classList.remove('act');
+    var c = w.closest('.card');
+    if (c && c.hasAttribute('data-tgd-ovf')) { c.style.overflow = c.getAttribute('data-tgd-ovf'); c.removeAttribute('data-tgd-ovf'); }
+  }
+  function closeAll(except) {
+    document.querySelectorAll('.tgd.act').forEach(function (x) { if (x !== except) closeAct(x); });
+  }
+
   var wired = false;
   function wire(root) {
     root = root || document;
@@ -113,23 +130,23 @@
           var td = todayIso();
           nat.value = td; inp.value = disp(td); wrap.classList.remove('bad');
           fire(nat, 'input'); fire(nat, 'change');
-          inp.blur(); wrap.classList.remove('act');
+          inp.blur(); closeAct(wrap);
         } else { openPicker(nat); }
         e.preventDefault();
         return;
       }
       var w = t.closest && t.closest('.tgd');
-      document.querySelectorAll('.tgd.act').forEach(function (x) { if (x !== w) x.classList.remove('act'); });
-      if (w) { var i2 = w.querySelector('.tgd-in'); if (i2 && document.activeElement !== i2) w.classList.add('act'); }
+      closeAll(w);
+      if (w) { var i2 = w.querySelector('.tgd-in'); if (i2 && document.activeElement !== i2) openAct(w); }
     }, true);
     root.addEventListener('focusin', function (e) {
       var w = e.target.closest && e.target.closest('.tgd');
-      if (w) w.classList.add('act');
+      if (w) openAct(w);
     });
     root.addEventListener('focusout', function (e) {
       var w = e.target.closest && e.target.closest('.tgd');
       if (!w) return;
-      setTimeout(function () { if (!w.contains(document.activeElement)) w.classList.remove('act'); }, 160);
+      setTimeout(function () { if (!w.contains(document.activeElement)) closeAct(w); }, 160);
     });
     root.addEventListener('input', function (e) {
       var inp = e.target;
