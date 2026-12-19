@@ -23,7 +23,7 @@
   function pv(p, lang) { var ar = lang === 'ar', en = String(p.name_en || ''), col = colName(p), colA = COL_AR[String(col).toLowerCase()] || col;
     var nm = ar ? (p.name_ar || ('تيشيرت موك نيك ' + colA)) : en;
     var eff = (p.sale_price && Number(p.sale_price) < Number(p.price)) ? Number(p.sale_price) : Number(p.price), cur = ar ? ' ج.م' : ' EGP', f = function (n) { return Number(n).toLocaleString('en-US') + cur; };
-    return { name: nm, color: ar ? colA : col, price: f(eff), old: eff < Number(p.price) ? f(p.price) : '', stock: p.stock, sizes: ar ? 'من ⁦S⁩ لـ ⁦XXL⁩، أو مقاسك بالظبط بالسنتيمتر' : 'S to XXL, or your exact measurements in cm', site: SITE, siteShort: SITE.replace(/^https?:\/\//, '').replace(/\/$/, '') }; }
+    return { name: nm, color: ar ? colA : col, price: f(eff), old: eff < Number(p.price) ? f(p.price) : '', stock: p.stock, sizes: ar ? 'من ⁦S⁩ لـ ⁦XXL⁩، أو مقاسك بالسنتيمتر' : 'S to XXL, or your exact measurements in cm', site: SITE, siteShort: SITE.replace(/^https?:\/\//, '').replace(/\/$/, '') }; }
   var TPL = {
     launch: { ar: '✨ جديد من TELEGANT\n⁦{name}⁩\nبنفصّله على مقاسك: {sizes}\n💰 السعر: ⁦{price}⁩\n📦 وتقدر تتابع طلبك لحد باب البيت\n🌐 اطلبه من موقعنا: ⁦{siteShort}⁩', en: '✨ New from TELEGANT: {name}\nMade to your fit: {sizes}\n💰 Price: {price}\n📦 Track your order to your door\n🌐 Order from our website: {site}' },
     offer: { ar: '🔥 عرض على ⁦{name}⁩\nكان ⁦{old}⁩ وبقى ⁦{price}⁩ بس\nالعرض لفترة محدودة\n🌐 اطلبه من موقعنا: ⁦{siteShort}⁩', en: '🔥 Offer: {name}\nWas {old}, now {price}!\nLimited time\n🌐 Order from our website: {site}' },
