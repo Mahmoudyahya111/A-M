@@ -67,7 +67,7 @@ window.TGMaterials = (function () {
       mine_shrink: 'Shrinkage (%)', mine_pricekg: 'Price per kilo', mine_shirtskg: 'Shirts from one kilo', mine_supplier: 'Supplier', mine_note: 'Note',
       mine_add: 'Add this material', mine_save: 'Save the change', mine_cancel: 'Cancel', mine_edit: 'Edit', mine_retire: 'Retire', mine_restore: 'Bring back',
       mine_retired: 'Retired (kept, not used)', mine_none: 'Nothing added yet. Fill the boxes above and press Add.', mine_need_name: 'Give the material a name first, in English or Arabic.',
-      mine_src: 'Yours, kept in this browser',
+      mine_src: 'Yours, saved in the store: it follows your account on any phone',
       egp: 'EGP', g: 'g', pcs: 'shirts', m: 'm', kg: 'kg',
       ch5: 'Book, chapter 5', ch6: 'Book, chapter 6', ch7: 'Book, chapter 7', ch13: 'Book, chapter 13', ch15: 'Book, chapter 15'
     },
@@ -115,7 +115,7 @@ window.TGMaterials = (function () {
       mine_shrink: 'الانكماش (%)', mine_pricekg: 'سعر الكيلو', mine_shirtskg: 'قمصان من الكيلو', mine_supplier: 'المورد', mine_note: 'ملاحظة',
       mine_add: 'ضيف المادة دي', mine_save: 'احفظ التعديل', mine_cancel: 'إلغاء', mine_edit: 'تعديل', mine_retire: 'إيقاف', mine_restore: 'رجّعها',
       mine_retired: 'موقوفة (محفوظة، مش مستخدمة)', mine_none: 'مفيش حاجة مضافة لسه. املا الخانات فوق واضغط ضيف.', mine_need_name: 'اكتب اسم المادة الأول، بالعربي أو الإنجليزي.',
-      mine_src: 'إضافتك، محفوظة في المتصفح ده',
+      mine_src: 'إضافتك، محفوظة في المتجر وبتفضل مع حسابك على أي موبايل',
       egp: 'جنيه', g: 'جرام', pcs: 'تيشيرت', m: 'متر', kg: 'كيلو',
       ch5: 'الكتاب، فصل 5', ch6: 'الكتاب، فصل 6', ch7: 'الكتاب، فصل 7', ch13: 'الكتاب، فصل 13', ch15: 'الكتاب، فصل 15'
     }
@@ -230,7 +230,28 @@ window.TGMaterials = (function () {
   (function () {
     try { var raw = localStorage.getItem(CK); var a = raw ? JSON.parse(raw) : null; if (Array.isArray(a)) MINE = a; } catch (e) { }
   })();
-  function mineSave() { try { localStorage.setItem(CK, JSON.stringify(MINE)); } catch (e) { } }
+  var DBKEY = 'materials_mine', mineLoaded = false, mineErr = '';
+  function db() { return window.TG && window.TG.sb; }
+  async function mineLoad() {                                    // the store's copy first: it follows his account to any phone
+    try {
+      var r = await db().from('site_settings').select('value').eq('key', DBKEY).maybeSingle();
+      if (r.error) throw r.error;
+      var v = (r.data && r.data.value) || {};
+      if (Array.isArray(v.items)) MINE = v.items;
+      mineLoaded = true;
+    } catch (e) {
+      mineErr = (e && e.message) || String(e);
+      try { var raw = localStorage.getItem(CK), a = raw ? JSON.parse(raw) : null; if (Array.isArray(a) && !MINE.length) MINE = a; } catch (e2) { }
+    }
+  }
+  async function mineSave() {                                    // save to the store, and keep the browser copy in step
+    try {
+      var r = await db().from('site_settings').upsert({ key: DBKEY, value: { items: MINE } });
+      if (r.error) throw r.error;
+      mineErr = '';
+    } catch (e) { mineErr = (e && e.message) || String(e); }
+    try { localStorage.setItem(CK, JSON.stringify(MINE)); } catch (e2) { }
+  }
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function asFab(x) {                                    // one shape for the calculator, the tables and the PDF
     return { id: x.id, mine: true, en: x.en || '', ar: x.ar || '', comp: { en: x.compEn || '', ar: x.compAr || '' },
@@ -554,7 +575,7 @@ window.TGMaterials = (function () {
     var root = document.getElementById('mat');
     if (!root || root.dataset.wired) return;
     root.dataset.wired = '1';
-    root.addEventListener('click', function (e) {
+    root.addEventListener('click', async function (e) {
       var b = e.target && e.target.closest ? e.target.closest('[data-mat]') : null;
       if (!b) return;
       e.preventDefault();
@@ -564,7 +585,7 @@ window.TGMaterials = (function () {
         if (!o.en && !o.ar) { alert(t('mine_need_name')); return; }
         if (EDIT) { for (var i = 0; i < MINE.length; i++) if (MINE[i].id === EDIT) MINE[i] = o; EDIT = null; }
         else MINE.push(o);
-        mineSave();
+        await mineSave();
         var r0 = document.getElementById('mat'); if (r0) { r0.outerHTML = html(); wire(); }
         return;
       }
@@ -574,7 +595,7 @@ window.TGMaterials = (function () {
         var m = mineById(p[1]); if (!m) return;
         m.retired = act === 'retire';
         if (m.retired && S.fab === m.id) S.fab = 'jersey';
-        mineSave();
+        await mineSave();
         var r3 = document.getElementById('mat'); if (r3) { r3.outerHTML = html(); wire(); }
         return;
       }
@@ -614,5 +635,5 @@ window.TGMaterials = (function () {
   }
   /* the names a pattern maker can pick from: the book's and his own */
   function fabricNames() { return allFab().filter(function (x) { return !x.retired; }).map(function (x) { return L(x); }); }
-  return { render: function () { css(); return html(); }, wire: wire, pdfData: pdfData, fabricNames: fabricNames, allFab: allFab };
+  return { render: async function () { css(); if (!mineLoaded) await mineLoad(); return html(); }, wire: wire, pdfData: pdfData, fabricNames: fabricNames, allFab: allFab, reload: async function () { mineLoaded = false; await mineLoad(); } };
 })();

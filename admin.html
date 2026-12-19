@@ -43,10 +43,10 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 <script src="tg-pattern.js?v=209a"></script>
 <script src="tg-marketing.js?v=ce0c35c8"></script>
 <script src="tg-erp.js?v=a41edd87"></script>
-<script src="tg-materials.js?v=211a"></script>
+<script src="tg-materials.js?v=215a"></script>
 <script src="tg-cost.js?v=211a"></script>
 <script src="tg-factory.js?v=211a"></script>
-<script src="tg-bookpdf.js?v=213a"></script>
+<script src="tg-bookpdf.js?v=215a"></script>
 <script src="tg-docs.js?v=7f3a12bc"></script>
 <script src="tg-discounts.js"></script>
 <script>
@@ -261,7 +261,7 @@ function ptSpecCardRender(){var box=$('#ptSpecCard');if(!box)return;ptFabList();
    '<label>'+T.pcL+' <input id="ptShrinkPct" type="number" min="0" step="0.5" value="'+c.pct+'" style="width:80px" onchange="ptSpecSave()"></label></div>'+
    '<p class="note" id="ptShNote"></p><div id="ptSpec"></div>'+
    '<div class="row" style="margin-top:10px"><button class="b p" data-pt="spec">'+T.b1+'</button><button class="b" data-pt="speccsv">'+T.b2+'</button></div>'+
-   (window.TGBookPdf?('<p class="note" style="margin:10px 0 0">'+(ar?'ورقة المواصفات لوحدها':'The spec sheet on its own')+'</p>'+TGBookPdf.buttons('spec',ar?'ar':'en',1)+'<p class="note" style="margin:10px 0 0">'+(ar?'جدول المقاسات المتدرّج لوحده':'The graded size chart on its own')+'</p>'+TGBookPdf.buttons('grading',ar?'ar':'en',1)):'')+'</div>';}
+   (window.TGBookPdf?(TGBookPdf.buttons('spec',ar?'ar':'en',1,ar?'ورقة المواصفات':'Spec sheet')+TGBookPdf.buttons('grading',ar?'ar':'en',1,ar?'جدول المقاسات المتدرّج':'Graded size chart')):'')+'</div>';}
 function ptSpec(){
   const m=ptRead(), sz=$('#ptSize').value, master = sz==='custom' ? 'm' : sz;
   const cfg=ptShCfg(), ar=ptAr();

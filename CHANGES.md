@@ -719,3 +719,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-bookpdf.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #214 The Pattern maker names its two exports. The card now says "The spec sheet on its own" above one pair of PDF/Excel buttons and "The graded size chart on its own" above the other, so it is clear which download is which.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #215 The materials he adds live in the store, not in one browser, and the Pattern maker's two export rows are named. site_settings 'materials_mine' holds his materials, so they follow his account to any phone; the browser keeps a copy only so the tab still opens when the database is asleep. Each export row now starts with its own name in bold (Spec sheet, Graded size chart) so the four labels never repeat without saying which document they belong to. The shoulder step stays as two visible choices until he answers.
+  - Files: `tg-materials.js`, `tg-bookpdf.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
