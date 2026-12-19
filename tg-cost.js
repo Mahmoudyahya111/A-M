@@ -340,7 +340,7 @@ window.TGCost = (function () {
         '<div class="cost-krow">' +
         kpi(t('l_price'), egp(rec.price), 'x' + rec.m + ' \u00b7 ' + t('margin') + ' ' + (rec.margin * 100).toFixed(0) + '%') +
         kpi(t('profit'), egp(rec.profit), t('per_piece')) +
-        kpi(t('l_units'), rec.units != null ? fm(rec.units) + ' ' + t('pcs') : t('no_fixed')) +
+        kpi(t('l_units'), rec.units != null ? fm(rec.units) + ' ' + t('pcs') : '\u2014', rec.units != null ? '' : t('no_fixed')) +
         '</div><p class="cost-note" style="margin:0">' + t('rec_rule') + '</p>' +
         (rec.underFloor ? '<p class="cost-note cost-bad" style="margin:6px 0 0">' + t('rec_floor_warn') + '</p>' : '') +
         '<p class="cost-src">' + t('rec_cap') + '</p>' +
