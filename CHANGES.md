@@ -813,3 +813,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #263 The Marketing tab has its own language choice at the top of the page, stored the way the other tabs store theirs, and it is read every time a line is drawn instead of once when the page loads, so switching language redraws the tab in place with no reload and lays it out right to left. Where a line exists in both languages only the chosen one is shown, so an Arabic reader does not get English paragraphs mixed in.
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #264 Fixes the error #263 left behind: two leftover references to the old language flag made the Marketing tab show "Could not load Marketing" for about two minutes. They now read the language the same way the rest of the tab does. No other file touched.
+  - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
