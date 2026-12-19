@@ -396,7 +396,8 @@ window.TGFactory = (function () {
     var h = '<div id="fac" dir="' + (lang() === 'ar' ? 'rtl' : 'ltr') + '">' +
       '<div class="row" style="align-items:center;gap:10px;margin:0 0 8px"><h3 style="margin:0">' + t('title') + '</h3>' +
       '<select id="facLang" aria-label="' + t('lang_label') + '"><option value="en"' + (lang() === 'en' ? ' selected' : '') + '>English</option><option value="ar"' + (lang() === 'ar' ? ' selected' : '') + '>العربية</option></select></div>' +
-      '<p class="fac-note">' + t('lead') + '</p>';
+      '<p class="fac-note">' + t('lead') + '</p>' +
+      (window.TGBookPdf ? TGBookPdf.buttons('factory', lang()) : '');
     if (err) h += '<div class="card">' + esc(err) + '<br><button class="b" data-facretry="1">' + t('retry') + '</button></div>';
     else if (!loaded) h += '<div class="card">' + t('loading') + '</div>';
     else h += factoriesCard() + sampleCard() + receiveCard();
@@ -480,5 +481,7 @@ window.TGFactory = (function () {
     });
   }
 
-  return { render: async function () { if (!loaded) await load(); return html(); }, wire: wire };
+  /* what the PDF needs: the factories, the sign-offs, the last receiving sheet and the book's numbers */
+  async function pdfData() { if (!loaded) await load(); return { F: JSON.parse(JSON.stringify(F)), BOOK: BOOK, err: err }; }
+  return { render: async function () { if (!loaded) await load(); return html(); }, wire: wire, pdfData: pdfData };
 })();

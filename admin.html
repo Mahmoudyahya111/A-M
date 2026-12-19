@@ -46,6 +46,7 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 <script src="tg-materials.js?v=206a"></script>
 <script src="tg-cost.js?v=206a"></script>
 <script src="tg-factory.js?v=206a"></script>
+<script src="tg-bookpdf.js?v=210a"></script>
 <script src="tg-docs.js?v=7f3a12bc"></script>
 <script src="tg-discounts.js"></script>
 <script>
@@ -228,22 +229,58 @@ async function ptAuto(){const st=$('#ptStatus');try{const ph=await ptPhoto(1400)
   st.textContent='Reading the photo, this takes a few seconds...';
   const j=await TGPattern.analyze(ph,ref);PTL={sig:sig,json:j};ptApply(j,ptNote(j,false));}
   catch(e){st.textContent='';alert((e.message||e)+' You can still use "Measure on the photo by hand".');}}
+/* --- the spec sheet card, in English and Arabic: the same words, the book's own numbers --- */
+function ptAr(){try{return localStorage.getItem('tg_pt_ar')==='ar';}catch(e){return false;}}
+function ptShCfg(){try{var c=JSON.parse(localStorage.getItem('tg_pt_spec')||'{}')||{};return {sh:c.sh==='2'?'2':'1',mode:c.mode==='round'?'round':'exact',pct:(c.pct===0||c.pct)?c.pct:5};}catch(e){return {sh:'1',mode:'exact',pct:5};}}
+function ptSpecSave(){var c={sh:($('#ptShStep')||{}).value||'1',mode:($('#ptShMode')||{}).value||'exact',pct:+(($('#ptShrinkPct')||{}).value||5)};try{localStorage.setItem('tg_pt_spec',JSON.stringify(c));}catch(e){}}
+/* what the spec sheet PDF needs: the ten measurements as they stand on screen, or nothing when they are not all filled */
+window.TGBookPdfExtra=function(){try{var m={},ok=0;PTK.forEach(function(k){var e=$('#pt_'+k);var v=e?parseFloat(e.value):0;if(v>0){m[k]=v;ok++;}});
+  var cfg=ptShCfg();
+  return {m:ok===PTK.length?m:null,size:($('#ptSize')||{}).value||'m',sh:($('#ptShStep')||{}).value||cfg.sh,mode:(($('#ptShMode')||{}).value||cfg.mode),pct:+(($('#ptShrinkPct')||{}).value||cfg.pct)};}catch(e){return {};}};
+function ptSpecCardRender(){var box=$('#ptSpecCard');if(!box)return;
+  var ar=ptAr(),c=ptShCfg();
+  var T=ar?{h:'ورقة المواصفات اللي المصنع بيوقّع عليها (الكتاب، فصل 9)',
+      s:'جدول واحد المصنع بيشتغل عليه وبيوقّعه: الخمس نقاط اللي ورقة الكتاب نفسها بتستخدمها، وكل مقاس متدرّج من المقاس اللي قسته، وجنب كل نقطة السماحية. تحته ملاحظات القَصّة المصرية من الكتاب، والمكانين اللي الكتاب بيدي فيهم إجابتين مكتوبين بالرقمين عشان انت اللي تختار.',
+      shL:'خطوة الكتف',sh1:'1 سم - نص فصل 9',sh2:'2 سم - جدول المثال في نفس الفصل',
+      mdL:'بدل الانكماش',md1:'بالظبط - فصل 15 (70 سم تبقى 73.5 عند 5%)',md2:'لأعلى - فصل 8 (70 سم تبقى 74)',
+      pcL:'الانكماش في الطول (%)',b1:'اعمل ورقة المواصفات',b2:'انسخها للمصنع',sw:'English'}
+    :{h:'Spec sheet the factory signs (book, chapter 9)',
+      s:"One table the factory works to and signs: the five points the book's own sheet uses, every size graded from the size you measured, with the tolerance beside each point. The book's Egyptian fit notes are under it, and the two places the book gives two different answers are shown with both numbers so you pick, not me.",
+      shL:'Shoulder step',sh1:"1 cm - chapter 9's text",sh2:"2 cm - chapter 9's own example table",
+      mdL:'Shrinkage allowance',md1:'Exact - chapter 15 (70 cm becomes 73.5 at 5%)',md2:'Rounded up - chapter 8 (70 cm becomes 74)',
+      pcL:'Shrinkage in length (%)',b1:'Build the spec sheet',b2:'Copy it for the factory',sw:'العربية'};
+  box.innerHTML='<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:6px"><h3 style="margin:0">'+T.h+'</h3><button class="b" data-pt="ptarlang" title="Language of this card">'+T.sw+'</button></div><small>'+T.s+'</small>'+
+   '<div class="row" style="margin:10px 0"><label>'+T.shL+' <select id="ptShStep" onchange="ptSpecSave()"><option value="1"'+(c.sh==='1'?' selected':'')+'>'+T.sh1+'</option><option value="2"'+(c.sh==='2'?' selected':'')+'>'+T.sh2+'</option></select></label>'+
+   '<label>'+T.mdL+' <select id="ptShMode" onchange="ptSpecSave()"><option value="exact"'+(c.mode==='exact'?' selected':'')+'>'+T.md1+'</option><option value="round"'+(c.mode==='round'?' selected':'')+'>'+T.md2+'</option></select></label>'+
+   '<label>'+T.pcL+' <input id="ptShrinkPct" type="number" min="0" step="0.5" value="'+c.pct+'" style="width:80px" onchange="ptSpecSave()"></label></div>'+
+   '<p class="note" id="ptShNote"></p><div id="ptSpec"></div>'+
+   '<div class="row" style="margin-top:10px"><button class="b p" data-pt="spec">'+T.b1+'</button><button class="b" data-pt="speccsv">'+T.b2+'</button></div>'+
+   (window.TGBookPdf?(TGBookPdf.buttons('spec',ar?'ar':'en')+TGBookPdf.buttons('grading',ar?'ar':'en',1)):'')+'</div>';}
 function ptSpec(){
   const m=ptRead(), sz=$('#ptSize').value, master = sz==='custom' ? 'm' : sz;
-  const sh = ($('#ptShStep')||{}).value || '1';
+  const cfg=ptShCfg(), ar=ptAr();
+  const sh = ($('#ptShStep')||{}).value || cfg.sh;
   const G = TGPattern.grading(m, master, {shoulder:sh});
   const lab = G.sizes;
-  let h='<table class="tight" style="font-size:12px"><tr><th>Point of measure</th><th>Tolerance (\u00b1 cm)</th>'+lab.map((x,i)=>'<th>'+esc(x)+(i===G.master?' \u2605':'')+'</th>').join('')+'</tr>';
+  let h='<table class="tight" style="font-size:12px"><tr><th>'+(ar?'نقطة القياس':'Point of measure')+'</th><th>'+(ar?'السماحية (\u00b1 سم)':'Tolerance (\u00b1 cm)')+'</th>'+lab.map((x,i)=>'<th>'+esc(x)+(i===G.master?' \u2605':'')+'</th>').join('')+'</tr>';
   G.rows.forEach(r=>{ h+='<tr><td>'+esc(r.en)+'<br><small>'+esc(r.ar)+'</small></td><td>\u00b1'+r.tol.toFixed(1)+'</td>'+r.vals.map(v=>'<td>'+v+'</td>').join('')+'</tr>'; });
   h+='</table>';
-  h+='<p class="note">\u2605 the size you measured; every other column is graded from it. <b>Book, chapter 9:</b> chest half 2 cm a size (the chapter allows 4 or 5 cm on the full circle), body length 2 cm and 1 cm after XL, shoulder '+sh+' cm, sleeve 1 cm, neck opening 0.5 cm. Any piece outside the tolerance is a defect.</p>';
-  h+='<p class="note"><b>Egyptian fit, chapter 9:</b> keep the body boxy from the armpit down and do not taper the waist except on a slim model; do not over-lengthen the shirt so it covers the seat; from 2XL up add 2 cm at the waist only (the book calls it split grading) instead of scaling the shoulders.</p>';
-  h+='<p class="note"><b>Not from the book:</b> the seam allowance, the grain line and the notches on the PDF are standard pattern practice. The book never mentions them; they are there because a factory needs them.</p>';
+  if(ar){
+    h+='<p class="note">\u2605 المقاس اللي قسته، وكل عمود تاني متدرّج منه. <b>الكتاب، فصل 9:</b> الصدر نصفه 2 سم لكل مقاس (الفصل بيسمح 4 أو 5 سم على المحيط الكامل)، والطول 2 سم و1 سم بعد XL، والكتف '+sh+' سم، والكم 1 سم، وفتحة الرقبة 0.5 سم. أي قطعة بره السماحية تبقى عيب.</p>';
+    h+='<p class="note"><b>القَصّة المصرية، فصل 9:</b> سيب الجسم واسع من تحت الإبط وماتضيّقش الوسط إلا في الموديل الضيّق؛ وماتطوّلش القميص لحد ما يغطي القعدة؛ ومن 2XL لفوق زوّد 2 سم في الوسط بس (الكتاب بيسميها تفريع المقاسات) بدل ما تكبّر الكتف.</p>';
+    h+='<p class="note"><b>مش من الكتاب:</b> السماحية والخيط الطولي والعُقد اللي على الـ PDF عُرف قياسي في الباترون. الكتاب مبيذكرهمش؛ موجودين لأن المصنع محتاجهم.</p>';
+  } else {
+    h+='<p class="note">\u2605 the size you measured; every other column is graded from it. <b>Book, chapter 9:</b> chest half 2 cm a size (the chapter allows 4 or 5 cm on the full circle), body length 2 cm and 1 cm after XL, shoulder '+sh+' cm, sleeve 1 cm, neck opening 0.5 cm. Any piece outside the tolerance is a defect.</p>';
+    h+='<p class="note"><b>Egyptian fit, chapter 9:</b> keep the body boxy from the armpit down and do not taper the waist except on a slim model; do not over-lengthen the shirt so it covers the seat; from 2XL up add 2 cm at the waist only (the book calls it split grading) instead of scaling the shoulders.</p>';
+    h+='<p class="note"><b>Not from the book:</b> the seam allowance, the grain line and the notches on the PDF are standard pattern practice. The book never mentions them; they are there because a factory needs them.</p>';
+  }
   $('#ptSpec').innerHTML=h;
   const pct=+(($('#ptShrinkPct')||{}).value||0), mode=(($('#ptShMode')||{}).value||'exact');
   const raw=+m.length*(1+pct/100), cut = mode==='round' ? Math.ceil(raw) : Math.round(raw*10)/10;
-  $('#ptShNote').innerHTML='<b>The book gives two answers here.</b> Chapter 15 works the allowance exactly: a '+m.length+' cm shirt at '+pct+'% becomes '+ (Math.round(+m.length*(1+pct/100)*10)/10) +' cm. Chapter 8 rounds it up: the same shirt becomes '+Math.ceil(raw)+' cm. You picked <b>'+cut+' cm</b> to cut. Its two chapters also disagree on the shoulder: the text says 1 cm a size, its own example table steps 2 cm.';
-  window._ptSpecText = [['Point of measure','Tolerance'].concat(lab).join('\t')].concat(G.rows.map(r=>[r.en,'+/-'+r.tol.toFixed(1)].concat(r.vals).join('\t'))).join('\n');
+  $('#ptShNote').innerHTML = ar
+    ? '<b>الكتاب بيدي إجابتين هنا.</b> فصل 15 بيحسب البدل بالظبط: قميص '+m.length+' سم عند '+pct+'% يبقى '+(Math.round(+m.length*(1+pct/100)*10)/10)+' سم. فصل 8 بيقرّبه لأعلى: نفس القميص يبقى '+Math.ceil(raw)+' سم. انت اخترت <b>'+cut+' سم</b> للقص. والفصلين كمان مختلفين في الكتف: النص بيقول 1 سم لكل مقاس، وجدول المثال عنده 2 سم.'
+    : '<b>The book gives two answers here.</b> Chapter 15 works the allowance exactly: a '+m.length+' cm shirt at '+pct+'% becomes '+ (Math.round(+m.length*(1+pct/100)*10)/10) +' cm. Chapter 8 rounds it up: the same shirt becomes '+Math.ceil(raw)+' cm. You picked <b>'+cut+' cm</b> to cut. Its two chapters also disagree on the shoulder: the text says 1 cm a size, its own example table steps 2 cm.';
+  window._ptSpecText = [[ar?'نقطة القياس':'Point of measure',ar?'السماحية':'Tolerance'].concat(lab).join('\t')].concat(G.rows.map(r=>[r.en,'+/-'+r.tol.toFixed(1)].concat(r.vals).join('\t'))).join('\n');
 }
 async function ptSpecCopy(){ try{ if(!window._ptSpecText) ptSpec(); await navigator.clipboard.writeText(window._ptSpecText); $('#ptStatus').textContent='Spec sheet copied - paste it into the factory\'s sheet.'; }catch(e){ alert(window._ptSpecText||'Build it first.'); } }
 function ptRead(){const m={};for(const k of PTK){m[k]=parseFloat($('#pt_'+k).value);if(!(m[k]>0))throw new Error('Fill every measurement with a number above 0 ('+k+').');}return m;}
@@ -723,13 +760,7 @@ async 'Staff speed'(){return await speedTab();},
    <p id="ptIbMsg" class="note" style="margin:6px 0 0"></p>
    <div class="row">${ISOWNER?'<button class="b p" data-pt="ai">Read measurements from the photo (AI)</button>':''}<button class="b" data-pt="hand">Measure on the photo by hand</button></div><p id="ptStatus" style="margin:6px 0 0;color:var(--gold)"></p>
    <div class="row"><button class="b p" data-pt="pdf">Pattern PDF (spec + overview)</button><button class="b" data-pt="full">Pattern PDF + full-size sheets (print at 100%)</button><button class="b" data-pt="cspdf">Measurements PDF for the customer</button></div></div>
-  <div class="card"><h3>Spec sheet the factory signs (book, chapter 9)</h3><small>One table the factory works to and signs: the five points the book's own sheet uses, every size graded from the size you measured, with the tolerance beside each point. The book's Egyptian fit notes are under it, and the two places the book gives two different answers are shown with both numbers so you pick, not me.</small>
-   <div class="row" style="margin:10px 0"><label>Shoulder step <select id="ptShStep"><option value="1">1 cm - chapter 9's text</option><option value="2">2 cm - chapter 9's own example table</option></select></label>
-    <label>Shrinkage allowance <select id="ptShMode"><option value="exact">Exact - chapter 15 (70 cm becomes 73.5 at 5%)</option><option value="round">Rounded up - chapter 8 (70 cm becomes 74)</option></select></label>
-    <label>Shrinkage in length (%) <input id="ptShrinkPct" type="number" min="0" step="0.5" value="5" style="width:80px"></label></div>
-   <p class="note" id="ptShNote"></p>
-   <div id="ptSpec"></div>
-   <div class="row" style="margin-top:10px"><button class="b p" data-pt="spec">Build the spec sheet</button><button class="b" data-pt="speccsv">Copy it for the factory</button></div></div>
+  <div id="ptSpecCard"></div>
   <div class="card"><h3>Read the measurements in an AI you already use</h3><small>Copy the prompt below, which already carries your scale, send it to any AI that can see images together with the photo, then paste its answer back here. Nothing is filled until all ten measurements are present and they add up.</small>
    <textarea id="ptPrompt" readonly style="${ta};min-height:260px">${esc(TGPattern.promptFor(null))}</textarea><div class="row" style="margin-top:8px"><button class="b" data-pt="copy">Copy prompt</button><button class="b" data-pt="prompt">Rebuild the prompt from the scale above</button></div>
    <small>The answer must be exactly this shape, numbers in cm: <code style="font-size:11px;word-break:break-all">{"chest":0,"length":0,"shoulder":0,"sleeve":0,"neckW":0,"frontDrop":0,"backDrop":0,"armhole":0,"collarH":0,"sleeveW":0,"confidence":"low|medium|high","assumptions":"short text"}</code></small>
@@ -783,8 +814,8 @@ function tgPreview(title, lines, foot){
   });
 }
 async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!=='Orders')ipStop();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
-  $('#v').innerHTML=(!CANEDIT(n)?`<div class="card" style="border-color:#c9a24b"><b>View only.</b> You can see everything on this page but nothing on it can be saved. Ask the owner if you need to change something here.</div>`:'')+await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Messages')TGMail.wire();if(n==='Factory and receiving')TGFactory.wire();if(n==='Access')accessWire();}
-const done=(r,n)=>{if(r&&r.error){const m=String(r.error.message||r.error);alert(/row-level security|permission denied|Not allowed|Only an owner/i.test(m)?'You have view only on this page, so nothing was saved. Ask the owner for edit access if you need it.':m);}show(n||$('#v').dataset.tab)};
+  $('#v').innerHTML=(!CANEDIT(n)?`<div class="card" style="border-color:#c9a24b"><b>View only.</b> You can see everything on this page but nothing on it can be saved. Ask the owner if you need to change something here.</div>`:'')+await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptSpecCardRender();ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Messages')TGMail.wire();if(n==='Factory and receiving')TGFactory.wire();if(n==='Access')accessWire();}
+const done=(r,n)=>{if(r&&r.error){const m=String(r.error.message||r.error);alert(/row-level security|permission denied|Not allowed|Only an owner/i.test(m)?'You have view only on this page, so nothing was saved. Ask the owner for edit access if you need it.':m);}show(n||$('#v').dataset.tab)};>>>>>>> c4324e3 (#210 A PDF for every Book section, in English and Arabic)
 /* ---- InstaPay card: live, without hammering a free-plan project ----
    One small query every 60 seconds, only while the Orders tab is open, only while the page is
    visible, and never while a question or a field is in front of him. The table is re-rendered only
@@ -913,6 +944,7 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
       PTK.forEach(k=>{$('#pt_'+k).value=c.m[k];});$('#ptSize').value='custom';
       if(msg)msg.textContent='Filled all ten measurements'+(j.confidence?' (AI confidence: '+j.confidence+')':'')+(j.assumptions?' - assumed: '+j.assumptions:'')+'. Check them, then create the PDF.';
       return;}
+    if(d.pt==='ptarlang'){try{localStorage.setItem('tg_pt_ar',ptAr()?'en':'ar');}catch(e){}ptSpecCardRender();if(window._ptSpecText)ptSpec();return;}
     if(d.pt==='spec'){ptSpec();return;}
     if(d.pt==='speccsv'){ptSpecCopy();return;}
     if(d.pt==='cspdf'){const m=ptRead(),sz=$('#ptSize').value,md=TGPattern.modelById(PTMODEL);t.disabled=true;

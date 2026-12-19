@@ -298,6 +298,7 @@ window.TGMaterials = (function () {
     var f = fab(S.fab), ar = lang() === 'ar';
     var h = '<div id="mat" dir="' + (ar ? 'rtl' : 'ltr') + '">';
 
+    h += (window.TGBookPdf ? TGBookPdf.buttons('fabrics', ar ? 'ar' : 'en') : '');
     h += '<div class="mat-head"><h3 style="margin:0">' + t('title') + '</h3>' +
       '<select id="matLang" class="b" style="margin-inline-start:auto"><option value="en"' + (ar ? '' : ' selected') + '>English</option><option value="ar"' + (ar ? ' selected' : '') + '>العربية</option></select></div>';
     h += '<p class="mat-note">' + t('lead') + '</p>';
@@ -464,5 +465,11 @@ window.TGMaterials = (function () {
     });
   }
 
-  return { render: function () { css(); return html(); }, wire: wire };
+  /* what the PDF needs: the numbers on the tab and the book's own tables, nothing new */
+  function pdfData() {
+    var c = calc();
+    return { S: JSON.parse(JSON.stringify(S)), c: c, warns: warnings(c), sentence: sentence(), fab: fab(S.fab),
+      FAB: FAB, WEIGHTS: WEIGHTS, YARNS: YARNS, SPINS: SPINS, BLENDS: BLENDS, FINS: FINS, TESTS: TESTS, TRIMS: TRIMS };
+  }
+  return { render: function () { css(); return html(); }, wire: wire, pdfData: pdfData };
 })();

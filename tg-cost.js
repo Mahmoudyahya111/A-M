@@ -366,6 +366,7 @@ window.TGCost = (function () {
   function html() {
     var ar = lang() === 'ar';
     var h = '<div id="cost" dir="' + (ar ? 'rtl' : 'ltr') + '">';
+    h += (window.TGBookPdf ? TGBookPdf.buttons('cost', ar ? 'ar' : 'en') : '');
     h += '<div class="cost-head"><h3 style="margin:0">' + t('title') + '</h3>' +
       '<select id="costLang" class="b" style="margin-inline-start:auto"><option value="en"' + (ar ? '' : ' selected') + '>English</option><option value="ar"' + (ar ? ' selected' : '') + '>العربية</option></select></div>';
     h += '<p class="cost-note">' + t('lead') + '</p>';
@@ -456,8 +457,18 @@ window.TGCost = (function () {
     setTimeout(function () { if (el) el.textContent = ''; }, 2500);
   }
 
+  /* what the PDF needs: the shared costs and, for every product, the cost of one shirt and the ladder */
+  async function pdfData() {
+    if (!S.products) await load();
+    var rows = (S.products || []).map(function (p) {
+      var pid = String(p.id);
+      return { name: pname(p) || ('#' + pid), c0: costAt(pid, 0), ladder: ladder(pid), rec: recommend(pid) };
+    });
+    return { shared: shared(), rows: rows, err: S.err };
+  }
+
   return {
     render: async function () { css(); if (!S.products) await load(); return html(); },
-    wire: wire
+    wire: wire, pdfData: pdfData
   };
 })();
