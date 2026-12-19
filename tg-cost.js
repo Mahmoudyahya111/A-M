@@ -327,14 +327,13 @@ window.TGCost = (function () {
       return '<tr><td><b>' + egp(r.price) + '</b><br><small>x' + r.m + '</small></td>' +
         '<td>' + egp(r.profit) + '</td>' +
         '<td class="' + (floor ? 'cost-good' : 'cost-bad') + '">' + (r.margin * 100).toFixed(0) + '%</td>' +
-        '<td>' + (r.units != null ? fm(r.units) : (fixed > 0 ? '-' : t('no_fixed'))) + '</td>' +
-        '<td><small>' + (floor ? t('above_floor') : t('below_floor')) + '</small></td></tr>';
+        '<td>' + (r.units != null ? fm(r.units) : (fixed > 0 ? '-' : t('no_fixed'))) + '</td></tr>';
     }).join('');
     var rec = recommend(S.sel);
     return '<div class="card"><h3>' + t('rec_h') + '</h3>' +
       (rec ?
         '<div class="cost-krow">' +
-        kpi(t('rec_h'), egp(rec.price), 'x' + rec.m + ' \u00b7 ' + t('margin') + ' ' + (rec.margin * 100).toFixed(0) + '%') +
+        kpi(t('l_price'), egp(rec.price), 'x' + rec.m + ' \u00b7 ' + t('margin') + ' ' + (rec.margin * 100).toFixed(0) + '%') +
         kpi(t('profit'), egp(rec.profit), t('per_piece')) +
         kpi(t('l_units'), rec.units != null ? fm(rec.units) + ' ' + t('pcs') : t('no_fixed')) +
         '</div><p class="cost-note" style="margin:0">' + t('rec_rule') + '</p>' +
@@ -344,7 +343,8 @@ window.TGCost = (function () {
       '</div>' +
       '<div class="card"><h3>' + t('ladder_h') + '</h3><p class="cost-note">' + t('ladder_lead') + '</p>' +
       '<table class="tight"><tr><th>' + t('l_price') + '</th><th>' + t('l_profit') + '</th><th>' + t('l_margin') +
-      '</th><th>' + t('l_units') + '</th><th>' + t('l_note') + '</th></tr>' + rows + '</table>' +
+      '</th><th>' + t('l_units') + '</th></tr>' + rows + '</table>' +
+      '<p class="cost-note" style="margin:10px 0 0"><span class="cost-good">' + t('above_floor') + '</span> / <span class="cost-bad">' + t('below_floor') + '</span></p>' +
       '<p class="cost-src">' + t('ch18') + '</p></div>';
   }
 
