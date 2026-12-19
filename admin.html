@@ -70,9 +70,12 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 /* laptop and desktop: the sidebar and the page are two separate scrollers, both sized to the
    window under the real header height, so a long menu never runs past the bottom of the screen */
 @media(min-width:821px){
-  #app{height:calc(100vh - var(--hdr,69px));overflow:hidden}
-  #side{position:static;top:auto;height:100%;max-height:100%}
-  main#main{height:100%;overflow-y:auto;overscroll-behavior:contain}
+  html,body{height:100%}
+  body{display:flex;flex-direction:column}
+  header{flex:0 0 auto}
+  #app{flex:1 1 auto;min-height:0;align-items:stretch;overflow:hidden}
+  #side{position:static;top:auto;height:auto;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+  main#main{height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 }
 @media(max-width:560px){table.tight{min-width:0;font-size:11.5px}table.tight th,table.tight td{padding:6px 3px}table.tight th{font-size:11px}table.tight td small{font-size:10.5px}}
 </style></head><body>
@@ -1229,10 +1232,6 @@ $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.
   if($('#hdrBtn'))$('#hdrBtn').onclick=function(){var t2=$('#hdrTools');if(t2)t2.classList.toggle('open');};
   if($('#menuBtn'))$('#menuBtn').onclick=function(){var s2=$('#side');if(!s2)return;s2.classList.toggle('open');$('#scrim').classList.toggle('on');};
   if($('#scrim'))$('#scrim').onclick=function(){$('#side').classList.remove('open');this.classList.remove('on');};
-  (function(){var hd=document.querySelector('header');
-    function hdr(){if(hd)document.documentElement.style.setProperty('--hdr',hd.offsetHeight+'px');}
-    hdr();addEventListener('resize',hdr);addEventListener('orientationchange',hdr);
-    if(window.ResizeObserver&&hd)new ResizeObserver(hdr).observe(hd);})();
   if($('#side'))$('#side').addEventListener('click',function(e){if(e.target.tagName==='BUTTON'){this.classList.remove('open');if($('#scrim'))$('#scrim').classList.remove('on');}});
   var qp=new URLSearchParams(location.search),want=qp.get('p'),rec=qp.get('r');
   if(want&&names.indexOf(want)>=0){if(want==='Size'&&rec){SZOPEN=rec;TGSUB=rec;}show(want);}

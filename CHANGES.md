@@ -767,3 +767,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #240 The sidebar scrolls on a laptop too. Its height was a guess at the header height, so on a 1366x768 screen the bottom of the menu sat below the window and the last items could not be reached. The sidebar and the page are now two separate scrollers, each sized to the window under the measured header height, and the height is re-measured when the window is resized.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #241 The sidebar height no longer depends on a measured header at all: the page is a column, the header takes what it needs, and the sidebar and the content fill the rest and each scroll inside it. This is the version that holds at any window height, including the 89 px header on a 1366 wide laptop.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
