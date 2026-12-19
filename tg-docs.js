@@ -38,7 +38,13 @@ window.TGDocs = (function () {
   function shape(s) {
     s = String(s == null ? '' : s);
     if (!hasAr(s)) return s;
-    return s.replace(/(\d+)%/g, '%$1');             /* a percentage keeps its sign on the left */
+    return s.split(' ').map(function (w) {
+      /* a run of digits and brackets (like "(4)") is turned round by the bidi pass, so its brackets
+         are mirrored here; Arabic words and Latin words are left exactly as written. */
+      if (hasAr(w)) return w.replace(/\((\d+)\)/g, ')$1(');   /* a number in brackets inside Arabic text */
+      if (LAT.test(w)) return w;
+      return w.replace(/[()\[\]{}<>]/g, function (c) { return MIRROR[c]; });
+    }).join(' ').replace(/(\d+)%/g, '%$1');
   }
   function quotes(s) {                              /* straight double quotes become Arabic guillemets */
     var n = 0;
@@ -50,8 +56,22 @@ window.TGDocs = (function () {
     /* a closing bracket at the very end of the line has nothing after it for the bidi pass to lean on,
        so it comes out flipped and jumps to the other end. Draw the head, then the closing punctuation
        in reading order at the head's left edge. */
+    /* a bracketed number at the very start of a line is left alone by the bidi pass and would come out
+       as ")7("; draw it as plain left-to-right text beside the rest of the line instead */
+    var m0 = /^([(\[]\d{1,6}[)\]])[\s.\u060c,]+/.exec(s);
+    if (m0) {
+      var tok = m0[1], rest = s.slice(m0[0].length);
+      if (rest) {
+        var al0 = (o && o.align) || 'left';
+        doc.text(shape(rest), x, y, o);
+        var w0 = width(doc, rest, ar);
+        var right0 = al0 === 'right' ? x : (al0 === 'center' ? x + w0 / 2 : x + w0);
+        doc.text(tok, right0 + 0.4, y, { align: 'left' });
+        return;
+      }
+    }
     var m = /[)\]\u00bb]+[.\u060c,]?$/.exec(s);
-    if (m && m.index > 0) {
+    if (m && m.index > 0 && AR.test(s.charAt(m.index - 1))) {
       var head = s.slice(0, m.index).replace(/\s+$/, ''), tail = s.slice(m.index);
       doc.text(shape(head), x, y, o);
       var al = (o && o.align) || 'left', w = width(doc, head, ar);
@@ -74,7 +94,7 @@ window.TGDocs = (function () {
     var P2 = {
       ar: ar, fn: FN, doc: doc, st: st,
       set: function (size, bold, colour) { doc.setFont(FN, bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor.apply(doc, colour || INK); },
-      head: function () {
+      band: function () {
         doc.setFillColor(17, 17, 17); doc.rect(0, 0, A4.w, 3, 'F');
         if (lg) { var h = 13, w = h * lg.w / lg.h; doc.addImage(lg.data, 'PNG', ar ? A4.w - M - w : M, 9, w, h); }
         doc.setFont(FN, 'bold'); doc.setFontSize(13); doc.setTextColor.apply(doc, GOLD);
@@ -82,13 +102,14 @@ window.TGDocs = (function () {
         doc.setFont(FN, 'normal'); doc.setFontSize(6.6); doc.setTextColor.apply(doc, MUT);
         doc.text(spec.tagline || (ar ? 'محدد بالأناقة' : 'DEFINED BY ELEGANCE'), ar ? M : A4.w - M, 19.4, { align: ar ? 'left' : 'right' });
         doc.setDrawColor.apply(doc, GOLD); doc.setLineWidth(0.5); doc.line(M, 26, A4.w - M, 26);
-        st.y = TOP;
       },
+      head: function () { P2.band(); st.y = TOP; },
       foot: function () { },
       foots: function () {
         var n = doc.getNumberOfPages(), gen = new Date().toISOString().slice(0, 10);
         for (var i = 1; i <= n; i++) {
           doc.setPage(i);
+          if (i > 1) P2.band();   /* every page carries the masthead, whichever path made the page */
           doc.setDrawColor.apply(doc, LINE); doc.setLineWidth(0.2); doc.line(M, A4.h - 14, A4.w - M, A4.h - 14);
           doc.setFont(FN, 'normal'); doc.setFontSize(7); doc.setTextColor.apply(doc, MUT);
           var pg = ar ? 'صفحة ' + i + ' من ' + n : 'Page ' + i + ' of ' + n;
@@ -113,6 +134,12 @@ window.TGDocs = (function () {
         if (k + 1 < raw.length && joined < 5 && /[)\]\u00bb"]$/.test(raw[k + 1])) w += ' ' + raw[++k];
       }
       words.push(w);
+    }
+    /* a bracketed number stays with the word it counts: "(7) days", never a line that ends on "(7)" */
+    for (k = 0; k < words.length - 1; k++) {
+      if (/^[\(\[][^)\]\s]{1,6}[)\]][.\u060c,]?$/.test(words[k]) && !/^[\(\[]/.test(words[k + 1])) {
+        words[k] = words[k] + ' ' + words[k + 1]; words.splice(k + 1, 1); k--;
+      }
     }
     var lines = [], line = [];
     for (var i = 0; i < words.length; i++) {
@@ -209,7 +236,7 @@ window.TGDocs = (function () {
           if (ar) { head.reverse(); rows2 = rows2.map(function (r) { return r.reverse(); }); }
           var widths = b.widths ? (ar ? b.widths.slice().reverse() : b.widths) : null;
           doc.autoTable({
-            startY: p.st.y, margin: { left: M, right: M, top: TOP, bottom: BOT },
+            startY: p.st.y, margin: { left: M, right: M, top: TOP, bottom: BOT + (b.reserve || 0) },
             head: [head],
             body: rows2,
             foot: foot ? [foot.map(function (c) { return { content: c.v, colSpan: c.span || 1 }; })] : undefined,
@@ -247,7 +274,10 @@ window.TGDocs = (function () {
           });
           var maxN = 3; cells.forEach(function (c) { if (c.n > maxN) maxN = c.n; });
           var hb = 12 + maxN * lh9 + 12;
-          p.need(hb + 6); p.st.y += 3;
+          /* when only a sliver of page is left, tighten the block instead of pushing it to a page of
+             its own with nothing above it */
+          if (p.st.y + hb + 6 > A4.h - BOT) hb = 4 + maxN * lh9 + 10;
+          p.need(hb + 4); p.st.y += 3;
           cells.forEach(function (c) {
             var y = p.st.y;
             p.set(9.5, true, INK);
@@ -261,6 +291,7 @@ window.TGDocs = (function () {
           });
           p.st.y += hb; break; }
         case 'space': p.st.y += b.h || 4; break;
+        case 'fit': p.need(b.h || 0); break;
         default: break;
       }
     });
@@ -688,8 +719,15 @@ window.TGDocs = (function () {
         return [String(i + 1), r.desc || '', r.qty ? money(r.qty) : '', r.price ? money(r.price) : '', amt ? money(amt) : ''];
       });
       var totI = its.reduce(function (s2, r) { return s2 + (Number(r.qty) || 0) * (Number(r.price) || 0); }, 0);
+      /* keep room at the bottom of the last table page for the closing line and the signature,
+         so they never land alone on a page of their own */
+      var reserve = (v.closing ? 14 : 0) + (v.sig !== false ? 50 : 0);
+      /* if the table, the closing and the signature cannot all fit on this page, start the table on a
+         fresh page: better a shorter first page than a signature alone at the top of the next one */
+      B.push({ t: 'fit', h: its.length * 7 + 16 + reserve });
       B.push({ t: 'table', head: ar ? ['م', 'البيان', 'الكمية', 'سعر الوحدة', 'الإجمالي'] : ['No', 'Description', 'Qty', 'Unit price', 'Amount'],
-        rows: rowsI, widths: [12, 92, 18, 28, 28], size: 9, foot: [{ v: ar ? 'الإجمالي' : 'Total', span: 4 }, { v: money(totI) }] });
+        rows: rowsI, widths: [12, 92, 18, 28, 28], size: 9, reserve: reserve,
+        foot: [{ v: ar ? 'الإجمالي' : 'Total', span: 4 }, { v: money(totI) }] });
       B.push({ t: 'space', h: 2 });
     }
     if (v.closing) B.push({ t: 'p', text: v.closing });
