@@ -775,3 +775,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #244 The builder now shows the plan it built instead of stopping at the step line, and it opens by itself so a first-time user sees it without hunting for it.
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #245 Each post in the plan now holds its creative properly: attach a picture or a video, see it in the post, replace it and keep the earlier versions, and a chip says attached or waiting. The plan opens with a count of how many posts still have no creative and lists their dates. Every post also carries a short phone shot list in plain words, so footage he does not have yet can be filmed in a few minutes. The generator prompt is now optional and folded away, because he does not need a paid service: a picture or a clip from his phone is enough.
+  - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

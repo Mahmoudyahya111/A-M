@@ -383,7 +383,15 @@
       '.bml>li{border-inline-start:3px solid transparent;padding:6px 0 6px 10px;margin:0 0 6px}' +
       '.bml>li.bmr{border-inline-start-color:var(--gold)}' +
       '.bmar{display:block;direction:rtl;text-align:start;opacity:.88;margin-top:2px}' +
-      '.bmp{margin:0;font-size:13px;opacity:.82}' + '.cbstep{display:flex;align-items:center;gap:6px;margin:0 0 10px}.cbstep span{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;border:1px solid var(--line);opacity:.6}.cbstep span.now{background:var(--gold);color:#16110a;border-color:var(--gold);opacity:1}.cbstep span.done{background:rgba(184,137,47,.2);opacity:1}.cbstep b{margin-inline-start:6px;font:600 14px Georgia,serif}' + '.cbopt{display:block;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;cursor:pointer}.cbopt small{display:block;opacity:.72;font-size:12px;margin-top:2px}.cbpost{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}.cbph{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.cbcap{white-space:pre-wrap;background:rgba(184,137,47,.07);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;margin:4px 0 10px}.cbprompt{background:rgba(0,0,0,.04);font-family:ui-monospace,monospace;font-size:12px}.cbfile{cursor:pointer}';
+      '.bmp{margin:0;font-size:13px;opacity:.82}' + '.cbstep{display:flex;align-items:center;gap:6px;margin:0 0 10px}.cbstep span{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;border:1px solid var(--line);opacity:.6}.cbstep span.now{background:var(--gold);color:#16110a;border-color:var(--gold);opacity:1}.cbstep span.done{background:rgba(184,137,47,.2);opacity:1}.cbstep b{margin-inline-start:6px;font:600 14px Georgia,serif}' + '.cbopt{display:block;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;cursor:pointer}.cbopt small{display:block;opacity:.72;font-size:12px;margin-top:2px}.cbpost{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}.cbph{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.cbcap{white-space:pre-wrap;background:rgba(184,137,47,.07);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;margin:4px 0 10px}.cbprompt{background:rgba(0,0,0,.04);font-family:ui-monospace,monospace;font-size:12px}.cbfile{cursor:pointer}' +
+      '.cbstat{margin-inline-start:auto;font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid var(--line)}' +
+      '.cbstat.ok{background:rgba(45,140,80,.14);border-color:rgba(45,140,80,.5)}' +
+      '.cbstat.wait{background:rgba(184,137,47,.12)}' +
+      '.cbmedia{width:100%;max-width:320px;border-radius:10px;display:block;margin:6px 0;border:1px solid var(--line)}' +
+      '.cbempty{max-width:320px;border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;opacity:.65;font-size:13px;margin:6px 0}' +
+      '.cbvers{margin:4px 0 8px;font-size:12px}.cbvers summary{cursor:pointer;opacity:.8}' +
+      '.cbmore{margin-top:6px}.cbmore summary{cursor:pointer;font-weight:600}' +
+      '.cbshots{margin:4px 0 10px;padding-inline-start:20px}.cbshots li{margin:0 0 4px}';
     document.head.appendChild(st);
   }
   function bmItem(it) {
@@ -434,6 +442,14 @@
     style: ['One piece, three looks: office, street, evening', 'Close on the shoes and trousers so the shirt stays the star', 'Model moving so the fabric falls naturally', 'Front, back and side in the same light'],
     story: ['You talking to the camera, phone at eye level', 'Old photos or the first sample on screen', 'A cut to today\u2019s finished shirt', 'A plain end card with the shop name'],
     sensory: ['Box opening, sound on', 'Steam from the iron over the fabric, macro', 'A hand pressing the fabric so the weight shows', 'The label and the stitching, very close']
+  };
+  var CBSHOTPHONE = {
+    launch: ['Hang the shirt by a window in daylight. Walk round it once, slowly, ten seconds.', 'Hold the phone close to the neck and the stitching, five seconds, no zoom.', 'Lay the shirt flat and pass the phone over it once, slowly.'],
+    offer: ['Put the shirt on the hanger, then on you. Ten seconds each.', 'Film the fabric in your hand: squeeze it and let it go, five seconds.', 'Film the label close up, five seconds.'],
+    bts: ['Film your hands cutting or folding, phone close, twenty seconds.', 'Film the iron steaming over the fabric, ten seconds.', 'Film one order being packed, twenty seconds.'],
+    style: ['Wear the shirt, then change one thing: trousers, shoes, a jacket. Ten seconds each look.', 'Walk towards the phone and turn once, ten seconds.', 'Stand still in daylight and turn slowly so the front and back both show.'],
+    story: ['Sit facing a window and talk to the phone for thirty seconds about why you started.', 'Hold the first sample or the old photo up to the camera, five seconds.', 'End on the finished shirt in your hands.'],
+    sensory: ['Open the box next to the phone, sound on, ten seconds.', 'Iron the shirt and let the steam cross the lens, ten seconds.', 'Press the fabric with your thumb and hold, five seconds.']
   };
   var CBPILLAR = [
     ['launch', 'Launch', 'إطلاق', 'The piece is new or has an offer, so the first post says what it is and what it costs.'],
@@ -489,7 +505,8 @@
         shots: (CBSHOTS[pil] || []).slice(0, 4),
         capAr: fill(TPL[tplKey].ar, pv(p || {}, 'ar')) + '\n\n' + hashtags('ar'),
         capEn: fill(TPL[tplKey].en, pv(p || {}, 'en')) + '\n\n' + hashtags('en'),
-        media: null
+        media: null, versions: [],
+        shotsPhone: (CBSHOTPHONE[pil] || []).slice(0, 3)
       });
     }
     posts.forEach(function (x) { x.prompt = cbPrompt(x, x.pillar, 'en', pvv); });
@@ -554,19 +571,37 @@
         return '<tr><td>' + r[0] + '</td><td>' + Math.round(r[1] * 100) + '%</td><td>' + amt + ' EGP</td><td>' + buys + '</td></tr>';
       }).join('') + '</table></div>' +
       '<p class="help">' + P.perDay + ' EGP a day for ' + P.days + ' days. The book says do not judge a campaign before three days or before it has spent three times the cost of one sale, and the number to watch is what came back for every pound: 3 and above is healthy, about 1.8 to 2.0 is break-even in clothes.</p>';
-    h += '<h4>The posts</h4><p class="help">One post every two days. Each one has the hook to open with, the shots to film, the caption in both languages, and a prompt to paste into an image or video generator. Attach the finished file to the post so it stays with the campaign.</p>';
+    var withMedia = P.posts.filter(function (x) { return !!x.media; }).length;
+    h += '<h4>The posts</h4>' +
+      '<p class="help">One post every two days. Each one says what to film on your phone, the hook to open with, and the caption in both languages. Attach the finished picture or video to the post and it stays with the campaign.</p>' +
+      '<div class="note ' + (withMedia === P.posts.length ? 'okb' : '') + '"><b>Creatives: ' + withMedia + ' of ' + P.posts.length + ' attached.</b> ' +
+      (withMedia === P.posts.length ? 'Every post has a picture or a video.' : (P.posts.length - withMedia) + ' still waiting: ' + P.posts.filter(function (x) { return !x.media; }).map(function (x) { return x.date; }).join(', ') + '.') +
+      '<span class="bmar" dir="rtl">الصور والفيديوهات: ' + withMedia + ' من ' + P.posts.length + ' مرفوعة.' + (withMedia === P.posts.length ? ' كل بوست معاه صورة أو فيديو.' : ' فاضل ' + (P.posts.length - withMedia) + ' لسه مستنيين.') + '</span></div>';
     h += P.posts.map(function (p, i) {
       var pil = CBPILLAR.filter(function (x) { return x[0] === p.pillar; })[0] || CBPILLAR[0];
-      return '<div class="cbpost"><div class="cbph"><b>' + (i + 1) + '. ' + p.date + '</b> <span class="tag">' + p.channel + '</span> <span class="tag">' + pil[1] + '</span></div>' +
+      var isVid = p.media && /\.(mp4|webm|mov|m4v)(\?|$)/i.test(p.media);
+      var prev = p.media
+        ? (isVid ? '<video class="cbmedia" src="' + cbEsc(p.media) + '" controls preload="metadata"></video>'
+          : '<img class="cbmedia" alt="" src="' + cbEsc(p.media) + '">')
+        : '<div class="cbempty">No picture or video yet</div>';
+      var vers = (p.versions && p.versions.length)
+        ? '<details class="cbvers"><summary>' + p.versions.length + ' earlier version' + (p.versions.length > 1 ? 's' : '') + ' kept</summary><ul>' +
+          p.versions.map(function (v) { return '<li><a href="' + cbEsc(v.url) + '" target="_blank" rel="noopener">' + cbEsc(v.name || 'file') + '</a> <small>' + cbEsc((v.at || '').slice(0, 16).replace('T', ' ')) + '</small></li>'; }).join('') + '</ul></details>'
+        : '';
+      return '<div class="cbpost' + (p.media ? ' hasmed' : '') + '"><div class="cbph"><b>' + (i + 1) + '. ' + p.date + '</b> <span class="tag">' + p.channel + '</span> <span class="tag">' + pil[1] + '</span>' +
+        '<span class="cbstat ' + (p.media ? 'ok' : 'wait') + '">' + (p.media ? 'Creative attached' : 'Waiting for a creative') + '</span></div>' +
         '<p class="help">' + cbEsc(pil[3]) + '</p>' +
-        '<p><b>Hook:</b> ' + cbEsc(p.hook) + '</p>' +
-        '<p><b>Shots:</b></p><ul>' + p.shots.map(function (s) { return '<li>' + cbEsc(s) + '</li>'; }).join('') + '</ul>' +
+        prev + vers +
+        '<div class="rowf"><label class="b p cbfile">' + (p.media ? 'Replace it' : 'Attach the picture or video') + '<input type="file" accept="image/*,video/*" data-cbfile="' + i + '" hidden></label>' +
+        (p.media ? '<a class="b" href="' + cbEsc(p.media) + '" target="_blank" rel="noopener">Open it</a>' : '') + '</div>' +
+        '<p><b>What to film on your phone:</b></p><ol class="cbshots">' + (p.shotsPhone || []).map(function (x) { return '<li>' + cbEsc(x) + '</li>'; }).join('') + '</ol>' +
+        '<p><b>Open with:</b> ' + cbEsc(p.hook) + '</p>' +
+        '<details class="cbmore"><summary>Caption, hashtags and the optional generator prompt</summary>' +
         '<p><b>Caption (AR):</b></p><div class="cbcap" dir="rtl">' + cbEsc(p.capAr) + '</div>' +
         '<p><b>Caption (EN):</b></p><div class="cbcap">' + cbEsc(p.capEn) + '</div>' +
-        '<p><b>Prompt for an image or video generator:</b></p><div class="cbcap cbprompt">' + cbEsc(p.prompt) + '</div>' +
-        '<div class="rowf"><button class="b" data-cbcopy="' + i + '">Copy the prompt</button><button class="b" data-cbcap="' + i + '">Copy the caption</button>' +
-        '<label class="b cbfile">' + (p.media ? 'Replace the file' : 'Attach the finished file') + '<input type="file" accept="image/*,video/*" data-cbfile="' + i + '" hidden></label>' +
-        (p.media ? '<a class="b" href="' + cbEsc(p.media) + '" target="_blank" rel="noopener">Open the file</a>' : '') + '</div></div>';
+        '<p><b>If you ever use an image or video generator, this is the prompt to paste. You do not need one: a picture or a clip from your phone is enough.</b></p><div class="cbcap cbprompt">' + cbEsc(p.prompt) + '</div>' +
+        '<div class="rowf"><button class="b" data-cbcopy="' + i + '">Copy the prompt</button><button class="b" data-cbcap="' + i + '">Copy the caption</button></div>' +
+        '</details></div>';
     }).join('');
     h += '<div class="note"><b>What this page does not do:</b> it does not make the video or the picture. There is no generation service connected to the store, so the prompt above is what you paste into a tool you have an account with, and the file you get back goes on the post with the button above. If you get an account with a generator later, it can be wired in here.' +
       '<span class="bmar" dir="rtl">الصفحة دي مش بتعمل الفيديو ولا الصورة. مفيش خدمة توليد متوصلة بالمتجر، فالبرومبت اللي فوق هو اللي تنسخه في أداة عندك حساب عليها، والملف اللي بيرجع تحطه على البوست بالزرار اللي فوق. ولو عملت حساب في خدمة توليد بعدين، ينفع يتوصل هنا.</span></div>';
@@ -617,15 +652,18 @@
         var path = 'campaign/' + Date.now() + '-' + String(f.name).replace(/[^\w.-]/g, '_');
         var up = await sb.storage.from('product-images').upload(path, f);
         if (up.error) throw up.error;
-        CB.plan.posts[+i].media = sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
-        cbDraw(); toast('File attached to post ' + (+i + 1));
+        var url = sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+        var post = CB.plan.posts[+i];
+        if (post.media) { post.versions = post.versions || []; post.versions.unshift({ url: post.media, name: String(f.name), at: new Date().toISOString() }); }
+        post.media = url;
+        cbDraw(); toast('Attached to post ' + (+i + 1));
       } catch (err) { alert('The file did not upload: ' + ((err && err.message) || err)); }
     });
   }
   async function cbSave() {
     var P = CB.plan; if (!P) return;
     var rows = P.posts.map(function (p) {
-      return { kind: 'post', data: { date: p.date, channel: p.channel, status: 'idea', text: p.capAr + '\n\n' + p.capEn, hook: p.hook, pillar: p.pillar, prompt: p.prompt, media: p.media || null } };
+      return { kind: 'post', data: { date: p.date, channel: p.channel, status: 'idea', text: p.capAr + '\n\n' + p.capEn, hook: p.hook, pillar: p.pillar, prompt: p.prompt, media: p.media || null, versions: p.versions || [] } };
     });
     var r = await sb.from('marketing_items').insert(rows);
     if (r.error) { alert(r.error.message); return; }
