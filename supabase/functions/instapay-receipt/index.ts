@@ -5,12 +5,16 @@
 //   1. POST {action:'send', order_id} - owner only. Mails that order's customer the InstaPay number
 //      to transfer to, the amount, the order number and a private link. Never automatic: the only
 //      caller is the "Email transfer instructions" button on an InstaPay order in the admin.
-//   2. GET ?t=<token> - the page that link opens. No sign-in. It shows that one order only and takes
-//      a photo or PDF of the transfer. An expired or used-up link says what to do instead.
+//   2. POST {action:'info', token} - what the page may show for that link: the order number, the
+//      amount and the number to transfer to, or the reason it cannot be used (expired, already paid,
+//      unknown). Nothing else about the order is ever returned.
 //   3. POST (multipart, token in the query) - stores the receipt in the existing private
 //      payment-proofs bucket and writes it to orders.payment_proof, where the admin already shows it.
 //      It does not touch payment_status: only the owner's "Confirm payment received" releases the
 //      order to manufacturing.
+//
+// The page itself is static: instapay.html on the store's own site (Supabase serves function
+// responses as text/plain with a sandbox policy, so HTML cannot be served from here).
 //   4. POST {action:'confirm', order_number, email} - the InstaPay order confirmation email. It is
 //      sent from here rather than swift-action so it can tell the customer their transfer details
 //      are coming by email. Guest rule is the same as swift-action's: the order number plus the
@@ -94,183 +98,50 @@ async function mail(to: string, subject: string, html: string, cfg: Cfg, kind: s
   return true;
 }
 
-/* ---------- the page the link opens ---------- */
-const T = {
-  en: {
-    dir: 'ltr', lang: 'English', other: 'العربية',
-    title: 'Send your transfer confirmation',
-    order: 'Order', amount: 'Amount to transfer', to: 'InstaPay number',
-    ref: 'Transfer reference (optional)', file: 'Photo or PDF of the transfer (up to 5 MB)',
-    send: 'Send confirmation',
-    help: 'If you have not transferred yet, transfer the amount above first, then send us the confirmation here.',
-    expired_h: 'This link has expired',
-    expired: 'For your security the link only works for a limited time. Reply to the email we sent you, or message us on WhatsApp, and we will send you a new one.',
-    done_h: 'Already confirmed',
-    done: 'We have already confirmed the payment for this order. There is nothing left to do.',
-    ok_h: 'Thank you, we have it',
-    ok: 'We received your transfer confirmation. We will check it and start making your order. You can close this page.',
-    bad_h: 'That did not go through',
-    contact: 'WhatsApp', email: 'Email',
-  },
-  ar: {
-    dir: 'rtl', lang: 'العربية', other: 'English',
-    title: 'أرسل تأكيد التحويل',
-    order: 'الطلب', amount: 'المبلغ المطلوب تحويله', to: 'رقم إنستاباي',
-    ref: 'رقم عملية التحويل (اختياري)', file: 'صورة أو ملف PDF للتحويل (حتى ٥ ميجابايت)',
-    send: 'إرسال التأكيد',
-    help: 'إذا لم تكن حوّلت بعد، حوّل المبلغ أعلاه أولاً ثم أرسل لنا التأكيد من هنا.',
-    expired_h: 'انتهت صلاحية هذا الرابط',
-    expired: 'لأمانك، الرابط يعمل لمدة محدودة فقط. ردّ على الرسالة التي أرسلناها لك أو راسلنا على واتساب وسنرسل لك رابطاً جديداً.',
-    done_h: 'تم التأكيد بالفعل',
-    done: 'لقد أكدنا استلام المبلغ لهذا الطلب بالفعل، ولا يوجد شيء آخر مطلوب.',
-    ok_h: 'شكراً، وصلنا',
-    ok: 'استلمنا تأكيد التحويل. سنراجعه ونبدأ تصنيع طلبك. يمكنك إغلاق هذه الصفحة.',
-    bad_h: 'لم يتم الإرسال',
-    contact: 'واتساب', email: 'البريد',
-  },
-} as const;
-
-function page(lang: 'en' | 'ar', inner: string, token?: string) {
-  const t = T[lang];
-  const other: 'en' | 'ar' = lang === 'en' ? 'ar' : 'en';
-  const toggle = token
-    ? `<a href="?t=${token}&lang=${other}" style="color:#c9a24b;text-decoration:none;font-weight:bold">${t.other}</a>`
-    : '';
-  return `<!doctype html><html lang="${lang}" dir="${t.dir}"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>${esc(t.title)} · TELEGANT</title>
-<style>
-  *{box-sizing:border-box}
-  body{margin:0;background:#f4efe3;font-family:Arial,Helvetica,sans-serif;color:#2a2114;line-height:1.55}
-  .wrap{max-width:560px;margin:0 auto;padding:0 14px 40px}
-  .head{background:#111;padding:22px;text-align:center;border-radius:0 0 10px 10px}
-  .head img{height:56px}
-  .head .tag{color:#c9a24b;letter-spacing:4px;font-size:10px;margin-top:6px}
-  .card{background:#fff;border-radius:10px;padding:20px;margin-top:16px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
-  h1{font-size:19px;margin:0 0 14px}
-  .kv{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 14px}
-  .kv td{padding:7px 0;border-bottom:1px solid #eee;vertical-align:top}
-  .kv td:first-child{color:#666;width:44%}
-  label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
-  input[type=text]{width:100%;padding:11px 12px;border:1px solid #d9d2c2;border-radius:8px;font:inherit;font-size:15px;background:#fff}
-  input[type=file]{width:100%;padding:10px;border:1px dashed #c9a24b;border-radius:8px;font:inherit;font-size:13px;background:#fff}
-  button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:8px;background:#c9a24b;color:#111;font:inherit;font-size:15px;font-weight:bold;cursor:pointer}
-  button:active{transform:scale(.99)}
-  .note{font-size:12px;color:#666;margin-top:12px}
-  .err{background:#fdecea;border:1px solid #d9534f;color:#8a1c14;border-radius:8px;padding:10px 12px;font-size:13px;margin:0 0 10px}
-  .foot{text-align:center;font-size:12px;color:#7a7161;margin-top:18px}
-  .foot a{color:#7a7161}
-  .num{font-size:20px;font-weight:bold;letter-spacing:.5px}
-</style></head><body>
-<div class="head"><img src="${LOGO}" alt="TELEGANT"><div class="tag">DEFINED BY ELEGANCE</div></div>
-<div class="wrap"><div class="card">${inner}</div>
-<div class="foot">TELEGANT · <a href="https://wa.me/201101632040">${esc(t.contact)} ${WHATSAPP}</a> · <a href="mailto:mahmoudyahya66@gmail.com">${esc(t.email)}</a>${toggle ? ' · ' + toggle : ''}</div></div>
-</body></html>`;
-}
-
-function formPage(lang: 'en' | 'ar', token: string, order: { order_number: string; total: number; handle: string }, error = '') {
-  const t = T[lang];
-  return page(lang, `<h1>${esc(t.title)}</h1>
- ${error ? `<p class="err">${esc(error)}</p>` : ''}
- <table class="kv">
-  <tr><td>${esc(t.order)}</td><td><b>${esc(order.order_number)}</b></td></tr>
-  <tr><td>${esc(t.amount)}</td><td><b>${money2(order.total)}</b></td></tr>
-  <tr><td>${esc(t.to)}</td><td><span class="num">${esc(order.handle)}</span></td></tr>
- </table>
- <p class="note">${esc(t.help)}</p>
- <form method="post" enctype="multipart/form-data" action="?t=${token}&lang=${lang}">
-  <label for="ref">${esc(t.ref)}</label>
-  <input type="text" id="ref" name="ref" maxlength="80" autocomplete="off">
-  <label for="file">${esc(t.file)}</label>
-  <input type="file" id="file" name="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf" required>
-  <button type="submit">${esc(t.send)}</button>
- </form>`, token);
-}
-
-function messagePage(lang: 'en' | 'ar', heading: string, text: string, token?: string) {
-  return page(lang, `<h1>${esc(heading)}</h1><p style="font-size:14px;margin:0">${esc(text)}</p>`, token);
-}
-
 /* best effort, per running copy of the function: a token may try ten uploads an hour */
 const tries = new Map<string, number[]>();
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const url = new URL(req.url);
-  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-  const langOf = (v: string | null): 'en' | 'ar' => (String(v || '').toLowerCase() === 'ar' ? 'ar' : 'en');
-
-  /* ================= the page the link opens ================= */
-  if (req.method === 'GET') {
-    const token = url.searchParams.get('t') || '';
-    const lang = langOf(url.searchParams.get('lang'));
-    const html = (body: string, status = 200) =>
-      new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' } });
-    if (!/^[a-f0-9]{64}$/.test(token)) return html(messagePage(lang, T[lang].expired_h, T[lang].expired), 404);
-
-    const { data: link } = await db.from('instapay_links').select('*').eq('token_hash', await sha256(token)).maybeSingle();
-    if (!link) return html(messagePage(lang, T[lang].expired_h, T[lang].expired), 404);
-
-    const { data: order } = await db.from('orders').select('id,order_number,total,payment_status,deleted_at').eq('id', link.order_id).maybeSingle();
-    if (!order || order.deleted_at) return html(messagePage(lang, T[lang].expired_h, T[lang].expired), 404);
-    if (order.payment_status === 'received') return html(messagePage(lang, T[lang].done_h, T[lang].done));
-    if (new Date(link.expires_at).getTime() < Date.now()) return html(messagePage(lang, T[lang].expired_h, T[lang].expired, token), 410);
-
-    const { data: ip } = await db.from('site_settings').select('value').eq('key', 'instapay').maybeSingle();
-    const handle = String((ip && ip.value && ip.value.handle) || '');
-    return html(formPage(lang, token, { order_number: order.order_number, total: Number(order.total), handle }));
-  }
-
   if (req.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
   /* ================= upload from the page ================= */
   const ctype = req.headers.get('content-type') || '';
   if (ctype.includes('multipart/form-data')) {
     const token = url.searchParams.get('t') || '';
-    const lang = langOf(url.searchParams.get('lang'));
-    const html = (body: string, status = 200) =>
-      new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' } });
-    const back = async (msg: string) => {
-      const { data: link } = await db.from('instapay_links').select('*').eq('token_hash', await sha256(token)).maybeSingle();
-      const { data: o } = link ? await db.from('orders').select('order_number,total').eq('id', link.order_id).maybeSingle() : { data: null };
-      const { data: ip } = await db.from('site_settings').select('value').eq('key', 'instapay').maybeSingle();
-      return html(formPage(lang, token, { order_number: o?.order_number || '', total: Number(o?.total || 0), handle: String((ip && ip.value && ip.value.handle) || '') }, msg), 400);
-    };
-    if (!/^[a-f0-9]{64}$/.test(token)) return html(messagePage(lang, T[lang].expired_h, T[lang].expired), 404);
-
+    if (!/^[a-f0-9]{64}$/.test(token)) return json({ ok: false, code: 'notfound' }, 404);
     const hash = await sha256(token);
+
     const { data: link } = await db.from('instapay_links').select('*').eq('token_hash', hash).maybeSingle();
-    if (!link) return html(messagePage(lang, T[lang].expired_h, T[lang].expired), 404);
+    if (!link) return json({ ok: false, code: 'notfound' }, 404);
 
     const now = Date.now();
     const mine = (tries.get(hash) || []).filter((t) => now - t < 3600000);
-    if (mine.length >= 10) return html(messagePage(lang, T[lang].bad_h, T[lang].expired), 429);
+    if (mine.length >= 10) return json({ ok: false, code: 'throttle' }, 429);
     mine.push(now);
     tries.set(hash, mine);
 
-    const { data: order } = await db.from('orders').select('id,order_number,payment_status,deleted_at,payment_ref').eq('id', link.order_id).maybeSingle();
-    if (!order || order.deleted_at) return html(messagePage(lang, T[lang].expired_h, T[lang].expired), 404);
-    if (order.payment_status === 'received') return html(messagePage(lang, T[lang].done_h, T[lang].done));
-    if (new Date(link.expires_at).getTime() < now) return html(messagePage(lang, T[lang].expired_h, T[lang].expired, token), 410);
+    const { data: order } = await db.from('orders').select('id,order_number,payment_status,deleted_at').eq('id', link.order_id).maybeSingle();
+    if (!order || order.deleted_at) return json({ ok: false, code: 'notfound' }, 404);
+    if (order.payment_status === 'received') return json({ ok: false, code: 'done' });
+    if (new Date(link.expires_at).getTime() < now) return json({ ok: false, code: 'expired' }, 410);
 
     let form: FormData;
     try {
       form = await req.formData();
     } catch {
-      return back(lang === 'ar' ? 'لم نتمكن من قراءة الملف. حاول مرة أخرى.' : 'We could not read that file. Please try again.');
+      return json({ ok: false, code: 'body' }, 400);
     }
     const file = form.get('file');
     const ref = String(form.get('ref') || '').trim().slice(0, 80);
-    if (!(file instanceof File) || file.size === 0)
-      return back(lang === 'ar' ? 'اختر صورة أو ملف PDF للتحويل.' : 'Please choose a photo or PDF of the transfer.');
-    if (file.size > MAX_BYTES)
-      return back(lang === 'ar' ? 'الملف أكبر من ٥ ميجابايت. اختر ملفاً أصغر.' : 'That file is larger than 5 MB. Please choose a smaller one.');
+    if (!(file instanceof File) || file.size === 0) return json({ ok: false, code: 'nofile' }, 400);
+    if (file.size > MAX_BYTES) return json({ ok: false, code: 'toobig' }, 400);
 
     const ext = (String(file.name || '').split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const type = (file.type || '').toLowerCase();
-    if (!TYPES[type] && !EXT_OK.includes(ext))
-      return back(lang === 'ar' ? 'المسموح صورة (JPG أو PNG) أو ملف PDF.' : 'Only a photo (JPG or PNG) or a PDF is accepted.');
+    if (!TYPES[type] && !EXT_OK.includes(ext)) return json({ ok: false, code: 'type' }, 400);
     const useExt = TYPES[type] || (ext === 'jpeg' ? 'jpg' : ext);
     const path = `instapay/${order.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${useExt}`;
 
@@ -280,7 +151,7 @@ Deno.serve(async (req) => {
     });
     if (up.error) {
       console.error('upload failed', up.error.message);
-      return back(lang === 'ar' ? 'تعذّر رفع الملف. حاول مرة أخرى بعد قليل.' : 'We could not store that file. Please try again in a moment.');
+      return json({ ok: false, code: 'upload' }, 500);
     }
 
     const patch: Record<string, unknown> = { payment_proof: path };
@@ -288,14 +159,14 @@ Deno.serve(async (req) => {
     const upd = await db.from('orders').update(patch).eq('id', order.id);
     if (upd.error) {
       console.error('order update failed', upd.error.message);
-      return back(lang === 'ar' ? 'وصل الملف لكن تعذّر ربطه بالطلب. راسلنا على واتساب.' : 'The file arrived but we could not attach it to the order. Please message us on WhatsApp.');
+      return json({ ok: false, code: 'attach' }, 500);
     }
     await db.from('instapay_links').update({
       uploads: (link.uploads || 0) + 1,
       last_upload_at: new Date().toISOString(),
     }).eq('id', link.id);
 
-    return html(messagePage(lang, T[lang].ok_h, T[lang].ok + ' (' + order.order_number + ')'));
+    return json({ ok: true, order_number: order.order_number });
   }
 
   /* ================= JSON actions ================= */
@@ -309,6 +180,26 @@ Deno.serve(async (req) => {
   const { data: cf } = await db.from('order_mail_cfg').select('*').eq('id', 1).maybeSingle();
   const cfg: Cfg = cf || {};
   const action = String(b.action || '');
+
+  /* ---- what the page may show for a link ---- */
+  if (action === 'info') {
+    const token = String(b.token || '');
+    if (!/^[a-f0-9]{64}$/.test(token)) return json({ ok: false, code: 'notfound' }, 404);
+    const { data: link } = await db.from('instapay_links').select('*').eq('token_hash', await sha256(token)).maybeSingle();
+    if (!link) return json({ ok: false, code: 'notfound' }, 404);
+    const { data: o } = await db.from('orders').select('id,order_number,total,payment_status,deleted_at').eq('id', link.order_id).maybeSingle();
+    if (!o || o.deleted_at) return json({ ok: false, code: 'notfound' }, 404);
+    if (o.payment_status === 'received') return json({ ok: false, code: 'done' });
+    if (new Date(link.expires_at).getTime() < Date.now()) return json({ ok: false, code: 'expired' }, 410);
+    const { data: ip } = await db.from('site_settings').select('value').eq('key', 'instapay').maybeSingle();
+    return json({
+      ok: true,
+      order_number: o.order_number,
+      total: Number(o.total),
+      handle: String((ip && ip.value && ip.value.handle) || ''),
+      expires_at: link.expires_at,
+    });
+  }
 
   /* ---- the InstaPay order confirmation ---- */
   if (action === 'confirm') {
@@ -386,7 +277,7 @@ ${Number(o.instapay_fee_discount) > 0 ? ` <tr><td style="text-align:right">Insta
   }).select('id').single();
   if (ins.error) return json({ ok: false, error: ins.error.message }, 500);
 
-  const link = `${Deno.env.get('SUPABASE_URL')}/functions/v1/instapay-receipt?t=${token}`;
+  const link = `${SITE}instapay.html?t=${token}`;
   const fee = Number(o.instapay_fee_discount) || 0;
   const inner = `<p style="margin:0 0 14px">Thank you for your order <b>${esc(o.order_number)}</b>. Please transfer <b style="font-size:17px">${money2(o.total)}</b> by InstaPay to:</p>
  <p style="margin:0 0 6px;font-size:22px;font-weight:bold;letter-spacing:.5px">${esc(handle)}</p>

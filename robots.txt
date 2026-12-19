@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /A-M/instapay.html
 
 Sitemap: https://mahmoudyahya111.github.io/A-M/sitemap.xml
