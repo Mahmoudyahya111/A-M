@@ -549,7 +549,7 @@ async function accessTab(){
    <div style="margin-top:10px">${keys.map(t=>box(t,false,'class="axnew" value="'+esc(t)+'"')).join('')}</div>
    <p id="axMsg" class="note" style="margin:6px 0 0"></p></div>`+
    (people.length?people.map(p=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><div><b dir="ltr">${esc(p.email)}</b> <span class="tag">${esc(p.role||'')}</span><br><small>Given ${new Date(p.since).toLocaleDateString()}${p.by?' · by '+esc(p.by):''}</small></div><div><button class="b" data-axnone="${esc(p.email)}">Remove all access</button></div></div><div style="margin-top:10px">${grid(p)}</div></div>`).join(''):'<div class="card"><p>No one else has a page yet. Everyone you give access to appears here, with what they hold and a box to take it away.</p></div>')+
-   `<div class="card"><h3>Recent changes</h3>${log.length?tbl(['When','What','Page','Who'],log.map(x=>[new Date(x.at).toLocaleString(),x.action==='grant'?'given':'taken away',esc(x.tab),esc(x.target_email||'')+(x.actor_email?' · by '+esc(x.actor_email):'')])):'<p><small>Nothing yet.</small></p>'}</div>`;
+   `<div class="card"><h3>Recent changes</h3>${log.length?tbl(['When','Change','Who'],log.map(x=>[new Date(x.at).toLocaleString(),(x.action==='grant'?'given ':'taken away ')+'<b>'+esc(x.tab)+'</b>',esc(x.target_email||'')+(x.actor_email?'<br><small>by '+esc(x.actor_email)+'</small>':'')])):'<p><small>Nothing yet.</small></p>'}</div>`;
 }
 function accessWire(){
   const add=$('#axAdd');
