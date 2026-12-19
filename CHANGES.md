@@ -735,3 +735,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-factory.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #222 The sample form keeps its own draft. Before this, typing in the form edited the last record on file, so changing the date after a sign-off changed the signed sheet that was already saved. The draft is now kept apart (browser draft key) and only a press of sign-off or reject writes a record; the draft clears when one is written. The Documents list shows the date day/month/year like the rest.
   - Files: `tg-factory.js`, `tg-docs.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #223 The Fabrics tab is wired again. When the tab started reading his materials from the store its render became asynchronous, and the page attached the tab's handlers before the card existed, so the Add button and the other controls did nothing. The page now waits for the tab to render, then attaches.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

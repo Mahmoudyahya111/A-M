@@ -43,7 +43,7 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 <script src="tg-pattern.js?v=209a"></script>
 <script src="tg-marketing.js?v=ce0c35c8"></script>
 <script src="tg-erp.js?v=a41edd87"></script>
-<script src="tg-materials.js?v=215a"></script>
+<script src="tg-materials.js?v=223a"></script>
 <script src="tg-cost.js?v=211a"></script>
 <script src="tg-factory.js?v=222a"></script>
 <script src="tg-bookpdf.js?v=220a"></script>
@@ -693,7 +693,7 @@ async 'Staff speed'(){return await speedTab();},
    <input id="lc" placeholder="Category"><input id="ls" placeholder="Supplier"><input id="lx" placeholder="Description"><input id="la" type="number" min="0" placeholder="Amount EGP"><button class="b p" id="addL">Add</button></div></div>`+stm+
    tbl(['Date','Type','Category','Supplier','Description','Amount',''],led.map(r=>[esc(r.entry_date),esc(r.kind),esc(r.category),esc(r.supplier),esc(r.description),fm(r.amount),`<button class="b" data-ld="${r.id}">Delete</button>`]));},
  async ERP(){const h=await window.TGERP.render();setTimeout(()=>window.TGERP.wire(),0);return h;},
- async Fabrics(){const h=window.TGMaterials.render();setTimeout(()=>window.TGMaterials.wire(),0);return h;},
+ async Fabrics(){const h=await window.TGMaterials.render();setTimeout(()=>window.TGMaterials.wire(),0);return h;},
  async 'Cost and price'(){const h=await window.TGCost.render();setTimeout(()=>window.TGCost.wire(),0);return h;},
  async Categories(){const[{data},{data:prods}]=await Promise.all([sb.from('categories').select('*').order('name_en'),sb.from('products').select('id,name_en,category_id').order('id')]);
   const d=data||[],tops=d.filter(c=>!c.parent_id),sorted=d.slice().sort((x,y)=>clabel(x,d).localeCompare(clabel(y,d)));
