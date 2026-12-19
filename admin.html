@@ -762,7 +762,8 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
   if(d.oc){const o=(await sb.from('orders').select('*').eq('id',+d.oc).single()).data;
     const f=await TG.form({title:'Cancel order '+o.order_number,ok:'Cancel order',fields:[{id:'reason',label:'Reason (the customer sees it, it is in the email and in your reports)',type:'textarea',required:true},{id:'refund',label:'Refund',type:'select',options:[['no','No refund'],['full','Refund the full amount ('+fm(o.total)+' EGP)']]}]});if(!f)return;
     const r=await sb.rpc('cancel_order',{p_order:o.id,p_reason:f.reason});if(r.error)return alert(r.error.message);
-    if(f.refund==='full'){const q=await sb.rpc('refund_order',{p_order:o.id,p_amount:+o.total,p_reason:f.reason,p_returned:false});   // cancel_order already returned the stockif(q.error)alert(q.error.message);else sb.functions.invoke('swift-action',{body:{action:'refund',order_id:o.id}});}
+    /* cancel_order already put the stock back, so this refund must not put it back a second time */
+    if(f.refund==='full'){const q=await sb.rpc('refund_order',{p_order:o.id,p_amount:+o.total,p_reason:f.reason,p_returned:false});if(q.error)alert(q.error.message);else sb.functions.invoke('swift-action',{body:{action:'refund',order_id:o.id}});}
     sb.functions.invoke('swift-action',{body:{action:'cancel',order_id:o.id}});return show('Orders');}
   if(d.orf){const o=(await sb.from('orders').select('*').eq('id',+d.orf).single()).data;
     /* the stock question is answered here, per refund: a shirt that came back goes back on the
