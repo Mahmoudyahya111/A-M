@@ -820,7 +820,25 @@ function tgPreview(title, lines, foot){
   });
 }
 async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!=='Orders')ipStop();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
-  $('#v').innerHTML=(!CANEDIT(n)?`<div class="card" style="border-color:#c9a24b"><b>View only.</b> You can see everything on this page but nothing on it can be saved. Ask the owner if you need to change something here.</div>`:'')+await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptSpecCardRender();ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Messages')TGMail.wire();if(n==='Factory and receiving')TGFactory.wire();if(n==='Access')accessWire();}
+  $('#v').innerHTML=(!CANEDIT(n)?`<div class="card" style="border-color:#c9a24b"><b>View only.</b> You can see everything on this page but nothing on it can be saved. Ask the owner if you need to change something here.</div>`:'')+await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptSpecCardRender();ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Messages')TGMail.wire();if(n==='Factory and receiving')TGFactory.wire();if(n==='Access')accessWire();applyViewOnly(n);setTimeout(()=>{if($('#v').dataset.tab===n)applyViewOnly(n);},700);}
+/* A view-only page must read honestly at a glance: the controls that would save something are
+   disabled and dimmed, with the reason in their tooltip, and the View only line sits at the top.
+   What only reads, filters, opens or downloads is left alone. The database refuses the writes anyway;
+   this is so nobody has to press a button to find out. */
+const RO_KEEP='[data-rp],[data-xl],[data-ostog],a[href],#osrch,#clq,#spf,#spt,#df,#dt,#applyD,#spApply,#spAll,#clGo';
+const RO_TEXT=/^(pdf|excel|copy|show|open|close|back|all orders|search|apply|download|view|history|sent|resolved|cancelled|everything|waiting|refresh|report)\b/i;
+function applyViewOnly(tab){
+  if(CANEDIT(tab))return;
+  const v=$('#v');if(!v)return;
+  v.querySelectorAll('input,select,textarea,button').forEach(el=>{
+    if(el.matches(RO_KEEP))return;
+    if(el.tagName==='BUTTON'&&RO_TEXT.test((el.textContent||'').trim()))return;
+    el.disabled=true;el.setAttribute('aria-disabled','true');
+    if(el.tagName!=='INPUT'||el.type!=='checkbox')el.style.opacity='.5';
+    if(!el.title)el.title='View only: you cannot change this here';
+  });
+  v.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>e.preventDefault(),true));
+}
 const done=(r,n)=>{if(r&&r.error){const m=String(r.error.message||r.error);alert(/row-level security|permission denied|Not allowed|Only an owner/i.test(m)?'You have view only on this page, so nothing was saved. Ask the owner for edit access if you need it.':m);}show(n||$('#v').dataset.tab)};
 /* ---- InstaPay card: live, without hammering a free-plan project ----
    One small query every 60 seconds, only while the Orders tab is open, only while the page is
