@@ -482,9 +482,15 @@ function szStatusLabel(s){return {new:'new',ready:'ready to send',sent:'sent to 
 function szWaiting(r){return r.status==='new'||r.status==='ready';}
 var SZKEYS=[['chest','Chest width (flat)'],['length','Body length'],['shoulder','Shoulder width'],['sleeve','Sleeve length'],['sleeveW','Sleeve width (underarm)'],['neckW','Neck opening'],['frontDrop','Front neck drop'],['backDrop','Back neck drop'],['armhole','Armhole depth'],['collarH','Collar height']];
 var SZSHAPE='{"chest":0,"length":0,"shoulder":0,"sleeve":0,"neckW":0,"frontDrop":0,"backDrop":0,"armhole":0,"collarH":0,"sleeveW":0,"confidence":"low|medium|high","assumptions":"short text"}';
-function sizeOpen(id){SZOPEN=id;show('Size');}
-function sizeBack(){SZOPEN=null;show('Size');}
-function sizeFilter(f){SZFILTER=f;SZOPEN=null;show('Size');}
+/* the page, and the record inside it, live in the address, so a refresh or a bookmark comes back here */
+var TGSUB=null;
+function tgUrlPush(tab){try{var u=new URL(location.href);
+  if(tab)u.searchParams.set('p',tab);else u.searchParams.delete('p');
+  if(TGSUB)u.searchParams.set('r',TGSUB);else u.searchParams.delete('r');
+  history.replaceState(null,'',u.toString());}catch(e){}}
+function sizeOpen(id){SZOPEN=id;TGSUB=id;show('Size');}
+function sizeBack(){SZOPEN=null;TGSUB=null;show('Size');}
+function sizeFilter(f){SZFILTER=f;SZOPEN=null;TGSUB=null;show('Size');}
 function sizeCopy(){var t=document.getElementById('szPrompt');if(!t)return;t.select();try{document.execCommand('copy');}catch(e){}var m=document.getElementById('szMsg');if(m)m.textContent='Copied.';}
 function sizeCheck(){
   var box=document.getElementById('szJson'),out=document.getElementById('szErr');
@@ -576,7 +582,7 @@ async function sizeTab(){
       tbl(['When','Address','Their figures','Page suggested','Status',''],shown.map(function(r){var c=szChart(r);return [szWhen(r.created_at),esc(r.email),szFigures(r),c?c.label:'-',szStatusLabel(r.status)+(r.status_by_email?'<br><small>'+esc(r.status_by_email)+' · '+szWhen(r.status_at)+'</small>':''),'<button class="b" onclick="sizeOpen(\''+r.id+'\')">Open</button>'];}));
   }
   var g=await sb.from('pattern_measures').select('*').eq('id',SZOPEN).maybeSingle();
-  if(g.error||!g.data)return '<div class="card">That request could not be loaded.</div><p><button class="b" onclick="sizeBack()">All requests</button></p>';
+  if(g.error||!g.data){SZOPEN=null;TGSUB=null;return '<div class="card"><p style="margin:0">That size request is no longer there: it may have been deleted. Here are the current ones.</p></div><p><button class="b" onclick="sizeBack()">All requests</button></p>';}
   var r=g.data,c=szChart(r),m=r.measures||{},pick=r.size||r.suggested_size||'m';
   var closed=r.status==='resolved'||r.status==='cancelled';
   var actions=closed
@@ -851,7 +857,7 @@ async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!
   if($('#pageTitle'))$('#pageTitle').textContent=n;
   if($('#side'))$('#side').classList.remove('open');
   if($('#scrim'))$('#scrim').classList.remove('on');
-  $('#v').innerHTML=(!CANEDIT(n)?`<div class="card" style="border-color:#c9a24b"><b>View only.</b> You can see everything on this page but nothing on it can be saved. Ask the owner if you need to change something here.</div>`:'')+await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptSpecCardRender();ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Messages')TGMail.wire();if(n==='Factory and receiving')TGFactory.wire();if(n==='Access')accessWire();applyViewOnly(n);setTimeout(()=>{if($('#v').dataset.tab===n)applyViewOnly(n);},700);}
+  $('#v').innerHTML=(!CANEDIT(n)?`<div class="card" style="border-color:#c9a24b"><b>View only.</b> You can see everything on this page but nothing on it can be saved. Ask the owner if you need to change something here.</div>`:'')+await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptSpecCardRender();ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Messages')TGMail.wire();if(n==='Factory and receiving')TGFactory.wire();if(n==='Access')accessWire();applyViewOnly(n);setTimeout(()=>{if($('#v').dataset.tab===n)applyViewOnly(n);},700);if(typeof tgUrlPush==='function')tgUrlPush(n);}
 /* A view-only page must read honestly at a glance: the controls that would save something are
    disabled and dimmed, with the reason in their tooltip, and the View only line sits at the top.
    What only reads, filters, opens or downloads is left alone. The database refuses the writes anyway;
@@ -1154,5 +1160,9 @@ $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.
   if($('#menuBtn'))$('#menuBtn').onclick=function(){var s2=$('#side');if(!s2)return;s2.classList.toggle('open');$('#scrim').classList.toggle('on');};
   if($('#scrim'))$('#scrim').onclick=function(){$('#side').classList.remove('open');this.classList.remove('on');};
   if($('#side'))$('#side').addEventListener('click',function(e){if(e.target.tagName==='BUTTON'){this.classList.remove('open');if($('#scrim'))$('#scrim').classList.remove('on');}});
-  show(names.indexOf('Orders')>=0?'Orders':(names[0]||'Size'));})();
+  var qp=new URLSearchParams(location.search),want=qp.get('p'),rec=qp.get('r');
+  if(want&&names.indexOf(want)>=0){if(want==='Size'&&rec){SZOPEN=rec;TGSUB=rec;}show(want);}
+  else show(names.indexOf('Orders')>=0?'Orders':(names[0]||'Size'));
+  window.addEventListener('popstate',function(){var q2=new URLSearchParams(location.search),p2=q2.get('p'),r2=q2.get('r');
+    if(p2&&names.indexOf(p2)>=0){if(p2==='Size'){SZOPEN=r2||null;TGSUB=r2||null;}show(p2);}});})();
 </script></body></html>
