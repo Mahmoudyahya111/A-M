@@ -361,7 +361,8 @@ window.TGFactory = (function () {
   function sampleCard() {
     if (!F.factories.length) return '<div class="card"><h3>' + t('gs_h') + '</h3><p class="fac-note">' + t('none') + '</p></div>';
     var S = F.samples.length ? F.samples[F.samples.length - 1] : null;
-    var sv = S || { factory: F.factories[0].id, kind: 'pps', date: '', fabric: false, stitch: false, sym: false, print: false, spi: '', shrink: '', bleed: false, spiral: false, decision: '' };
+    var base = S || { factory: F.factories[0].id, kind: 'pps', date: '', fabric: false, stitch: false, sym: false, print: false, spi: '', shrink: '', bleed: false, spiral: false, decision: '' };
+    var sv = {}; for (var bk in base) sv[bk] = base[bk]; for (var dk in draftGS()) sv[dk] = draftGS()[dk];
     function chk(k, label) {
       return '<label><input type="checkbox" data-gs="' + k + '"' + (sv[k] ? ' checked' : '') + '>' + label + '</label>';
     }
@@ -529,13 +530,14 @@ window.TGFactory = (function () {
     return o;
   }
 
-  var GS = {};                                            /* the sample as it stands on screen, before it is signed */
+  var GS = {}, GSD = 'factory_gs_draft';
+  function draftGS() { try { return JSON.parse(localStorage.getItem(GSD) || '{}') || {}; } catch (e) { return {}; } }
+  function saveDraft(o) { try { localStorage.setItem(GSD, JSON.stringify(o)); } catch (e) { } }
+  function clearDraft() { try { localStorage.removeItem(GSD); } catch (e) { } }
   async function saveQuiet() {
-    var s = gsDraft(), rec = F.samples[F.samples.length - 1] || { id: uid() };
-    if (s.date) s.date = dIso(s.date) || s.date;            /* the store always holds YYYY-MM-DD */
-    for (var k in s) rec[k] = s[k];
-    if (!F.samples.length) F.samples.push(rec); else F.samples[F.samples.length - 1] = rec;
-    await save();
+    var s = gsDraft();
+    if (s.date) s.date = dIso(s.date) || s.date;            /* the draft holds YYYY-MM-DD */
+    saveDraft(s);                                           /* the draft is the form, never a signed record */
   }
 
   async function redraw() {
@@ -565,10 +567,7 @@ window.TGFactory = (function () {
           if (iso) { el.value = dDisp(iso); GS.date = iso; } else GS.date = el.value;
           await saveQuiet(); return;
         }
-        var s = gsDraft(); var last = F.samples[F.samples.length - 1] || { id: uid() };
-        for (var k in s) last[k] = s[k];
-        if (!F.samples.length) F.samples.push(last); else F.samples[F.samples.length - 1] = last;
-        await save();
+        var s = gsDraft(); saveDraft(s);
         if (el.getAttribute('data-gs') === 'factory' || el.getAttribute('data-gs') === 'kind') { redraw(); }
         return;
       }
@@ -634,6 +633,7 @@ window.TGFactory = (function () {
           rec.status = 'refused';
         }
         F.samples.push(rec);
+        clearDraft();
         await save(); redraw(); return;
       }
     });

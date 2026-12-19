@@ -944,7 +944,8 @@ window.TGDocs = (function () {
       done.slice().reverse().map(function (x) {
         var fac = ((d.F.factories || []).filter(function (f) { return String(f.id) === String(x.factory); })[0] || {}).name || '-';
         var res = x.status === 'approved' ? 'Approved' : (x.decision === 'reject' ? 'Rejected' : 'Sent back with comments');
-        return '<tr><td>' + fac + '</td><td>' + (x.date || '-') + '</td><td>' + (x.rev || '-') + '</td><td>' + res + '</td>' +
+        var dt = String(x.date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        return '<tr><td>' + fac + '</td><td>' + (dt ? dt[3] + '/' + dt[2] + '/' + dt[1] : (x.date || '-')) + '</td><td>' + (x.rev || '-') + '</td><td>' + res + '</td>' +
           '<td><button class="b" data-gsdoc="' + x.id + '|en|pdf">PDF EN</button> <button class="b" data-gsdoc="' + x.id + '|ar|pdf">PDF AR</button> ' +
           '<button class="b" data-gsdoc="' + x.id + '|en|xlsx">Excel EN</button> <button class="b" data-gsdoc="' + x.id + '|ar|xlsx">Excel AR</button></td></tr>';
       }).join('') + '</table>';

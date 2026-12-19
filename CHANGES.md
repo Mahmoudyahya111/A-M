@@ -733,3 +733,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-factory.js`, `tg-bookpdf.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #221 The date box is a plain box at rest. Calendar and Today only appear under it while it has the focus, laid over the card rather than in the row, so nothing moves when they open and nothing is in his way when they are closed. Picking a date or pressing Today closes them again.
   - Files: `tg-factory.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #222 The sample form keeps its own draft. Before this, typing in the form edited the last record on file, so changing the date after a sign-off changed the signed sheet that was already saved. The draft is now kept apart (browser draft key) and only a press of sign-off or reject writes a record; the draft clears when one is written. The Documents list shows the date day/month/year like the rest.
+  - Files: `tg-factory.js`, `tg-docs.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
