@@ -499,8 +499,10 @@ async 'Staff speed'(){return await speedTab();},
   const proofs={},paths=[...new Set(rows.filter(o=>o.payment_proof).map(o=>o.payment_proof))];
   if(paths.length){const r=await sb.storage.from('payment-proofs').createSignedUrls(paths,3600);(r.data||[]).forEach(x=>{if(x.signedUrl&&!x.error)proofs[x.path]=x.signedUrl;});}
   const waiting=live.filter(o=>o.payment_status==='awaiting');
-  const ipCard=`<div class="card"><h3>InstaPay number (sent to the customer by email)</h3><p><small>Customers never see this on the site. On an InstaPay order, "Email transfer instructions" sends them this number with the amount, the order number and a private link to upload their transfer confirmation.</small></p><div class="row"><input id="ipv" style="min-width:260px" placeholder="your InstaPay address or phone" value="${esc((ip.data&&ip.data.value&&ip.data.value.handle)||'')}"><button class="b p" id="saveIP">Save</button></div></div>`;
+  const ipCard=`<div class="card"><h3>InstaPay number (sent to the customer by email)</h3><p><small>Customers never see this on the site. On an InstaPay order, "Email transfer instructions" sends them this number with the amount, the order number and a private link to upload their transfer confirmation.</small></p><div class="row"><input id="ipv" style="min-width:260px" placeholder="your InstaPay address or phone" value="${esc((ip.data&&ip.data.value&&ip.data.value.handle)||'')}"><button class="b p" id="saveIP">Save</button></div><p id="ipAge" style="margin:8px 0 0;font-size:12px;color:#7a7161"></p></div>`;
   const waitCard=waiting?`<div class="card" style="border-color:#c0392b"><h3 style="color:#c0392b">${waiting.length} InstaPay order${waiting.length>1?'s':''} waiting for you to confirm the money</h3><p><small>Nothing goes to manufacturing or delivery until you press "Confirm payment received". Check the transfer screenshot against the amount, then confirm. The amount to expect is the transfer figure - the customer may also have sent the round total before the InstaPay fee was taken off, and either is correct.</small></p>${waiting.map(o=>`<div class="row" style="gap:14px;border-top:1px solid var(--line);padding:12px 0;align-items:flex-start"><div style="min-width:150px"><b>${esc(o.order_number)}</b><br><small>${esc(o.customer_name||'')}</small><br><b>${fm2(o.total)} EGP</b><br><small>${+o.instapay_fee_discount?'transfer this (we covered '+fm2(o.instapay_fee_discount)+' EGP)<br>'+fm2(+o.total+ +o.instapay_fee_discount)+' EGP also fine':'transfer this'}</small><br><small>Ref: ${esc(o.payment_ref||'-')}</small></div>${o.payment_proof?`<div>${proofThumb(o,proofs,84)}<br><small>Transfer receipt</small></div>`:'<div><small>No receipt yet</small></div>'}<div><button class="b" data-ipsend="${o.id}">${links[o.id]&&links[o.id].sent_at?'Email instructions again':'Email transfer instructions'}</button><br><small>${esc(linkLine(o))}</small></div><div><button class="b p" data-cp="${o.id}">Confirm payment received</button></div></div>`).join('')}<button class="b" data-oswait="1">Show only these in the table</button></div>`:'';
+  IPP.fp=JSON.stringify([waiting.map(o=>[o.id,o.payment_proof||'',o.payment_ref||'']).sort(),(il&&il.data||[]).map(l=>[l.order_id,l.sent_at,l.last_upload_at]).sort()]);
+  IPP.at=Date.now();ipStart();
   return ipCard+waitCard+`<div class="card"><div class="row"><input id="osrch" placeholder="Search by order number, name, phone or email" style="min-width:260px"><button class="b" type="button" data-ostog="1">${OSDEL?'Show live orders':'Show deleted ('+gone.length+')'}</button></div>${OSDEL?'<p><small>Deleted orders are out of every total, the staff queues and the customer\'s own list. Restore puts one back exactly as it was.</small></p>':'<p><small>Deleting takes an order out of every total, the staff queues and the customer\'s own list, and keeps a full record of it. Every deletion emails you that record, and you can restore the order from "Show deleted" at any time.</small></p>'}</div>`+tbl([OSDEL?'':'✓','Order','Customer','Items','Shipping','Payment','Total','Status'],view.map(o=>{const aw=o.payment_status==='awaiting';
    return [OSDEL?'':`<input type="checkbox" class="osel" data-id="${o.id}" data-num="${esc(o.order_number)}" data-total="${o.total}" aria-label="Select ${esc(o.order_number)}">`,
    `<b>${esc(o.order_number)}</b><br><small>${new Date(o.created_at).toLocaleString()}<br>Deliver by ${esc(o.delivery_date||'-')}</small>`,
@@ -660,9 +662,37 @@ function tgPreview(title, lines, foot){
     document.body.appendChild(d);
   });
 }
-async function show(n){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
+async function show(n){if(n!=='Orders')ipStop();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
   $('#v').innerHTML=await TABS[n]();$('#v').dataset.tab=n;if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptModelSet(PTMODEL);ptIb();ptPromptSync();}}
 const done=(r,n)=>{if(r&&r.error)alert(r.error.message||r.error);show(n||$('#v').dataset.tab)};
+/* ---- InstaPay card: live, without hammering a free-plan project ----
+   One small query every 60 seconds, only while the Orders tab is open, only while the page is
+   visible, and never while a question or a field is in front of him. The table is re-rendered only
+   when something actually changed; the rest of the time just the "checked Ns ago" line moves. */
+const IPP={t:null,age:null,fp:'',at:0,busy:false};
+function ipStop(){if(IPP.t){clearInterval(IPP.t);IPP.t=null;}if(IPP.age){clearInterval(IPP.age);IPP.age=null;}}
+function ipAge(){const el=document.getElementById('ipAge');if(!el)return;const s=Math.round((Date.now()-IPP.at)/1000);
+  el.textContent=IPP.at?('Live · checked '+(s<5?'just now':s<60?s+'s ago':Math.round(s/60)+' min ago')):'';}
+function ipStart(){ipStop();if(!IPP.at)IPP.at=Date.now();IPP.age=setInterval(ipAge,10000);ipAge();IPP.t=setInterval(ipCheck,60000);}
+async function ipCheck(){
+  if(IPP.busy)return;
+  if(document.visibilityState!=='visible')return;
+  if($('#v').dataset.tab!=='Orders'){ipStop();return;}
+  if(document.querySelector('.tgu'))return;
+  const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
+  IPP.busy=true;
+  try{
+    const {data:rows}=await sb.from('orders').select('id,order_number,payment_status,payment_proof,payment_ref').eq('payment_method','instapay_now').eq('payment_status','awaiting').is('deleted_at',null);
+    const ids=(rows||[]).map(o=>o.id);
+    const {data:links}=ids.length?await sb.from('instapay_links').select('order_id,sent_at,last_upload_at').in('order_id',ids):{data:[]};
+    const fp=JSON.stringify([(rows||[]).map(o=>[o.id,o.payment_proof||'',o.payment_ref||'']).sort(),(links||[]).map(l=>[l.order_id,l.sent_at,l.last_upload_at]).sort()]);
+    IPP.at=Date.now();
+    if(fp!==IPP.fp){IPP.fp=fp;IPP.busy=false;await show('Orders');return;}
+    ipAge();
+  }catch(e){}
+  IPP.busy=false;
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('#v').dataset.tab==='Orders')ipCheck();});
 
 $('#v').addEventListener('change',e=>{if(!e.target.classList||!e.target.classList.contains('osel'))return;
   var n=document.querySelectorAll('.osel:checked').length,c=document.getElementById('oselCount'),b=document.getElementById('oselPreview');
