@@ -43,6 +43,7 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 <script src="tg-marketing.js?v=ce0c35c8"></script>
 <script src="tg-erp.js?v=a41edd87"></script>
 <script src="tg-materials.js?v=0ace45a3"></script>
+<script src="tg-docs.js?v=41f59215"></script>
 <script src="tg-discounts.js"></script>
 <script>
 /* Excel export is the only thing on this page that needs the 861 KB xlsx library, so it is fetched the
@@ -488,6 +489,7 @@ async function sizeTab(){
     '<p style="margin:10px 0 0"><button class="b" onclick="sizeSave(\''+r.id+'\')">Save the measurements</button> <button class="b" onclick="sizeSheet(\''+r.id+'\')">Download the sheet</button> <span id="szMsg" class="note"></span></p></div>';
 }
 const TABS={
+ async Documents(){return TGDocs.render();},
  async Size(){return await sizeTab();},
  async Analytics(){const{data}=await sb.from('page_stats').select('*').order('views',{ascending:false});
   return await liveBlock()+`<h3 style="margin:18px 0 6px">Last 30 days</h3><p> "Engaged" = stayed 15s or scrolled. "Left without engaging" = viewed but did neither.</p>`+
@@ -672,7 +674,7 @@ function tgPreview(title, lines, foot){
   });
 }
 async function show(n){if(n!=='Orders')ipStop();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
-  $('#v').innerHTML=await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptModelSet(PTMODEL);ptIb();ptPromptSync();}}
+  $('#v').innerHTML=await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();}
 const done=(r,n)=>{if(r&&r.error)alert(r.error.message||r.error);show(n||$('#v').dataset.tab)};
 /* ---- InstaPay card: live, without hammering a free-plan project ----
    One small query every 60 seconds, only while the Orders tab is open, only while the page is
