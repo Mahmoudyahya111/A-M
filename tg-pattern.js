@@ -9,7 +9,8 @@ window.TGPattern = (function () {
     'Definitions: chest = flat width armpit to armpit. length = highest shoulder point beside the neck to the bottom hem. shoulder = seam to seam across the back. sleeve = shoulder seam to sleeve hem along the outside. neckW = neck opening width between the shoulder seams. frontDrop / backDrop = depth of the neck opening below the shoulder-neck point. armhole = straight depth from the shoulder tip down to the underarm. collarH = finished height of the mock-neck collar. sleeveW = sleeve width at the underarm.';
 
   function defaults(sz) { var c = TGSizes.chart[sz] || TGSizes.chart.m;
-    return { chest: c.chest, length: c.length, shoulder: c.shoulder, sleeve: c.sleeve, neckW: Math.round(c.shoulder * 0.37), frontDrop: 7, backDrop: 2, armhole: Math.round(c.chest * 0.46), collarH: 4.5, sleeveW: Math.round(c.chest * 0.4) }; }
+    return {
+    grading: grading, chest: c.chest, length: c.length, shoulder: c.shoulder, sleeve: c.sleeve, neckW: Math.round(c.shoulder * 0.37), frontDrop: 7, backDrop: 2, armhole: Math.round(c.chest * 0.46), collarH: 4.5, sleeveW: Math.round(c.chest * 0.4) }; }
 
   /* ---------- models: each garment model keeps its own style settings, fabric and photo.
      Add a model with ONE more line in MODELS below, or with "Save as model" on the Pattern
@@ -64,6 +65,38 @@ window.TGPattern = (function () {
     return { key: 'COLLAR', cut: 'Cut 1 (fold in half lengthwise, join at centre back)', fold: false, sew: pts, out: cut, W: W, H: H, notches: [{ i: 0, n: 1 }], marks: [W / 4, W / 2, W * 3 / 4],
       dims: [{ a: [0, H + 1.5], b: [W, H + 1.5], t: 'Length ' + W + ' (neck ' + (Math.round(neckCirc * 10) / 10) + ' x 0.9)' }, { a: [W + 2.5, 0], b: [W + 2.5, H], t: 'Height ' + H }] };
   }
+  /* The book's grading rules (chapter 9, section 2): the chest half goes up 2 cm a size (the book
+     allows 4 or 5 cm on the full circle, and its own example steps 2), the body length 2 cm and only
+     1 cm after XL, the shoulder 1 cm, the sleeve 1 cm, the neck opening 0.5 cm. Tolerances are the
+     book's spec sheet (section 4). Where the book is silent the row says so. */
+  var GRADE = { chest: 2, length: 2, shoulder: 1, sleeve: 1, neckW: 0.5 };
+  var GTOL = { chest: 1.5, length: 1.5, shoulder: 1.0, sleeve: 1.0, neckW: 0.5 };
+  function grading(m, masterKey, opts) {
+    opts = opts || {};
+    var shoulderStep = +opts.shoulder === 2 ? 2 : GRADE.shoulder;   // chapter 9 says 1 cm; its own table steps 2 cm
+    var order = (window.TGSizes && TGSizes.order) || ['s', 'm', 'l', 'xl', 'xxl'];
+    var mi = order.indexOf(masterKey); if (mi < 0) mi = 1;
+    var labels = order.map(function (k) { return (TGSizes.chart[k] || {}).label || k.toUpperCase(); });
+    var rows = [
+      ['chest', 'Chest 1/2 (flat)', 'عرض الصدر (نصف)'],
+      ['length', 'Total length', 'طول الجسم'],
+      ['shoulder', 'Shoulder', 'عرض الكتف'],
+      ['sleeve', 'Sleeve length', 'طول الكم'],
+      ['neckW', 'Neck opening', 'فتحة الرقبة']
+    ];
+    var out = rows.map(function (r) {
+      var vals = order.map(function (k, i) {
+        var d = i - mi;
+        if (d === 0) return +m[r[0]];
+        var step = (r[0] === 'shoulder') ? shoulderStep : GRADE[r[0]];
+        if (r[0] === 'length' && i > order.indexOf('xl')) step = 1;   // the book: 1 cm after XL
+        return Math.round((+m[r[0]] + d * step) * 2) / 2;
+      });
+      return { key: r[0], en: r[1], ar: r[2], vals: vals, tol: GTOL[r[0]] };
+    });
+    return { sizes: labels, master: mi, rows: out };
+  }
+
   function build(m) { var f = body(m, false), b = body(m, true), neckCirc = 2 * (f.neckLen + b.neckLen); return { f: f, b: b, s: sleeve(m), c: collar(m, neckCirc), neckCirc: neckCirc }; }
 
   var TP = { 'FRONT': 'الأمام', 'BACK': 'الخلف', 'SLEEVE': 'الكم', 'COLLAR': 'الياقة', 'GRAIN': 'خط الخيط', 'FOLD': 'طية', 'Cut 1 on fold': 'قص 1 على الطية', 'Cut 2 (mirror pair)': 'قص 2 (زوج متماثل)',

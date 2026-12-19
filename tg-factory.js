@@ -279,7 +279,7 @@ window.TGFactory = (function () {
     var S = F.samples.length ? F.samples[F.samples.length - 1] : null;
     var sv = S || { factory: F.factories[0].id, kind: 'pps', date: '', fabric: false, stitch: false, sym: false, print: false, spi: '', shrink: '', bleed: false, spiral: false, decision: '' };
     function chk(k, label) {
-      return '<label>' + label + '<input type="checkbox" data-gs="' + k + '"' + (sv[k] ? ' checked' : '') + '></label>';
+      return '<label><input type="checkbox" data-gs="' + k + '"' + (sv[k] ? ' checked' : '') + '>' + label + '</label>';
     }
     return '<div class="card"><h3>' + t('gs_h') + '</h3><p class="fac-note">' + t('gs_lead') + '</p>' +
       '<div class="fac-form">' +
