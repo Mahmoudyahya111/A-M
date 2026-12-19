@@ -753,3 +753,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #232 The export row on a phone is a tidy two-by-two grid instead of buttons wrapping raggedly: PDF English and PDF عربي on the first line, Excel English and Excel عربي on the second, each filling its half. Nothing changes on a desktop.
   - Files: `tg-bookpdf.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #233 The sentence above the export buttons now sits on its own line instead of inside the grid, so on a phone the four buttons are a clean two by two: PDF English and PDF عربي, then Excel English and Excel عربي.
+  - Files: `tg-bookpdf.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

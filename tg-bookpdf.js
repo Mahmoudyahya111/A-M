@@ -26,15 +26,16 @@ window.TGBookPdf = (function () {
   function buttons(kind, lang, quiet, label) {
     var note = L(lang, 'Save, print or send this page: PDF or Excel, with the TELEGANT logo', 'احفظ أو اطبع أو ابعت الصفحة دي: PDF أو إكسل، وعليها لوجو TELEGANT');
     if (!document.getElementById('bkExpCss')) { var st = document.createElement('style'); st.id = 'bkExpCss';
-      st.textContent = '@media(max-width:560px){.bkexp{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.bkexp>button{width:100%;box-sizing:border-box;white-space:normal}}';
+      st.textContent = '@media(max-width:560px){.bkexp{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.bkexp>button{width:100%;box-sizing:border-box;white-space:normal}}';
       document.head.appendChild(st); }
-    return '<div class="row bkexp" style="margin:10px 0;align-items:center;gap:8px;flex-wrap:wrap">' +
-      (label ? '<b style="margin:0 6px 0 0">' + label + '</b>' : '') +
-      (quiet ? '' : '<span class="note" style="margin:0">' + note + '</span>') +
+    var headTxt = (label ? '<b>' + label + '</b> ' : '') + (quiet ? '' : '<span class="note" style="margin:0">' + note + '</span>');
+    return '<div style="margin:10px 0">' +
+      (headTxt ? '<div style="margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline">' + headTxt + '</div>' : '') +
+      '<div class="row bkexp" style="align-items:center;gap:8px;flex-wrap:wrap">' +
       '<button class="b" data-bookpdf="' + kind + '|en">PDF English</button>' +
       '<button class="b" data-bookpdf="' + kind + '|ar">PDF \u0639\u0631\u0628\u064a</button>' +
       '<button class="b" data-bookxlsx="' + kind + '|en">Excel English</button>' +
-      '<button class="b" data-bookxlsx="' + kind + '|ar">Excel \u0639\u0631\u0628\u064a</button></div>';
+      '<button class="b" data-bookxlsx="' + kind + '|ar">Excel \u0639\u0631\u0628\u064a</button></div></div>';
   }
 
   function head(lang, en, ar, extra) { return L(lang, en, ar) + (extra ? ' \u00b7 ' + extra : ''); }
