@@ -40,6 +40,8 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 #pageHead{display:flex;align-items:center;gap:10px;padding:16px 0 10px;margin:0 0 14px;border-bottom:1px solid var(--line)}
 #pageHead b{font:600 20px Georgia,serif;flex:1}
 #menuBtn{display:none}
+#hdrBtn{display:none}
+#hdrTools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 #scrim{display:none}
 @media(max-width:820px){
   #app{display:block}
@@ -47,6 +49,13 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
   html[dir=rtl] #side{transform:translateX(104%)}
   #side.open{transform:none!important}
   #menuBtn{display:inline-block}
+  #hdrBtn{display:inline-block;margin-inline-start:auto}
+  #hdrTools{display:none;flex-direction:column;align-items:stretch;gap:8px;width:100%;margin:8px 0 0;padding:10px 0 2px;border-top:1px solid var(--line)}
+  #hdrTools.open{display:flex}
+  #hdrTools select,#hdrTools a,#hdrTools button{width:100%;box-sizing:border-box}
+  header{position:relative;padding:10px 14px;gap:10px}
+  header b{flex:1 1 auto}
+  #who{order:3;flex-basis:100%;font-size:12px;opacity:.8}
   #scrim.on{display:block;position:fixed;inset:0;background:rgba(0,0,0,.36);z-index:55}
   main#main{padding:0 14px 40px}
   #pageHead b{font-size:18px}
@@ -54,7 +63,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 @media(max-width:560px){table.tight{min-width:0;font-size:11.5px}table.tight th,table.tight td{padding:6px 3px}table.tight th{font-size:11px}table.tight td small{font-size:10.5px}}
 </style></head><body>
 <header><img src="MEBG-GOLDEN.png" alt="TELEGANT" style="height:44px"><b>Admin</b>
-<button id="menuBtn" class="b" aria-label="Menu" title="Menu">&#9776;</button><span id="who"></span><select id="staffGo" class="b" style="max-width:170px" title="Open the staff screen as the driver or the manufacturer sees it"><option value="">Staff views…</option><option value="staff.html?view=delivery">Staff: Delivery view</option><option value="staff.html?view=manufacturer">Staff: Manufacturing view</option></select><select id="repLang" class="b" title="Language of every PDF and Excel download"><option value="en">Reports: English</option><option value="ar">Reports: العربية</option></select><a class="b" href="index.html" id="backSite" style="text-decoration:none;color:var(--ink)">&larr; Back to website</a><a class="b" href="chat-admin.html" style="text-decoration:none;color:var(--ink)">Chat console</a><button class="b" id="th">Light / dark</button><button class="b" id="out">Sign out</button></header>
+<button id="menuBtn" class="b" aria-label="Menu" title="Menu">&#9776;</button><span id="who"></span><div id="hdrTools"><select id="staffGo" class="b" style="max-width:170px" title="Open the staff screen as the driver or the manufacturer sees it"><option value="">Staff views…</option><option value="staff.html?view=delivery">Staff: Delivery view</option><option value="staff.html?view=manufacturer">Staff: Manufacturing view</option></select><select id="repLang" class="b" title="Language of every PDF and Excel download"><option value="en">Reports: English</option><option value="ar">Reports: العربية</option></select><a class="b" href="index.html" id="backSite" style="text-decoration:none;color:var(--ink)">&larr; Back to website</a><a class="b" href="chat-admin.html" style="text-decoration:none;color:var(--ink)">Chat console</a><button class="b" id="th">Light / dark</button><button class="b" id="out">Sign out</button></div><button id="hdrBtn" class="b" aria-label="More" title="More">&#8943;</button></header>
 <div id="app">
 <aside id="side"><nav id="nav"></nav></aside>
 <div id="scrim"></div>
@@ -1157,6 +1166,7 @@ $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.
     return b.length?`<div class="navgrp"><span>${g[0]}</span>${b.map(n=>`<button>${n}</button>`).join('')}</div>`:'';}).join('')+
     (rest.length?`<div class="navgrp"><span>More</span>${rest.map(n=>`<button>${n}</button>`).join('')}</div>`:'');
   $('#nav').onclick=e=>e.target.tagName==='BUTTON'&&show(e.target.textContent);
+  if($('#hdrBtn'))$('#hdrBtn').onclick=function(){var t2=$('#hdrTools');if(t2)t2.classList.toggle('open');};
   if($('#menuBtn'))$('#menuBtn').onclick=function(){var s2=$('#side');if(!s2)return;s2.classList.toggle('open');$('#scrim').classList.toggle('on');};
   if($('#scrim'))$('#scrim').onclick=function(){$('#side').classList.remove('open');this.classList.remove('on');};
   if($('#side'))$('#side').addEventListener('click',function(e){if(e.target.tagName==='BUTTON'){this.classList.remove('open');if($('#scrim'))$('#scrim').classList.remove('on');}});

@@ -745,3 +745,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #228 The page he is on is in the address. Opening a tab writes it as ?p=<page>, and opening a size request adds ?r=<id>, so a refresh, the back button, a bookmark or a link all come back to the same page and the same record instead of dropping him on Orders. On load the page reads the address and opens it; if the record it names has gone, the Size tab says so plainly and shows the current list rather than landing him somewhere else.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #229 The top bar gets out of the way on a phone. The logo, the menu button and the page stay; the email, the staff views, the report language, the links, the theme switch and sign out tuck behind one "more" button and drop down when he taps it. Nothing is removed or changed, it just stops the top of the screen being five rows of controls before the page starts.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
