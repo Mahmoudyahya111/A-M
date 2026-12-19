@@ -1009,7 +1009,7 @@ window.TGDocs = (function () {
     var x = left ? m : pageW - w - m;
     var y = top ? pageH - h - m : m;
     /* the white box that hides the logo already on the page: a corner block, not just the picture */
-    var pw = Math.min(pageW * 0.34, w * 2.4), ph = Math.min(pageH * 0.11, Math.max(h * 1.8, pageH * 0.07));
+    var pw = Math.min(pageW * 0.34, w * 2.4), ph = Math.min(pageH * 0.16, Math.max(h * 2.2, pageH * 0.15));
     var px = left ? 0 : pageW - pw, py = top ? pageH - ph : 0;
     return { x: x, y: y, w: w, h: h, m: m, px: px, py: py, pw: pw, ph: ph };
   }
