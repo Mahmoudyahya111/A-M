@@ -275,6 +275,16 @@ window.TGFactory = (function () {
 
   /* ---------- markup helpers ---------- */
   function css() {
+    if (!document.getElementById('facDateCss')) {
+      var st = document.createElement('style');
+      st.id = 'facDateCss';
+      st.textContent = '#fac .gsdate{position:relative;display:inline-block;width:100%}' +
+        '#fac .gsdate input{width:100%;box-sizing:border-box}' +
+        '#fac .gsact{display:none;position:absolute;top:calc(100% + 4px);inset-inline-start:0;z-index:40;gap:6px;' +
+        'background:var(--card,#fff);padding:6px;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.16)}' +
+        '#fac .gsdate:focus-within .gsact{display:flex}';
+      document.head.appendChild(st);
+    }
     if (document.getElementById('facCss')) return;
     var st = document.createElement('style'); st.id = 'facCss';
     st.textContent =
@@ -366,11 +376,13 @@ window.TGFactory = (function () {
       '<div class="fac-form">' +
       '<label>' + t('gs_fac') + '<select data-gs="factory">' + facOptions(sv.factory) + '</select></label>' +
       '<label>' + t('gs_kind') + '<select data-gs="kind"><option value="pps"' + (sv.kind === 'pps' ? ' selected' : '') + '>' + t('gs_pps') + '</option><option value="fit"' + (sv.kind === 'fit' ? ' selected' : '') + '>' + t('gs_fit') + '</option><option value="top"' + (sv.kind === 'top' ? ' selected' : '') + '>' + t('gs_top') + '</option></select></label>' +
-      '<label>' + t('gs_date') + '<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
-        '<input data-gs="date" type="text" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" value="' + esc(dDisp(sv.date)) + '" style="min-width:110px">' +
+      '<label>' + t('gs_date') + '<span class="gsdate">' +
+        '<input data-gs="date" type="text" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" value="' + esc(dDisp(sv.date)) + '">' +
         '<input id="gsDatePick" type="date" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0" value="' + esc(sv.date || '') + '">' +
-        '<button type="button" class="b" data-gspick="1">' + L2('Calendar', 'التقويم') + '</button>' +
-        '<button type="button" class="b" data-gstoday="1">' + L2('Today', 'النهاردة') + '</button></span></label>' +
+        '<span class="gsact">' +
+          '<button type="button" class="b" data-gspick="1">' + L2('Calendar', 'التقويم') + '</button>' +
+          '<button type="button" class="b" data-gstoday="1">' + L2('Today', 'النهاردة') + '</button>' +
+        '</span></span></label>' +
       '<label>' + t('v_spi') + '<input data-gs="spi" type="number" min="0" step="1" inputmode="numeric" value="' + esc(sv.spi) + '"></label>' +
       '<label>' + t('v_shrink') + '<input data-gs="shrink" type="number" min="0" step="0.1" inputmode="decimal" value="' + esc(sv.shrink) + '"></label>' +
       '</div>' +
@@ -541,7 +553,7 @@ window.TGFactory = (function () {
       var el = e.target;
       if (el && el.id === 'gsDatePick') {
         var di2 = document.querySelector('[data-gs="date"]');
-        if (di2 && el.value) { di2.value = dDisp(el.value); GS.date = el.value; await saveQuiet(); }
+        if (di2 && el.value) { di2.value = dDisp(el.value); GS.date = el.value; di2.blur(); await saveQuiet(); }
         return;
       }
       if (el.id === 'facLang') { try { localStorage.setItem(LK, el.value); } catch (x) {} redraw(); return; }
@@ -591,6 +603,7 @@ window.TGFactory = (function () {
         var di = document.querySelector('[data-gs="date"]'), pk = document.getElementById('gsDatePick');
         if (di) { di.value = dDisp(todayIso()); GS.date = todayIso(); }
         if (pk) pk.value = todayIso();
+        if (di) di.blur();
         await saveQuiet(); return;
       }
       if (el.hasAttribute('data-gspick')) {
