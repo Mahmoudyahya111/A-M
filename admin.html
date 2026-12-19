@@ -261,7 +261,7 @@ function ptSpecCardRender(){var box=$('#ptSpecCard');if(!box)return;ptFabList();
    '<label>'+T.pcL+' <input id="ptShrinkPct" type="number" min="0" step="0.5" value="'+c.pct+'" style="width:80px" onchange="ptSpecSave()"></label></div>'+
    '<p class="note" id="ptShNote"></p><div id="ptSpec"></div>'+
    '<div class="row" style="margin-top:10px"><button class="b p" data-pt="spec">'+T.b1+'</button><button class="b" data-pt="speccsv">'+T.b2+'</button></div>'+
-   (window.TGBookPdf?(TGBookPdf.buttons('spec',ar?'ar':'en')+TGBookPdf.buttons('grading',ar?'ar':'en',1)):'')+'</div>';}
+   (window.TGBookPdf?('<p class="note" style="margin:10px 0 0">'+(ar?'ورقة المواصفات لوحدها':'The spec sheet on its own')+'</p>'+TGBookPdf.buttons('spec',ar?'ar':'en',1)+'<p class="note" style="margin:10px 0 0">'+(ar?'جدول المقاسات المتدرّج لوحده':'The graded size chart on its own')+'</p>'+TGBookPdf.buttons('grading',ar?'ar':'en',1)):'')+'</div>';}
 function ptSpec(){
   const m=ptRead(), sz=$('#ptSize').value, master = sz==='custom' ? 'm' : sz;
   const cfg=ptShCfg(), ar=ptAr();

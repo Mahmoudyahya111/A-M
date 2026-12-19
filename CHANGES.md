@@ -717,3 +717,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #213 Excel beside every Book PDF. Each Book section now offers four buttons: PDF and Excel, each in English and Arabic. The Excel file is built by the same report engine the Documents tab uses, so it opens cleanly, keeps the TELEGANT logo and the store name on every sheet, freezes the heading row, and leaves the measurement numbers as numbers rather than text. Pattern pieces stay PDF only: a pattern is a drawing, and a spreadsheet of it would be a worse document, not a second one.
   - Files: `tg-bookpdf.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #214 The Pattern maker names its two exports. The card now says "The spec sheet on its own" above one pair of PDF/Excel buttons and "The graded size chart on its own" above the other, so it is clear which download is which.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
