@@ -10,7 +10,10 @@ html[data-tg-theme=dark]{--ink:#f1e9d6;--card:rgba(24,19,12,.86);--line:rgba(232
 body{margin:0;font:14px/1.5 system-ui,sans-serif;color:var(--ink)}
 header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
 header b{font:600 18px Georgia,serif;flex:1}
-nav{display:flex;gap:6px;padding:12px 20px;flex-wrap:wrap}
+nav{display:block;padding:10px 20px}
+nav .navgrp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 6px}
+nav .navgrp:last-child{margin-bottom:0}
+nav .navgrp>span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;min-width:58px}
 button,select,input{font:inherit;color:var(--ink)}
 nav button,.b{padding:7px 12px;border:1px solid var(--line);background:none;border-radius:8px;cursor:pointer}
 nav .on,.b.p{background:var(--gold);color:#16110a;border-color:var(--gold)}
@@ -931,7 +934,18 @@ $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.
   if(!owner&&!szok){location.replace('login.html');return;}
   $('#who').textContent=me.email;
   const names=Object.keys(TABS).filter(n=>owner||n==='Size');
-  $('#nav').innerHTML=names.map(n=>`<button>${n}</button>`).join('');
+  /* the tab bar, grouped so it stays short as tools are added. A tab that is not named here still
+     shows, under "More", so nothing can disappear by being left out of a list. */
+  const GROUPS=[['Selling',['Orders','Products','Categories','Discounts','Reviews','Pages','Customers']],
+    ['Money',['Accounting','ERP']],
+    ['Making',['Pattern maker','Size','Fabrics','Cost and price','Factory and receiving','Shrinkage lab']],
+    ['Growth',['Analytics','Marketing','Staff speed','Service KPIs','Agents','Chat']],
+    ['System',['Users','Settings','Documents']]];
+  const placed={};GROUPS.forEach(g=>g[1].forEach(n=>{placed[n]=1;}));
+  const rest=names.filter(n=>!placed[n]);
+  $('#nav').innerHTML=GROUPS.map(g=>{const b=g[1].filter(n=>names.indexOf(n)>=0);
+    return b.length?`<div class="navgrp"><span>${g[0]}</span>${b.map(n=>`<button>${n}</button>`).join('')}</div>`:'';}).join('')+
+    (rest.length?`<div class="navgrp"><span>More</span>${rest.map(n=>`<button>${n}</button>`).join('')}</div>`:'');
   $('#nav').onclick=e=>e.target.tagName==='BUTTON'&&show(e.target.textContent);
   show(names.indexOf('Analytics')>=0?'Analytics':'Size');})();
 </script></body></html>
