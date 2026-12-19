@@ -425,7 +425,7 @@ window.TGERP = (function () {
       kpi(t('k_suppliers'), a.supRows.length),
       kpi(t('k_costunit'), money(a.cpu90))
     ) + card('<h3>' + t('add_purchase') + '</h3><div class="row">' +
-      '<input id="erpDate" type="date" value="' + today + '">' +
+      TGDate.html({id:'erpDate',value:today}) +
       '<input id="erpSup" placeholder="' + t('supplier') + '">' +
       '<input id="erpCat" placeholder="' + t('category') + '">' +
       '<input id="erpDesc" placeholder="' + t('description') + '">' +

@@ -75,6 +75,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 </div>
 <script src="supabase.min.js?v=2.45.4"></script>
 <script src="tg-core.js?v=627c374b"></script>
+<script src="tg-date.js?v=235a"></script>
 <script src="tg-ui.js?v=849733e0"></script><script src="tg-chartfx.js?v=1795561850"></script>
 <script src="tg-colors.js"></script>
 <script src="tg-report.js"></script>
@@ -82,14 +83,14 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-sizes.js?v=295e986d"></script>
 <script src="tg-mail.js?v=204"></script>
 <script src="tg-pattern.js?v=209a"></script>
-<script src="tg-marketing.js?v=ce0c35c8"></script>
-<script src="tg-erp.js?v=a41edd87"></script>
+<script src="tg-marketing.js?v=235a"></script>
+<script src="tg-erp.js?v=235a"></script>
 <script src="tg-materials.js?v=226a"></script>
 <script src="tg-cost.js?v=211a"></script>
-<script src="tg-factory.js?v=224a"></script>
+<script src="tg-factory.js?v=235a"></script>
 <script src="tg-bookpdf.js?v=233a"></script>
 <script src="tg-docs.js?v=222a"></script>
-<script src="tg-discounts.js"></script>
+<script src="tg-discounts.js?v=235a"></script>
 <script>
 /* Excel export is the only thing on this page that needs the 861 KB xlsx library, so it is fetched the
    first time an export button is pressed instead of on every admin open. */
@@ -338,7 +339,7 @@ const DR={f:new Date(Date.now()-29*864e5).toISOString().slice(0,10),t:new Date()
 const dur=s=>{s=Math.round(+s||0);return Math.floor(s/3600)+'h '+String(Math.floor(s%3600/60)).padStart(2,'0')+'m'};
 const cairo=t=>t?new Date(t).toLocaleString('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
 const kpi=(t,v)=>`<div class="card" style="flex:1;min-width:150px;margin:0"><small>${t}</small><h3 style="margin:4px 0 0">${v}</h3></div>`;
-const rangeBar=tab=>`<div class="card"><div class="row"><label>From <input id="df" type="date" value="${DR.f}"></label><label>To <input id="dt" type="date" value="${DR.t}"></label><button class="b p" id="applyD" data-tab="${tab}">Show</button></div></div>`;
+const rangeBar=tab=>`<div class="card"><div class="row"><label>From ${TGDate.html({id:'df',value:DR.f})}</label><label>To ${TGDate.html({id:'dt',value:DR.t})}</label><button class="b p" id="applyD" data-tab="${tab}">Show</button></div></div>`;
 const stars=n=>n?'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n))+' '+n:'-';
 const PDOT={available:['#2ecc71','Available'],break:['#f39c12','On break'],offline:['#95a5a6','Offline']};
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -360,7 +361,7 @@ async function statement(){const[os,ls]=await Promise.all([all('orders'),all('le
 async function stmtSection(){const rows=await statement(),f=SR.f,t=SR.t,before=f?rows.filter(r=>r.date<f):[],open=before.length?before[before.length-1].bal:0,
   v=rows.filter(r=>(!f||r.date>=f)&&(!t||r.date<=t)),inn=sum(v,'credit'),out=sum(v,'debit'),close=v.length?v[v.length-1].bal:open;
   return `<div class="card"><h3>Statement</h3><p><small>Money in = completed (delivered) orders. Money out = purchases and expenses. Balance runs like a bank statement.</small></p>
-   <div class="row"><label>From <input id="sf" type="date" value="${esc(f)}"></label><label>To <input id="stt" type="date" value="${esc(t)}"></label><button class="b p" id="applyS">Show</button><button class="b" id="clearS">All time</button></div>
+   <div class="row"><label>From ${TGDate.html({id:'sf',value:f})}</label><label>To ${TGDate.html({id:'stt',value:t})}</label><button class="b p" id="applyS">Show</button><button class="b" id="clearS">All time</button></div>
    <p>Opening balance <b>${fm(open)}</b> &nbsp;·&nbsp; Money in <b>${fm(inn)}</b> &nbsp;·&nbsp; Money out <b>${fm(out)}</b> &nbsp;·&nbsp; Closing balance <b>${fm(close)} EGP</b></p></div>`+
    tbl(['Date','Reference','Type','Description','Money out','Money in','Balance'],v.map(r=>[esc(r.date),esc(r.ref),esc(r.type),esc(r.desc),r.debit?fm(r.debit):'',r.credit?fm(r.credit):'',fm(r.bal)]));}
 
@@ -430,7 +431,7 @@ async function speedTab(){
   const rows=await speedRows(),inR=r=>(!SP.f||r.day>=SP.f)&&(!SP.t||r.day<=SP.t),R=rows.filter(inR),open=R.filter(r=>['delivered','cancelled'].indexOf(r.o.status)<0);
   const pick=(a,k)=>a.map(r=>r[k]).filter(v=>v!=null&&v>=0);
   const span=R.length?[R.map(r=>r.day).sort()[0],R.map(r=>r.day).sort().pop()]:null;
-  const bar=`<div class="card"><div class="row"><label>From <input id="spf" type="date" value="${esc(SP.f)}"></label><label>To <input id="spt" type="date" value="${esc(SP.t)}"></label><button class="b p" id="spApply">Show</button><button class="b" id="spAll">All orders</button></div>
+  const bar=`<div class="card"><div class="row"><label>From ${TGDate.html({id:'spf',value:SP.f})}</label><label>To ${TGDate.html({id:'spt',value:SP.t})}</label><button class="b p" id="spApply">Show</button><button class="b" id="spAll">All orders</button></div>
    <small>${SP.f||SP.t?`Orders placed ${SP.f?shortDay(SP.f):'from the start'} &ndash; ${SP.t?shortDay(SP.t):'today'}.`:`Every order: ${R.length} placed, ${span?shortDay(span[0])+' &ndash; '+shortDay(span[1]):'none'}.`} Times are Cairo time. Everything below comes from the order timeline, nothing is estimated.</small></div>`;
   if(!R.length)return bar+`<div class="card"><h3>No orders in this range</h3><p>Nothing was placed in the dates above. Press <b>All orders</b> to see every order you have.</p></div>`;
   const mk=pick(R,'make'),wt=pick(R,'wait'),rd=pick(R,'ride'),eo=pick(R,'e2e');
@@ -730,13 +731,13 @@ async 'Staff speed'(){return await speedTab();},
    `<p>Pick a new picture and press Save to replace the current one. Offer = fill the offer price (lower than the price), then Save. Remove offer clears it.</p>`+
    tbl(['Product','Category','Price (EGP)','Stock by size','Offer','Picture','Actions'],(data||[]).filter(p=>!PF||String(p.category_id)===PF).map(p=>[`<b>${esc(p.name_en)}</b>${p.name_ar?`<br><small>${esc(p.name_ar)}</small>`:''}${p.archived?'<br><span class="tag">archived</span>':''}${p.stock<=0?'<br><span class="tag">out of stock</span>':''}`,
    `<select name="cat">${co(p.category_id)}</select>`,`<input name="price" type="number" min="0" value="${esc(p.price)}">`,sizeCell(p),
-   `<input name="sale" type="number" min="0" placeholder="Offer price" value="${esc(p.sale_price??'')}"><br><input name="label" placeholder="Label e.g. -15%" value="${esc(p.offer_label||'')}"><br><input name="ends" type="date" style="width:140px" value="${esc(p.offer_ends_at||'')}">`,
+   `<input name="sale" type="number" min="0" placeholder="Offer price" value="${esc(p.sale_price??'')}"><br><input name="label" placeholder="Label e.g. -15%" value="${esc(p.offer_label||'')}"><br>${TGDate.html({name:'ends',value:p.offer_ends_at||'',width:'140px'})}`,
    `<img src="${esc(p.image_url||'')}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px;display:block;margin-bottom:6px"><input name="file" type="file" accept="image/*" style="width:150px">`,
    `<span data-pid="${p.id}"><button class="b p" data-pu>Save</button> <button class="b" data-ro>Remove offer</button> <button class="b" data-pr="${p.archived?0:1}">${p.archived?'Restore':'Archive'}</button></span>`]));},
  async Accounting(){const d=await bizLoad();window.__bd=d;const{B,P}=bizPair(d),stm=await stmtSection(),led=d.ls.slice().sort((x,y)=>String(y.entry_date).localeCompare(String(x.entry_date))).slice(0,200);
   const rb=(k,n)=>`<button class="b p" data-rp="${k}" data-fmt="pdf">${n} PDF</button><button class="b" data-rp="${k}" data-fmt="xlsx">${n} Excel</button>`;
   return rangeBar('Accounting')+`<div class="row" style="gap:8px;margin-bottom:12px">${rb('biz','Business report')}${rb('stmt','Statement')}<button class="b" data-xl="sales">Raw orders (.xlsx)</button><button class="b" data-xl="ledger">Raw purchases (.xlsx)</button></div>`+bizHtml(B,P)+
-   `<div class="card"><h3>Add purchase / expense / income</h3><div class="row"><input id="ld" type="date" value="${new Date().toISOString().slice(0,10)}"><select id="lk"><option value="purchase">Purchase (material)</option><option value="expense">Expense</option><option value="other_income">Other income</option></select>
+   `<div class="card"><h3>Add purchase / expense / income</h3><div class="row">${TGDate.html({id:'ld',value:TGDate.todayIso()})}<select id="lk"><option value="purchase">Purchase (material)</option><option value="expense">Expense</option><option value="other_income">Other income</option></select>
    <input id="lc" placeholder="Category"><input id="ls" placeholder="Supplier"><input id="lx" placeholder="Description"><input id="la" type="number" min="0" placeholder="Amount EGP"><button class="b p" id="addL">Add</button></div></div>`+stm+
    tbl(['Date','Type','Category','Supplier','Description','Amount',''],led.map(r=>[esc(r.entry_date),esc(r.kind),esc(r.category),esc(r.supplier),esc(r.description),fm(r.amount),`<button class="b" data-ld="${r.id}">Delete</button>`]));},
  async ERP(){const h=await window.TGERP.render();setTimeout(()=>window.TGERP.wire(),0);return h;},
@@ -809,7 +810,7 @@ async 'Staff speed'(){return await speedTab();},
    <div class="row"><input id="ptFab" style="min-width:300px" placeholder="Fabric (e.g. cotton jersey 95/5, 190 gsm)"><input id="ptNote" style="min-width:300px" placeholder="Extra notes for the manufacturer"></div>
    <div class="row"><label>Photo of the item <input id="ptPhoto" type="file" accept="image/*"></label>
     <select id="ptRefType"><option value="chest">Scale: chest width (flat) is</option><option value="length">Scale: body length is</option><option value="height">Scale: person's height is</option></select><input id="ptRefVal" type="number" step="0.5" placeholder="cm" style="width:90px"></div>
-   <div class="row"><label>InBody sheet (optional) height <input id="ib_h" type="number" step="0.5" placeholder="cm" style="width:76px"></label><label>weight <input id="ib_w" type="number" step="0.1" placeholder="kg" style="width:76px"></label><label>body fat <input id="ib_f" type="number" step="0.1" placeholder="%" style="width:66px"></label><label>muscle <input id="ib_m" type="number" step="0.1" placeholder="kg" style="width:66px"></label><label>date on it <input id="ib_d" type="date" style="width:140px"></label></div>
+   <div class="row"><label>InBody sheet (optional) height <input id="ib_h" type="number" step="0.5" placeholder="cm" style="width:76px"></label><label>weight <input id="ib_w" type="number" step="0.1" placeholder="kg" style="width:76px"></label><label>body fat <input id="ib_f" type="number" step="0.1" placeholder="%" style="width:66px"></label><label>muscle <input id="ib_m" type="number" step="0.1" placeholder="kg" style="width:66px"></label><label>date on it ${TGDate.html({id:'ib_d',width:'140px'})}</label></div>
    <p id="ptIbMsg" class="note" style="margin:6px 0 0"></p>
    <div class="row">${ISOWNER?'<button class="b p" data-pt="ai">Read measurements from the photo (AI)</button>':''}<button class="b" data-pt="hand">Measure on the photo by hand</button></div><p id="ptStatus" style="margin:6px 0 0;color:var(--gold)"></p>
    <div class="row"><button class="b p" data-pt="pdf">Pattern PDF (spec + overview)</button><button class="b" data-pt="full">Pattern PDF + full-size sheets (print at 100%)</button><button class="b" data-pt="cspdf">Measurements PDF for the customer</button></div></div>

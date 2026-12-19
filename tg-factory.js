@@ -467,7 +467,7 @@ window.TGFactory = (function () {
     return '<div class="card"><h3>' + t('rc_h') + '</h3><p class="fac-note">' + t('rc_lead') + '</p>' + refLine +
       '<div class="fac-form">' +
       '<label>' + t('rc_fac') + '<select data-rc="factory">' + facOptions(rv.factory) + '</select></label>' +
-      '<label>' + t('rc_date') + '<input data-rc="date" type="date" value="' + esc(rv.date || '') + '"></label>' +
+      '<label>' + t('rc_date') + TGDate.html({attrs:'data-rc="date"',value:rv.date||'',lang:lang()}) + '</label>' +
       '<label>' + t('rc_qty') + '<input data-rc="qty" type="number" min="0" step="10" inputmode="numeric" value="' + esc(rv.qty) + '"></label>' +
       '<label>' + t('rc_sample') + '<input data-rc="pull" type="number" min="0" step="1" inputmode="numeric" value="' + esc(pull) + '"></label>' +
       '</div>' +
@@ -588,6 +588,8 @@ window.TGFactory = (function () {
           rr.m[q[0]][q[1]] = x.value;
         });
         if (!F.receipts.length) F.receipts.push(rr); else F.receipts[F.receipts.length - 1] = rr;
+        /* the receiving date saves where it stands: redrawing the card under an open phone picker is what made dates feel broken */
+        if (el.getAttribute && el.getAttribute('data-rc') === 'date') { await save(); return; }
         await save(); redraw(); return;
       }
     });

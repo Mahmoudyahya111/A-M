@@ -84,7 +84,7 @@ window.TGDISC = (function () {
       '<div class="row">' +
       '<label>Offer <select id="dcKind"><option value="percent">Percent off (%)</option><option value="amount">Amount off (EGP)</option></select></label>' +
       '<input id="dcValue" type="number" min="0" step="0.01" placeholder="10" style="width:110px">' +
-      '<label>Expires on <input id="dcExp" type="date" style="width:160px"></label>' +
+      '<label>Expires on ' + TGDate.html({id:'dcExp',width:'160px'}) + '</label>' +
       '<label>Usage limit <input id="dcMax" type="number" min="1" step="1" placeholder="no limit" style="width:110px"></label>' +
       '<input id="dcNote" placeholder="Note for yourself (optional)" style="min-width:220px">' +
       '<button class="b p" id="dcAdd">Create code</button></div>' +
