@@ -39,6 +39,7 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 <script src="tg-report.js"></script>
 <script src="tg-ar.js"></script>
 <script src="tg-sizes.js?v=295e986d"></script>
+<script src="tg-mail.js?v=1"></script>
 <script src="tg-pattern.js?v=202a"></script>
 <script src="tg-marketing.js?v=ce0c35c8"></script>
 <script src="tg-erp.js?v=a41edd87"></script>
@@ -436,16 +437,36 @@ async function sizeSave(id){
   var s=await sb.rpc('size_request_set_status',{p_id:id,p_status:'ready'});
   if(msg)msg.textContent=s.error?s.error.message:'Saved.';
 }
-async function sizeSheet(id){
-  var g=szGather(),msg=document.getElementById('szMsg');
-  if(!g.ok){if(msg)msg.textContent='Fill the ten measurements first: '+g.bad.join(', ');return;}
+/* The sheet is built once, here, and both buttons use it: download, and send by email. */
+async function sizePdf(id){
+  var g=szGather();
+  if(!g.ok)return {error:'Fill the ten measurements first: '+g.bad.join(', ')};
   var row=await sb.from('pattern_measures').select('*').eq('id',id).maybeSingle();
   var d=row.data||{};
   try{
     var uri=await TGPattern.pdfCustomer({m:g.m,size:szSizePick().toUpperCase(),model:'',ref:d.email||'',lang:d.lang||'en',ret:true});
-    var a=document.createElement('a');a.href=uri;a.download='telegant-measurements-'+(d.email||'size')+'.pdf';document.body.appendChild(a);a.click();a.remove();
-    if(msg)msg.textContent='Sheet ready.';
-  }catch(e){if(msg)msg.textContent='The sheet failed: '+(e.message||e);}
+    var b64=String(uri||'').split(',')[1]||'';
+    if(!b64)return {error:'The sheet came back empty. Try again.'};
+    return {pdf:b64,name:'telegant-measurements-'+(d.email||'size')+(d.lang==='ar'?'-ar':'')+'.pdf'};
+  }catch(e){return {error:'The sheet failed: '+(e.message||e)};}
+}
+async function sizeSheet(id){
+  var msg=document.getElementById('szMsg');
+  var p=await sizePdf(id);
+  if(p.error){if(msg)msg.textContent=p.error;return;}
+  var a=document.createElement('a');a.href='data:application/pdf;base64,'+p.pdf;a.download=p.name;document.body.appendChild(a);a.click();a.remove();
+  if(msg)msg.textContent='Sheet ready.';
+}
+/* One press, after he has seen the exact email: the preview is built by the function that sends it. */
+async function sizeSend(id){
+  var msg=document.getElementById('szSendMsg');
+  var p=await sizePdf(id);
+  if(p.error){if(msg)msg.textContent=p.error;return;}
+  if(msg)msg.textContent='Building the email…';
+  var r=await TGMail.sendSheet({id:id,pdf:p.pdf,filename:p.name});
+  if(r&&r.ok){await show('Size');var m2=document.getElementById('szSendMsg');if(m2)m2.textContent='Sent to '+r.to+' at '+r.at+'.';}
+  else if(r&&r.cancelled){if(msg)msg.textContent='Nothing was sent.';}
+  else if(msg)msg.textContent=(r&&r.error)||'The email did not go.';
 }
 async function sizeSetStatus(id,st,ask){
   if(ask!==false&&window.TG&&TG.ask){var ok=await TG.ask(ask);if(!ok)return;}
@@ -506,7 +527,15 @@ async function sizeTab(){
    '<h3 style="margin:18px 0 6px">3. The ten measurements</h3>'+
    '<div class="card"><div class="grid3">'+SZKEYS.map(function(k){return '<label><span>'+k[1]+' (cm)</span><input type="number" step="0.5" id="szm_'+k[0]+'" value="'+(m[k[0]]!=null?m[k[0]]:'')+'"></label>';}).join('')+'</div>'+
     '<p style="margin:10px 0 0"><label>Size on the sheet <select id="szSize">'+TGSizes.order.map(function(k){return '<option value="'+k+'"'+(k===pick?' selected':'')+'>'+TGSizes.chart[k].label+'</option>';}).join('')+'</select></label></p>'+
-    '<p style="margin:10px 0 0"><button class="b" onclick="sizeSave(\''+r.id+'\')">Save the measurements</button> <button class="b" onclick="sizeSheet(\''+r.id+'\')">Download the sheet</button> <span id="szMsg" class="note"></span></p></div>';
+    '<p style="margin:10px 0 0"><button class="b" onclick="sizeSave(\''+r.id+'\')">Save the measurements</button> <button class="b" onclick="sizeSheet(\''+r.id+'\')">Download the sheet</button> <span id="szMsg" class="note"></span></p></div>'+
+   '<h3 style="margin:18px 0 6px">4. Send it to the customer</h3>'+
+   '<div class="card">'+
+    (r.email
+      ? '<p style="margin:0 0 6px">To <b dir="ltr">'+esc(r.email)+'</b> · the email goes in '+(r.lang==='ar'?'Arabic':'English')+', the language they wrote in.'+(r.sent_at?'<br><small>Last sent '+szWhen(r.sent_at)+' to '+esc(r.sent_to||r.email)+'</small>':'')+'</p>'+
+        '<p class="note" style="margin:0 0 10px">You will see the exact email before it goes, with the sheet attached. Nothing is sent by itself.</p>'+
+        '<p style="margin:0"><button class="b p" onclick="sizeSend(\''+r.id+'\')">'+(r.sent_at?'Send the sheet again':'Send the sheet by email')+'</button> <span id="szSendMsg" class="note"></span></p>'
+      : '<p style="margin:0"><b>This request has no email address on it, so there is nothing to send to.</b> Ask the customer for an address, then send the sheet from Messages.</p>')+
+   '</div>';
 }
 const TABS={
  async 'Factory and receiving'(){return await TGFactory.render();},
@@ -670,8 +699,9 @@ async 'Staff speed'(){return await speedTab();},
 `;},
 
  async Customers(){setTimeout(blList,0);
-  return `<div class="card"><h3>Customer lookup</h3><p class="note">Enter an email or a phone number to see every order from that customer. Egyptian numbers match in any format (010, +20 or 0020).</p><div class="row"><input id="clq" dir="ltr" placeholder="name@mail.com or 010xxxxxxxx" style="min-width:240px"><button class="b p" id="clGo">Search</button></div></div><div id="clr"></div>
+  return `<div class="card"><h3>Customer lookup</h3><p class="note">Enter an email or a phone number to see every order from that customer. Egyptian numbers match in any format (010, +20 or 0020).</p><div class="row"><input id="clq" dir="ltr" placeholder="name@mail.com or 010xxxxxxxx" style="min-width:240px"><button class="b p" id="clGo">Search</button></div></div><div id="clr"></div><div id="clmail"></div>
   <div class="card"><h3>Blocked customers</h3><p class="note">A blocked customer cannot place a new order. This is enforced in the database, and the customer only sees a general message.</p><div id="blist">Loading…</div></div>`;},
+ async Messages(){return TGMail.tab();},
  async Reviews(){const{data}=await sb.from('reviews').select('*').order('created_at',{ascending:false});
   return `<div class="card"><h3>Add review</h3><div class="row"><input id="ra" placeholder="Name"><input id="rr" type="number" min="1" max="5" placeholder="Stars 1-5">
    <input id="rb" placeholder="Review text" style="min-width:240px"><button class="b p" id="addR">Add</button></div></div>`+
@@ -686,7 +716,8 @@ async function clSearch(){const q=document.getElementById('clq').value,box=docum
  if(r.error){box.innerHTML='<div class="card">'+esc(r.error.message)+'</div>';return;}CLAST=r.data;const d=r.data,os=d.orders||[],live=os.filter(o=>o.status!=='cancelled'),tot=live.reduce((s,o)=>s+Number(o.total),0);
  box.innerHTML=`<div class="card"><h3 dir="ltr">${esc(d.key)}</h3>${d.blocked?'<p><b style="color:#c0392b">Blocked: cannot place new orders.</b></p>':''}<div class="row">${kpi('Orders',os.length)}${kpi('Total (excl. cancelled)',fm(tot)+' EGP')}${kpi('First order',os.length?esc(String(os[os.length-1].created_at).slice(0,10)):'-')}</div>
   ${d.blocked?'<button class="b" id="clUb">Unblock</button>':'<div class="row"><input id="clNote" placeholder="Note (optional)"><button class="b" id="clBl">Block this customer</button></div>'}</div>`+
- (os.length?tbl(['Order','Date','Items','Total','Status'],os.map(o=>[`<b>${esc(o.number)}</b>`,esc(String(o.created_at).slice(0,10)),itemParts(o.items).map(esc).join('<br>')||'-',fm(o.total)+' EGP',esc(o.status)])):'<div class="card">No data yet. No orders for this contact.</div>');}
+ (os.length?tbl(['Order','Date','Items','Total','Status'],os.map(o=>[`<b>${esc(o.number)}</b>`,esc(String(o.created_at).slice(0,10)),itemParts(o.items).map(esc).join('<br>')||'-',fm(o.total)+' EGP',esc(o.status)])):'<div class="card">No data yet. No orders for this contact.</div>');
+ TGMail.customerBlock(d.key);}
 var OSDEL=false;   /* the Orders tab: false = live orders, true = the deleted ones */
 
 /* Read-only preview: what a deletion would remove, before anything is removed. */
@@ -703,7 +734,7 @@ function tgPreview(title, lines, foot){
   });
 }
 async function show(n){if(n!=='Orders')ipStop();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
-  $('#v').innerHTML=await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Factory and receiving')TGFactory.wire();}
+  $('#v').innerHTML=await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Messages')TGMail.wire();if(n==='Factory and receiving')TGFactory.wire();}
 const done=(r,n)=>{if(r&&r.error)alert(r.error.message||r.error);show(n||$('#v').dataset.tab)};
 /* ---- InstaPay card: live, without hammering a free-plan project ----
    One small query every 60 seconds, only while the Orders tab is open, only while the page is
@@ -808,9 +839,10 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
     const r=await sb.rpc('refund_order',{p_order:o.id,p_amount:+f.amount,p_reason:f.reason,p_returned:f.returned==='yes'});if(r.error)return alert(r.error.message);
     sb.functions.invoke('swift-action',{body:{action:'refund',order_id:o.id}});return show('Orders');}
   if(d.em){const o=(await sb.from('orders').select('*').eq('id',+d.em).single()).data;
-    const f=await TG.form({title:'Email '+(o.customer_name||'the customer')+' about '+o.order_number,ok:'Send email',fields:[{id:'subject',label:'Subject',value:'About your order '+o.order_number,required:true},{id:'message',label:'Message (sent with the TELEGANT logo)',type:'textarea',required:true}]});if(!f)return;
-    const r=await sb.functions.invoke('swift-action',{body:{action:'manual',order_id:o.id,subject:f.subject,message:f.message}}),er=(r.data&&r.data.error)||(r.error&&r.error.message);
-    return alert(er?er:'Sent to '+(o.email||'the customer')+'.');}
+    /* one place writes to a customer: the Messages tab, which shows the exact email first and keeps the record */
+    if(!o)return alert('That order could not be loaded. Reload the Orders tab and try again.');
+    if(!o.email)return alert('This order has no email address on it, so there is nothing to send to.');
+    TGMail.composeFor(o);return show('Messages');}
   if(d.pt){try{
     if(d.pt==='ai'){await ptAuto();return;}
     if(d.pt==='hand'){const ph=await ptPhoto(1400);if(!ph)return alert('Choose a photo first.');const g=await TGPattern.measureOnPhoto(ph.data);if(g)ptApply(g,'Filled from your measurements on the photo. Check the numbers, then create the PDF.');return;}
@@ -969,7 +1001,7 @@ $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.
   const names=Object.keys(TABS).filter(n=>owner||n==='Size');
   /* the tab bar, grouped so it stays short as tools are added. A tab that is not named here still
      shows, under "More", so nothing can disappear by being left out of a list. */
-  const GROUPS=[['Selling',['Orders','Products','Categories','Discounts','Reviews','Pages','Customers']],
+  const GROUPS=[['Selling',['Orders','Products','Categories','Discounts','Reviews','Pages','Customers','Messages']],
     ['Money',['Accounting','ERP']],
     ['Making',['Pattern maker','Size','Fabrics','Cost and price','Factory and receiving','Shrinkage lab']],
     ['Growth',['Analytics','Marketing','Staff speed','Service KPIs','Agents','Chat']],
