@@ -553,8 +553,8 @@
         }).join('') +
         '<div class="rowf"><button class="b" id="cbb2">Back</button><button class="b p" id="cbn2">Next</button></div>';
     } else if (s === 3) {
-      h += '<h4>3. How much can you spend on adverts?</h4><p class="help">Only the advert money, not the shirts. The book splits it 70% to people who do not know you, 20% to people who visited or left a cart, 10% to people who already bought. Below about 100 EGP a day the platform does not have enough to learn from.</p>' +
-        '<div class="row"><div><label>Budget for the whole campaign (EGP)</label><input id="cbb" type="number" min="0" inputmode="numeric" value="' + (CB.budget || '') + '"></div></div>' +
+      h += '<h4>3. What is the total advert budget for this campaign?</h4><p class="help">The number you type is the <b>total for the whole campaign</b>, not a month and not a day. It is only the advert money, not the shirts. The book splits it 70% to people who do not know you, 20% to people who visited or left a cart, 10% to people who already bought, and it warns that below about 100 EGP a day the platform has nothing to learn from.</p>' +
+        '<div class="row"><div><label>Total for the whole campaign (EGP)</label><input id="cbb" type="number" min="0" inputmode="numeric" value="' + (CB.budget || '') + '"></div></div>' +
         '<p class="help" id="cbper"></p>' +
         '<div class="rowf"><button class="b" id="cbb3">Back</button><button class="b p" id="cbn3">Next</button></div>';
     } else if (s === 4) {
@@ -570,13 +570,15 @@
     h += '<div class="note okb"><b>' + cbEsc(P.product) + '</b> for <b>' + cbEsc(P.audience) + '</b>, ' + P.days + ' days, ' + P.budget + ' EGP of adverts.' +
       '<span class="bmar" dir="rtl">' + cbEsc(P.productAr) + ' لـ ' + cbEsc(P.audienceAr) + '، ' + P.days + ' يوم، و' + P.budget + ' جنيه إعلانات.</span></div>';
     h += '<h4>The angle</h4><p>' + cbEsc(P.angle) + '</p><p class="bmar" dir="rtl">' + cbEsc(P.angleAr) + '</p><p class="help">Why this audience: ' + cbEsc(P.why) + '</p><p class="help bmar" dir="rtl">' + cbEsc(P.whyAr) + '</p>';
-    h += '<h4>Where the money goes</h4><div class="tw"><table class="tbl"><tr><th>Who</th><th>Share</th><th>Amount</th><th>What it buys</th></tr>' +
+    h += '<h4>Where the money goes</h4><p><b>' + P.budget + ' EGP in total for the campaign</b>, which is ' + P.perDay + ' EGP a day over ' + P.days + ' days.</p>' +
+      '<p class="bmar" dir="rtl">' + P.budget + ' جنيه إجمالي للحملة، يعني ' + P.perDay + ' جنيه في اليوم على ' + P.days + ' يوم.</p>' +
+      '<div class="tw"><table class="tbl"><tr><th>Who</th><th>Share</th><th>Amount (EGP, campaign total)</th><th>What it buys</th></tr>' +
       P.split.map(function (r) {
         var amt = Math.round(P.budget * r[1]);
         var buys = r[1] === 0.7 ? 'New people. Videos and product shots.' : r[1] === 0.2 ? 'People who visited and did not buy. Answer the objection: size, delivery, price.' : 'A new drop announced to people who already trust you.';
         return '<tr><td>' + r[0] + '</td><td>' + Math.round(r[1] * 100) + '%</td><td>' + amt + ' EGP</td><td>' + buys + '</td></tr>';
       }).join('') + '</table></div>' +
-      '<p class="help">' + P.perDay + ' EGP a day for ' + P.days + ' days. The book says do not judge a campaign before three days or before it has spent three times the cost of one sale, and the number to watch is what came back for every pound: 3 and above is healthy, about 1.8 to 2.0 is break-even in clothes.</p>';
+      '<p class="help">The book says do not judge a campaign before three days or before it has spent three times the cost of one sale, and the number to watch is what came back for every pound: 3 and above is healthy, about 1.8 to 2.0 is break-even in clothes.</p>';
     var withMedia = P.posts.filter(function (x) { return !!x.media; }).length;
     h += '<h4>The posts</h4>' +
       '<p class="help">One post every two days. Each one says what to film on your phone, the hook to open with, and the caption in both languages. Attach the finished picture or video to the post and it stays with the campaign.</p>' +
@@ -689,10 +691,11 @@
       lang: lang, file: 'telegant-campaign-' + (CB.start || '') + '-' + lang,
       title: ar ? 'خطة حملة' : 'Campaign plan',
       subtitle: (ar ? P.productAr : P.product) + ' - ' + (ar ? P.audienceAr : P.audience) + ' - ' + (CB.start || '') + ' to ' + (CB.end || ''),
-      kpis: [[ar ? 'الميزانية' : 'Budget', P.budget + ' EGP', ''], [ar ? 'المدة' : 'Days', String(P.days), ''], [ar ? 'في اليوم' : 'Per day', P.perDay + ' EGP', '']],
+      kpis: [[ar ? '\u0645\u064a\u0632\u0627\u0646\u064a\u0629 \u0627\u0644\u062d\u0645\u0644\u0629' : 'Campaign budget', P.budget + ' EGP', ar ? '\u0625\u062c\u0645\u0627\u0644\u064a \u0644\u0644\u062d\u0645\u0644\u0629' : 'total for the campaign'],
+        [ar ? '\u0627\u0644\u0645\u062f\u0629' : 'Days', String(P.days), ''], [ar ? '\u0641\u064a \u0627\u0644\u064a\u0648\u0645' : 'Per day', P.perDay + ' EGP', ar ? '\u0645\u0646 \u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a' : 'from that total']],
       sections: [
         { title: ar ? 'الزاوية' : 'The angle', head: [ar ? 'الزاوية' : 'Angle', ar ? 'ليه' : 'Why'], rows: [[P.angleAr || P.angle, P.whyAr || P.why]] },
-        { title: ar ? 'الميزانية' : 'Where the money goes', head: [ar ? 'الفئة' : 'Who', '%', 'EGP'], rows: P.split.map(function (s) { return [s[0], Math.round(s[1] * 100) + '%', Math.round(P.budget * s[1])]; }) }
+        { title: ar ? 'الميزانية' : 'Where the money goes', head: [ar ? 'الفئة' : 'Who', '%', ar ? '\u062c.\u0645 \u0645\u0646 \u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u062d\u0645\u0644\u0629' : 'EGP, campaign total'], rows: P.split.map(function (s) { return [s[0], Math.round(s[1] * 100) + '%', Math.round(P.budget * s[1])]; }) }
       ]
     };
     P.posts.forEach(function (p, i) {

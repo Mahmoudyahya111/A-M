@@ -783,3 +783,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #248 Small polish on the idea box: with no product chosen the prompt says "the piece" in the language he wrote in instead of an English placeholder, the first shot no longer repeats "I want a 20 second video", and a missing space is fixed.
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #249 Two fixes on the campaign builder. Step 2 is calmer at phone width: the four choices are one tidy list, smaller type, the Arabic line quieter and the reason line sitting under the choice instead of competing with it. Step 3 now says what the number is: the total advert budget for the whole campaign, not a month and not a day, with the per-day figure shown underneath as a consequence. The same unit runs through the plan's money block, its table header, and the PDF and Excel, so no figure on the page is ambiguous.
+  - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
