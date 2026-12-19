@@ -755,3 +755,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-bookpdf.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #233 The sentence above the export buttons now sits on its own line instead of inside the grid, so on a phone the four buttons are a clean two by two: PDF English and PDF عربي, then Excel English and Excel عربي.
   - Files: `tg-bookpdf.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #234 On a phone the opened menu was see-through, so the page showed through the words. The menu now has a solid background and the page behind it is dimmed a little more, so every item reads clearly.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
