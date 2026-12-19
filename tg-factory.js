@@ -31,6 +31,8 @@ window.TGFactory = (function () {
       /* factories */
       fac_h: 'Factories',
       fac_lead: 'What the book says to write down about each one (chapters 10 and 11).',
+      f_price_d: 'What the factory charges you for the making of one piece - the CMT price the book puts in the cost sheet.',
+      f_lead_d: 'The number of days it promised from the order to the delivery. The late penalty starts the day after this.',
       f_name: 'Factory', f_area: 'Area', f_kind: 'Kind', f_sys: 'How you pay it', f_model: 'Model it makes',
       f_price: 'Making price per piece (EGP)', f_moq: 'Smallest order it takes', f_lead_days: 'Lead time it promised (days)',
       f_notes: 'Notes',
@@ -66,7 +68,11 @@ window.TGFactory = (function () {
       /* receiving */
       rc_h: 'Receiving sheet',
       rc_lead: 'What to do when the boxes arrive (chapter 14). Pull the sample the book asks for, count the defects by class, measure five pieces a size, then accept, stop the delivery, or claim.',
-      rc_fac: 'Factory', rc_date: 'Date received', rc_qty: 'Pieces in the delivery', rc_sample: 'Pieces to pull',
+      rc_fac: 'Factory', rc_date: 'Date received', rc_qty: 'Pieces in the delivery', rc_sample: 'Pieces to inspect',
+      rc_fac_d: 'Which factory sent this delivery. Its making price is used to price the claim.',
+      rc_date_d: 'The day the boxes arrived. The book wants the claim raised while the goods are still on your floor.',
+      rc_qty_d: 'How many pieces the factory sent in this delivery, in total.',
+      rc_sample_d: 'The sample you take out of the delivery to open and check - not pieces being refused. What this sample shows decides the whole delivery.',
       rc_sample_book: 'The book gives the sample for 500 (50), 1,000 (80) and 3,000 (125) pieces.',
       rc_sample_other: 'The book gives no sample size for this quantity. Its three sizes are 50 in 500, 80 in 1,000 and 125 in 3,000; type the sample you pulled.',
       rc_defects: 'Defects in the sample',
@@ -100,6 +106,8 @@ window.TGFactory = (function () {
       lang_label: 'اللغة',
       fac_h: 'المصانع',
       fac_lead: 'اللي الكتاب بيقول تكتبه عن كل مصنع (فصل 10 و11).',
+      f_price_d: 'اللي المصنع بياخده على مصنعية القطعة الواحدة - نفس سعر المصنعية اللي بيدخل شيت التكلفة.',
+      f_lead_d: 'عدد الأيام اللي وعد بيها من الطلب للتسليم. الشرط الجزائي يبدأ بعد اليوم ده.',
       f_name: 'المصنع', f_area: 'المنطقة', f_kind: 'النوع', f_sys: 'بتدفع إزاي', f_model: 'الموديل اللي بيعمله',
       f_price: 'سعر المصنعية للقطعة (جنيه)', f_moq: 'أقل كمية بيقبلها', f_lead_days: 'المدة اللي وعد بيها (يوم)',
       f_notes: 'ملاحظات',
@@ -133,7 +141,11 @@ window.TGFactory = (function () {
       chest: 'الصدر (مسطح)', length: 'الطول', shoulder: 'الكتف', sleeve: 'الكم',
       rc_h: 'شيت الاستلام',
       rc_lead: 'تعمل إيه لما الكراتين توصل (فصل 14). اسحب العينة اللي الكتاب بيقول عليها، وعُدّ العيوب بفئاتها، وقيس 5 قطع لكل مقاس، وبعدها اقبل أو أوقف الاستلام أو طالب.',
-      rc_fac: 'المصنع', rc_date: 'تاريخ الاستلام', rc_qty: 'عدد القطع في الطلبية', rc_sample: 'عدد القطع اللي تسحبها',
+      rc_fac: 'المصنع', rc_date: 'تاريخ الاستلام', rc_qty: 'عدد القطع في الطلبية', rc_sample: 'عدد القطع اللي تفتحها للفحص',
+      rc_fac_d: 'المصنع اللي بعت الطلبية. سعر مصنعيته هو اللي بيتحسب بيه المطالبة.',
+      rc_date_d: 'يوم ما الكراتين وصلت. الكتاب عايز المطالبة تتفتح والبضاعة لسه عندك.',
+      rc_qty_d: 'إجمالي عدد القطع اللي المصنع بعتها في الطلبية دي.',
+      rc_sample_d: 'العينة اللي بتسحبها من الطلبية وتفتحها وتفحصها - مش قطع مرفوضة. اللي العينة دي بتوريه هو اللي بيحدد مصير الطلبية كلها.',
       rc_sample_book: 'الكتاب بيدي العينة لـ 500 (50 قطعة)، 1000 (80)، 3000 (125).',
       rc_sample_other: 'الكتاب مأدّاش رقم عينة للكمية دي. أرقامه التلاتة: 50 من 500، 80 من 1000، 125 من 3000؛ اكتب العينة اللي سحبتها.',
       rc_defects: 'العيوب في العينة',
@@ -265,6 +277,8 @@ window.TGFactory = (function () {
       '<label>' + t('f_lead_days') + '<input data-new="leadDays" type="number" min="0" step="1" inputmode="numeric" value="0"></label>' +
       '</div>' +
       '<p style="margin:12px 0 0"><button class="b p" data-facadd="1">' + t('add') + '</button></p>' +
+      '<p class="fac-hint">' + t('f_price_d') + '</p>' +
+      '<p class="fac-hint">' + t('f_lead_d') + '</p>' +
       '<p class="fac-note">' + t('area_hint') + '</p>' +
       '<p class="fac-note">' + t('sys_hint') + '</p>' +
       '<p class="fac-note">' + t('moq_hint') + '</p>' +
@@ -344,6 +358,7 @@ window.TGFactory = (function () {
       '<label>' + t('rc_qty') + '<input data-rc="qty" type="number" min="0" step="10" inputmode="numeric" value="' + esc(rv.qty) + '"></label>' +
       '<label>' + t('rc_sample') + '<input data-rc="pull" type="number" min="0" step="1" inputmode="numeric" value="' + esc(pull) + '"></label>' +
       '</div>' +
+      '<p class="fac-hint">' + t('rc_sample_d') + '</p>' +
       '<p class="fac-hint">' + (bookPull ? t('rc_sample_book') : t('rc_sample_other')) + '</p>' +
       '<h3 style="margin:16px 0 4px">' + t('rc_defects') + '</h3>' +
       '<div class="fac-form">' +
