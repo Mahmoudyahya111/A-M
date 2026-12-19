@@ -317,7 +317,7 @@ window.TGFactory = (function () {
         '<td>' + fm(f.moq) + '</td>' +
         '<td>' + fm(f.leadDays) + '</td>' +
         '<td>' + (function () { var a = approvedFor(f.id); return a
-          ? '<span class="fac-good">' + L2('Approved', 'معتمد') + '</span><br><small>' + esc(dDisp(a.date)) + ' \u00b7 ' + L2('rev ', 'نسخة ') + (a.rev || 1) + '</small>'
+          ? '<span class="fac-good">' + L2('Approved', 'معتمد') + '</span><br><small>' + L2('signed on ', 'موقّعة بتاريخ ') + esc(dDisp(a.date)) + ' \u00b7 ' + L2('rev ', 'النسخة ') + (a.rev || 1) + '</small>'
           : '<span class="fac-bad">' + L2('No signed sample', 'مفيش عينة موقعة') + '</span>'; })() + '</td>' +
         '<td><button class="b" data-facdel="' + esc(f.id) + '">' + t('del') + '</button></td></tr>';
     }).join('');
@@ -357,7 +357,7 @@ window.TGFactory = (function () {
     }
     var ap = approvedFor(sv.factory);
     var banner = ap
-      ? '<p class="fac-big fac-good" style="font-size:15px">' + L2('Approved to produce', 'معتمد للإنتاج') + ' \u00b7 ' + L2('signed ', 'اتوقعت ') + esc(dDisp(ap.date)) + ' \u00b7 ' + L2('rev ', 'نسخة ') + (ap.rev || 1) + '</p>' +
+      ? '<p class="fac-big fac-good" style="font-size:15px">' + L2('Approved to produce', 'معتمد للإنتاج') + ' \u00b7 ' + L2('signed on ', 'موقّعة بتاريخ ') + esc(dDisp(ap.date)) + ' \u00b7 ' + L2('rev ', 'النسخة ') + (ap.rev || 1) + '</p>' +
         '<p class="fac-hint">' + L2('This sample is the reference: the receiving sheet measures deliveries against it, and the spec sheet names it. Signing a new one keeps this in the history and says what changed.', 'العينة دي هي المرجع: ورقة الاستلام بتقيس الشحنات عليها، وورقة المواصفات بتذكرها. لو وقعت واحدة جديدة، دي تفضل في السجل ويبان اللي اتغير.') + '</p>' +
         (ap.changes ? '<p class="fac-hint"><b>' + L2('What changed: ', 'اللي اتغير: ') + '</b>' + esc(ap.changes) + '</p>' : '')
       : '<p class="fac-big fac-bad" style="font-size:15px">' + L2('Not cleared to produce yet', 'لسه مش معتمد للإنتاج') + '</p>' +
@@ -379,6 +379,8 @@ window.TGFactory = (function () {
       (num(sv.shrink) > BOOK.shrinkReject ? '<p class="fac-hint fac-bad">' + t('v_shrink') + ': ' + fm(sv.shrink, 1) + '% - ' + t('ch15') + '</p>' : '') +
       '<p class="fac-note">' + t('rc_tol') + '</p>' +
       '<h3 style="margin:16px 0 4px">' + t('gs_decide') + '</h3>' +
+      '<label style="display:block;margin:0 0 8px">' + L2('Reason, or what has to change', 'السبب، أو اللي لازم يتغير') +
+      '<input data-gs="reason" type="text" value="' + esc(sv.reason || '') + '" placeholder="' + L2('for example: the neck stretched and the side seam twisted', 'مثلا: الرقبة اتشدت وخياطة الجنب لفتت') + '"></label>' +
       '<p><button class="b" data-gsdec="reject">' + t('d_reject') + '</button> <button class="b" data-gsdec="comments">' + t('d_comments') + '</button> <button class="b p" data-gsdec="sealed">' + L2('Sign off as the approved reference', 'وقّع كالمرجع المعتمد') + '</button></p>' +
       (sv.decision ? '<p class="fac-hint">' + t('gs_decide') + ': <b>' + esc(sv.decision === 'reject' ? t('d_reject') : sv.decision === 'comments' ? t('d_comments') : t('d_sealed')) + '</b>' + (sv.date ? ' \u00b7 ' + esc(sv.date) : '') + '</p>' : '') +
       '<p class="fac-note">' + t('gs_two') + '</p>' +
@@ -390,7 +392,7 @@ window.TGFactory = (function () {
     if (!F.samples.length) return '';
     var rows = F.samples.slice().reverse().map(function (x) {
       var fac = (F.factories.filter(function (f) { return String(f.id) === String(x.factory); })[0] || {}).name || '-';
-      var st = x.status === 'approved' ? (approvedFor(x.factory) === x ? L2('Approved reference', 'المرجع المعتمد') : L2('Replaced by a newer sign-off', 'اتبدلت بتوقيع أحدث'))
+      var st = x.status === 'approved' ? (approvedFor(x.factory) === x ? L2('Approved reference', 'المرجع المعتمد') : L2('Replaced by a newer sign-off', 'بدلها توقيع أحدث'))
         : x.decision === 'reject' ? L2('Refused', 'مرفوضة') : L2('Sent back with comments', 'رجعت بملاحظات');
       return '<tr><td>' + esc(fac) + '</td><td>' + esc(dDisp(x.date) || '-') + '</td><td>' + (x.rev || '-') + '</td>' +
         '<td>' + esc(x.kind || '-') + '</td><td>' + (x.spi ? fm(x.spi) : '-') + '</td><td>' + (x.shrink ? fm(x.shrink, 1) + '%' : '-') + '</td>' +
@@ -440,7 +442,7 @@ window.TGFactory = (function () {
     var verdict = num(rv.crit) > 0 ? 'crit' : (num(rv.major) >= BOOK.rejectIn80 && pull >= 80 ? 'stop' : 'accept');
     var apR = approvedFor(rv.factory);
     var refLine = apR
-      ? '<p class="fac-hint"><b>' + L2('Judged against: ', 'بيتقاس على: ') + '</b>' + L2('the golden sample signed on ', 'العينة الذهبية الموقعة في ') + esc(dDisp(apR.date)) + ' \u00b7 ' + L2('rev ', 'نسخة ') + (apR.rev || 1) + ' \u00b7 ' + fm(apR.spi) + ' SPI \u00b7 ' + L2('shrinkage limit ', 'حد الانكماش ') + BOOK.shrinkReject + '%</p>'
+      ? '<p class="fac-hint"><b>' + L2('Judged against: ', 'بيتقاس على: ') + '</b>' + L2('the golden sample signed on ', 'العينة الذهبية الموقّعة بتاريخ ') + esc(dDisp(apR.date)) + ' \u00b7 ' + L2('rev ', 'النسخة ') + (apR.rev || 1) + ' \u00b7 ' + fm(apR.spi) + ' SPI \u00b7 ' + L2('shrinkage limit ', 'حد الانكماش ') + BOOK.shrinkReject + '%</p>'
       : '<p class="fac-hint fac-bad"><b>' + L2('This factory has no signed golden sample, so there is nothing approved to measure the delivery against. Sign one off above first.', 'المصنع ده مالوش عينة ذهبية موقعة، فمفيش مرجع معتمد تتقاس عليه الشحنة. وقّع واحدة فوق الأول.') + '</b></p>';
     return '<div class="card"><h3>' + t('rc_h') + '</h3><p class="fac-note">' + t('rc_lead') + '</p>' + refLine +
       '<div class="fac-form">' +

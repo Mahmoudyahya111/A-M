@@ -272,7 +272,25 @@ window.TGBookPdf = (function () {
       : (approved.length ? approved[approved.length - 1] : (f.samples.length ? f.samples[f.samples.length - 1] : null));
     var fac = rec ? ((f.factories.filter(function (x) { return String(x.id) === String(rec.factory); })[0] || {}).name || '') : '';
     var sec = [];
-    if (!rec || rec.status !== 'approved') {
+    if (rec && rec.status === 'refused') {
+      var why = rec.reason || '';
+      var failed = [['fabric', L(lang, 'Fabric as agreed', 'القماش زي المتفق عليه')], ['stitch', L(lang, 'Stitching clean', 'الخياطة نظيفة')],
+        ['sym', L(lang, 'Symmetry', 'التماثل')], ['print', L(lang, 'Print or embroidery', 'الطبع أو التطريز')],
+        ['bleed', L(lang, 'No colour bleed', 'مفيش نزول لون')], ['spiral', L(lang, 'No twist in the side seam', 'مفيش فتلة في الجنب')]]
+        .filter(function (c) { return !rec[c[0]]; }).map(function (c) { return [c[1], L(lang, 'Did not pass', 'مش مقبول')]; });
+      sec.push({ title: L(lang, 'The sample was not approved', 'العينة مااتقبلتش'), head: [L(lang, 'Item', 'البند'), L(lang, 'Value', 'القيمة')], rows: [
+        [L(lang, 'Factory', 'المصنع'), fac || '-'],
+        [L(lang, 'Date of the check', 'تاريخ الفحص'), dd(rec.date)],
+        [L(lang, 'Result', 'النتيجة'), rec.decision === 'reject' ? L(lang, 'Rejected', 'مرفوضة') : L(lang, 'Sent back with comments', 'رجعت بملاحظات')],
+        [L(lang, 'Why, or what has to change', 'السبب، أو اللي لازم يتغير'), why || L(lang, 'not written down', 'مش مكتوب')],
+        [L(lang, 'Stitches per inch counted', 'الغرز في البوصة اللي اتعدت'), rec.spi ? n(rec.spi, 0) : '-'],
+        [L(lang, 'Shrinkage measured', 'الانكماش المقيس'), rec.shrink ? n(rec.shrink, 1) + '%' : '-']
+      ] });
+      if (failed.length) sec.push({ title: L(lang, 'What did not pass', 'اللي ماعدّاش'), head: [L(lang, 'Check', 'الفحص'), L(lang, 'Result', 'النتيجة')], rows: failed });
+      sec.push({ title: L(lang, 'What this means', 'ده معناه إيه'), head: [L(lang, 'Note', 'ملاحظة')], rows: [[L(lang,
+        'This factory is not cleared to produce on this sample. Make the changes above, bring a new sample, and sign it off; the earlier check stays on file.',
+        'المصنع ده مش معتمد للإنتاج على العينة دي. اعمل التعديلات اللي فوق، هات عينة جديدة، ووقّعها؛ الفحص القديم بيفضل محفوظ.')]] });
+    } else if (!rec || rec.status !== 'approved') {
       sec.push({ title: L(lang, 'The signed sample', 'العينة الموقعة'), head: [L(lang, 'Result', 'النتيجة')], rows: [
         [L(lang, 'No golden sample is signed off yet, so there is nothing to send a factory and no approved reference to measure a delivery against. Fill the sample on the Factory and receiving tab and press "Sign off as the approved reference".',
           'مفيش عينة ذهبية موقعة لسه، فمفيش حاجة تتبعت للمصنع ومفيش مرجع معتمد تتقاس عليه الشحنة. املا العينة في تاب المصنع والاستلام واضغط "وقّع كالمرجع المعتمد".')]] });
@@ -311,7 +329,7 @@ window.TGBookPdf = (function () {
       file: L(lang, 'telegant-golden-sample-en', 'telegant-golden-sample-ar'),
       kpis: rec && rec.status === 'approved' ? [
         [L(lang, 'Factory', 'المصنع'), fac || '-', ''],
-        [L(lang, 'Signed on', 'اتوقعت في'), dd(rec.date), L(lang, 'rev ', 'نسخة ') + n(rec.rev || 1, 0)],
+        [L(lang, 'Signed on', 'موقّعة بتاريخ'), dd(rec.date), L(lang, 'rev ', 'النسخة ') + n(rec.rev || 1, 0)],
         [L(lang, 'Stitches per inch', 'غرز في البوصة'), n(rec.spi, 0), L(lang, 'the book: 12', 'الكتاب: 12')]
       ] : [],
       sections: sec
