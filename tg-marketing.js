@@ -383,7 +383,7 @@
       '.bml>li{border-inline-start:3px solid transparent;padding:6px 0 6px 10px;margin:0 0 6px}' +
       '.bml>li.bmr{border-inline-start-color:var(--gold)}' +
       '.bmar{display:block;direction:rtl;text-align:start;opacity:.88;margin-top:2px}' +
-      '.bmp{margin:0;font-size:13px;opacity:.82}';
+      '.bmp{margin:0;font-size:13px;opacity:.82}' + '.cbstep{display:flex;align-items:center;gap:6px;margin:0 0 10px}.cbstep span{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;border:1px solid var(--line);opacity:.6}.cbstep span.now{background:var(--gold);color:#16110a;border-color:var(--gold);opacity:1}.cbstep span.done{background:rgba(184,137,47,.2);opacity:1}.cbstep b{margin-inline-start:6px;font:600 14px Georgia,serif}' + '.cbopt{display:block;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;cursor:pointer}.cbopt small{display:block;opacity:.72;font-size:12px;margin-top:2px}.cbpost{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}.cbph{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.cbcap{white-space:pre-wrap;background:rgba(184,137,47,.07);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;margin:4px 0 10px}.cbprompt{background:rgba(0,0,0,.04);font-family:ui-monospace,monospace;font-size:12px}.cbfile{cursor:pointer}';
     document.head.appendChild(st);
   }
   function bmItem(it) {
@@ -401,11 +401,275 @@
     }).join('');
     return sec('bookmkt', 'From the book: selling and marketing', body, false);
   }
+
+  /* ---------- campaign builder: four questions in, a full plan out ----------
+     Written for someone who has never run a campaign. It asks four things, explains each
+     choice in plain words, and builds the plan from the book's own rules: the four content
+     pillars, the hook, the shots, the caption, the 70/20/10 budget split.
+     It does not make video or images. It writes the prompt to paste into a generator and
+     keeps the finished file on the post, and it says so on the page. */
+  var CB = { step: 1, product: '', audience: '', budget: 0, start: '', end: '', plan: null, saved: null };
+  var CBA = [
+    ['main', 'Men 20-40 in Cairo and Giza, office and university', 'رجالة من 20 لـ 40 في القاهرة والجيزة، شغل وجامعة',
+     'The book says start with one person, not everyone. This is the group your photos already speak to.', 'الكتاب بيقول ابدأ بشخص واحد مش الكل. دي الفئة اللي صورك بتتكلم معاها أصلا.'],
+    ['young', 'Students and younger buyers, 18-25, streetwear', 'طلبة وصغيرين، 18 لـ 25، ستريت وير',
+     'Cheaper pieces, faster trends, and the book says TikTok is where they are.', 'قطع أرخص وترند أسرع، والكتاب بيقول تيك توك هو مكانهم.'],
+    ['gift', 'Gift buyers, buying for someone else', 'ناس بتشتري هدية لحد تاني',
+     'The buyer is not the wearer, so size and packaging matter more than styling.', 'اللي بيشتري مش اللي هيلبس، فالمقاس والتغليف أهم من التنسيق.'],
+    ['repeat', 'People who already bought from you', 'ناس اشترت منك قبل كده',
+     'The book gives them 10% of the budget: the cheapest sale you will ever make.', 'الكتاب بيديهم 10% من الميزانية: أرخص بيعة هتعملها.']
+  ];
+  var CBHOOK = {
+    launch: ['Do not buy a new shirt before you see this one', 'The shirt we made for {name}, and why it took three tries', 'A look inside the box before anyone else sees it'],
+    offer: ['{name} was {old}. Today it is {price}', 'We made too many, so this is on you', 'The same shirt, a price that will not stay'],
+    bts: ['This is how {name} is cut before it is sewn', 'The part of the shirt nobody photographs', 'You can hear the scissors through the phone'],
+    style: ['Three ways to wear {name} without looking like you tried', 'One shirt, one week of outfits', 'Casual to smart with the same piece'],
+    story: ['The factory that got our first 100 pieces wrong', 'Why we started with one shirt only', 'The first time I saw someone wearing it in the street'],
+    sensory: ['Turn the sound on for this one', 'The weight of the fabric in one shot', 'Packing an order from Giza to Alexandria']
+  };
+  var CBSHOTS = {
+    launch: ['Open on the shirt on a hanger, then cut to a hand turning it so the back shows', 'Macro of the neck and the stitching, slow', 'Model walking towards the camera, plain background', 'Close on the price card, then the logo'],
+    offer: ['Show the old price crossed on screen, then the new one', 'The same piece on the model, two colours side by side', 'Quick cuts of the fabric so the quality is not in doubt', 'End on the call to action in the caption'],
+    bts: ['Scissors cutting fabric, close, sound on', 'The logo being embroidered, macro', 'Folding and packing an order with the receipt', 'A finished stack of shirts, shot from above'],
+    style: ['One piece, three looks: office, street, evening', 'Close on the shoes and trousers so the shirt stays the star', 'Model moving so the fabric falls naturally', 'Front, back and side in the same light'],
+    story: ['You talking to the camera, phone at eye level', 'Old photos or the first sample on screen', 'A cut to today\u2019s finished shirt', 'A plain end card with the shop name'],
+    sensory: ['Box opening, sound on', 'Steam from the iron over the fabric, macro', 'A hand pressing the fabric so the weight shows', 'The label and the stitching, very close']
+  };
+  var CBPILLAR = [
+    ['launch', 'Launch', 'إطلاق', 'The piece is new or has an offer, so the first post says what it is and what it costs.'],
+    ['bts', 'Behind the scenes', 'كواليس', 'The book says this proves quality without saying a word.'],
+    ['style', 'Styling and teaching', 'تنسيق وتعليم', 'It answers the customer\u2019s real question: what do I wear it with?'],
+    ['story', 'The founder\u2019s story', 'حكاية المؤسس', 'People trust a person more than a logo.'],
+    ['sensory', 'Sound and texture', 'صوت وملمس', 'Cloth is bought by touch, so give the screen the closest thing to it.']
+  ];
+  function cbEsc(s) { return esc(s); }
+  function cbAud(id) { for (var i = 0; i < CBA.length; i++) if (CBA[i][0] === id) return CBA[i]; return CBA[0]; }
+  function cbDays() {
+    if (!CB.start || !CB.end) return 0;
+    var a = new Date(CB.start + 'T12:00:00'), b = new Date(CB.end + 'T12:00:00');
+    return Math.max(0, Math.round((b - a) / 864e5) + 1);
+  }
+  function cbProduct() {
+    if (!CB.product) return null;
+    for (var i = 0; i < (window.__mkProds || []).length; i++) if (String(window.__mkProds[i].id) === String(CB.product)) return window.__mkProds[i];
+    return null;
+  }
+  function cbPrompt(p, pillar, lang, pv) {
+    var nm = pv ? pv.name : 'the shirt';
+    var base = 'Photograph the actual product, ' + nm + '. Plain light beige background, soft even light, no hard shadows. Show the fabric texture and the stitching clearly. Keep the real colour exactly as it is; do not change the colour and do not smooth the fabric until it looks plastic. No invented logos, no text on the image, no watermark. ';
+    var byP = {
+      launch: 'Front view, full piece, then a close macro of the neck and stitching. Vertical 4:5.',
+      offer: 'The piece on a plain background with space on one side for a price card. Vertical 4:5.',
+      bts: 'Documentary feel, hands at work, shallow depth of field, natural window light. Vertical 9:16.',
+      style: 'One piece, three complete looks, same light in all three. Vertical 4:5.',
+      story: 'A calm portrait of the founder holding the piece, plain wall behind. Vertical 4:5.',
+      sensory: 'Extreme close-up of the weave and the seam, raking light so the texture shows. Vertical 9:16.'
+    };
+    var vid = 'For video: 15 to 30 seconds, vertical, phone-shot feel. First 3 seconds: ' + (p.hook || '') + ' Then the shots listed. Change the angle every 3 to 5 seconds. No captions burned in.';
+    return base + (byP[pillar] || '') + ' ' + vid;
+  }
+  function cbBuild() {
+    var p = cbProduct(), pvv = p ? pv(p, 'en') : { name: 'the collection', price: '', old: '', stock: '', sizes: '' };
+    var days = cbDays(), n = Math.min(12, Math.max(3, Math.ceil(days / 2)));
+    var sale = p && p.sale_price && Number(p.sale_price) < Number(p.price);
+    var low = p && p.stock != null && Number(p.stock) > 0 && Number(p.stock) <= 10;
+    var first = sale ? 'offer' : (low ? 'offer' : 'launch');
+    var order = [first, 'bts', 'style', 'story', 'sensory'];
+    var posts = [], i;
+    for (i = 0; i < n; i++) {
+      var d = new Date(CB.start + 'T12:00:00'); d.setDate(d.getDate() + Math.round(i * (days - 1) / Math.max(1, n - 1)));
+      var iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      var pil = order[i % order.length];
+      var chans = ['instagram', 'tiktok', 'instagram', 'facebook', 'tiktok'];
+      var hk = CBHOOK[pil] || CBHOOK.launch;
+      var hook = fill(hk[i % hk.length], pvv);
+      var tplKey = pil === 'bts' ? 'story' : pil === 'style' ? 'style' : pil === 'sensory' ? 'story' : pil === 'offer' ? 'offer' : 'launch';
+      posts.push({
+        date: iso, pillar: pil, channel: chans[i % chans.length], hook: hook,
+        shots: (CBSHOTS[pil] || []).slice(0, 4),
+        capAr: fill(TPL[tplKey].ar, pv(p || {}, 'ar')) + '\n\n' + hashtags('ar'),
+        capEn: fill(TPL[tplKey].en, pv(p || {}, 'en')) + '\n\n' + hashtags('en'),
+        media: null
+      });
+    }
+    posts.forEach(function (x) { x.prompt = cbPrompt(x, x.pillar, 'en', pvv); });
+    var b = Number(CB.budget) || 0, per = days ? Math.round(b / days) : 0;
+    var aud = cbAud(CB.audience);
+    CB.plan = {
+      product: p ? (p.name_en || p.name_ar) : 'The whole collection',
+      productAr: p ? (p.name_ar || p.name_en) : 'كل الكوليكشن',
+      audience: aud[1], audienceAr: aud[2], why: aud[3], whyAr: aud[4],
+      budget: b, days: days, perDay: per, posts: posts,
+      angle: sale ? 'The price moved, so lead with the price and prove the quality in the same post.'
+        : low ? 'Few pieces left, so lead with scarcity and show the piece in detail.'
+          : 'The piece is new, so lead with what it is made of and let the fabric do the selling.',
+      angleAr: sale ? 'السعر اتغير، فابدأ بالسعر وأثبت الجودة في نفس البوست.'
+        : low ? 'القطع قليلة، فابدأ بالإلحاح واعرض القطعة بتفصيل.'
+          : 'القطعة جديدة، فابدأ بالخامة وسيب القماش يبيع.',
+      split: [['Cold audience, people who do not know you', 0.7], ['Retargeting, visitors and left carts', 0.2], ['People who already bought', 0.1]]
+    };
+    CB.step = 5;
+    return CB.plan;
+  }
+  function cbStepHtml() {
+    var s = CB.step;
+    var bar = '<div class="cbstep">' + [1, 2, 3, 4].map(function (n) {
+      return '<span class="' + (s > n ? 'done' : s === n ? 'now' : '') + '">' + n + '</span>';
+    }).join('') + '<b>' + (s <= 4 ? 'Step ' + s + ' of 4' : 'Your plan') + '</b></div>';
+    var h = bar;
+    if (s === 1) {
+      h += '<h4>1. What are you selling?</h4><p class="help">This decides the photos, the facts in the caption and the claims you are allowed to make. Pick one piece, or the whole collection.</p>' +
+        '<select id="cbp"><option value="">The whole collection</option>' + (window.__mkProds || []).map(function (p) {
+          return '<option value="' + p.id + '"' + (String(CB.product) === String(p.id) ? ' selected' : '') + '>' + cbEsc(p.name_en || p.name_ar) + (p.price ? ' - ' + Number(p.price) + ' EGP' : '') + '</option>';
+        }).join('') + '</select>' +
+        '<div class="rowf"><button class="b p" id="cbn1">Next</button></div>';
+    } else if (s === 2) {
+      h += '<h4>2. Who is it for?</h4><p class="help">The book says one person, not everyone. Each choice below changes the channel and the hook, and the line under it says why.</p>' +
+        CBA.map(function (a) {
+          return '<label class="cbopt"><input type="radio" name="cba" value="' + a[0] + '"' + (CB.audience === a[0] ? ' checked' : '') + '> <b>' + cbEsc(a[1]) + '</b><span class="bmar" dir="rtl">' + cbEsc(a[2]) + '</span><small>' + cbEsc(a[3]) + '</small><small class="bmar" dir="rtl">' + cbEsc(a[4]) + '</small></label>';
+        }).join('') +
+        '<div class="rowf"><button class="b" id="cbb2">Back</button><button class="b p" id="cbn2">Next</button></div>';
+    } else if (s === 3) {
+      h += '<h4>3. How much can you spend on adverts?</h4><p class="help">Only the advert money, not the shirts. The book splits it 70% to people who do not know you, 20% to people who visited or left a cart, 10% to people who already bought. Below about 100 EGP a day the platform does not have enough to learn from.</p>' +
+        '<div class="row"><div><label>Budget for the whole campaign (EGP)</label><input id="cbb" type="number" min="0" inputmode="numeric" value="' + (CB.budget || '') + '"></div></div>' +
+        '<p class="help" id="cbper"></p>' +
+        '<div class="rowf"><button class="b" id="cbb3">Back</button><button class="b p" id="cbn3">Next</button></div>';
+    } else if (s === 4) {
+      h += '<h4>4. When?</h4><p class="help">The plan puts one post every two days across these dates, up to twelve. Shorter campaigns work better for a first try.</p>' +
+        '<div class="row"><div><label>From</label>' + TGDate.html({ id: 'cbs', value: CB.start || TGDate.todayIso() }) + '</div><div><label>To</label>' + TGDate.html({ id: 'cbe', value: CB.end || TGDate.todayIso() }) + '</div></div>' +
+        '<div class="rowf"><button class="b" id="cbb4">Back</button><button class="b p" id="cbbuild">Build the plan</button></div>';
+    }
+    return h;
+  }
+  function cbPlanHtml() {
+    var P = CB.plan; if (!P) return cbStepHtml();
+    var h = '<div class="cbstep"><span class="done">1</span><span class="done">2</span><span class="done">3</span><span class="done">4</span><b>Your plan</b></div>';
+    h += '<div class="note okb"><b>' + cbEsc(P.product) + '</b> for <b>' + cbEsc(P.audience) + '</b>, ' + P.days + ' days, ' + P.budget + ' EGP of adverts.' +
+      '<span class="bmar" dir="rtl">' + cbEsc(P.productAr) + ' لـ ' + cbEsc(P.audienceAr) + '، ' + P.days + ' يوم، و' + P.budget + ' جنيه إعلانات.</span></div>';
+    h += '<h4>The angle</h4><p>' + cbEsc(P.angle) + '</p><p class="bmar" dir="rtl">' + cbEsc(P.angleAr) + '</p><p class="help">Why this audience: ' + cbEsc(P.why) + '</p><p class="help bmar" dir="rtl">' + cbEsc(P.whyAr) + '</p>';
+    h += '<h4>Where the money goes</h4><div class="tw"><table class="tbl"><tr><th>Who</th><th>Share</th><th>Amount</th><th>What it buys</th></tr>' +
+      P.split.map(function (r) {
+        var amt = Math.round(P.budget * r[1]);
+        var buys = r[1] === 0.7 ? 'New people. Videos and product shots.' : r[1] === 0.2 ? 'People who visited and did not buy. Answer the objection: size, delivery, price.' : 'A new drop announced to people who already trust you.';
+        return '<tr><td>' + r[0] + '</td><td>' + Math.round(r[1] * 100) + '%</td><td>' + amt + ' EGP</td><td>' + buys + '</td></tr>';
+      }).join('') + '</table></div>' +
+      '<p class="help">' + P.perDay + ' EGP a day for ' + P.days + ' days. The book says do not judge a campaign before three days or before it has spent three times the cost of one sale, and the number to watch is what came back for every pound: 3 and above is healthy, about 1.8 to 2.0 is break-even in clothes.</p>';
+    h += '<h4>The posts</h4><p class="help">One post every two days. Each one has the hook to open with, the shots to film, the caption in both languages, and a prompt to paste into an image or video generator. Attach the finished file to the post so it stays with the campaign.</p>';
+    h += P.posts.map(function (p, i) {
+      var pil = CBPILLAR.filter(function (x) { return x[0] === p.pillar; })[0] || CBPILLAR[0];
+      return '<div class="cbpost"><div class="cbph"><b>' + (i + 1) + '. ' + p.date + '</b> <span class="tag">' + p.channel + '</span> <span class="tag">' + pil[1] + '</span></div>' +
+        '<p class="help">' + cbEsc(pil[3]) + '</p>' +
+        '<p><b>Hook:</b> ' + cbEsc(p.hook) + '</p>' +
+        '<p><b>Shots:</b></p><ul>' + p.shots.map(function (s) { return '<li>' + cbEsc(s) + '</li>'; }).join('') + '</ul>' +
+        '<p><b>Caption (AR):</b></p><div class="cbcap" dir="rtl">' + cbEsc(p.capAr) + '</div>' +
+        '<p><b>Caption (EN):</b></p><div class="cbcap">' + cbEsc(p.capEn) + '</div>' +
+        '<p><b>Prompt for an image or video generator:</b></p><div class="cbcap cbprompt">' + cbEsc(p.prompt) + '</div>' +
+        '<div class="rowf"><button class="b" data-cbcopy="' + i + '">Copy the prompt</button><button class="b" data-cbcap="' + i + '">Copy the caption</button>' +
+        '<label class="b cbfile">' + (p.media ? 'Replace the file' : 'Attach the finished file') + '<input type="file" accept="image/*,video/*" data-cbfile="' + i + '" hidden></label>' +
+        (p.media ? '<a class="b" href="' + cbEsc(p.media) + '" target="_blank" rel="noopener">Open the file</a>' : '') + '</div></div>';
+    }).join('');
+    h += '<div class="note"><b>What this page does not do:</b> it does not make the video or the picture. There is no generation service connected to the store, so the prompt above is what you paste into a tool you have an account with, and the file you get back goes on the post with the button above. If you get an account with a generator later, it can be wired in here.' +
+      '<span class="bmar" dir="rtl">الصفحة دي مش بتعمل الفيديو ولا الصورة. مفيش خدمة توليد متوصلة بالمتجر، فالبرومبت اللي فوق هو اللي تنسخه في أداة عندك حساب عليها، والملف اللي بيرجع تحطه على البوست بالزرار اللي فوق. ولو عملت حساب في خدمة توليد بعدين، ينفع يتوصل هنا.</span></div>';
+    h += '<div class="rowf"><button class="b p" id="cbsave">Add the posts to the calendar</button><button class="b" id="cbnew">Start again</button></div>';
+    h += '<div class="rowf" style="margin-top:8px"><button class="b" data-cbexp="pdf|en">PDF English</button><button class="b" data-cbexp="pdf|ar">PDF عربي</button><button class="b" data-cbexp="xlsx|en">Excel English</button><button class="b" data-cbexp="xlsx|ar">Excel عربي</button></div>';
+    h += '<p class="help">The export carries the whole plan with the logo, in either language, so you can work from it away from the screen.</p>';
+    return h;
+  }
+  function cbDraw() {
+    var box = document.getElementById('cbo'); if (!box) return;
+    box.innerHTML = cbStepHtml();
+    var per = document.getElementById('cbper');
+    if (per) { var b = Number(CB.budget) || 0, d = cbDays() || 1; per.textContent = b ? Math.round(b / d) + ' EGP a day for ' + d + ' days.' : ''; }
+  }
+  function cbWire() {
+    var box = document.getElementById('cbo'); if (!box || box.dataset.w === '1') return;
+    box.dataset.w = '1';
+    box.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t.id === 'cbn1') { var sel = document.getElementById('cbp'); CB.product = sel ? sel.value : ''; CB.step = 2; cbDraw(); return; }
+      if (t.id === 'cbn2') { var r = box.querySelector('[name=cba]:checked'); if (!r) { alert('Pick one, so the plan knows who it is talking to.'); return; } CB.audience = r.value; CB.step = 3; cbDraw(); return; }
+      if (t.id === 'cbn3') { var bi = document.getElementById('cbb'); CB.budget = Number(bi && bi.value) || 0; if (!CB.budget) { alert('Put a number for the advert budget, even a small one.'); return; } CB.step = 4; cbDraw(); return; }
+      if (t.id === 'cbb2') { CB.step = 1; cbDraw(); return; }
+      if (t.id === 'cbb3') { CB.step = 2; cbDraw(); return; }
+      if (t.id === 'cbb4') { CB.step = 3; cbDraw(); return; }
+      if (t.id === 'cbbuild') {
+        var s = document.getElementById('cbs'), en = document.getElementById('cbe');
+        CB.start = s ? s.value : ''; CB.end = en ? en.value : '';
+        if (!CB.start || !CB.end) { alert('Pick the first and last day.'); return; }
+        if (cbDays() < 3) { alert('Give it at least three days, so the plan has room for more than one post.'); return; }
+        cbBuild(); cbDraw(); return;
+      }
+      if (t.id === 'cbnew') { CB = { step: 1, product: '', audience: '', budget: 0, start: '', end: '', plan: null }; cbDraw(); return; }
+      if (t.id === 'cbsave') { cbSave(); return; }
+      var cp = t.getAttribute && t.getAttribute('data-cbcopy');
+      if (cp != null) { copy(CB.plan.posts[+cp].prompt); toast('Prompt copied'); return; }
+      var cc = t.getAttribute && t.getAttribute('data-cbcap');
+      if (cc != null) { var p0 = CB.plan.posts[+cc]; copy(p0.capEn + '\n\n---\n\n' + p0.capAr); toast('Caption copied'); return; }
+      var ex = t.getAttribute && t.getAttribute('data-cbexp');
+      if (ex) { var q = ex.split('|'); cbExport(q[0], q[1]); return; }
+    });
+    box.addEventListener('change', async function (e) {
+      var i = e.target.getAttribute && e.target.getAttribute('data-cbfile');
+      if (i == null) return;
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      if (f.size > 8 * 1024 * 1024) { alert('That file is over 8 MB. A shorter clip or a smaller picture is enough for a post.'); return; }
+      try {
+        var path = 'campaign/' + Date.now() + '-' + String(f.name).replace(/[^\w.-]/g, '_');
+        var up = await sb.storage.from('product-images').upload(path, f);
+        if (up.error) throw up.error;
+        CB.plan.posts[+i].media = sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+        cbDraw(); toast('File attached to post ' + (+i + 1));
+      } catch (err) { alert('The file did not upload: ' + ((err && err.message) || err)); }
+    });
+  }
+  async function cbSave() {
+    var P = CB.plan; if (!P) return;
+    var rows = P.posts.map(function (p) {
+      return { kind: 'post', data: { date: p.date, channel: p.channel, status: 'idea', text: p.capAr + '\n\n' + p.capEn, hook: p.hook, pillar: p.pillar, prompt: p.prompt, media: p.media || null } };
+    });
+    var r = await sb.from('marketing_items').insert(rows);
+    if (r.error) { alert(r.error.message); return; }
+    toast(rows.length + ' posts added to the calendar');
+    A.go('mkt');
+  }
+  async function cbExport(kind, lang) {
+    var P = CB.plan; if (!P) return;
+    var ar = lang === 'ar';
+    var spec = {
+      lang: lang, file: 'telegant-campaign-' + (CB.start || '') + '-' + lang,
+      title: ar ? 'خطة حملة' : 'Campaign plan',
+      subtitle: (ar ? P.productAr : P.product) + ' - ' + (ar ? P.audienceAr : P.audience) + ' - ' + (CB.start || '') + ' to ' + (CB.end || ''),
+      kpis: [[ar ? 'الميزانية' : 'Budget', P.budget + ' EGP', ''], [ar ? 'المدة' : 'Days', String(P.days), ''], [ar ? 'في اليوم' : 'Per day', P.perDay + ' EGP', '']],
+      sections: [
+        { title: ar ? 'الزاوية' : 'The angle', head: [ar ? 'الزاوية' : 'Angle', ar ? 'ليه' : 'Why'], rows: [[P.angleAr || P.angle, P.whyAr || P.why]] },
+        { title: ar ? 'الميزانية' : 'Where the money goes', head: [ar ? 'الفئة' : 'Who', '%', 'EGP'], rows: P.split.map(function (s) { return [s[0], Math.round(s[1] * 100) + '%', Math.round(P.budget * s[1])]; }) }
+      ]
+    };
+    P.posts.forEach(function (p, i) {
+      spec.sections.push({
+        title: (ar ? 'بوست ' : 'Post ') + (i + 1) + ' - ' + p.date + ' - ' + p.channel,
+        head: [ar ? 'البند' : 'Part', ar ? 'المحتوى' : 'Content'],
+        rows: [[ar ? 'الافتتاحية' : 'Hook', p.hook], [ar ? 'اللقطات' : 'Shots', p.shots.join(' | ')],
+          [ar ? 'الكابشن' : 'Caption', ar ? p.capAr : p.capEn],
+          [ar ? 'برومبت للمولد' : 'Generator prompt', p.prompt],
+          [ar ? 'الملف' : 'File', p.media || (ar ? 'لسه ما اترفعش' : 'not attached yet')]]
+      });
+    });
+    try { if (kind === 'pdf') await TGReport.pdf(spec); else await TGReport.xlsx(spec); }
+    catch (e) { alert('The export failed: ' + ((e && e.message) || e)); }
+  }
+  function cbSection() {
+    var body = '<p class="help">Four questions, then a plan you can work from: the angle, the posts with their dates, the hook of each one, the shots to film, the caption in Arabic and English, the hashtags, and where the budget goes. Everything follows the book, and each step says why it is asking.</p>' +
+      '<p class="help bmar" dir="rtl">أربع أسئلة، وبعدها خطة تشتغل عليها: الزاوية، والبوستات بتواريخها، والافتتاحية بتاعة كل واحد، واللقطات اللي تصورها، والكابشن بالعربي والإنجليزي، والهاشتاجات، والميزانية رايحة فين. كله ماشي على الكتاب، وكل خطوة بتقول بتسأل ليه.</p>' +
+      '<div id="cbo"></div>';
+    return sec('camp', 'Campaign builder: four questions, a full plan', body, false);
+  }
   V.mkt = async function () {
     var prods = (await sb.from('products').select('*').eq('archived', false).order('id')).data || [], plan = (await items('plan'))[0], posts = await items('post'), camps = await items('campaign');
     var pl = (plan && plan.data) || { goal: '', audience: '', budget: 0, channels: ['facebook', 'instagram', 'whatsapp'], notes: '' };
     var po = prods.map(function (p) { return '<option value="' + p.id + '">' + esc(AR ? p.name_ar : p.name_en) + '</option>'; }).join('');
     var h = '<div class="note okb" style="margin-bottom:12px">' + L('هذه الصفحة قوالب وأدوات تخطيط وتصميم تعمل داخل الموقع. لا تستخدم أي خدمة ذكاء اصطناعي ولا تولّد فيديو بالذكاء الاصطناعي. التسعير والاقتراحات قواعد عامة وليست ضماناً للنتائج.', 'This page is templates plus planning and design tools that run inside the site. It does not call any AI service and cannot generate AI video. Budget splits and ideas are rules of thumb, not guaranteed results.') + '</div>' +
+      cbSection() +
       bmSection() +
       sec('plan', '1. ' + L('خطة التسويق', 'Marketing strategy'), '<form class="f" id="mpl"><div class="row"><div><label>' + L('الهدف (مثال: ٣٠ طلب شهرياً)', 'Goal (e.g. 30 orders a month)') + '</label><input name="goal" value="' + esc(pl.goal) + '"></div><div><label>' + L('الميزانية الشهرية (ج.م)', 'Monthly budget (EGP)') + '</label><input name="budget" type="number" min="0" inputmode="numeric" value="' + (pl.budget || '') + '"></div></div><div><label>' + L('الجمهور المستهدف', 'Target audience') + '</label><input name="audience" value="' + esc(pl.audience) + '" placeholder="' + L('مثال: عرسان، ٢٥-40، القاهرة والجيزة', 'e.g. men 20-40, Cairo and Giza, office and university') + '"></div><div><label>' + L('القنوات', 'Channels') + '</label><div class="chk">' + CHANNELS.map(function (c) { return '<label><input type="checkbox" name="ch" value="' + c[0] + '" ' + (pl.channels.indexOf(c[0]) > -1 ? 'checked' : '') + '> ' + c[1] + '</label>'; }).join('') + '</div></div><div><label>' + L('ملاحظات', 'Notes') + '</label><textarea name="notes" rows="3">' + esc(pl.notes) + '</textarea></div><div id="mplo"></div><div class="rowf"><button class="b p">' + L('حفظ الخطة', 'Save plan') + '</button></div></form><div id="msug"></div>', true) +
       sec('cal', '2. ' + L('تقويم المحتوى', 'Content calendar'), '<div class="rowf"><button class="b p" id="mpn">+ ' + L('منشور', 'New post') + '</button></div><div id="mpl2"></div>') +
@@ -417,7 +681,9 @@
       sec('dsc', '7. ' + L('أفكار أكواد وعروض الخصم', 'Discount and promo ideas'), '<div class="tw"><table class="tbl"><tr><th>' + L('الفكرة', 'Idea') + '</th><th>' + L('ملاحظات', 'Notes') + '</th></tr>' + DISC.map(function (d) { return '<tr><td><b>' + d[0] + '</b></td><td>' + d[1] + '</td></tr>'; }).join('') + '</table></div><div class="rowf" style="margin-top:10px"><label>' + L('هامش الربح %', 'Margin %') + '</label><input id="dm" type="number" value="30" style="width:90px"><label>' + L('أقصى خصم آمن', 'Max safe discount') + '</label><b id="dmo"></b></div><p class="help">' + L('أكواد الخصم غير مفعّلة في الدفع حالياً، فهذه أفكار للإعلان اليدوي (مثلاً بتخفيض السعر المقارن للمنتج).', 'Promo codes are not wired into checkout yet, so these are ideas for manual use (for example by setting a product compare-at price).') + '</p>') +
       sec('tools', '8. ' + L('أدوات فيديو رخيصة ومجانية', 'Cheap and free video tools'), '<p class="help">' + L('تم الفحص بتاريخ ', 'Checked on ') + CHECKED + L('. الأسعار تتغير، فاعتمد على صفحة الأسعار الرسمية قبل الشراء. لا توجد عمولة أو ارتباط بأي أداة.', '. Prices change, so confirm on the official page before paying. No affiliation or commission with any tool.') + '</p><div class="tw"><table class="tbl"><tr><th>' + L('الأداة', 'Tool') + '</th><th>' + L('مناسبة لـ', 'Good for') + '</th><th>' + L('السعر (من الصفحة الرسمية)', 'Price (from the official page)') + '</th><th>' + L('رابط', 'Link') + '</th></tr>' + TOOLS.map(function (t) { return '<tr><td><b>' + t[0] + '</b></td><td>' + t[1] + '</td><td>' + t[2] + '</td><td><a href="' + t[3] + '" target="_blank" rel="noopener">' + L('فتح', 'Open') + '</a></td></tr>'; }).join('') + '</table></div><div class="note" style="margin-top:10px">' + L('نصيحة صادقة للأثاث: الأرخص والأكثر إقناعاً هو تصوير القطعة الحقيقية بالهاتف وتعديلها في CapCut. فيديو الذكاء الاصطناعي قد يعرض شكلاً غير مطابق للمنتج الفعلي، فاستخدمه للخلفيات والمشاهد العامة فقط.', 'Honest tip for clothing: the cheapest and most convincing option is filming the real shirt on a person and editing in CapCut. AI-generated video can change the fabric, colour or fit, so use it for backgrounds and mood shots only.') + '</div>')
       + sec('pixel', '9. Facebook (Meta) Pixel and campaign links', '<p class="help">Enter your Pixel ID (digits only) from Events Manager to see whether campaigns work. It is not a secret. Once saved it loads on the store and sends PageView, ViewContent, AddToCart, InitiateCheckout, Purchase (EGP value) and Contact (WhatsApp or chat click).</p><div class="row"><div><label>Pixel ID</label><input id="pxid" inputmode="numeric" dir="ltr" placeholder="1234567890123456"></div></div><div class="rowf"><button type="button" class="b p" id="pxs">Save Pixel</button><button type="button" class="b" id="pxc">Check status</button><button type="button" class="b" id="pxr">Remove</button></div><div id="pxo"></div><div class="note"><b>How to test:</b> open Events Manager, then Test events, enter the store URL and it opens the store in a new window. Open a product and add it to the cart and the events appear within seconds.</div><div class="note" style="margin-top:8px">Visitors may need a privacy notice and consent depending on your country or your audience, because the Pixel collects browsing data. Ask a professional if unsure.</div><h4>Campaign link with UTM</h4><p class="help">Use this link in your ad. The source is saved with each order (orders.attribution) so you can measure the campaign.</p><div class="row"><div><label>utm_source</label><input id="u1" value="facebook" dir="ltr"></div><div><label>utm_medium</label><input id="u2" value="paid" dir="ltr"></div><div><label>utm_campaign</label><input id="u3" placeholder="eid-offer" dir="ltr"></div></div><input id="u4" readonly dir="ltr"><div class="rowf"><button type="button" class="b" id="u5">Copy link</button></div>');
+    window.__mkProds = prods;
     $('#mkroot').innerHTML = h;
+    cbWire(); cbDraw();
     (async function () { var cur = await sb.from('site_settings').select('value').eq('key', 'pixel').maybeSingle(); if (cur.data && cur.data.value && $('#pxid')) $('#pxid').value = cur.data.value.id || ''; })();
     (function () { var base = location.href.replace(/[^\/]*$/, ''), ub = function () { $('#u4').value = base + 'index.html?utm_source=' + encodeURIComponent($('#u1').value.trim()) + '&utm_medium=' + encodeURIComponent($('#u2').value.trim()) + '&utm_campaign=' + encodeURIComponent($('#u3').value.trim()); }; ['#u1', '#u2', '#u3'].forEach(function (x) { $(x).oninput = ub; }); ub();
       $('#u5').onclick = function () { copy($('#u4').value); };
