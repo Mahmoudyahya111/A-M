@@ -41,9 +41,7 @@
 <div class="head"><img src="MEBG-GOLDEN.png" alt="TELEGANT"><div class="tag">DEFINED BY ELEGANCE</div></div>
 <div class="wrap">
   <div class="card" id="card">
-    <div id="loading"><p class="note" data-i18n="loading">Loading…</p></div>
-
-    <div id="formView" class="hide">
+    <div id="formView">
       <h1 data-i18n="title">Send your transfer confirmation</h1>
       <div id="formMsg"></div>
       <table class="kv">
@@ -57,8 +55,13 @@
         <input type="text" id="ref" name="ref" maxlength="80" autocomplete="off">
         <label for="file" data-i18n="file">Photo or PDF of the transfer (up to 5 MB)</label>
         <input type="file" id="file" name="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf" required>
-        <button class="go" type="submit" id="sendBtn" data-i18n="send">Send confirmation</button>
+        <p class="note" id="fileInfo"></p>
+        <button class="go" type="submit" id="sendBtn" data-i18n="send" disabled>Send confirmation</button>
       </form>
+      <div id="progWrap" class="hide" style="margin-top:12px">
+        <div style="height:8px;background:#ece5d6;border-radius:99px;overflow:hidden"><div id="progBar" style="height:100%;width:0;background:var(--gold);transition:width .18s ease"></div></div>
+        <p class="note" id="progText" style="margin:8px 0 0"></p>
+      </div>
     </div>
 
     <div id="doneView" class="hide">
@@ -107,7 +110,10 @@
       e_attach: 'The file arrived but we could not attach it to the order. Please message us on WhatsApp.',
       e_expired: 'This link has expired. Reply to our email and we will send a new one.', e_done: 'We have already confirmed the payment for this order.',
       e_notfound: 'This link is not valid. Please use the link in the email we sent you.', e_throttle: 'Too many attempts. Please wait a little and try again.',
-      e_net: 'We could not reach the server. Check your connection and try again.', e_generic: 'That did not go through. Please try again.'
+      e_net: 'We could not reach the server. Check your connection and try again.', e_generic: 'That did not go through. Please try again.',
+      checking: 'Checking this link…', preparing: 'Preparing the photo…', uploading: 'Uploading… ',
+      reduced: 'Photo reduced from {a} to {b} so it sends faster.', ready: 'Ready to send.',
+      pick: 'Choose a photo or PDF first.'
     },
     ar: {
       dir: 'rtl', other: 'English', loading: 'جارٍ التحميل…',
@@ -124,7 +130,10 @@
       e_attach: 'وصل الملف لكن تعذّر ربطه بالطلب. راسلنا على واتساب.',
       e_expired: 'انتهت صلاحية هذا الرابط. ردّ على رسالتنا وسنرسل لك رابطاً جديداً.', e_done: 'لقد أكدنا استلام المبلغ لهذا الطلب بالفعل.',
       e_notfound: 'هذا الرابط غير صالح. استخدم الرابط الذي أرسلناه لك في البريد.', e_throttle: 'محاولات كثيرة. انتظر قليلاً وحاول مرة أخرى.',
-      e_net: 'تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.', e_generic: 'لم يتم الإرسال. حاول مرة أخرى.'
+      e_net: 'تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.', e_generic: 'لم يتم الإرسال. حاول مرة أخرى.',
+      checking: 'جارٍ التحقق من الرابط…', preparing: 'جارٍ تجهيز الصورة…', uploading: 'جارٍ الإرسال… ',
+      reduced: 'تم تصغير الصورة من {a} إلى {b} لإرسال أسرع.', ready: 'جاهز للإرسال.',
+      pick: 'اختر صورة أو ملف PDF أولاً.'
     }
   };
   function t() { return T[lang]; }
@@ -151,6 +160,10 @@
       document.getElementById('vOrder').textContent = current.order_number || '-';
       document.getElementById('vAmount').textContent = money(current.total);
       document.getElementById('vHandle').textContent = current.handle || '-';
+    } else {
+      document.getElementById('vOrder').textContent = '…';
+      document.getElementById('vAmount').textContent = '…';
+      document.getElementById('vHandle').textContent = '…';
     }
     if (doneNum) document.getElementById('doneOrder').textContent = doneNum;
   }
@@ -183,36 +196,91 @@
     fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'info', token: token }) })
       .then(function (r) { return r.json().catch(function () { return { ok: false, code: 'generic' }; }); })
       .then(function (d) {
-        if (d && d.ok) { current = d; paint(); show('formView'); }
-        else stateFor((d && d.code) || 'notfound');
+        if (d && d.ok) { current = d; paint(); document.getElementById('sendBtn').disabled = false; return; }
+        stateFor((d && d.code) || 'notfound');
       })
       .catch(function () { show('expiredView'); });
   }
 
-  document.getElementById('upForm').addEventListener('submit', function (e) {
+  function kb(b) { return b >= 1024 * 1024 ? (Math.round(b / 104857.6) / 10) + ' MB' : Math.round(b / 1024) + ' KB'; }
+  function prog(show, pct, text) {
+    document.getElementById('progWrap').classList.toggle('hide', !show);
+    document.getElementById('progBar').style.width = (pct || 0) + '%';
+    document.getElementById('progText').textContent = text || '';
+  }
+  document.getElementById('file').addEventListener('change', function () {
+    var f = this.files[0], box = document.getElementById('fileInfo');
+    if (!f) { box.textContent = ''; return; }
+    var small = !/^image\//.test(f.type) || f.size < 800 * 1024;
+    box.textContent = f.name + ' · ' + kb(f.size) + (small ? '' : ' · ' + t().reduced.replace('{a}', kb(f.size)).replace('{b}', '…'));
+  });
+
+  /* A phone photo is several megabytes; the browser shrinks it before sending, so the upload is
+     small and a 7 MB picture is no longer refused for being over 5 MB. PDFs are left alone. */
+  function shrink(file) {
+    return new Promise(function (res) {
+      if (!/^image\//.test(file.type || '') || file.size < 800 * 1024) return res(file);
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        try {
+          var max = 1800, w = img.naturalWidth, h = img.naturalHeight;
+          var sc = Math.min(1, max / Math.max(w, h));
+          var c = document.createElement('canvas');
+          c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(function (b) {
+            URL.revokeObjectURL(url);
+            if (!b || b.size >= file.size) return res(file);
+            res(new File([b], (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }));
+          }, 'image/jpeg', 0.82);
+        } catch (e) { URL.revokeObjectURL(url); res(file); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); res(file); };
+      img.src = url;
+    });
+  }
+
+  /* the upload itself, with real progress instead of a frozen button */
+  function send(formData) {
+    return new Promise(function (res, rej) {
+      var x = new XMLHttpRequest();
+      x.open('POST', FN + '?t=' + encodeURIComponent(token));
+      x.upload.onprogress = function (e) { if (e.lengthComputable) prog(true, Math.round(e.loaded / e.total * 100), t().uploading + Math.round(e.loaded / e.total * 100) + '%'); };
+      x.onload = function () { try { res(JSON.parse(x.responseText)); } catch (e) { res({ ok: false, code: 'generic' }); } };
+      x.onerror = function () { rej(new Error('net')); };
+      x.send(formData);
+    });
+  }
+
+  document.getElementById('upForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     var f = document.getElementById('file').files[0];
-    if (!f) { msg(t().e_nofile); return; }
-    if (f.size > 5 * 1024 * 1024) { msg(t().e_toobig); return; }
+    if (!f) { msg(t().pick); return; }
     var btn = document.getElementById('sendBtn');
     btn.disabled = true; btn.textContent = t().sending; msg('');
-    var fd = new FormData();
-    fd.append('ref', document.getElementById('ref').value.trim());
-    fd.append('file', f);
-    fetch(FN + '?t=' + encodeURIComponent(token), { method: 'POST', body: fd })
-      .then(function (r) { return r.json().catch(function () { return { ok: false, code: 'generic' }; }); })
-      .then(function (d) {
-        if (d && d.ok) { doneNum = d.order_number || (current && current.order_number) || ''; paint(); show('doneView'); return; }
-        var code = (d && d.code) || 'generic';
-        if (code === 'expired') { stateFor('expired'); return; }
-        if (code === 'done') { stateFor('done'); return; }
-        msg(t()['e_' + code] || t().e_generic);
-        btn.disabled = false; btn.textContent = t().send;
-      })
-      .catch(function () {
-        msg(t().e_net);
-        btn.disabled = false; btn.textContent = t().send;
-      });
+    try {
+      var photo = /^image\//.test(f.type || '') && f.size >= 800 * 1024;
+      if (photo) prog(true, 0, t().preparing);
+      var sent = await shrink(f);
+      if (sent !== f) document.getElementById('fileInfo').textContent =
+        sent.name + ' · ' + kb(sent.size) + ' · ' + t().reduced.replace('{a}', kb(f.size)).replace('{b}', kb(sent.size));
+      if (sent.size > 5 * 1024 * 1024) { prog(false); msg(t().e_toobig); btn.disabled = false; btn.textContent = t().send; return; }
+      prog(true, 0, t().uploading + '0%');
+      var fd = new FormData();
+      fd.append('ref', document.getElementById('ref').value.trim());
+      fd.append('file', sent);
+      var d = await send(fd);
+      if (d && d.ok) { prog(false); doneNum = d.order_number || (current && current.order_number) || ''; paint(); show('doneView'); return; }
+      prog(false);
+      var code = (d && d.code) || 'generic';
+      if (code === 'expired') { stateFor('expired'); return; }
+      if (code === 'done') { stateFor('done'); return; }
+      msg(t()['e_' + code] || t().e_generic);
+    } catch (err) {
+      prog(false);
+      msg(t().e_net);
+    }
+    btn.disabled = false; btn.textContent = t().send;
   });
 
   paint();
