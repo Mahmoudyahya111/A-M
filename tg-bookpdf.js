@@ -261,6 +261,61 @@ window.TGBookPdf = (function () {
     };
   }
 
+  /* ---------------- the golden sample sign-off (chapter 12) ---------------- */
+  async function golden(lang) {
+    var F = window.TGFactory;
+    if (!F || !F.pdfData) throw new Error(L(lang, 'The Factory tab is not loaded.', 'تاب المصنع مش محمّل.'));
+    var d = await F.pdfData(), B = d.BOOK, f = d.F;
+    var approved = f.samples.filter(function (x) { return x.status === 'approved'; });
+    var rec = approved.length ? approved[approved.length - 1] : (f.samples.length ? f.samples[f.samples.length - 1] : null);
+    var fac = rec ? ((f.factories.filter(function (x) { return String(x.id) === String(rec.factory); })[0] || {}).name || '') : '';
+    var sec = [];
+    if (!rec || rec.status !== 'approved') {
+      sec.push({ title: L(lang, 'The signed sample', 'العينة الموقعة'), head: [L(lang, 'Result', 'النتيجة')], rows: [
+        [L(lang, 'No golden sample is signed off yet, so there is nothing to send a factory and no approved reference to measure a delivery against. Fill the sample on the Factory and receiving tab and press "Sign off as the approved reference".',
+          'مفيش عينة ذهبية موقعة لسه، فمفيش حاجة تتبعت للمصنع ومفيش مرجع معتمد تتقاس عليه الشحنة. املا العينة في تاب المصنع والاستلام واضغط "وقّع كالمرجع المعتمد".')]] });
+    } else {
+      var checks = [['fabric', L(lang, 'Fabric as agreed', 'القماش زي المتفق عليه')], ['stitch', L(lang, 'Stitching clean', 'الخياطة نظيفة')],
+        ['sym', L(lang, 'Symmetry', 'التماثل')], ['print', L(lang, 'Print or embroidery', 'الطبع أو التطريز')],
+        ['bleed', L(lang, 'No colour bleed', 'مفيش نزول لون')], ['spiral', L(lang, 'No twist in the side seam', 'مفيش فتلة في الجنب')]];
+      var m = rec.m || {}, rows = Object.keys(m).map(function (k) {
+        var c = m[k];
+        return [c.label || k, c.chest, c.length, c.shoulder, c.sleeve, c.neck];
+      });
+      sec.push({ title: L(lang, 'The sample', 'العينة'), head: [L(lang, 'Item', 'البند'), L(lang, 'Value', 'القيمة')], rows: [
+        [L(lang, 'Factory', 'المصنع'), fac || '-'],
+        [L(lang, 'Sample type', 'نوع العينة'), rec.kind || '-'],
+        [L(lang, 'Date signed', 'تاريخ التوقيع'), rec.date || '-'],
+        [L(lang, 'Revision', 'نسخة'), n(rec.rev || 1, 0)],
+        [L(lang, 'Stitches per inch', 'غرز في البوصة'), rec.spi ? n(rec.spi, 0) : '-'],
+        [L(lang, 'Shrinkage measured', 'الانكماش المقيس'), rec.shrink ? n(rec.shrink, 1) + '%' : '-'],
+        [L(lang, 'What changed since the last sign-off', 'اللي اتغير عن التوقيع اللي قبله'), rec.changes || '-']
+      ] });
+      sec.push({ title: L(lang, 'What the factory signed for', 'المصنع وقّع على إيه'), head: [L(lang, 'Check', 'الفحص'), L(lang, 'Result', 'النتيجة')],
+        rows: checks.map(function (c) { return [c[1], rec[c[0]] ? L(lang, 'Passed', 'مقبول') : L(lang, 'Not passed', 'مش مقبول')]; }) });
+      sec.push({ title: L(lang, 'The measurements this sample fixes', 'القياسات اللي العينة دي بتثبتها'), head: [L(lang, 'Size', 'المقاس'), L(lang, 'Chest', 'الصدر'), L(lang, 'Length', 'الطول'), L(lang, 'Shoulder', 'الكتف'), L(lang, 'Sleeve', 'الكم'), L(lang, 'Neck', 'الرقبة')], rows: rows });
+      var tol = rec.tol || B.tol;
+      sec.push({ title: L(lang, 'What every later delivery is judged by', 'الشحنات الجاية بتتقاس على إيه'), head: [L(lang, 'Rule', 'القاعدة'), L(lang, 'Value', 'القيمة')], rows: [
+        [L(lang, 'Tolerance', 'السماحية'), 'chest \u00b1' + tol.chest + ' \u00b7 length \u00b1' + tol.length + ' \u00b7 shoulder \u00b1' + tol.shoulder + ' \u00b7 sleeve \u00b1' + tol.sleeve + ' \u00b7 neck \u00b1' + tol.neck + ' cm'],
+        [L(lang, 'Shrinkage refused above', 'الانكماش المرفوض فوق'), n(rec.shrinkLimit || B.shrinkReject, 0) + '%'],
+        [L(lang, 'Stitches per inch', 'غرز في البوصة'), n(rec.spi, 0)],
+        [L(lang, 'Stop the delivery at', 'أوقف الاستلام عند'), n(B.rejectIn80, 0) + ' ' + L(lang, 'major defects in 80 pieces (chapter 14)', 'عيب جسيم في 80 قطعة (فصل 14)')],
+        [L(lang, 'This sheet replaces', 'الورقة دي بديلة عن'), L(lang, 'nothing: earlier sign-offs stay on file and stay visible', 'مفيش: التوقيعات القديمة بتفضل محفوظة وظاهرة')]
+      ] });
+    }
+    return {
+      title: L(lang, 'Golden sample sign-off', 'توقيع العينة الذهبية'),
+      subtitle: head(lang, 'Book chapter 12', 'فصل الكتاب 12') + (fac ? ' \u00b7 ' + fac : ''),
+      file: L(lang, 'telegant-golden-sample-en', 'telegant-golden-sample-ar'),
+      kpis: rec && rec.status === 'approved' ? [
+        [L(lang, 'Factory', 'المصنع'), fac || '-', ''],
+        [L(lang, 'Signed on', 'اتوقعت في'), rec.date || '-', L(lang, 'rev ', 'نسخة ') + n(rec.rev || 1, 0)],
+        [L(lang, 'Stitches per inch', 'غرز في البوصة'), n(rec.spi, 0), L(lang, 'the book: 12', 'الكتاب: 12')]
+      ] : [],
+      sections: sec
+    };
+  }
+
   /* ---------------- grading (chapter 9) ---------------- */
   function grading(lang, ex) {
     var ch = (window.TGSizes && TGSizes.chart) || {}, ord = (window.TGSizes && TGSizes.order) || ['s', 'm', 'l', 'xl', 'xxl'];
@@ -300,7 +355,7 @@ window.TGBookPdf = (function () {
   }
 
   /* ---------------- the spec sheet (chapter 9) ---------------- */
-  function spec(lang, ex) {
+  async function spec(lang, ex) {
     var P = window.TGPattern;
     if (!P || !P.grading) throw new Error(L(lang, 'The pattern maker is not loaded.', 'الباترون مش محمّل.'));
     var m = ex && ex.m, size = (ex && ex.size) || 'm', sh = (ex && ex.sh) || '1';
@@ -345,6 +400,20 @@ window.TGBookPdf = (function () {
           'السماحيات: الصدر والطول \u00b11.5 سم، الكتف والكم \u00b11.0 سم، الرقبة \u00b10.5 سم. أي قطعة بره تبقى عيب. (فصل 9)')]
       ] });
     }
+    var refLine = '';
+    try {
+      var fd = await window.TGFactory.pdfData(), ap = null;
+      (fd.F.samples || []).forEach(function (x) { if (x.status === 'approved') ap = x; });
+      if (ap) {
+        var fname = ((fd.F.factories || []).filter(function (x) { return String(x.id) === String(ap.factory); })[0] || {}).name || '';
+        refLine = L(lang, 'This sheet is measured against the golden sample signed on ' + (ap.date || '-') + ' (rev ' + (ap.rev || 1) + ')' + (fname ? ' for ' + fname : '') + '.',
+          'الورقة دي بتتقاس على العينة الذهبية الموقعة في ' + (ap.date || '-') + ' (نسخة ' + (ap.rev || 1) + ')' + (fname ? ' لمصنع ' + fname : '') + '.');
+      } else {
+        refLine = L(lang, 'No golden sample is signed off yet, so this sheet is not tied to an approved reference.',
+          'مفيش عينة ذهبية موقعة لسه، فالورقة دي مش مربوطة بمرجع معتمد.');
+      }
+    } catch (e) { }
+    if (refLine) sec.unshift({ title: L(lang, 'The approved reference', 'المرجع المعتمد'), head: [L(lang, 'Note', 'ملاحظة')], rows: [[refLine]] });
     return {
       title: L(lang, 'Spec sheet the factory signs', 'ورقة المواصفات اللي المصنع بيوقّع عليها'),
       subtitle: head(lang, 'Book chapter 9', 'فصل الكتاب 9'),
@@ -365,7 +434,8 @@ window.TGBookPdf = (function () {
       else if (kind === 'cost') specObj = await cost(lang);
       else if (kind === 'factory') specObj = await factory(lang);
       else if (kind === 'grading') specObj = grading(lang, extra());
-      else if (kind === 'spec') specObj = spec(lang, extra());
+      else if (kind === 'golden') specObj = await golden(lang);
+      else if (kind === 'spec') specObj = await spec(lang, extra());
       else throw new Error('Unknown page: ' + kind);
       specObj.lang = lang;
       if (fmt === 'xlsx') await window.TGReport.xlsx(specObj);
