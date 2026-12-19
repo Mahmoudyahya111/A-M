@@ -658,3 +658,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 
 - #193 The price ladder's two money columns stop wrapping. At 384 px "EGP 599" broke onto two lines in the ladder because the "Shirts to cover your monthly costs" column took the width. The price and the profit columns are now held on one line, so the table gives them what they need and the long heading wraps instead.
   - Files: `tg-cost.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #194 The cost and price tab in Arabic: the product names switch to their Arabic name, and the suggested-price card says which parts come from the book and which are his own rule. In Arabic the picker, the per-shirt card and the "every product" table showed the English product name. The suggested price now carries a line saying the multipliers, the 50% floor and the prices ending in 9 are chapter 18's, and that the book never names a price to sell at - picking the highest price above the floor is his own rule. Same for every other tool from now on: the book's numbers are quoted with their chapter, and where the book is silent the page says so instead of inventing a rule.
+  - Files: `tg-cost.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>` (Arabic names go back to English and the source line disappears).

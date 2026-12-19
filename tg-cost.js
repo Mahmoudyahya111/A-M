@@ -47,6 +47,7 @@ window.TGCost = (function () {
       rec_rule: 'The highest price in the book\u2019s ladder that still keeps you above the 50% floor - the most you keep on each shirt. The ladder below shows what a lower or higher price would keep you.',
       rec_floor_warn: 'Even the top of the ladder is under the 50% floor for this shirt. The cost is the problem here, not the price.',
       rec_cap: 'The ladder stops at x5 on landed cost; the book calls x4 the ideal, so a price above that is your call.',
+      rec_pick_src: 'Book, chapter 18: the multipliers, the 50% floor and the prices ending in 9. The book never names one price to sell at - picking the highest price that stays above the floor is your own rule, not the book\u2019s.',
       v_low: 'x2 or less: the book calls this suicide for a brand that sells direct',
       v_mid: 'between x2 and x3: under the book\u2019s survival line',
       v_ok: 'x3 to x4: the book\u2019s workable band',
@@ -84,6 +85,7 @@ window.TGCost = (function () {
       rec_rule: 'أعلى سعر في جدول الكتاب ولسه فوق حد 50% - يعني أكتر مكسب ليك في القطعة. الجدول اللي تحت بيوريك السعر الأقل أو الأعلى بيسيبلك كام.',
       rec_floor_warn: 'حتى آخر سعر في الجدول تحت حد 50% للتيشيرت ده. المشكلة في التكلفة مش في السعر.',
       rec_cap: 'الجدول بيقف عند x5 على التكلفة التصنيعية؛ والكتاب بيسمي x4 هو المثالي، فأي سعر أعلى من كده قرارك أنت.',
+      rec_pick_src: 'الكتاب، فصل 18: المضاعفات وحد 50% والأسعار اللي بتنتهي بـ 9. الكتاب مش بيحدد سعر واحد تبيعه بيه - إنك تختار أعلى سعر لسه فوق الحد ده قاعدة بتاعتك أنت مش قاعدة الكتاب.',
       v_low: 'x2 أو أقل: الكتاب بيسميه انتحار لبراند بيبيع مباشر',
       v_mid: 'بين x2 وx3: تحت خط النجاة بتاع الكتاب',
       v_ok: 'من x3 لـ x4: المدى المعقول في الكتاب',
@@ -107,6 +109,8 @@ window.TGCost = (function () {
     var x = num(v);
     return x.toLocaleString('en-US', { minimumFractionDigits: d == null ? 0 : d, maximumFractionDigits: d == null ? 0 : d });
   }
+  /* the product's name in the language the tab is in, when the store has both */
+  function pname(p) { return (lang() === 'ar' && p && p.name_ar) ? p.name_ar : ((p && p.name_en) || ''); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function egp(v) { return t('egp') + ' ' + fm(v, 0); }
 
@@ -269,7 +273,7 @@ window.TGCost = (function () {
     }
     return '<div class="card"><h3>' + t('pick_h') + '</h3>' +
       '<div class="cost-form"><label>' + t('pick') + '<select id="costSel">' +
-      S.products.map(function (p) { return '<option value="' + p.id + '"' + (String(p.id) === String(S.sel) ? ' selected' : '') + '>' + esc(p.name_en) + '</option>'; }).join('') +
+      S.products.map(function (p) { return '<option value="' + p.id + '"' + (String(p.id) === String(S.sel) ? ' selected' : '') + '>' + esc(pname(p)) + '</option>'; }).join('') +
       '</select></label></div>' +
       '<h3 style="margin:16px 0 8px">' + t('fab_h') + '</h3>' +
       '<div class="cost-form">' +
@@ -285,7 +289,7 @@ window.TGCost = (function () {
     S.products.forEach(function (x) { if (String(x.id) === String(S.sel)) p = x; });
     if (!p) return '';
     var c = costAt(S.sel, num(p.price));
-    var h = '<div class="card"><h3>' + esc(p.name_en) + ' <small>· ' + t('per_piece') + '</small></h3>';
+    var h = '<div class="card"><h3>' + esc(pname(p)) + ' <small>· ' + t('per_piece') + '</small></h3>';
     if (c.landed <= 0) return h + '<p class="cost-note">' + t('no_cost') + '</p></div>';
     var rows = [
       [t('fabric_cost'), c.fabric], [t('cmt'), num(c.it.cmt)], [t('trims'), num(c.it.trims)], [t('inbound'), num(c.it.inbound)],
@@ -308,7 +312,7 @@ window.TGCost = (function () {
     if (!S.products || !S.products.length) return '';
     var rows = S.products.map(function (p) {
       var c = costAt(p.id, num(p.price));
-      return '<tr><td><b>' + esc(p.name_en) + '</b></td><td>' + fm(c.landed, 0) + '</td><td>' + fm(c.real, 0) + '</td><td>' + fm(c.price, 0) +
+      return '<tr><td><b>' + esc(pname(p)) + '</b></td><td>' + fm(c.landed, 0) + '</td><td>' + fm(c.real, 0) + '</td><td>' + fm(c.price, 0) +
         '</td><td>' + fm(c.profit, 0) + '</td><td>' + (c.price > 0 ? (c.margin * 100).toFixed(0) + '%' : '-') +
         '</td><td>' + (c.landed > 0 ? (c.price / c.landed).toFixed(1) : '-') + '</td></tr>';
     }).join('');
@@ -339,7 +343,8 @@ window.TGCost = (function () {
         kpi(t('l_units'), rec.units != null ? fm(rec.units) + ' ' + t('pcs') : t('no_fixed')) +
         '</div><p class="cost-note" style="margin:0">' + t('rec_rule') + '</p>' +
         (rec.underFloor ? '<p class="cost-note cost-bad" style="margin:6px 0 0">' + t('rec_floor_warn') + '</p>' : '') +
-        '<p class="cost-src">' + t('rec_cap') + '</p>'
+        '<p class="cost-src">' + t('rec_cap') + '</p>' +
+        '<p class="cost-src">' + t('rec_pick_src') + '</p>'
         : '<p class="cost-note" style="margin:0">' + t('no_cost') + '</p>') +
       '</div>' +
       '<div class="card"><h3>' + t('ladder_h') + '</h3><p class="cost-note">' + t('ladder_lead') + '</p>' +
