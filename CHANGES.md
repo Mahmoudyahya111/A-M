@@ -803,3 +803,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #258 The spoken lines now come from what he asks to be said ("say: ..." or "قول: ...") rather than from a quoted on-screen phrase, so a clip is told what to speak instead of only what to display.
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #259 The batch posts and the pictures they make now point at the shop's own address instead of a phone number. The caption carries the link, the picture carries the short line "Visit our website" / "اطلب من موقعنا", and the phone number is gone from every template, the ad copy and the video scripts. The number that was being printed was hard-coded in the marketing code and matched the number on the account, but nobody had confirmed it for adverts, which is another reason it had to go. A number can be put on one post by hand if he ever asks for it.
+  - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
