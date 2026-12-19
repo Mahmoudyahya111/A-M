@@ -274,7 +274,7 @@ window.TGMaterials = (function () {
       h += '<div class="card mat-good">' + t('ok') + '</div>';
     }
     h += '<div class="card"><h3>' + t('sentence_h') + '</h3><p class="mat-note">' + t('sentence_lead') + '</p>' +
-      '<textarea readonly rows="3" class="mat-sentence" id="matSentence">' + sentence() + '</textarea></div>';
+      '<textarea readonly rows="5" class="mat-sentence" id="matSentence">' + sentence() + '</textarea></div>';
     return h;
   }
 
@@ -327,13 +327,17 @@ window.TGMaterials = (function () {
       SPINS.map(function (s) { return '<tr><td><b>' + s.s + '</b></td><td>' + L(s) + '</td></tr>'; }).join('') + '</table>' +
       '<p class="mat-src">' + t('ch5') + '</p></div>';
 
-    /* fabrics */
+    /* fabrics - one block each, because six columns cannot be read on a phone */
     h += '<div class="card"><h3>' + t('fab_h') + '</h3><p class="mat-note">' + t('fab_lead') + '</p>' +
-      '<table class="tight"><tr><th>' + t('col_fabric') + '</th><th>' + t('col_comp') + '</th><th>' + t('col_yarn') + '</th><th>' + t('col_weight') + '</th><th>' + t('col_use') + '</th><th>' + t('col_test') + '</th></tr>' +
       FAB.map(function (x) {
-        var band = x.band && x.band[1] > 0 ? (x.band[0] + ' - ' + x.band[1]) : '-';
-        return '<tr><td><b>' + L(x) + '</b></td><td>' + L(x.comp) + '</td><td>' + L(x.yarn) + '</td><td>' + band + '</td><td>' + L(x.use) + '</td><td>' + L(x.test) + '</td></tr>';
-      }).join('') + '</table>' +
+        var band = x.band && x.band[1] > 0 ? (x.band[0] + ' - ' + x.band[1] + ' ' + (ar ? 'جرام' : 'gsm')) : '-';
+        return '<div class="mat-fab"><b>' + L(x) + '</b>' +
+          '<div class="mat-fabrow"><span>' + t('col_comp') + '</span>' + L(x.comp) + '</div>' +
+          '<div class="mat-fabrow"><span>' + t('col_yarn') + '</span>' + L(x.yarn) + '</div>' +
+          '<div class="mat-fabrow"><span>' + t('col_weight') + '</span>' + band + '</div>' +
+          '<div class="mat-fabrow"><span>' + t('col_use') + '</span>' + L(x.use) + '</div>' +
+          '<div class="mat-fabrow"><span>' + t('col_test') + '</span>' + L(x.test) + '</div></div>';
+      }).join('') +
       '<p class="mat-src">' + t('ch5') + ' · ' + t('ch6') + '</p></div>';
 
     /* blends */
@@ -374,8 +378,8 @@ window.TGMaterials = (function () {
       '#mat .mat-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}' +
       '#mat .mat-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;opacity:.85}' +
       '#mat .mat-form input,#mat .mat-form select{margin:0;width:100%}' +
-      '#mat .mat-pair{display:flex;gap:6px}' +
-      '#mat .mat-pair input{flex:1;min-width:0}' +
+      '#mat .mat-pair{display:flex;flex-direction:column;gap:4px}' +
+      '#mat .mat-pair input,#mat .mat-pair select{width:100%;min-width:0}' +
       '#mat .mat-krow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}' +
       '#mat .mat-kpi h3{font-size:12px;opacity:.75;margin:0 0 4px;font-family:system-ui,sans-serif;font-weight:600}' +
       '#mat .mat-big{font:600 22px Georgia,serif;line-height:1.15}' +
@@ -385,6 +389,10 @@ window.TGMaterials = (function () {
       '#mat .mat-warn li{margin:0 0 6px;font-size:13px}' +
       '#mat .mat-good{font-size:13px}' +
       '#mat .mat-sentence{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;resize:vertical}' +
+      '#mat .mat-fab{font-size:13px;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}' +
+      '#mat .mat-fab:last-of-type{border-bottom:0;padding-bottom:0;margin-bottom:0}' +
+      '#mat .mat-fabrow{display:grid;grid-template-columns:84px 1fr;gap:6px;margin-top:3px;font-size:12.5px}' +
+      '#mat .mat-fabrow span{opacity:.62}' +
       '#mat .mat-test{font-size:13px;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--line)}' +
       '#mat .mat-test:last-of-type{border-bottom:0;padding-bottom:0}' +
       '#mat[dir=rtl] table th,#mat[dir=rtl] table td{text-align:right}' +
