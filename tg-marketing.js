@@ -391,7 +391,13 @@
       '.cbempty{max-width:320px;border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;opacity:.65;font-size:13px;margin:6px 0}' +
       '.cbvers{margin:4px 0 8px;font-size:12px}.cbvers summary{cursor:pointer;opacity:.8}' +
       '.cbmore{margin-top:6px}.cbmore summary{cursor:pointer;font-weight:600}' +
-      '.cbshots{margin:4px 0 10px;padding-inline-start:20px}.cbshots li{margin:0 0 4px}';
+      '.cbshots{margin:4px 0 10px;padding-inline-start:20px}.cbshots li{margin:0 0 4px}' +
+      '.cbidea{margin:10px 0 6px;border-top:1px dashed var(--line);padding-top:10px}' +
+      '.cbl b{display:block;font-size:13px}.cbl .bmar{font-size:12px;opacity:.8}' +
+      '.cbidea textarea{width:100%;box-sizing:border-box;margin:6px 0}.cbfab{min-width:200px}' +
+      '.cbgrid{display:grid;grid-template-columns:1fr;gap:10px}' +
+      '@media(min-width:700px){.cbgrid{grid-template-columns:1fr 1fr}}' +
+      '.cbjson{max-height:220px;overflow:auto;background:rgba(0,0,0,.05);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:11.5px;white-space:pre;direction:ltr;text-align:start;margin:4px 0}';
     document.head.appendChild(st);
   }
   function bmItem(it) {
@@ -596,6 +602,7 @@
         (p.media ? '<a class="b" href="' + cbEsc(p.media) + '" target="_blank" rel="noopener">Open it</a>' : '') + '</div>' +
         '<p><b>What to film on your phone:</b></p><ol class="cbshots">' + (p.shotsPhone || []).map(function (x) { return '<li>' + cbEsc(x) + '</li>'; }).join('') + '</ol>' +
         '<p><b>Open with:</b> ' + cbEsc(p.hook) + '</p>' +
+        cbIdeaHtml(i) +
         '<details class="cbmore"><summary>Caption, hashtags and the optional generator prompt</summary>' +
         '<p><b>Caption (AR):</b></p><div class="cbcap" dir="rtl">' + cbEsc(p.capAr) + '</div>' +
         '<p><b>Caption (EN):</b></p><div class="cbcap">' + cbEsc(p.capEn) + '</div>' +
@@ -640,6 +647,10 @@
       if (cp != null) { copy(CB.plan.posts[+cp].prompt); toast('Prompt copied'); return; }
       var cc = t.getAttribute && t.getAttribute('data-cbcap');
       if (cc != null) { var p0 = CB.plan.posts[+cc]; copy(p0.capEn + '\n\n---\n\n' + p0.capAr); toast('Caption copied'); return; }
+      var mk = t.getAttribute && t.getAttribute('data-cbmake');
+      if (mk != null) { cbIdeaRun(mk === '' ? null : +mk); return; }
+      var cp2 = t.getAttribute && t.getAttribute('data-cbcopy2');
+      if (cp2) { var q2 = cp2.split('|'); var rec = (window.__cbLast || {})[q2[1]]; if (rec) { copy(q2[0] === 'j' ? rec.json : rec.prompt); toast(q2[0] === 'j' ? 'JSON copied' : 'Prompt copied'); } return; }
       var ex = t.getAttribute && t.getAttribute('data-cbexp');
       if (ex) { var q = ex.split('|'); cbExport(q[0], q[1]); return; }
     });
@@ -696,11 +707,146 @@
     try { if (kind === 'pdf') await TGReport.pdf(spec); else await TGReport.xlsx(spec); }
     catch (e) { alert('The export failed: ' + ((e && e.message) || e)); }
   }
+  function cbIdeaSection() {
+    var body = '<p class="help">An idea that is not tied to a post yet. Write it in Arabic or English, however rough, and press the button. You get a prompt you can paste into any image or video tool, and the same request as JSON for the tools that take one. The product facts come from the store; the fabric is left to the care label rather than invented. Nothing is sent anywhere from here.</p>' +
+      '<p class="help bmar" dir="rtl">فكرة مش مربوطة ببوست لسه. اكتبها بالعربي أو الإنجليزي، زي ما هي، واضغط الزرار. هتطلع لك برومبت تنسخه في أي أداة صور أو فيديو، ونفس الطلب بصيغة JSON للأدوات اللي بتقبلها. بيانات المنتج جاية من المتجر، والخامة مسيبة لتيكت الغسيل مش متألفة. ومفيش حاجة بتتبعت من هنا لأي مكان.</p>' +
+      '<div id="cbideag">' + cbIdeaHtml(null) + '</div>';
+    return sec('idea', 'Idea to prompt', body, false);
+  }
   function cbSection() {
     var body = '<p class="help">Four questions, then a plan you can work from: the angle, the posts with their dates, the hook of each one, the shots to film, the caption in Arabic and English, the hashtags, and where the budget goes. Everything follows the book, and each step says why it is asking.</p>' +
       '<p class="help bmar" dir="rtl">أربع أسئلة، وبعدها خطة تشتغل عليها: الزاوية، والبوستات بتواريخها، والافتتاحية بتاعة كل واحد، واللقطات اللي تصورها، والكابشن بالعربي والإنجليزي، والهاشتاجات، والميزانية رايحة فين. كله ماشي على الكتاب، وكل خطوة بتقول بتسأل ليه.</p>' +
       '<div id="cbo"></div>';
     return sec('camp', 'Campaign builder: four questions, a full plan', body, true);
+  }
+
+  /* ---------- idea to prompt ----------
+     He writes what he wants in his own words, Arabic or English. This turns it into
+     a plain prompt he can paste anywhere, and the same request as JSON for tools that
+     take one. The product facts come from the store; the fabric is never invented,
+     because the shop does not store it and the book forbids claiming what the label
+     does not say. Nothing here is sent anywhere: it is text he copies. */
+  var CBAR = /[\u0600-\u06FF]/;
+  function cbHasAr(s) { return CBAR.test(String(s || '')); }
+  function cbColour(p) {
+    var m = String((p && p.name_en) || '').split(/[\u2014\u2013-]/);
+    return (m[1] || '').trim();
+  }
+  function cbFacts(prod, fabric) {
+    var p = prod || {};
+    return {
+      name: p.name_en || p.name_ar || 'the piece',
+      name_ar: p.name_ar || p.name_en || '',
+      colour: cbColour(p),
+      price: p.sale_price && Number(p.sale_price) < Number(p.price) ? Number(p.sale_price) : (p.price != null ? Number(p.price) : null),
+      stock: p.stock != null ? Number(p.stock) : null,
+      photo: p.image_url || '',
+      fabric: fabric || ''
+    };
+  }
+  function cbIdeaParse(text, f) {
+    var t = String(text || '').trim();
+    var ar = cbHasAr(t);
+    var isVid = /(\u0641\u064a\u062f\u064a\u0648|\u0631\u064a\u0644|\u0633\u062a\u0648\u0631\u064a|video|reel|clip|tiktok|story)/i.test(t);
+    var ratio = /(\u0633\u062a\u0648\u0631\u064a|story|reel|tiktok|9:16)/i.test(t) ? '9:16' : '4:5';
+    var dm = t.match(/(\d{1,2})\s*(\u062b\u0627\u0646\u064a\u0629|\u062b\u0648\u0627\u0646\u064a|sec|s\b|seconds)/i);
+    var dur = dm ? Math.max(3, Math.min(60, +dm[1])) : (isVid ? 15 : 0);
+    var parts = t.split(/[\n\u061f!.;\u061b]+|\s+\u062b\u0645\s+|\s+\u0628\u0639\u062f\u064a\u0646\s+|\s+then\s+/i).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 3; });
+    if (!parts.length) parts = [t];
+    if (parts.length === 1) parts = [parts[0], (ar ? 'لقطة قريبة على القماش والخياطة' : 'close shot of the fabric and the stitching'), (ar ? 'لقطة أخيرة على القطعة كاملة' : 'final shot of the whole piece')];
+    var scenes = parts.slice(0, 5).map(function (s, i) { return { n: i + 1, shot: s, seconds: isVid ? Math.max(2, Math.round(dur / Math.min(5, parts.length))) : 0 }; });
+    var quoted = (t.match(/[\u00ab\u00bb"']([^\u00ab\u00bb"']{2,40})[\u00ab\u00bb"']/g) || []).map(function (x) { return x.replace(/[\u00ab\u00bb"']/g, '').trim(); });
+    var overlays = quoted.slice(0, 3);
+    if (!overlays.length) overlays = [f.name].concat(f.price ? [String(f.price) + (ar ? ' \u062c.\u0645' : ' EGP')] : []);
+    var styleWords = (t.match(/(\u0646\u0647\u0627\u0631|\u0637\u0628\u064a\u0639\u064a|\u0627\u0633\u062a\u0648\u062f\u064a\u0648|\u0634\u0627\u0631\u0639|natural|studio|street|minimal|dark|\u062f\u0627\u0643\u0646|\u0641\u0627\u062a\u062d)/gi) || []);
+    return { text: t, ar: ar, isVid: isVid, ratio: ratio, duration: dur, scenes: scenes, overlays: overlays, styleWords: styleWords, facts: f };
+  }
+  function cbIdeaObj(p) {
+    var f = p.facts, ar = p.ar;
+    var style = (p.styleWords.length ? p.styleWords.join(', ') + ', ' : '') + (ar ? '\u0625\u0636\u0627\u0621\u0629 \u0637\u0628\u064a\u0639\u064a\u0629\u060c \u062e\u0644\u0641\u064a\u0629 \u0633\u0627\u062f\u0629\u060c \u0645\u0635\u0648\u0631 \u0628\u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644' : 'natural light, plain background, phone-shot feel');
+    var obj = {
+      type: p.isVid ? 'video' : 'image',
+      aspect_ratio: p.ratio,
+      duration_seconds: p.isVid ? p.duration : 0,
+      style: style,
+      subject: {
+        product: f.name,
+        product_ar: f.name_ar,
+        colour: f.colour,
+        fabric: f.fabric || (ar ? '\u0643\u0645\u0627 \u0647\u0648 \u0645\u0643\u062a\u0648\u0628 \u0639\u0644\u0649 \u062a\u064a\u0643\u062a \u0627\u0644\u063a\u0633\u064a\u0644 \u0648\u0644\u0627 \u062a\u062e\u062a\u0644\u0642 \u062e\u0627\u0645\u0629' : 'as stated on the care label, do not invent a fibre'),
+        price_egp: f.price,
+        reference_photo: f.photo || null
+      },
+      idea: p.text,
+      scenes: p.scenes,
+      text_overlays: p.overlays,
+      avoid: ar ? ['\u062a\u063a\u064a\u064a\u0631 \u0644\u0648\u0646 \u0627\u0644\u0645\u0646\u062a\u062c', '\u062a\u0645\u0644\u064a\u0633 \u0627\u0644\u0642\u0645\u0627\u0634 \u062d\u062a\u0649 \u064a\u0628\u062f\u0648 \u0628\u0644\u0627\u0633\u062a\u064a\u0643', '\u0644\u0648\u062c\u0648 \u0623\u0648 \u0634\u0639\u0627\u0631 \u0645\u062e\u062a\u0644\u0642', '\u062e\u0635\u0648\u0645\u0627\u062a \u063a\u064a\u0631 \u062d\u0642\u064a\u0642\u064a\u0629', '\u0627\u062f\u0639\u0627\u0621 \u062e\u0627\u0645\u0629 \u063a\u064a\u0631 \u0645\u0643\u062a\u0648\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u062a\u064a\u0643\u062a', '\u0643\u0644\u0627\u0645 \u0645\u0643\u062a\u0648\u0628 \u0639\u0644\u0649 \u0627\u0644\u0635\u0648\u0631\u0629', '\u0639\u0644\u0627\u0645\u0629 \u0645\u0627\u0621']
+        : ['changing the product colour', 'smoothing the fabric until it looks plastic', 'an invented logo or badge', 'a discount that is not real', 'a fibre the care label does not state', 'text burned into the image', 'a watermark']
+    };
+    return obj;
+  }
+  function cbIdeaValid(o) {
+    var bad = [];
+    if (!o || typeof o !== 'object') return ['not an object'];
+    ['type', 'aspect_ratio', 'style', 'idea'].forEach(function (k) { if (typeof o[k] !== 'string' || !o[k]) bad.push(k); });
+    if (!Array.isArray(o.scenes) || !o.scenes.length) bad.push('scenes');
+    if (!Array.isArray(o.avoid) || !o.avoid.length) bad.push('avoid');
+    if (!Array.isArray(o.text_overlays)) bad.push('text_overlays');
+    if (!o.subject || typeof o.subject.product !== 'string') bad.push('subject.product');
+    if (typeof o.duration_seconds !== 'number') bad.push('duration_seconds');
+    o.scenes.forEach(function (s, i) { if (typeof s.shot !== 'string' || !s.shot) bad.push('scenes[' + i + '].shot'); });
+    return bad;
+  }
+  function cbIdeaPrompt(p) {
+    var f = p.facts, ar = p.ar, L2 = function (a, e) { return ar ? a : e; };
+    var head = ar
+      ? (p.isVid ? '\u0641\u064a\u062f\u064a\u0648 ' : '\u0635\u0648\u0631\u0629 ') + (p.isVid ? p.duration + ' \u062b\u0627\u0646\u064a\u0629\u060c ' : '') + '\u0645\u0642\u0627\u0633 ' + p.ratio + '\u060c '
+      : (p.isVid ? 'A ' + p.duration + ' second video' : 'A picture') + ', aspect ratio ' + p.ratio + '. ';
+    var subj = ar
+      ? '\u0627\u0644\u0645\u0648\u0636\u0648\u0639: ' + f.name + (f.colour ? '\u060c \u0644\u0648\u0646 ' + f.colour : '') + '\u060c \u0648\u0627\u0644\u062e\u0627\u0645\u0629 ' + (f.fabric || '\u0643\u0645\u0627 \u0647\u064a \u0645\u0643\u062a\u0648\u0628\u0629 \u0639\u0644\u0649 \u062a\u064a\u0643\u062a \u0627\u0644\u063a\u0633\u064a\u0644\u060c \u0645\u0646 \u063a\u064a\u0631 \u0627\u062e\u062a\u0644\u0627\u0642') + '. '
+      : 'Subject: ' + f.name + (f.colour ? ', ' + f.colour : '') + ', fabric ' + (f.fabric || 'as stated on the care label, do not invent a fibre') + '. ';
+    var scenes = p.scenes.map(function (s) { return (ar ? '\u0644\u0642\u0637\u0629 ' : 'Shot ') + s.n + (s.seconds ? ' (' + s.seconds + 's)' : '') + ': ' + s.shot + '. '; }).join('');
+    var overlays = p.overlays.length ? (ar ? '\u0627\u0644\u0643\u0644\u0627\u0645 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629: ' : 'On-screen text: ') + p.overlays.join(' / ') + '. ' : '';
+    var avoid = (ar ? '\u062a\u062c\u0646\u0628: ' : 'Avoid: ') + (ar ? '\u062a\u063a\u064a\u064a\u0631 \u0644\u0648\u0646 \u0627\u0644\u0645\u0646\u062a\u062c\u060c \u0648\u062a\u0645\u0644\u064a\u0633 \u0627\u0644\u0642\u0645\u0627\u0634\u060c \u0648\u0623\u064a \u0644\u0648\u062c\u0648 \u0645\u062e\u062a\u0644\u0642\u060c \u0648\u0623\u064a \u062e\u0635\u0645 \u063a\u064a\u0631 \u062d\u0642\u064a\u0642\u064a\u060c \u0648\u0623\u064a \u062e\u0627\u0645\u0629 \u0645\u0634 \u0645\u0643\u062a\u0648\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u062a\u064a\u0643\u062a\u060c \u0648\u0643\u0644\u0627\u0645 \u0645\u0643\u062a\u0648\u0628 \u062c\u0648\u0647 \u0627\u0644\u0635\u0648\u0631\u0629' : 'changing the product colour, smoothing the fabric, any invented logo, any discount that is not real, any fibre the care label does not state, and text burned into the picture') + '.';
+    return head + subj + (ar ? '\u0627\u0644\u0637\u0631\u064a\u0642\u0629: ' : 'Look: ') + (p.styleWords.length ? p.styleWords.join(', ') + ', ' : '') + L2('\u0625\u0636\u0627\u0621\u0629 \u0637\u0628\u064a\u0639\u064a\u0629\u060c \u062e\u0644\u0641\u064a\u0629 \u0633\u0627\u062f\u0629\u060c \u0627\u0644\u0642\u0645\u0627\u0634 \u0648\u0627\u0644\u062e\u064a\u0627\u0637\u0629 \u0648\u0627\u0636\u062d\u064a\u0646.', 'natural light, plain background, fabric and stitching clearly visible. ') + scenes + overlays + avoid;
+  }
+  function cbIdeaHtml(idx) {
+    var idea = idx == null ? (window.__cbIdea || '') : ((CB.plan && CB.plan.posts[idx] && CB.plan.posts[idx].idea) || '');
+    return '<div class="cbidea"><label class="cbl"><b>' + (idx == null ? 'Your idea, in your own words' : 'Your idea for this post, in your own words') + '</b>' +
+      '<span class="bmar" dir="rtl">' + (idx == null ? '\u0641\u0643\u0631\u062a\u0643 \u0628\u0643\u0644\u0627\u0645\u0643' : '\u0641\u0643\u0631\u062a\u0643 \u0644\u0644\u0628\u0648\u0633\u062a \u062f\u0647 \u0628\u0643\u0644\u0627\u0645\u0643') + '</span></label>' +
+      '<textarea rows="3" data-cbidea="' + (idx == null ? '' : idx) + '" placeholder="' + (idx == null ? 'Write it rough, Arabic or English. For example: show the navy shirt on the hanger, then me wearing it in the street, 20 seconds, and write \u00ab\u0645\u0642\u0627\u0633\u0643 \u0639\u0646\u062f\u0646\u0627\u00bb' : 'Anything you want in this post. Rough is fine.') + '">' + cbEsc(idea) + '</textarea>' +
+      '<div class="rowf"><input class="cbfab" data-cbfab="' + (idx == null ? '' : idx) + '" placeholder="The fabric, if you know it (optional)"><button class="b p" data-cbmake="' + (idx == null ? '' : idx) + '">Make the prompt</button></div>' +
+      '<div class="cbout" id="cbout' + (idx == null ? 'g' : idx) + '"></div></div>';
+  }
+  function cbIdeaRun(idx) {
+    var key = idx == null ? 'g' : String(idx);
+    var ta = document.querySelector('[data-cbidea="' + (idx == null ? '' : idx) + '"]');
+    var fab = document.querySelector('[data-cbfab="' + (idx == null ? '' : idx) + '"]');
+    var out = document.getElementById('cbout' + key);
+    if (!ta || !out) return;
+    var text = ta.value.trim();
+    if (!text) { out.innerHTML = '<div class="note">Write your idea first, even two words.</div>'; return; }
+    var prod = idx == null ? cbProduct() : cbProduct();
+    var f = cbFacts(prod, fab ? fab.value.trim() : '');
+    var parsed = cbIdeaParse(text, f);
+    var obj = cbIdeaObj(parsed);
+    var bad = cbIdeaValid(obj);
+    var json;
+    try { json = JSON.stringify(obj, null, 2); JSON.parse(json); } catch (e) { bad.push('json'); }
+    var prompt = cbIdeaPrompt(parsed);
+    if (idx != null && CB.plan && CB.plan.posts[idx]) CB.plan.posts[idx].idea = text;
+    else window.__cbIdea = text;
+    window.__cbLast = window.__cbLast || {};
+    window.__cbLast[key] = { prompt: prompt, json: json };
+    out.innerHTML = (bad.length ? '<div class="note err">The JSON did not pass the check (' + cbEsc(bad.join(', ')) + '), so it is not offered for copying.</div>' : '') +
+      '<div class="cbgrid"><div><b>Prompt</b><span class="bmar" dir="rtl">\u0627\u0644\u0628\u0631\u0648\u0645\u0628\u062a</span>' +
+      '<div class="cbcap" id="cbp' + key + '">' + cbEsc(prompt) + '</div><button class="b" data-cbcopy2="p|' + key + '">Copy the prompt</button>' +
+      '<span class="bmar" dir="rtl">\u0627\u0646\u0633\u062e \u0627\u0644\u0628\u0631\u0648\u0645\u0628\u062a</span></div>' +
+      '<div><b>JSON</b><span class="bmar" dir="rtl">\u062c\u064a\u0633\u0648\u0646</span>' +
+      '<pre class="cbjson" id="cbj' + key + '">' + cbEsc(json) + '</pre><button class="b" data-cbcopy2="j|' + key + '">Copy the JSON</button>' +
+      '<span class="bmar" dir="rtl">\u0627\u0646\u0633\u062e \u0627\u0644\u062c\u064a\u0633\u0648\u0646</span></div></div>' +
+      '<p class="help">This is text for whatever tool you use. Admin does not send it anywhere.' +
+      '<span class="bmar" dir="rtl">\u062f\u0647 \u0646\u0635 \u0644\u0644\u0623\u062f\u0627\u0629 \u0627\u0644\u0644\u064a \u0627\u0646\u062a \u0628\u062a\u0633\u062a\u062e\u062f\u0645\u0647\u0627. \u0627\u0644\u0623\u062f\u0645\u0646 \u0645\u0634 \u0628\u064a\u0628\u0639\u062a\u0647 \u0644\u0623\u064a \u062d\u062a\u0629.</span></p>';
   }
   V.mkt = async function () {
     var prods = (await sb.from('products').select('*').eq('archived', false).order('id')).data || [], plan = (await items('plan'))[0], posts = await items('post'), camps = await items('campaign');
@@ -708,6 +854,7 @@
     var po = prods.map(function (p) { return '<option value="' + p.id + '">' + esc(AR ? p.name_ar : p.name_en) + '</option>'; }).join('');
     var h = '<div class="note okb" style="margin-bottom:12px">' + L('هذه الصفحة قوالب وأدوات تخطيط وتصميم تعمل داخل الموقع. لا تستخدم أي خدمة ذكاء اصطناعي ولا تولّد فيديو بالذكاء الاصطناعي. التسعير والاقتراحات قواعد عامة وليست ضماناً للنتائج.', 'This page is templates plus planning and design tools that run inside the site. It does not call any AI service and cannot generate AI video. Budget splits and ideas are rules of thumb, not guaranteed results.') + '</div>' +
       cbSection() +
+      cbIdeaSection() +
       bmSection() +
       sec('plan', '1. ' + L('خطة التسويق', 'Marketing strategy'), '<form class="f" id="mpl"><div class="row"><div><label>' + L('الهدف (مثال: ٣٠ طلب شهرياً)', 'Goal (e.g. 30 orders a month)') + '</label><input name="goal" value="' + esc(pl.goal) + '"></div><div><label>' + L('الميزانية الشهرية (ج.م)', 'Monthly budget (EGP)') + '</label><input name="budget" type="number" min="0" inputmode="numeric" value="' + (pl.budget || '') + '"></div></div><div><label>' + L('الجمهور المستهدف', 'Target audience') + '</label><input name="audience" value="' + esc(pl.audience) + '" placeholder="' + L('مثال: عرسان، ٢٥-40، القاهرة والجيزة', 'e.g. men 20-40, Cairo and Giza, office and university') + '"></div><div><label>' + L('القنوات', 'Channels') + '</label><div class="chk">' + CHANNELS.map(function (c) { return '<label><input type="checkbox" name="ch" value="' + c[0] + '" ' + (pl.channels.indexOf(c[0]) > -1 ? 'checked' : '') + '> ' + c[1] + '</label>'; }).join('') + '</div></div><div><label>' + L('ملاحظات', 'Notes') + '</label><textarea name="notes" rows="3">' + esc(pl.notes) + '</textarea></div><div id="mplo"></div><div class="rowf"><button class="b p">' + L('حفظ الخطة', 'Save plan') + '</button></div></form><div id="msug"></div>', true) +
       sec('cal', '2. ' + L('تقويم المحتوى', 'Content calendar'), '<div class="rowf"><button class="b p" id="mpn">+ ' + L('منشور', 'New post') + '</button></div><div id="mpl2"></div>') +
