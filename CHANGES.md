@@ -795,3 +795,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #254 The budget's daily consequence now appears while he types, and says honestly that the daily figure needs the dates when they are not set yet; step 4 shows it under the dates as "3,000 EGP over 11 days is 273 EGP a day".
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #255 The daily figure on step 3 now says plainly that it needs the dates when they are not set yet, and step 4 prints the consequence under the dates.
+  - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

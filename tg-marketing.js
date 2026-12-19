@@ -630,7 +630,14 @@
     var box = document.getElementById('cbo'); if (!box) return;
     box.innerHTML = (CB.step === 5 && CB.plan) ? cbPlanHtml() : cbStepHtml();
     var per = document.getElementById('cbper');
-    if (per) { var b = Number(CB.budget) || 0, d = cbDays() || 1; per.textContent = b ? 'That is ' + Math.round(b / d) + ' EGP a day over ' + d + ' days, taken from the total above.' : ''; }
+    if (per) {
+      var b = Number(CB.budget) || 0, d = cbDays();
+      per.textContent = !b ? '' : (d > 0
+        ? 'That is ' + Math.round(b / d) + ' EGP a day over ' + d + ' days, taken from the total above.'
+        : 'The daily figure depends on how many days you run it. You will see it on the next step, once the dates are set.');
+    }
+    var pd = document.getElementById('cbperday');
+    if (pd) { var b2 = Number(CB.budget) || 0, d2 = cbDays(); pd.textContent = (b2 && d2) ? b2 + ' EGP in total over ' + d2 + ' days is ' + Math.round(b2 / d2) + ' EGP a day.' : ''; }
   }
   function cbWire() {
     var root = document.getElementById('mkroot'); if (!root || root.dataset.w === '1') return;
