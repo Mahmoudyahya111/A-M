@@ -821,3 +821,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #267 The note that sends him to Settings for the Pixel, and the "loading" line, now follow the Marketing tab's own language choice instead of the site-wide one, so nothing English is left at the top of an Arabic page.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #268 Two things at once. The Arabic caption box now has its own direction, so the sparkle and the money bag sit at the right end of their lines and the price reads in the right order, and the same for the idea box and the caption list. And the admin shell follows the language: a choice in the top bar sets the page name and the description under it for every tab, in Arabic or English, and the Marketing tab follows it too instead of keeping a language of its own.
+  - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
