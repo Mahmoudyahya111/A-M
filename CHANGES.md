@@ -592,3 +592,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 
 - #180 The six stock boxes sit three to a line. In #179 each size box was a label above an input in a wrapping row, and the narrow column squeezed them into six stacked lines, so every product row in Products grew to 328 px tall on a phone - three times its height before, for one new column. They are now a fixed three-by-two grid in both the product editor and the ERP's Stock tab, and the total sits under them. Measured at 384: the size cell is 138 px wide instead of 70, and the row height is back to what the other columns need.
   - Files: `admin.html`, `tg-erp.js`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #181 A new version tag on the two files that changed, so browsers stop using the old copies. `tg-erp.js` is loaded with `?v=<hash>` and the hash had not moved, so a browser that already had the ERP kept running #178's code and showed the old one-number Stock tab even after the deploy; `tg-stock.js` is new and now carries a version tag too. Nothing else changed.
+  - Files: `admin.html`, `shop.html`, `catalog.html`, `CHANGES.md`. Revert: `git revert <sha>`.
