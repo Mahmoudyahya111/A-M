@@ -426,7 +426,8 @@
     var body = intro + BMKT.map(function (b, i) {
       var items = '<ul class="bml">' + b.items.map(bmItem).join('') + '</ul>';
       var head = '<p class="bmp"><span>' + esc(b.p_en) + '</span><span class="bmar" dir="rtl">' + esc(b.p_ar) + '</span></p>';
-      return sec('bm' + i, b.t_en + ' <small style="opacity:.55">· ' + esc(b.ch) + '</small>', head + items, i === 0);
+      var chT = isAr() ? String(b.ch || '').replace(/^Book, chapter /, 'الكتاب، فصل ').replace(/^Book, /, 'الكتاب، ') : b.ch;
+      return sec('bm' + i, L(b.t_ar || b.t_en, b.t_en) + ' <small style="opacity:.55">· ' + esc(chT) + '</small>', head + items, i === 0);
     }).join('');
     return sec('bookmkt', L('من الكتاب: البيع والتسويق', 'From the book: selling and marketing'), body, false);
   }
@@ -982,8 +983,11 @@
     (function () { var sl = document.getElementById('mkLang'); if (sl) sl.onchange = function () { try { localStorage.setItem(LK, this.value); } catch (e) { } V.mkt(); }; })();
     /* where a line exists in both languages, show only the one the page is in */
     (function () { var r = document.getElementById('mkroot'); if (!r) return; var ar = isAr();
-      [].slice.call(r.querySelectorAll('.bmar')).forEach(function (el) { el.style.display = ar ? '' : 'none'; });
-      [].slice.call(r.querySelectorAll('p,div')).forEach(function (el) { var n = el.nextElementSibling; if (n && n.classList && n.classList.contains('bmar') && el.style.display !== 'none' && !el.classList.contains('bmar')) el.style.display = ar ? 'none' : ''; });
+      [].slice.call(r.querySelectorAll('.bmar')).forEach(function (el) {
+        el.style.display = ar ? '' : 'none';
+        var pv = el.previousElementSibling;
+        if (pv && pv.classList && !pv.classList.contains('bmar')) pv.style.display = ar ? 'none' : '';
+      });
     })();
     (async function () { var cur = await sb.from('site_settings').select('value').eq('key', 'pixel').maybeSingle(); if (cur.data && cur.data.value && $('#pxid')) $('#pxid').value = cur.data.value.id || ''; })();
     (function () { var base = location.href.replace(/[^\/]*$/, ''), ub = function () { $('#u4').value = base + 'index.html?utm_source=' + encodeURIComponent($('#u1').value.trim()) + '&utm_medium=' + encodeURIComponent($('#u2').value.trim()) + '&utm_campaign=' + encodeURIComponent($('#u3').value.trim()); }; ['#u1', '#u2', '#u3'].forEach(function (x) { $(x).oninput = ub; }); ub();

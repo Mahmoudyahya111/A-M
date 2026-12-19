@@ -817,3 +817,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #265 The campaign builder, the plan it produces, the idea box and the tools block now speak Arabic when the page is in Arabic: the four steps, the buttons, the money table, the post cards, the film-on-your-phone headings, the caption labels and the helper lines all come out in Egyptian Arabic instead of leaving English in the middle of an Arabic page.
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #266 The book blocks now show their Arabic title, chapter line and paragraph when the page is in Arabic, and only the chosen language's half of each rule is shown instead of English and Arabic printed one after the other.
+  - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
