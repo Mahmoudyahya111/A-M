@@ -737,3 +737,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-factory.js`, `tg-docs.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #223 The Fabrics tab is wired again. When the tab started reading his materials from the store its render became asynchronous, and the page attached the tab's handlers before the card existed, so the Add button and the other controls did nothing. The page now waits for the tab to render, then attaches.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #224 A sign-off made before the gate existed now counts as approved. Older records carry the decision but no status, so after a reload the factory read as "no signed sample". On load, a record with the sealed decision and no status is marked approved (with its revision and the measurements frozen), a record with any other decision is marked refused, and the store is corrected once. The version tag moved so a phone holding the older file asks for this one.
+  - Files: `tg-factory.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

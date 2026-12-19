@@ -261,6 +261,13 @@ window.TGFactory = (function () {
       var v = (r.data && r.data.value) || {};
       F.factories = Array.isArray(v.factories) ? v.factories : [];
       F.samples = Array.isArray(v.samples) ? v.samples : [];
+      /* a sample signed off before the gate existed has a decision but no status: it was approved, so say so */
+      var fixed = false;
+      F.samples.forEach(function (x) {
+        if (!x.status && x.decision === 'sealed') { x.status = 'approved'; x.rev = x.rev || 1; x.m = x.m || snapshot(); x.tol = x.tol || BOOK.tol; x.shrinkLimit = x.shrinkLimit || BOOK.shrinkReject; fixed = true; }
+        else if (!x.status) { x.status = 'refused'; fixed = true; }
+      });
+      if (fixed) { try { await db().from('site_settings').upsert({ key: SK, value: { factories: F.factories, samples: F.samples, receipts: F.receipts } }); } catch (e) { } }
       F.receipts = Array.isArray(v.receipts) ? v.receipts : [];
       loaded = true;
     } catch (e) { err = (e && e.message) || String(e); }
