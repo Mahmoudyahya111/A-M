@@ -919,6 +919,7 @@ window.TGDocs = (function () {
       '<button class="b" id="dcSave" style="padding:10px">Save the details</button>' +
       '<button class="b" id="dcClear" style="padding:10px">Clear</button></div>' +
       '<p id="dcMsg" style="margin:10px 0 0;font-size:12.5px"></p></div>' +
+      logoCard() +
       (S.type === 'golden'
         ? '<div class="card" id="dcForm">' + goldenCard() + '</div>'
         : '<div class="card" id="dcForm">' + formHtml() + '</div>');
@@ -971,7 +972,119 @@ window.TGDocs = (function () {
     btn.disabled = false; btn.textContent = 'Download the PDF';
   }
 
+
+  /* ================= the TELEGANT logo on any PDF =================
+     He drops a PDF, picks a corner and a size, sees it on the page before anything is written,
+     and downloads a copy. The logo is drawn on top of the page as a picture: the text, the tables
+     and the number of pages are not touched, and the file he gave is never changed. */
+  var PST = { bytes: null, name: '', corner: 'tr', size: 'm', cover: true, base: null, pages: 0, lib: null, pj: null };
+  var PLIB = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+  var PJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  var PWK = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  function pLoad(src) { return new Promise(function (res, rej) { var s2 = document.createElement('script'); s2.src = src; s2.onload = res; s2.onerror = function () { rej(new Error('Could not load the PDF tools. Check the internet connection and try again.')); }; document.head.appendChild(s2); }); }
+  function pdfLib() { return PST.lib || (PST.lib = pLoad(PLIB).then(function () { return window.PDFLib; })); }
+  function pdfJs() { return PST.pj || (PST.pj = pLoad(PJS).then(function () { var L2 = window.pdfjsLib; if (L2) L2.GlobalWorkerOptions.workerSrc = PWK; return L2; })); }
+  function pMsg(t, bad) { var e = document.getElementById('dcStampMsg'); if (e) { e.textContent = t || ''; e.style.color = bad ? '#a12622' : ''; } }
+  function logoCard() {
+    return '<div class="card" id="dcStamp"><h3>Put the TELEGANT logo on any PDF</h3>' +
+      '<p><small>اختر ملف PDF، وشوف اللوجو على الصفحة قبل التحميل. Drop a PDF, choose a corner, look at it, then download. The logo goes on top of the page: the words, the tables and the number of pages stay exactly as they are, and the file you drop is never changed.</small></p>' +
+      '<label class="b" style="display:inline-block;padding:10px 14px;cursor:pointer">Choose a PDF<input id="dcStampFile" type="file" accept="application/pdf,.pdf" hidden></label>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0 0">' +
+      '<label style="min-width:0"><span style="display:block;font-size:12px;color:#7a7161;margin:0 0 3px">Corner</span><select id="dcStampCorner" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit">' +
+      [['tr', 'Top right'], ['tl', 'Top left'], ['br', 'Bottom right'], ['bl', 'Bottom left']].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select></label>' +
+      '<label style="min-width:0"><span style="display:block;font-size:12px;color:#7a7161;margin:0 0 3px">Size</span><select id="dcStampSize" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit">' +
+      [['s', 'Small (12% of the width)'], ['m', 'Medium (18%)'], ['l', 'Large (26%)']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === 'm' ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
+      '</div>' +
+      '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 0"><input id="dcStampCover" type="checkbox" checked style="width:auto;margin-top:3px"> <span><small>Cover the logo the document already has, with a white box behind the TELEGANT one. Turn it off if the page has a coloured header.</small></span></label>' +
+      '<div id="dcStampWrap" style="margin:12px 0 0;display:none"><canvas id="dcStampCv" style="max-width:100%;border:1px solid var(--line);border-radius:8px;display:block"></canvas>' +
+      '<small id="dcStampInfo" style="display:block;margin-top:6px"></small></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0">' +
+      '<button class="b p" id="dcStampGo" style="padding:12px 16px;grid-column:1/-1" disabled>Download the PDF with the logo</button></div>' +
+      '<p id="dcStampMsg" style="margin:10px 0 0;font-size:12.5px"></p></div>';
+  }
+  function pGeom(pageW, pageH) {
+    var pct = PST.size === 's' ? 0.12 : PST.size === 'l' ? 0.26 : 0.18;
+    var w = pageW * pct, h = w * (PST.ratio || 0.42), m = pageW * 0.04;
+    var x = (PST.corner === 'tl' || PST.corner === 'bl') ? m : pageW - w - m;
+    var y = (PST.corner === 'tr' || PST.corner === 'tl') ? pageH - h - m : m;
+    return { x: x, y: y, w: w, h: h, m: m };
+  }
+  function pPaint() {
+    var cv = document.getElementById('dcStampCv'); if (!cv || !PST.base) return;
+    var base = PST.base, ctx = cv.getContext('2d');
+    cv.width = base.width; cv.height = base.height;
+    ctx.drawImage(base, 0, 0);
+    var g = pGeom(base.width, base.height), pad = Math.max(2, g.w * 0.08);
+    if (PST.cover) { ctx.fillStyle = '#fff'; ctx.fillRect(g.x - pad, g.y - pad, g.w + pad * 2, g.h + pad * 2); }
+    if (PST.img) ctx.drawImage(PST.img, g.x, g.y, g.w, g.h);
+  }
+  async function pPreview() {
+    if (!PST.bytes) return;
+    pMsg('Reading the file…');
+    try {
+      var L2 = await pdfJs(); if (!L2) throw new Error('Could not load the PDF tools.');
+      var doc = await L2.getDocument({ data: PST.bytes.slice(0) }).promise;
+      PST.pages = doc.numPages;
+      var page = await doc.getPage(1), vp = page.getViewport({ scale: 1 });
+      var scale = Math.min(2, 620 / vp.width), v2 = page.getViewport({ scale: scale });
+      var c2 = document.createElement('canvas'); c2.width = Math.round(v2.width); c2.height = Math.round(v2.height);
+      await page.render({ canvasContext: c2.getContext('2d'), viewport: v2 }).promise;
+      PST.base = c2;
+      var lg = await window.TGDocs._lib.logo();
+      if (lg && lg.data) { PST.ratio = lg.h / lg.w; await new Promise(function (res) { var im = new Image(); im.onload = function () { PST.img = im; res(); }; im.onerror = res; im.src = lg.data; }); }
+      document.getElementById('dcStampWrap').style.display = 'block';
+      pPaint();
+      document.getElementById('dcStampInfo').textContent = 'Page 1 of ' + PST.pages + ', shown before anything is written. The same logo goes on every page when you download.';
+      document.getElementById('dcStampGo').disabled = false;
+      pMsg('');
+    } catch (e) { pMsg(e && e.message ? e.message : 'Could not read this PDF.', true); }
+  }
+  async function pStamp() {
+    if (!PST.bytes) return;
+    var b = document.getElementById('dcStampGo'); b.disabled = true; pMsg('Writing the copy…');
+    try {
+      var L2 = await pdfLib(); if (!L2) throw new Error('Could not load the PDF tools.');
+      var lg = await window.TGDocs._lib.logo();
+      if (!lg || !lg.data) throw new Error('The logo could not be read.');
+      var bin = atob(String(lg.data).split(',')[1]), arr = new Uint8Array(bin.length), i;
+      for (i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var pdf = await L2.PDFDocument.load(PST.bytes, { ignoreEncryption: false });
+      var img = await pdf.embedPng(arr);
+      pdf.getPages().forEach(function (pg) {
+        var sz = pg.getSize(), g = pGeom(sz.width, sz.height), pad = Math.max(1, g.w * 0.08);
+        if (PST.cover) pg.drawRectangle({ x: g.x - pad, y: g.y - pad, width: g.w + pad * 2, height: g.h + pad * 2, color: L2.rgb(1, 1, 1) });
+        pg.drawImage(img, { x: g.x, y: g.y, width: g.w, height: g.h });
+      });
+      var out = await pdf.save();
+      var blob = new Blob([out], { type: 'application/pdf' });
+      var a = document.createElement('a'), url = URL.createObjectURL(blob);
+      a.href = url; a.download = (PST.name || 'document').replace(/\.pdf$/i, '') + '-TELEGANT.pdf';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      pMsg('Done. ' + pdf.getPageCount() + ' pages, with the logo on every one. The file you dropped is untouched.');
+    } catch (e) {
+      var m = e && e.message ? e.message : 'Could not write the copy.';
+      if (/encrypt/i.test(m)) m = 'This PDF is password protected, so it cannot be stamped here. Save a copy without the password first, then drop that.';
+      pMsg(m, true);
+    } finally { b.disabled = false; }
+  }
+  function wireStamp() {
+    var f = document.getElementById('dcStampFile'); if (!f || f.dataset.wired) return; f.dataset.wired = '1';
+    f.onchange = async function () {
+      var fl = f.files && f.files[0]; if (!fl) return;
+      if (!/\.pdf$/i.test(fl.name) && fl.type !== 'application/pdf') { pMsg('That is not a PDF. Choose a .pdf file.', true); return; }
+      PST.name = fl.name; PST.base = null;
+      PST.bytes = new Uint8Array(await fl.arrayBuffer());
+      pPreview();
+    };
+    document.getElementById('dcStampCorner').onchange = function () { PST.corner = this.value; pPaint(); };
+    document.getElementById('dcStampSize').onchange = function () { PST.size = this.value; pPaint(); };
+    document.getElementById('dcStampCover').onchange = function () { PST.cover = this.checked; pPaint(); };
+    document.getElementById('dcStampGo').onclick = pStamp;
+  }
+
   function wire() {
+    wireStamp();
     if (S.type === 'golden') {
       goldenList();
       var gb = document.getElementById('dcForm');
