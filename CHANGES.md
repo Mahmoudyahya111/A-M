@@ -811,3 +811,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #262 The Marketing tab now follows the same language switch as the rest of admin: its buttons, headings, helper lines, chips and messages come out in Arabic when admin is in Arabic, and the tab lays itself out right to left. The note that sends him to Settings for the Pixel is in both languages too.
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #263 The Marketing tab has its own language choice at the top of the page, stored the way the other tabs store theirs, and it is read every time a line is drawn instead of once when the page loads, so switching language redraws the tab in place with no reload and lays it out right to left. Where a line exists in both languages only the chosen one is shown, so an Arabic reader does not get English paragraphs mixed in.
+  - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

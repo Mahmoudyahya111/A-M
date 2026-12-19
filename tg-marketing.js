@@ -1,9 +1,16 @@
 /* TELEGANT admin: Marketing workspace. Templates and planning tools only. No AI service is called. */
 (function () {
   if (window.TGMarketing) return;
-  /* the tab follows the admin language switch, the same way every other tab does */
-  var AR = (function () { try { var l = (window.TG && TG.lang && TG.lang()) || localStorage.getItem('telegant-lang') || 'en'; return String(l).indexOf('ar') === 0; } catch (e) { return false; } })();
-  var sb = TG.sb, L = function (a, e) { return AR ? a : e; };
+  /* the tab has its own language choice, stored the same way the other tabs store theirs,
+     and read every time a line is drawn so a change shows without a reload. */
+  var LK = 'tg_mk_lang';
+  function mkLang() {
+    try { var s = localStorage.getItem(LK); if (s === 'ar' || s === 'en') return s; } catch (e) { }
+    try { var t = (window.TG && TG.lang && TG.lang()) || localStorage.getItem('telegant-lang'); if (t === 'ar') return 'ar'; } catch (e) { }
+    return 'en';
+  }
+  function isAr() { return mkLang() === 'ar'; }
+  var sb = TG.sb, L = function (a, e) { return isAr() ? a : e; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var money = function (n) { return Math.round(Number(n) || 0).toLocaleString('en-US') + ' EGP'; };
   var $ = function (q) { return document.querySelector(q); };
@@ -953,8 +960,9 @@
   V.mkt = async function () {
     var prods = (await sb.from('products').select('*').eq('archived', false).order('id')).data || [], plan = (await items('plan'))[0], posts = await items('post'), camps = await items('campaign');
     var pl = (plan && plan.data) || { goal: '', audience: '', budget: 0, channels: ['facebook', 'instagram', 'whatsapp'], notes: '' };
-    var po = prods.map(function (p) { return '<option value="' + p.id + '">' + esc(AR ? p.name_ar : p.name_en) + '</option>'; }).join('');
-    var h = '<div class="note okb" style="margin-bottom:12px">' + L('هذه الصفحة قوالب وأدوات تخطيط وتصميم تعمل داخل الموقع. لا تستخدم أي خدمة ذكاء اصطناعي ولا تولّد فيديو بالذكاء الاصطناعي. التسعير والاقتراحات قواعد عامة وليست ضماناً للنتائج.', 'This page is templates plus planning and design tools that run inside the site. It does not call any AI service and cannot generate AI video. Budget splits and ideas are rules of thumb, not guaranteed results.') + '</div>' +
+    var po = prods.map(function (p) { return '<option value="' + p.id + '">' + esc(isAr() ? p.name_ar : p.name_en) + '</option>'; }).join('');
+    var h = '<div class="rowf" style="justify-content:flex-end;margin:0 0 10px"><label for="mkLang" style="margin:0">' + L('لغة الصفحة', 'Page language') + '</label><select id="mkLang" style="width:auto;min-width:120px"><option value="en"' + (isAr() ? '' : ' selected') + '>English</option><option value="ar"' + (isAr() ? ' selected' : '') + '>العربية</option></select></div>' +
+      '<div class="note okb" style="margin-bottom:12px">' + L('هذه الصفحة قوالب وأدوات تخطيط وتصميم تعمل داخل الموقع. لا تستخدم أي خدمة ذكاء اصطناعي ولا تولّد فيديو بالذكاء الاصطناعي. التسعير والاقتراحات قواعد عامة وليست ضماناً للنتائج.', 'This page is templates plus planning and design tools that run inside the site. It does not call any AI service and cannot generate AI video. Budget splits and ideas are rules of thumb, not guaranteed results.') + '</div>' +
       cbSection() +
       cbIdeaSection() +
       cbToolsSection() +
@@ -970,8 +978,14 @@
       sec('tools', '8. ' + L('أدوات فيديو رخيصة ومجانية', 'Cheap and free video tools'), '<p class="help">' + L('تم الفحص بتاريخ ', 'Checked on ') + CHECKED + L('. الأسعار تتغير، فاعتمد على صفحة الأسعار الرسمية قبل الشراء. لا توجد عمولة أو ارتباط بأي أداة.', '. Prices change, so confirm on the official page before paying. No affiliation or commission with any tool.') + '</p><div class="tw"><table class="tbl"><tr><th>' + L('الأداة', 'Tool') + '</th><th>' + L('مناسبة لـ', 'Good for') + '</th><th>' + L('السعر (من الصفحة الرسمية)', 'Price (from the official page)') + '</th><th>' + L('رابط', 'Link') + '</th></tr>' + TOOLS.map(function (t) { return '<tr><td><b>' + t[0] + '</b></td><td>' + t[1] + '</td><td>' + t[2] + '</td><td><a href="' + t[3] + '" target="_blank" rel="noopener">' + L('فتح', 'Open') + '</a></td></tr>'; }).join('') + '</table></div><div class="note" style="margin-top:10px">' + L('نصيحة صادقة للأثاث: الأرخص والأكثر إقناعاً هو تصوير القطعة الحقيقية بالهاتف وتعديلها في CapCut. فيديو الذكاء الاصطناعي قد يعرض شكلاً غير مطابق للمنتج الفعلي، فاستخدمه للخلفيات والمشاهد العامة فقط.', 'Honest tip for clothing: the cheapest and most convincing option is filming the real shirt on a person and editing in CapCut. AI-generated video can change the fabric, colour or fit, so use it for backgrounds and mood shots only.') + '</div>')
       + sec('pixel', '9. Facebook (Meta) Pixel and campaign links', '<p class="help">Enter your Pixel ID (digits only) from Events Manager to see whether campaigns work. It is not a secret. Once saved it loads on the store and sends PageView, ViewContent, AddToCart, InitiateCheckout, Purchase (EGP value) and Contact (WhatsApp or chat click).</p><div class="row"><div><label>Pixel ID</label><input id="pxid" inputmode="numeric" dir="ltr" placeholder="1234567890123456"></div></div><div class="rowf"><button type="button" class="b p" id="pxs">Save Pixel</button><button type="button" class="b" id="pxc">Check status</button><button type="button" class="b" id="pxr">Remove</button></div><div id="pxo"></div><div class="note"><b>How to test:</b> open Events Manager, then Test events, enter the store URL and it opens the store in a new window. Open a product and add it to the cart and the events appear within seconds.</div><div class="note" style="margin-top:8px">Visitors may need a privacy notice and consent depending on your country or your audience, because the Pixel collects browsing data. Ask a professional if unsure.</div><h4>Campaign link with UTM</h4><p class="help">Use this link in your ad. The source is saved with each order (orders.attribution) so you can measure the campaign.</p><div class="row"><div><label>utm_source</label><input id="u1" value="facebook" dir="ltr"></div><div><label>utm_medium</label><input id="u2" value="paid" dir="ltr"></div><div><label>utm_campaign</label><input id="u3" placeholder="eid-offer" dir="ltr"></div></div><input id="u4" readonly dir="ltr"><div class="rowf"><button type="button" class="b" id="u5">Copy link</button></div>');
     window.__mkProds = prods;
-    $('#mkroot').innerHTML = h; $('#mkroot').setAttribute('dir', AR ? 'rtl' : 'ltr');
+    $('#mkroot').innerHTML = h; $('#mkroot').setAttribute('dir', isAr() ? 'rtl' : 'ltr');
     cbWire(); cbDraw();
+    (function () { var sl = document.getElementById('mkLang'); if (sl) sl.onchange = function () { try { localStorage.setItem(LK, this.value); } catch (e) { } V.mkt(); }; })();
+    /* where a line exists in both languages, show only the one the page is in */
+    (function () { var r = document.getElementById('mkroot'); if (!r) return; var ar = isAr();
+      [].slice.call(r.querySelectorAll('.bmar')).forEach(function (el) { el.style.display = ar ? '' : 'none'; });
+      [].slice.call(r.querySelectorAll('p,div')).forEach(function (el) { var n = el.nextElementSibling; if (n && n.classList && n.classList.contains('bmar') && el.style.display !== 'none' && !el.classList.contains('bmar')) el.style.display = ar ? 'none' : ''; });
+    })();
     (async function () { var cur = await sb.from('site_settings').select('value').eq('key', 'pixel').maybeSingle(); if (cur.data && cur.data.value && $('#pxid')) $('#pxid').value = cur.data.value.id || ''; })();
     (function () { var base = location.href.replace(/[^\/]*$/, ''), ub = function () { $('#u4').value = base + 'index.html?utm_source=' + encodeURIComponent($('#u1').value.trim()) + '&utm_medium=' + encodeURIComponent($('#u2').value.trim()) + '&utm_campaign=' + encodeURIComponent($('#u3').value.trim()); }; ['#u1', '#u2', '#u3'].forEach(function (x) { $(x).oninput = ub; }); ub();
       $('#u5').onclick = function () { copy($('#u4').value); };
