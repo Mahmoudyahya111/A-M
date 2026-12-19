@@ -490,7 +490,17 @@ window.TELEGANT_I18N = {
       /* a request that never answers must not leave the button disabled for good: give it 30s */
       const num = await Promise.race([orderReq, new Promise((_, rej) => setTimeout(() => { const e = new Error('tg-timeout'); e.tgTimeout = true; rej(e); }, 30000))]);
       Shop.Cart.clear();
-      try { TG.sb.functions.invoke('swift-action', { body: { action: 'confirm', order_number: num, email: email || '' } }); } catch (e) { }
+      /* An InstaPay order's confirmation comes from the InstaPay function: it says the transfer details
+         arrive by email. If that call fails, the usual confirmation still goes out, so nobody is left
+         without one. Every other payment keeps using swift-action exactly as before. */
+      const cfBody = { action: 'confirm', order_number: num, email: email || '' };
+      if (payment === 'instapay_now'){
+        let sent = false;
+        try { const r = await TG.sb.functions.invoke('instapay-receipt', { body: cfBody }); sent = !r.error; } catch (e) { sent = false; }
+        if (!sent) { try { TG.sb.functions.invoke('swift-action', { body: cfBody }); } catch (e) { } }
+      } else {
+        try { TG.sb.functions.invoke('swift-action', { body: cfBody }); } catch (e) { }
+      }
       try { TG.thanks(num, payment === 'instapay_now', proofNote); }
       catch (e) { alert((ar ? 'تم تسجيل طلبك. رقم الطلب: ' : 'Your order is placed. Order number: ') + num); }
     } catch (err) {
