@@ -44,7 +44,9 @@ window.TGCost = (function () {
       l_price: 'Price', l_profit: 'You keep', l_margin: 'Margin', l_units: 'Shirts to cover your monthly costs', l_note: 'Note',
       below_floor: 'under the 50% floor', above_floor: 'above the floor', no_fixed: 'set your monthly costs to see this',
       rec_h: 'The suggested price',
-      rec_wait: 'The rule for this line is still being chosen: the price that keeps the most per shirt, or the price that makes the most in total at the volume you expect. Until you pick, the ladder below is the answer - every price and what you keep at it.',
+      rec_rule: 'The highest price in the book\u2019s ladder that still keeps you above the 50% floor - the most you keep on each shirt. The ladder below shows what a lower or higher price would keep you.',
+      rec_floor_warn: 'Even the top of the ladder is under the 50% floor for this shirt. The cost is the problem here, not the price.',
+      rec_cap: 'The ladder stops at x5 on landed cost; the book calls x4 the ideal, so a price above that is your call.',
       v_low: 'x2 or less: the book calls this suicide for a brand that sells direct',
       v_mid: 'between x2 and x3: under the book\u2019s survival line',
       v_ok: 'x3 to x4: the book\u2019s workable band',
@@ -79,7 +81,9 @@ window.TGCost = (function () {
       l_price: 'السعر', l_profit: 'بتاخد', l_margin: 'الهامش', l_units: 'تيشيرتات تغطي مصاريفك الشهرية', l_note: 'ملاحظة',
       below_floor: 'تحت حد 50%', above_floor: 'فوق الحد', no_fixed: 'اكتب مصاريفك الشهرية عشان يتحسب',
       rec_h: 'السعر المقترح',
-      rec_wait: 'قاعدة السطر ده لسه بتتحدد: السعر اللي بتاخد عنده أكتر في القطعة، ولا السعر اللي بيكسبك أكتر في الإجمالي على الكمية اللي متوقعها. لحد ما تختار، الجدول اللي تحت هو الإجابة - كل سعر وبتاخد عنده كام.',
+      rec_rule: 'أعلى سعر في جدول الكتاب ولسه فوق حد 50% - يعني أكتر مكسب ليك في القطعة. الجدول اللي تحت بيوريك السعر الأقل أو الأعلى بيسيبلك كام.',
+      rec_floor_warn: 'حتى آخر سعر في الجدول تحت حد 50% للتيشيرت ده. المشكلة في التكلفة مش في السعر.',
+      rec_cap: 'الجدول بيقف عند x5 على التكلفة التصنيعية؛ والكتاب بيسمي x4 هو المثالي، فأي سعر أعلى من كده قرارك أنت.',
       v_low: 'x2 أو أقل: الكتاب بيسميه انتحار لبراند بيبيع مباشر',
       v_mid: 'بين x2 وx3: تحت خط النجاة بتاع الكتاب',
       v_ok: 'من x3 لـ x4: المدى المعقول في الكتاب',
@@ -172,10 +176,18 @@ window.TGCost = (function () {
     return out;
   }
 
-  /* The recommendation is deliberately not wired yet: main is asking him whether "most
-     profitable" means the most kept per shirt or the most made in total at the volume he
-     expects. His answer drops in here and nothing else changes. */
-  function recommend(pid) { return null; }
+  /* His rule, as he gave it: the price that keeps the most profit per shirt, staying above the
+     book's 50% floor. Profit per shirt only goes up with the price, so that is the highest price
+     in the book's ladder that still clears the floor; the volume figures are shown beside it and
+     never decide the pick. Above x5 the book has nothing to say, and neither does this. */
+  function recommend(pid) {
+    var L = ladder(pid);
+    if (!L.length) return null;
+    var ok = L.filter(function (r) { return r.margin >= 0.5; });
+    var pick = ok.length ? ok[ok.length - 1] : L[L.length - 1];
+    return { price: pick.price, profit: pick.profit, margin: pick.margin, m: pick.m,
+      units: pick.units, underFloor: ok.length === 0 };
+  }
 
   async function load() {
     S.err = null;
@@ -212,10 +224,11 @@ window.TGCost = (function () {
       '#cost .cost-note{font-size:12px;opacity:.78;margin:6px 0 12px}' +
       '#cost .cost-src{font-size:11px;opacity:.6;margin:10px 0 0}' +
       '#cost .cost-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}' +
-      '#cost .cost-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;opacity:.85}' +
+      '#cost .cost-form label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:12px;opacity:.85;height:100%}' +
       '#cost .cost-form input,#cost .cost-form select{margin:0;width:100%}' +
       '#cost .cost-krow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}' +
-      '#cost .cost-kpi h3{font-size:12px;opacity:.75;margin:0 0 4px;font-family:system-ui,sans-serif;font-weight:600}' +
+      '#cost .cost-kpi{display:flex;flex-direction:column;justify-content:flex-end}' +
+      '#cost .cost-kpi h3{font-size:12px;opacity:.75;margin:0 0 4px;font-family:system-ui,sans-serif;font-weight:600;min-height:2.6em}' +
       '#cost .cost-big{font:600 22px Georgia,serif;line-height:1.15}' +
       '#cost .cost-kpi small{font-size:11px;opacity:.7}' +
       '#cost .cost-line{display:grid;grid-template-columns:1fr auto;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}' +
@@ -318,13 +331,21 @@ window.TGCost = (function () {
         '<td><small>' + (floor ? t('above_floor') : t('below_floor')) + '</small></td></tr>';
     }).join('');
     var rec = recommend(S.sel);
-    return '<div class="card"><h3>' + t('ladder_h') + '</h3><p class="cost-note">' + t('ladder_lead') + '</p>' +
+    return '<div class="card"><h3>' + t('rec_h') + '</h3>' +
+      (rec ?
+        '<div class="cost-krow">' +
+        kpi(t('rec_h'), egp(rec.price), 'x' + rec.m + ' \u00b7 ' + t('margin') + ' ' + (rec.margin * 100).toFixed(0) + '%') +
+        kpi(t('profit'), egp(rec.profit), t('per_piece')) +
+        kpi(t('l_units'), rec.units != null ? fm(rec.units) + ' ' + t('pcs') : t('no_fixed')) +
+        '</div><p class="cost-note" style="margin:0">' + t('rec_rule') + '</p>' +
+        (rec.underFloor ? '<p class="cost-note cost-bad" style="margin:6px 0 0">' + t('rec_floor_warn') + '</p>' : '') +
+        '<p class="cost-src">' + t('rec_cap') + '</p>'
+        : '<p class="cost-note" style="margin:0">' + t('no_cost') + '</p>') +
+      '</div>' +
+      '<div class="card"><h3>' + t('ladder_h') + '</h3><p class="cost-note">' + t('ladder_lead') + '</p>' +
       '<table class="tight"><tr><th>' + t('l_price') + '</th><th>' + t('l_profit') + '</th><th>' + t('l_margin') +
       '</th><th>' + t('l_units') + '</th><th>' + t('l_note') + '</th></tr>' + rows + '</table>' +
-      '<p class="cost-src">' + t('ch18') + '</p></div>' +
-      '<div class="card"><h3>' + t('rec_h') + '</h3>' +
-      (rec ? '<div class="cost-krow">' + kpi(t('rec_h'), egp(rec.price), t('profit') + ' ' + egp(rec.profit)) + '</div>' : '<p class="cost-note" style="margin:0">' + t('rec_wait') + '</p>') +
-      '</div>';
+      '<p class="cost-src">' + t('ch18') + '</p></div>';
   }
 
   function html() {
