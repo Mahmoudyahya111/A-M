@@ -612,3 +612,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - The one number the book does not fix is the roll width - it says consumption depends on "the sizes and the fabric width" - so width is typed from the roll ticket and the tab says so. Every other figure is the book's own arithmetic on those inputs.
   - Both languages inside the tab (English/العربية, remembered), right to left in Arabic, checked at 384 px in both.
   - Files: `tg-materials.js` (new), `admin.html`, `CHANGES.md`. Revert: `git revert <sha>` (the tab disappears; nothing in the database is touched).
+
+- #185 Fabrics tab on a phone: the fabric list reads as blocks and the price field has room. Walking #184 at 384 px in the real admin showed three things that made it awkward on a phone, all fixed here: the six-column fabric table was wider than the screen so the last columns were cut off (each fabric is now its own block - composition, yarn, weight, what it is for, the test - which reads in one column at any width); the price box shared a line with its "per metre / per kilo" selector and was squeezed to nothing (the selector now sits under the box); and the supplier sentence was cut off in three rows (five now). Nothing about the numbers changed.
+  - Files: `tg-materials.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
