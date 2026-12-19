@@ -1005,18 +1005,23 @@ window.TGDocs = (function () {
   function pGeom(pageW, pageH) {
     var pct = PST.size === 's' ? 0.12 : PST.size === 'l' ? 0.26 : 0.18;
     var w = pageW * pct, h = w * (PST.ratio || 0.42), m = pageW * 0.04;
-    var x = (PST.corner === 'tl' || PST.corner === 'bl') ? m : pageW - w - m;
-    var y = (PST.corner === 'tr' || PST.corner === 'tl') ? pageH - h - m : m;
-    return { x: x, y: y, w: w, h: h, m: m };
+    var left = (PST.corner === 'tl' || PST.corner === 'bl'), top = (PST.corner === 'tr' || PST.corner === 'tl');
+    var x = left ? m : pageW - w - m;
+    var y = top ? pageH - h - m : m;
+    /* the white box that hides the logo already on the page: a corner block, not just the picture */
+    var pw = Math.min(pageW * 0.34, w * 2.4), ph = Math.min(pageH * 0.11, Math.max(h * 1.8, pageH * 0.07));
+    var px = left ? 0 : pageW - pw, py = top ? pageH - ph : 0;
+    return { x: x, y: y, w: w, h: h, m: m, px: px, py: py, pw: pw, ph: ph };
   }
   function pPaint() {
     var cv = document.getElementById('dcStampCv'); if (!cv || !PST.base) return;
-    var base = PST.base, ctx = cv.getContext('2d');
-    cv.width = base.width; cv.height = base.height;
+    var base = PST.base, ctx = cv.getContext('2d'), H = base.height;
+    cv.width = base.width; cv.height = H;
     ctx.drawImage(base, 0, 0);
-    var g = pGeom(base.width, base.height), pad = Math.max(2, g.w * 0.08);
-    if (PST.cover) { ctx.fillStyle = '#fff'; ctx.fillRect(g.x - pad, g.y - pad, g.w + pad * 2, g.h + pad * 2); }
-    if (PST.img) ctx.drawImage(PST.img, g.x, g.y, g.w, g.h);
+    var g = pGeom(base.width, H);
+    /* the canvas counts from the top, the PDF from the bottom, so every box flips here */
+    if (PST.cover) { ctx.fillStyle = '#fff'; ctx.fillRect(g.px, H - (g.py + g.ph), g.pw, g.ph); }
+    if (PST.img) ctx.drawImage(PST.img, g.x, H - (g.y + g.h), g.w, g.h);
   }
   async function pPreview() {
     if (!PST.bytes) return;
@@ -1051,8 +1056,8 @@ window.TGDocs = (function () {
       var pdf = await L2.PDFDocument.load(PST.bytes, { ignoreEncryption: false });
       var img = await pdf.embedPng(arr);
       pdf.getPages().forEach(function (pg) {
-        var sz = pg.getSize(), g = pGeom(sz.width, sz.height), pad = Math.max(1, g.w * 0.08);
-        if (PST.cover) pg.drawRectangle({ x: g.x - pad, y: g.y - pad, width: g.w + pad * 2, height: g.h + pad * 2, color: L2.rgb(1, 1, 1) });
+        var sz = pg.getSize(), g = pGeom(sz.width, sz.height);
+        if (PST.cover) pg.drawRectangle({ x: g.px, y: g.py, width: g.pw, height: g.ph, color: L2.rgb(1, 1, 1) });
         pg.drawImage(img, { x: g.x, y: g.y, width: g.w, height: g.h });
       });
       var out = await pdf.save();
