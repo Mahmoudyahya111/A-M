@@ -577,7 +577,7 @@
   }
   function cbDraw() {
     var box = document.getElementById('cbo'); if (!box) return;
-    box.innerHTML = cbStepHtml();
+    box.innerHTML = (CB.step === 5 && CB.plan) ? cbPlanHtml() : cbStepHtml();
     var per = document.getElementById('cbper');
     if (per) { var b = Number(CB.budget) || 0, d = cbDays() || 1; per.textContent = b ? Math.round(b / d) + ' EGP a day for ' + d + ' days.' : ''; }
   }
@@ -662,7 +662,7 @@
     var body = '<p class="help">Four questions, then a plan you can work from: the angle, the posts with their dates, the hook of each one, the shots to film, the caption in Arabic and English, the hashtags, and where the budget goes. Everything follows the book, and each step says why it is asking.</p>' +
       '<p class="help bmar" dir="rtl">أربع أسئلة، وبعدها خطة تشتغل عليها: الزاوية، والبوستات بتواريخها، والافتتاحية بتاعة كل واحد، واللقطات اللي تصورها، والكابشن بالعربي والإنجليزي، والهاشتاجات، والميزانية رايحة فين. كله ماشي على الكتاب، وكل خطوة بتقول بتسأل ليه.</p>' +
       '<div id="cbo"></div>';
-    return sec('camp', 'Campaign builder: four questions, a full plan', body, false);
+    return sec('camp', 'Campaign builder: four questions, a full plan', body, true);
   }
   V.mkt = async function () {
     var prods = (await sb.from('products').select('*').eq('archived', false).order('id')).data || [], plan = (await items('plan'))[0], posts = await items('post'), camps = await items('campaign');
