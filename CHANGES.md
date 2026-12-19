@@ -793,3 +793,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #253 The actual step 2 fix that #252 announced: the radio is a normal 14 px control on the title line, the choices are four compact lines each, about a third of the old height.
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #254 The budget's daily consequence now appears while he types, and says honestly that the daily figure needs the dates when they are not set yet; step 4 shows it under the dates as "3,000 EGP over 11 days is 273 EGP a day".
+  - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

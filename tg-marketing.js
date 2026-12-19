@@ -565,6 +565,7 @@
     } else if (s === 4) {
       h += '<h4>4. When?</h4><p class="help">The plan puts one post every two days across these dates, up to twelve. Shorter campaigns work better for a first try.</p>' +
         '<div class="row"><div><label>From</label>' + TGDate.html({ id: 'cbs', value: CB.start || TGDate.todayIso() }) + '</div><div><label>To</label>' + TGDate.html({ id: 'cbe', value: CB.end || TGDate.todayIso() }) + '</div></div>' +
+        '<p class="help" id="cbperday"></p>' +
         '<div class="rowf"><button class="b" id="cbb4">Back</button><button class="b p" id="cbbuild">Build the plan</button></div>';
     }
     return h;
@@ -662,6 +663,12 @@
       if (cp2) { var q2 = cp2.split('|'); var rec = (window.__cbLast || {})[q2[1]]; if (rec) { copy(q2[0] === 'j' ? rec.json : rec.prompt); toast(q2[0] === 'j' ? 'JSON copied' : 'Prompt copied'); } return; }
       var ex = t.getAttribute && t.getAttribute('data-cbexp');
       if (ex) { var q = ex.split('|'); cbExport(q[0], q[1]); return; }
+    });
+    root.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'cbb') {
+        var b = Number(e.target.value) || 0, d = cbDays(), per = document.getElementById('cbper');
+        if (per) per.textContent = !b ? '' : (d > 0 ? 'That is ' + Math.round(b / d) + ' EGP a day over ' + d + ' days, taken from the total above.' : 'The daily figure depends on how many days you run it. You will see it on the next step, once the dates are set.');
+      }
     });
     root.addEventListener('change', async function (e) {
       var i = e.target.getAttribute && e.target.getAttribute('data-cbfile');
