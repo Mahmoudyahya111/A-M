@@ -561,3 +561,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - A photo over 800 KB is drawn to a canvas at most 1800 px on its long edge and re-encoded as JPEG at 0.82 before upload (a PDF is never touched, and an image that cannot be decoded is sent as it is). The file line says what happened ("Photo reduced from 7.1 MB to 0.3 MB so it sends faster"), and the 5 MB check now runs on the reduced file, so a big camera photo is accepted instead of refused.
   - The upload uses XMLHttpRequest with an upload progress bar and a percentage, and the compression step shows "Preparing the photo…", so the page never looks frozen.
   - Files: `instapay.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #174 Upload page: a successful upload was reported as "we could not reach the server". #173 removed the old loading block but the view switcher still looked it up by id, so on success - after the receipt had already been stored - the script threw and the catch showed the network message. The customer saw an error for an upload that had worked, and would have sent it again. The switcher now skips any view that is not on the page. Found by walking the real upload after #173: the file was in the bucket and the order had it, while the page said it had failed.
+  - Files: `instapay.html`, `CHANGES.md`. Revert: `git revert <sha>`.

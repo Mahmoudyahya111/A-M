@@ -144,8 +144,9 @@
     return (lang === 'ar' ? s + ' جنيه' : s + ' EGP');
   }
   function show(id) {
-    ['loading', 'formView', 'doneView', 'expiredView', 'paidView'].forEach(function (x) {
-      document.getElementById(x).classList.toggle('hide', x !== id);
+    ['formView', 'doneView', 'expiredView', 'paidView'].forEach(function (x) {
+      var el = document.getElementById(x);
+      if (el) el.classList.toggle('hide', x !== id);
     });
   }
   function paint() {
