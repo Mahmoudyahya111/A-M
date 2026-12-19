@@ -188,10 +188,6 @@ window.TELEGANT_I18N = {
     <div id="ip-box" style="display:none;margin:12px 0 18px;padding:16px;border:1px solid var(--accent,#c9a24b);border-radius:12px">
       <p id="ip-text" style="margin:0 0 12px"></p>
       <p id="ip-fee" style="margin:-6px 0 12px;font-size:.85rem;line-height:1.5;color:var(--accent,#c9a24b)"></p>
-      <div class="field-group"><label id="ip-lbl-ref"></label><input type="text" id="ip-ref" maxlength="60"></div>
-      <div class="field-group"><label id="ip-lbl-file"></label><input type="file" id="ip-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></div>
-      <div id="ip-prev" style="display:none;margin:-6px 0 12px"></div>
-      <p id="ip-file-msg" style="margin:-6px 0 10px;font-size:.82rem;line-height:1.45"></p>
       <small id="ip-note"></small>
     </div>
 
@@ -453,60 +449,20 @@ window.TELEGANT_I18N = {
     syncIpFee();
   });
 
-  /* InstaPay (pay now): ask for the transfer reference first */
-  let ipHandle = '';
-  TG.sb.from('site_settings').select('value').eq('key', 'instapay').maybeSingle().then(r => { ipHandle = (r.data && r.data.value && r.data.value.handle) || ''; fillIP(); });
+  /* InstaPay (pay now): the number is never shown on the site. The owner emails it to the customer
+     with a private link for the transfer confirmation, so this box only explains what happens next. */
   function fillIP(){
     const ar = document.documentElement.lang === 'ar', T = t();
-    const base = baseTotal(), ipf = ipDiscount(), total = Math.round((base - ipf) * 100) / 100;
-    const who = ipHandle || (ar ? '(سيتم إرسال بيانات الحساب – تواصل معنا)' : '(account details coming – please contact us)');
+    const ipf = ipDiscount(), total = Math.round((baseTotal() - ipf) * 100) / 100;
     document.getElementById('ip-text').textContent = ar
-      ? 'من فضلك حوّل ' + money2(total).replace(' EGP', '') + ' جنيه عبر إنستاباي إلى: ' + who + ' ثم اكتب رقم العملية هنا.'
-      : 'Please transfer ' + money2(total) + ' by InstaPay to: ' + who + ', then enter the transfer reference below.';
+      ? 'سنرسل لك رقم إنستاباي على بريدك الإلكتروني مع رابط خاص لإرسال تأكيد التحويل. يبدأ تصنيع طلبك بعد تأكيد وصول المبلغ.'
+      : 'We email you the InstaPay number to transfer to, with a private link to send us your transfer confirmation. We start making your order once we confirm the money arrived.';
     const f = document.getElementById('ip-fee');
     if (f) f.textContent = ipf > 0
       ? T.ip_fee_cover + ' (' + money2(ipf) + ')' + (ar ? '، ' : ', ') + T.ip_fee_send + ' ' + (ar ? money2(total).replace(' EGP', '') + ' جنيه. ' : money2(total) + '. ') + T.ip_fee_bank
       : '';
-    document.getElementById('ip-lbl-ref').textContent = ar ? 'رقم عملية التحويل (مطلوب)' : 'Transfer reference number (required)';
-    document.getElementById('ip-lbl-file').textContent = ar ? 'صورة التحويل (اختياري، JPG أو PNG حتى ٥ ميجابايت)' : 'Screenshot of the transfer (optional, JPG or PNG up to 5 MB)';
-    document.getElementById('ip-note').textContent = ar ? 'سنبدأ تصنيع طلبك بعد تأكيد وصول المبلغ.' : 'We start making your order once we confirm the money arrived.';
+    document.getElementById('ip-note').textContent = ar ? 'راقب بريدك الإلكتروني بعد الطلب.' : 'Watch your inbox after you order.';
   }
-
-  /* the transfer screenshot: checked in the browser, uploaded privately, and never in the way of the order */
-  const PROOF_MAX = 5 * 1024 * 1024;
-  const PROOF_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
-  function proofProblem(f){
-    const ar = document.documentElement.lang === 'ar';
-    if (!f) return '';
-    const okType = PROOF_TYPES.indexOf((f.type || '').toLowerCase()) >= 0 || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name || '');
-    if (!okType) return ar ? 'الصورة يجب أن تكون JPG أو PNG أو WEBP.' : 'The picture has to be a JPG, PNG or WEBP image.';
-    if (f.size > PROOF_MAX) return ar ? 'الصورة أكبر من ٥ ميجابايت. اختر صورة أصغر.' : 'That picture is larger than 5 MB. Please choose a smaller one.';
-    return '';
-  }
-  function proofMsg(text, kind){
-    const el = document.getElementById('ip-file-msg'); if (!el) return;
-    el.textContent = text || '';
-    el.style.color = kind === 'bad' ? '#d9534f' : 'var(--accent)';
-  }
-  function proofPreview(f){
-    const box = document.getElementById('ip-prev'); if (!box) return;
-    box.innerHTML = '';
-    if (!f || proofProblem(f)){ box.style.display = 'none'; return; }
-    const img = document.createElement('img');
-    img.alt = 'transfer screenshot';
-    img.style.cssText = 'width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--border);display:block';
-    img.src = URL.createObjectURL(f);
-    box.appendChild(img); box.style.display = 'block';
-  }
-  document.getElementById('ip-file').addEventListener('change', (e) => {
-    const f = e.target.files[0], bad = proofProblem(f);
-    proofPreview(f);
-    if (bad){ proofMsg(bad, 'bad'); return; }
-    if (f){
-      const ar = document.documentElement.lang === 'ar';
-      proofMsg((ar ? 'تم اختيار الصورة: ' : 'Picture selected: ') + f.name, 'ok');
-    } else proofMsg('', 'ok');
-  });
   function toggleIP(){ const on = document.querySelector('input[name="payment"]:checked').value === 'instapay_now'; document.getElementById('ip-box').style.display = on ? 'block' : 'none'; if (on) fillIP(); }
   function paymentChanged(){ toggleIP(); renderSummary(); syncIpFee(); }
   document.querySelectorAll('input[name="payment"]').forEach(r => r.addEventListener('change', paymentChanged));
@@ -525,33 +481,11 @@ window.TELEGANT_I18N = {
     if (!sess && !email){ alert(ar ? 'من فضلك اكتب بريدك الإلكتروني، نحفظ به طلبك.' : 'Please enter your email - your order is saved against it.'); return; }
     const payment = document.querySelector('input[name="payment"]:checked').value;
     const ar = document.documentElement.lang === 'ar';
-    let payRef = null, payProof = null;
-    if (payment === 'instapay_now'){
-      payRef = document.getElementById('ip-ref').value.trim();
-      if (!payRef){ alert(ar ? 'من فضلك اكتب رقم عملية التحويل أولاً.' : 'Please enter your InstaPay transfer reference number first.'); return; }
-    }
     const btn = document.getElementById('place-order-btn'); btn.disabled = true; btn.classList.add('is-busy');
     let proofNote = '', orderReq = null;
     try {
-      const pf = document.getElementById('ip-file').files[0];
-      if (payment === 'instapay_now' && pf){
-        const bad = proofProblem(pf);
-        if (bad){
-          proofNote = bad;                       // the order still goes through, without the picture
-        } else {
-          try {
-            const ext = (String(pf.name).split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-            const path = (sess ? sess.user.id : 'guest') + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
-            const up = await TG.sb.storage.from('payment-proofs').upload(path, pf, { contentType: pf.type || undefined, upsert: false });
-            if (up.error) throw up.error;
-            payProof = path;
-          } catch (e) {
-            proofNote = ar ? 'لم نتمكن من رفع صورة التحويل. الطلب تم، ويمكنك إرسال الصورة لنا على واتساب.' : 'We could not upload your transfer screenshot. Your order is placed - you can send the picture to us on WhatsApp.';
-          }
-        }
-      }
       orderReq = TG.placeOrder({ customer_name: name, phone, email: email || (sess && sess.user.email) || '', address,
-        payment_method: payment, payment_ref: payRef, payment_proof: payProof, items: Shop.Cart.all(), express: expressOn, delivery_date: date,
+        payment_method: payment, payment_ref: null, payment_proof: null, items: Shop.Cart.all(), express: expressOn, delivery_date: date,
         discount_code: applied ? applied.code : null });
       /* a request that never answers must not leave the button disabled for good: give it 30s */
       const num = await Promise.race([orderReq, new Promise((_, rej) => setTimeout(() => { const e = new Error('tg-timeout'); e.tgTimeout = true; rej(e); }, 30000))]);
