@@ -297,8 +297,9 @@ window.TGMaterials = (function () {
       '<label>' + t('gsm') + '<input id="matGsm" type="number" min="0" step="5" inputmode="numeric" value="' + S.gsm + '"></label>' +
       '<label>' + t('width') + '<input id="matWidth" type="number" min="0" step="1" inputmode="numeric" value="' + S.width + '"></label>' +
       '<label>' + t('cons') + '<input id="matCons" type="number" min="0" step="0.05" inputmode="decimal" value="' + S.cons + '"></label>' +
-      '<label>' + t('price') + '<span class="mat-pair"><input id="matPrice" type="number" min="0" step="1" inputmode="decimal" value="' + S.price + '"><select id="matUnit"><option value="m"' + (S.unit === 'm' ? ' selected' : '') + '>' + t('per_m') + '</option><option value="kg"' + (S.unit === 'kg' ? ' selected' : '') + '>' + t('per_kg') + '</option></select></span></label>' +
+      '<label>' + t('price') + '<input id="matPrice" type="number" min="0" step="1" inputmode="decimal" value="' + S.price + '"></label>' +
       '<label>' + t('qty') + '<input id="matQty" type="number" min="0" step="1" inputmode="numeric" value="' + S.qty + '"></label>' +
+      '<div class="mat-wide"><select id="matUnit"><option value="m"' + (S.unit === 'm' ? ' selected' : '') + '>' + t('per_m') + '</option><option value="kg"' + (S.unit === 'kg' ? ' selected' : '') + '>' + t('per_kg') + '</option></select></div>' +
       '<label>' + t('eff') + '<input id="matEff" type="number" min="1" max="100" step="1" inputmode="numeric" value="' + S.eff + '"></label>' +
       '</div><p class="mat-note">' + t('width_hint') + '</p></div>';
 
@@ -376,10 +377,10 @@ window.TGMaterials = (function () {
       '#mat .mat-note{font-size:12px;opacity:.78;margin:6px 0 12px}' +
       '#mat .mat-src{font-size:11px;opacity:.6;margin:10px 0 0}' +
       '#mat .mat-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}' +
-      '#mat .mat-form label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:12px;opacity:.85;height:100%}' +
-      '#mat .mat-form input,#mat .mat-form select{margin:0;width:100%}' +
-      '#mat .mat-pair{display:flex;flex-direction:column;gap:4px}' +
-      '#mat .mat-pair input,#mat .mat-pair select{width:100%;min-width:0}' +
+      '#mat .mat-form label{display:grid;grid-template-rows:1fr auto;align-items:end;gap:4px;font-size:12px;opacity:.85;height:100%}' +
+      '#mat .mat-form input,#mat .mat-form select{margin:0;width:100%;height:34px;box-sizing:border-box}' +
+      '#mat .mat-wide{grid-column:1/-1}' +
+      '#mat .mat-wide select{width:100%;height:34px;box-sizing:border-box}' +
       '#mat .mat-krow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}' +
       '#mat .mat-kpi{display:flex;flex-direction:column;justify-content:flex-end}' +
       '#mat .mat-kpi h3{font-size:12px;opacity:.75;margin:0 0 4px;font-family:system-ui,sans-serif;font-weight:600;min-height:2.6em}' +

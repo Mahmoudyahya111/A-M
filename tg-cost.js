@@ -228,8 +228,8 @@ window.TGCost = (function () {
       '#cost .cost-note{font-size:12px;opacity:.78;margin:6px 0 12px}' +
       '#cost .cost-src{font-size:11px;opacity:.6;margin:10px 0 0}' +
       '#cost .cost-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}' +
-      '#cost .cost-form label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:12px;opacity:.85;height:100%}' +
-      '#cost .cost-form input,#cost .cost-form select{margin:0;width:100%}' +
+      '#cost .cost-form label{display:grid;grid-template-rows:1fr auto;align-items:end;gap:4px;font-size:12px;opacity:.85;height:100%}' +
+      '#cost .cost-form input,#cost .cost-form select{margin:0;width:100%;height:34px;box-sizing:border-box}' +
       '#cost .cost-krow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}' +
       '#cost .cost-kpi{display:flex;flex-direction:column;justify-content:flex-end}' +
       '#cost .cost-kpi h3{font-size:12px;opacity:.75;margin:0 0 4px;font-family:system-ui,sans-serif;font-weight:600;min-height:2.6em}' +
@@ -241,14 +241,16 @@ window.TGCost = (function () {
       '#cost .cost-good{color:#2e7d32}' +
       '#cost .cost-bad{color:#c0392b}' +
       '#cost .cost-lad td:nth-child(1),#cost .cost-lad td:nth-child(2){white-space:nowrap}' +
-      '#cost[dir=rtl] table th,#cost[dir=rtl] table td{text-align:right}' +
+      '#cost .cost-lad th,#cost .cost-lad td{text-align:start;vertical-align:top}' +
+      '#cost .cost-hint{font-size:12px;opacity:.7;line-height:1.35}' +
       '@media(max-width:560px){#cost .cost-krow{grid-template-columns:repeat(2,1fr)}#cost .cost-big{font-size:19px}#cost .cost-form{grid-template-columns:repeat(2,1fr)}}';
     document.head.appendChild(st);
   }
 
-  function kpi(label, value, sub) {
-    return '<div class="card cost-kpi"><h3>' + label + '</h3><div class="cost-big">' + value + '</div>' +
-      (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+  function kpi(label, value, sub) {                                 // value null = the number is missing, so the hint takes the number's place at body size
+    return '<div class="card cost-kpi"><h3>' + label + '</h3>' +
+      (value == null ? '<div class="cost-hint">' + (sub || '') + '</div>'
+        : '<div class="cost-big">' + value + '</div>' + (sub ? '<small>' + sub + '</small>' : '')) + '</div>';
   }
 
   function sharedCard() {
@@ -332,7 +334,7 @@ window.TGCost = (function () {
       return '<tr><td><b>' + egp(r.price) + '</b><br><small>x' + r.m + '</small></td>' +
         '<td>' + egp(r.profit) + '</td>' +
         '<td class="' + (floor ? 'cost-good' : 'cost-bad') + '">' + (r.margin * 100).toFixed(0) + '%</td>' +
-        '<td>' + (r.units != null ? fm(r.units) : (fixed > 0 ? '-' : t('no_fixed'))) + '</td></tr>';
+        '<td>' + (r.units != null ? fm(r.units) : '\u2014') + '</td></tr>';
     }).join('');
     var rec = recommend(S.sel);
     return '<div class="card"><h3>' + t('rec_h') + '</h3>' +
@@ -340,7 +342,7 @@ window.TGCost = (function () {
         '<div class="cost-krow">' +
         kpi(t('l_price'), egp(rec.price), 'x' + rec.m + ' \u00b7 ' + t('margin') + ' ' + (rec.margin * 100).toFixed(0) + '%') +
         kpi(t('profit'), egp(rec.profit), t('per_piece')) +
-        kpi(t('l_units'), rec.units != null ? fm(rec.units) + ' ' + t('pcs') : '\u2014', rec.units != null ? '' : t('no_fixed')) +
+        kpi(t('l_units'), rec.units != null ? fm(rec.units) + ' ' + t('pcs') : null, t('no_fixed')) +
         '</div><p class="cost-note" style="margin:0">' + t('rec_rule') + '</p>' +
         (rec.underFloor ? '<p class="cost-note cost-bad" style="margin:6px 0 0">' + t('rec_floor_warn') + '</p>' : '') +
         '<p class="cost-src">' + t('rec_cap') + '</p>' +
@@ -350,6 +352,7 @@ window.TGCost = (function () {
       '<div class="card"><h3>' + t('ladder_h') + '</h3><p class="cost-note">' + t('ladder_lead') + '</p>' +
       '<table class="tight cost-lad"><tr><th>' + t('l_price') + '</th><th>' + t('l_profit') + '</th><th>' + t('l_margin') +
       '</th><th>' + t('l_units') + '</th></tr>' + rows + '</table>' +
+      (fixed > 0 ? '' : '<p class="cost-hint" style="margin:8px 0 0">' + t('no_fixed') + '</p>') +
       '<p class="cost-note" style="margin:10px 0 0"><span class="cost-good">' + t('above_floor') + '</span> / <span class="cost-bad">' + t('below_floor') + '</span></p>' +
       '<p class="cost-src">' + t('ch18') + '</p></div>';
   }
