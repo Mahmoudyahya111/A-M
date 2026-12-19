@@ -791,3 +791,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #252 Step 2 was still heavy because the radio was being drawn at full width and pushing every line apart. Each choice is now a compact four-line block, about a third of its old height, with a normal small radio, the English title, the Arabic title quietly under it, then the reason in both languages at a smaller size.
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #253 The actual step 2 fix that #252 announced: the radio is a normal 14 px control on the title line, the choices are four compact lines each, about a third of the old height.
+  - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
