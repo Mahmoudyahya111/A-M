@@ -940,6 +940,11 @@ function applyViewOnly(tab){
   });
   v.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>e.preventDefault(),true));
 }
+async function fnMsg(r){if(!r)return null;if(r.data&&r.data.error)return String(r.data.error);
+  if(r.error){var c=r.error.context;
+    if(c){try{var t=await c.text();try{var b=JSON.parse(t);if(b&&b.error)return String(b.error);}catch(e2){if(t&&t.length<200)return t;}}catch(e){}}
+    return r.error.message;}
+  return null;}
 const done=(r,n)=>{if(r&&r.error){const m=String(r.error.message||r.error);alert(/row-level security|permission denied|Not allowed|Only an owner/i.test(m)?'You have view only on this page, so nothing was saved. Ask the owner for edit access if you need it.':m);}show(n||$('#v').dataset.tab)};
 /* ---- InstaPay card: live, without hammering a free-plan project ----
    One small query every 60 seconds, only while the Orders tab is open, only while the page is
@@ -1112,11 +1117,11 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
     else data=((await sb.from('accounting_monthly').select('*').order('m')).data||[]).map(r=>({Month:String(r.m).slice(0,7),Revenue:r.revenue,Costs:r.costs,Profit:r.revenue-r.costs}));
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),d.xl);XLSX.writeFile(wb,'telegant-'+d.xl+'-'+new Date().toISOString().slice(0,10)+'.xlsx');return;}
   if(t.id==='addU'){const r=await sb.functions.invoke('admin-users',{body:{action:'create',email:$('#ue').value.trim(),password:$('#up').value,role:$('#ur').value}});
-    return done(r.error||r.data?.error?{error:r.data?.error||r.error.message}:null);}
+    const em1=await fnMsg(r);return done(em1?{error:{message:em1}}:null);}
   if(d.ap)return done(await sb.from('profiles').update({status:'approved'}).eq('id',d.ap));
   if(d.rj)return done(await sb.from('profiles').update({status:'rejected'}).eq('id',d.rj));
   if(d.del&&await TG.ask('Remove this user permanently?')){const r=await sb.functions.invoke('admin-users',{body:{action:'delete',id:d.del}});
-    return done(r.error||r.data?.error?{error:r.data?.error||r.error.message}:null);}
+    const em2=await fnMsg(r);return done(em2?{error:{message:em2}}:null);}
   if(t.id==='addP'){const nm=$('#pn').value.trim();if(!nm||!$('#pp').value)return alert('Name and price are required.');
     const row={name_en:nm,name_ar:$('#pa').value||null,price:+$('#pp').value,stock:parseInt($('#ps').value)||0,image_url:$('#pi').value||null,category_id:$('#pc').value||null,slug:slug(nm)};
     let r=await sb.from('products').insert(row);if(r.error&&r.error.code==='23505'){row.slug+='-'+Math.floor(Math.random()*900+100);r=await sb.from('products').insert(row);}
@@ -1165,7 +1170,7 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
   if(d.pw){$('#adrBox').innerHTML=`<div class="card" id="pwc"><h3>Password for ${esc(d.pw)}</h3><p><small>The user is signed out only when their current session expires. Share the password privately. It is shown once here and is never saved or logged by the site.</small></p><div class="row"><input id="pwn" type="text" dir="ltr" placeholder="Type a new password (8+)" autocomplete="off"><button class="b p" data-pws="${esc(d.pw)}">Set this password</button><button class="b" data-pwg="${esc(d.pw)}">Generate for me</button></div><div id="pwo"></div></div>`;$('#pwc').scrollIntoView({block:'center'});return;}
   if(d.pws||d.pwg){const em=d.pws||d.pwg,pw=$('#pwn').value;if(d.pws&&pw.length<8)return alert('Password must be at least 8 characters.');if(!await TG.ask((d.pwg?'Generate a new password for ':'Change the password of ')+em+'? Their old password will stop working.'))return;
     const r=await sb.functions.invoke('admin-passwords',{body:d.pwg?{action:'generate_password',email:em}:{action:'set_password',email:em,password:pw}});
-    const err=r.data?.error||(r.error&&r.error.message);if(err)return alert(err);const p=d.pwg?r.data.password:pw;
+    const err=await fnMsg(r);if(err)return alert(err+(/no account with this email/i.test(err)?'\n\nCreate the user first in the box above, then set the password.':''));const p=d.pwg?r.data.password:pw;
     $('#pwo').innerHTML=`<div class="card" style="margin-top:10px"><b>Done. New password for ${esc(em)}:</b><div style="font-size:20px;font-family:monospace;margin:8px 0;user-select:all" dir="ltr">${esc(p)}</div><button class="b" id="pwcp">Copy</button> <small>Shown once. Close this panel when you have shared it.</small></div>`;$('#pwn').value='';$('#pwcp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(p);$('#pwcp').textContent='Copied';};return;}
   if(d.rs&&await TG.ask('Send a password reset email to '+d.rs+'?')){const r=await sb.auth.resetPasswordForEmail(d.rs,{redirectTo:new URL('login.html',location.href).href});return alert(r.error?r.error.message:'Reset link sent to '+d.rs+'.');}
   if(d.ad){const r=await sb.from('orders').select('customer_name,phone,address,created_at,order_number').eq('user_id',d.ad).order('created_at',{ascending:false}),seen={},L=[];
