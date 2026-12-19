@@ -624,12 +624,13 @@
     if (per) { var b = Number(CB.budget) || 0, d = cbDays() || 1; per.textContent = b ? Math.round(b / d) + ' EGP a day for ' + d + ' days.' : ''; }
   }
   function cbWire() {
-    var box = document.getElementById('cbo'); if (!box || box.dataset.w === '1') return;
-    box.dataset.w = '1';
-    box.addEventListener('click', function (e) {
+    var root = document.getElementById('mkroot'); if (!root || root.dataset.w === '1') return;
+    root.dataset.w = '1';
+    var box = document.getElementById('cbo') || root;
+    root.addEventListener('click', function (e) {
       var t = e.target;
       if (t.id === 'cbn1') { var sel = document.getElementById('cbp'); CB.product = sel ? sel.value : ''; CB.step = 2; cbDraw(); return; }
-      if (t.id === 'cbn2') { var r = box.querySelector('[name=cba]:checked'); if (!r) { alert('Pick one, so the plan knows who it is talking to.'); return; } CB.audience = r.value; CB.step = 3; cbDraw(); return; }
+      if (t.id === 'cbn2') { var r = root.querySelector('[name=cba]:checked'); if (!r) { alert('Pick one, so the plan knows who it is talking to.'); return; } CB.audience = r.value; CB.step = 3; cbDraw(); return; }
       if (t.id === 'cbn3') { var bi = document.getElementById('cbb'); CB.budget = Number(bi && bi.value) || 0; if (!CB.budget) { alert('Put a number for the advert budget, even a small one.'); return; } CB.step = 4; cbDraw(); return; }
       if (t.id === 'cbb2') { CB.step = 1; cbDraw(); return; }
       if (t.id === 'cbb3') { CB.step = 2; cbDraw(); return; }
@@ -654,7 +655,7 @@
       var ex = t.getAttribute && t.getAttribute('data-cbexp');
       if (ex) { var q = ex.split('|'); cbExport(q[0], q[1]); return; }
     });
-    box.addEventListener('change', async function (e) {
+    root.addEventListener('change', async function (e) {
       var i = e.target.getAttribute && e.target.getAttribute('data-cbfile');
       if (i == null) return;
       var f = e.target.files && e.target.files[0]; if (!f) return;
