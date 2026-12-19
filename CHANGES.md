@@ -584,3 +584,8 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - The numbers are read once from `product_sizes` (public read) and kept for a minute, so opening several products does not cost a request each time. If the read fails, nothing is blocked: the picker behaves exactly as before and the server still refuses a size that has none left.
   - If a size sells out between adding to the cart and paying, the cart now says so in Arabic as well as showing the server's own line naming the product and the size, instead of a bare English error.
   - Files: `tg-stock.js` (new), `shop.html`, `catalog.html`, `cart.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #179 The product editor and the ERP stock tab work in sizes. Products now shows six boxes per product - S M L XL XXL XXXL - with the total under them worked out as he types, and Save writes those six numbers. The ERP's Stock tab shows the same six boxes in place of the one number, plus a line naming the sizes that have run out ("Out: S M"), and a "Stock by size" sheet in the PDF and Excel exports. Both write the same `product_sizes` rows, so a correction made in one place can never disagree with the other, and `products.stock` is the total the database keeps from them.
+  - The "Add product" box still asks for one number: it is split across the six sizes (remainder to the larger ones) so a new product starts complete, and he can correct the split straight after.
+  - Nothing else on either screen changed: same columns, same buttons, same wording in English and Arabic.
+  - Files: `admin.html`, `tg-erp.js`, `CHANGES.md`. Revert: `git revert <sha>`.

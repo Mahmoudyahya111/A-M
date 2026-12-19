@@ -4,7 +4,7 @@
    tables (orders, products, ledger, categories) - no sample data, no parallel system.
 
    Writes are small and additive:
-   - products.stock            (same field the Products tab edits)
+   - product_sizes             (the stock of each size; products.stock is the total the database keeps)
    - site_settings 'erp_costs' (per-product unit cost + supplier, one JSON key)
    - ledger                    (recording a supplier purchase, the same table Accounting uses)
 
@@ -42,7 +42,8 @@ window.TGERP = (function () {
       h_orders: 'Orders', h_value: 'Value', h_amount: 'Amount', n_products: 'Products',
       h_stockval: 'Stock value (cost)', h_size: 'Size', h_share: 'Share', size_mix: 'Size mix (90 days)',
       st_out: 'Out', st_low: 'Low', st_ok: 'OK', st_heavy: 'Overstocked',
-      stock_note: 'Stock numbers come from Products. Days of cover = stock divided by the average daily sales of the last 90 days.',
+      stock_note: 'Stock is counted per size, one number for each size of each product; the product total is the six added up. Days of cover = stock divided by the average daily sales of the last 90 days.',
+      h_sizes: 'Stock by size', h_total: 'Total', out_sizes: 'Out:', size_sheet: 'Stock by size',
       k_purch30: 'Purchases (30 days)', k_purch90: 'Purchases (90 days)', k_suppliers: 'Suppliers',
       k_costunit: 'Material cost per unit sold (90 days)', sup_table: 'Suppliers',
       sup_name: 'Supplier', sup_count: 'Purchases', sup_amount: 'Amount', sup_last: 'Last purchase',
@@ -88,7 +89,8 @@ window.TGERP = (function () {
       h_orders: 'الطلبات', h_value: 'القيمة', h_amount: 'المبلغ', n_products: 'المنتجات',
       h_stockval: 'قيمة المخزون (بالتكلفة)', h_size: 'المقاس', h_share: 'الحصة', size_mix: 'توزيع المقاسات (90 يوماً)',
       st_out: 'نفد', st_low: 'منخفض', st_ok: 'جيد', st_heavy: 'مخزون زائد',
-      stock_note: 'أرقام المخزون من صفحة المنتجات. أيام التغطية = المخزون مقسوماً على متوسط المبيعات اليومية لآخر 90 يوماً.',
+      stock_note: 'المخزون محسوب لكل مقاس: رقم لكل مقاس من مقاسات كل منتج، وإجمالي المنتج هو مجموع الستة. أيام التغطية = المخزون مقسوماً على متوسط المبيعات اليومية لآخر 90 يوماً.',
+      h_sizes: 'المخزون بالمقاس', h_total: 'الإجمالي', out_sizes: 'نفد:', size_sheet: 'المخزون بالمقاس',
       k_purch30: 'المشتريات (30 يوماً)', k_purch90: 'المشتريات (90 يوماً)', k_suppliers: 'الموردون',
       k_costunit: 'تكلفة المواد لكل وحدة مباعة (90 يوماً)', sup_table: 'الموردون',
       sup_name: 'المورد', sup_count: 'عدد المشتريات', sup_amount: 'المبلغ', sup_last: 'آخر شراء',
@@ -131,6 +133,8 @@ window.TGERP = (function () {
   function daysAgo(n) { var d = new Date(); d.setDate(d.getDate() - n); return iso(d); }
   function dayDiff(a, b) { return Math.round((new Date(b) - new Date(a)) / 864e5); }
   function nk(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+  var SZ = ['s', 'm', 'l', 'xl', 'xxl', 'xxxl'];            // the sizes every product is stocked in
+  function szLabel(k) { return k.toUpperCase(); }
   function itemsOf(o) { return Array.isArray(o.items) ? o.items : []; }
   function when(o) { return String(o.delivered_at || o.created_at || '').slice(0, 10); }
   function sumBy(a, k) { return (a || []).reduce(function (s, r) { return s + Number(r[k] || 0); }, 0); }
@@ -153,13 +157,21 @@ window.TGERP = (function () {
       i += 1000;
     }
   }
+  /* one row per product and size: {product_id: {s: 3, m: 0, ...}} */
+  async function sizeRows() {
+    var r = await db().from('product_sizes').select('product_id,size,stock');
+    if (r.error) throw r.error;
+    var by = {};
+    (r.data || []).forEach(function (x) { (by[x.product_id] = by[x.product_id] || {})[x.size] = Number(x.stock) || 0; });
+    return by;
+  }
   async function load() {
     S.err = null;
     try {
-      var r = await Promise.all([all('orders'), all('products'), all('ledger'), all('categories')]);
+      var r = await Promise.all([all('orders'), all('products'), all('ledger'), all('categories'), sizeRows()]);
       var cs = await db().from('site_settings').select('value').eq('key', CK).maybeSingle();
       /* a deleted order is not part of any ERP figure: revenue, stock, what to make, fulfilment */
-      S.raw = { orders: (r[0] || []).filter(function (o) { return !o.deleted_at; }), products: r[1], ledger: r[2], cats: r[3], costs: (cs.data && cs.data.value) || {} };
+      S.raw = { orders: (r[0] || []).filter(function (o) { return !o.deleted_at; }), products: r[1], ledger: r[2], cats: r[3], sizes: r[4] || {}, costs: (cs.data && cs.data.value) || {} };
       S.a = analyse(S.raw);
     } catch (e) {
       S.raw = null; S.a = null; S.err = (e && e.message) || String(e);
@@ -208,6 +220,8 @@ window.TGERP = (function () {
       var reco = a90.u === 0 ? (stock > 0 ? 'stop' : 'stop') : (cover != null && cover < 21 ? 'more' : (cover != null && cover > HEAVY_COVER ? 'hold' : 'ok'));
       return {
         p: p, id: p.id, name: p.name_en || p.name_ar || ('#' + p.id), stock: stock, u30: a30.u, u90: a90.u,
+        sizes: (raw.sizes && raw.sizes[p.id]) || null,
+        sizeOut: (raw.sizes && raw.sizes[p.id]) ? SZ.filter(function (k) { return ((raw.sizes[p.id][k] || 0) <= 0); }) : [],
         r30: a30.r, r90: a90.r, vel: vel, cover: cover, price: price, cost: cost, top: top, st: st, need: need, reco: reco,
         cat: p.category_id, costVal: cost != null ? cost * stock : null
       };
@@ -363,10 +377,25 @@ window.TGERP = (function () {
         (top.length ? top.map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td>' + r.u30 + '</td><td>' + money(r.r30) + '</td></tr>'; }).join('') : '<tr><td colspan="3">' + t('none') + '</td></tr>') + '</table>');
   }
 
+  /* six numbers, one per size, and the total worked out from them - the same shape the product
+     editor writes, so a correction made here and one made there can never disagree */
+  function sizeCell(r) {
+    var cells = SZ.map(function (k) {
+      var v = r.sizes && r.sizes[k] != null ? r.sizes[k] : '';
+      return '<label style="display:inline-block;text-align:center;font-size:10px;opacity:.8;margin:0 4px 2px 0">' + szLabel(k) +
+        '<br><input data-sz="' + r.id + '" data-szk="' + k + '" type="number" min="0" inputmode="numeric" value="' + esc(v) + '" style="width:44px;text-align:center;padding:4px 2px">' +
+        '</label>';
+    }).join('');
+    return '<div>' + cells + '</div>' +
+      '<div style="font-size:11px;opacity:.8;margin-top:2px">' + t('h_total') + ' <b data-sztotal="' + r.id + '">' + fm(r.stock) + '</b> ' +
+      '<button class="b" data-erp="sizes:' + r.id + '">' + t('save') + '</button></div>';
+  }
   function secStock(a) {
     var rows = a.rows.slice().sort(function (x, y) { return (x.cover == null ? 99999 : x.cover) - (y.cover == null ? 99999 : y.cover); }).map(function (r) {
-      return ['<b>' + esc(r.name) + '</b>',
-        '<input data-stock-in="' + r.id + '" type="number" min="0" value="' + r.stock + '" style="width:80px"> <button class="b" data-erp="stock:' + r.id + '">' + t('save') + '</button>',
+      var out = r.sizeOut && r.sizeOut.length && r.sizeOut.length < SZ.length
+        ? '<div style="font-size:11px;opacity:.75;margin-top:2px">' + t('out_sizes') + ' ' + r.sizeOut.map(szLabel).join(' ') + '</div>' : '';
+      return ['<b>' + esc(r.name) + '</b>' + out,
+        sizeCell(r),
         r.u30, r.u90, n1(r.vel), r.cover == null ? '-' : fm(r.cover), stTag(r.st),
         r.costVal == null ? '-' : money(r.costVal)];
     });
@@ -516,11 +545,14 @@ window.TGERP = (function () {
   }
 
   /* ---------------- writes ---------------- */
-  async function saveStock(id) {
-    var el = document.querySelector('#erp [data-stock-in="' + id + '"]');
-    if (!el) return;
-    var v = Math.max(0, Math.round(Number(el.value) || 0));
-    var r = await db().from('products').update({ stock: v }).eq('id', id);
+  /* save the six size numbers for one product. products.stock is the total and the database keeps
+     it equal to the sum of these rows, so nothing else has to be written here. */
+  async function saveSizes(id) {
+    var rows = SZ.map(function (k) {
+      var el = document.querySelector('#erp [data-sz="' + id + '"][data-szk="' + k + '"]');
+      return { product_id: Number(id), size: k, stock: Math.max(0, Math.round(Number(el && el.value) || 0)) };
+    });
+    var r = await db().from('product_sizes').upsert(rows, { onConflict: 'product_id,size' });
     if (r.error) return alert(r.error.message);
     await load(); paint();
   }
@@ -560,6 +592,14 @@ window.TGERP = (function () {
       title: t('tab_stock'), head: [t('h_product'), t('h_stock'), t('h_sold30'), t('h_sold90'), t('h_perday'), t('h_cover'), t('h_status'), t('h_stockval')],
       fmt: ['text', 'int', 'int', 'int', 'dec1', 'int', 'text', 'money'], widths: [30, 10, 12, 12, 10, 12, 12, 14],
       rows: a.rows.map(function (r) { return [r.name, r.stock, r.u30, r.u90, r.vel, r.cover, t('st_' + r.st), r.costVal]; })
+    });
+    secs.push({
+      title: t('size_sheet'), head: [t('h_product')].concat(SZ.map(szLabel)).concat([t('h_total')]),
+      fmt: ['text'].concat(SZ.map(function () { return 'int'; })).concat(['int']),
+      widths: [30].concat(SZ.map(function () { return 8; })).concat([10]),
+      rows: a.rows.map(function (r) {
+        return [r.name].concat(SZ.map(function (k) { return (r.sizes && r.sizes[k] != null) ? r.sizes[k] : null; })).concat([r.stock]);
+      })
     });
     secs.push({
       title: t('sup_table'), head: [t('sup_name'), t('sup_count'), t('sup_amount'), t('sup_last'), t('sup_share')],
@@ -623,8 +663,15 @@ window.TGERP = (function () {
       if (v === 'pdf') { runExport('pdf'); return; }
       if (v === 'xlsx') { runExport('xlsx'); return; }
       if (v === 'purchase') { addPurchase(); return; }
-      if (v.indexOf('stock:') === 0) { saveStock(v.slice(6)); return; }
+      if (v.indexOf('sizes:') === 0) { saveSizes(v.slice(6)); return; }
       if (v.indexOf('cost:') === 0) { saveCost(v.slice(5)); return; }
+    });
+    /* the total under the six boxes follows what he types, before he presses Save */
+    root.addEventListener('input', function (e) {
+      var el = e.target; if (!el || !el.getAttribute || el.getAttribute('data-szk') == null) return;
+      var id = el.getAttribute('data-sz'), tot = 0;
+      SZ.forEach(function (k) { var x = document.querySelector('#erp [data-sz="' + id + '"][data-szk="' + k + '"]'); tot += Math.max(0, Math.round(Number(x && x.value) || 0)); });
+      var out = document.querySelector('#erp [data-sztotal="' + id + '"]'); if (out) out.textContent = fm(tot);
     });
     root.addEventListener('change', function (e) {
       if (e.target.id !== 'erpLang') return;

@@ -524,13 +524,16 @@ async 'Staff speed'(){return await speedTab();},
     `<span class="tag">${esc(u.status)}</span>`,new Date(u.created_at).toLocaleDateString(),
     (u.id===me.id?'(you) ':'')+(u.id!==me.id&&u.status!=='approved'?`<button class="b" data-ap="${u.id}">Approve</button> `:'')+(u.id!==me.id&&u.status==='pending'?`<button class="b" data-rj="${u.id}">Reject</button> `:'')+
     `<button class="b" data-rs="${esc(u.email)}">Send password reset</button> <button class="b" data-pw="${esc(u.email)}">Set / generate password</button> <button class="b" data-ad="${u.id}" data-who="${esc(u.full_name||u.email)}">Saved addresses</button>`+(u.id!==me.id?` <button class="b" data-del="${u.id}">Remove</button>`:'')]));},
- async Products(){const[{data},{data:cats}]=await Promise.all([sb.from('products').select('*').order('id'),sb.from('categories').select('*').order('name_en')]);
+ async Products(){const[{data},{data:cats},{data:szRows}]=await Promise.all([sb.from('products').select('*').order('id'),sb.from('categories').select('*').order('name_en'),sb.from('product_sizes').select('product_id,size,stock')]);
+  const SZM={};(szRows||[]).forEach(x=>{(SZM[x.product_id]=SZM[x.product_id]||{})[x.size]=Number(x.stock)||0;});
+  /* stock is per size: six numbers, and the total under them follows what is typed */
+  const sizeCell=p=>`<div style="display:flex;gap:3px;flex-wrap:wrap">${TGSizes.order.map(k=>`<label style="text-align:center;font-size:10px;opacity:.8">${TGSizes.chart[k].label}<br><input data-sz="${p.id}" data-szk="${k}" name="sz_${k}" type="number" min="0" inputmode="numeric" value="${(SZM[p.id]&&SZM[p.id][k]!=null)?SZM[p.id][k]:''}" style="width:42px;text-align:center;padding:4px 2px"></label>`).join('')}</div><div style="font-size:11px;opacity:.75;margin-top:3px">Total <b data-sztotal="${p.id}">${esc(p.stock)}</b></div>`;
   const co=v=>'<option value="">No category</option>'+(cats||[]).slice().sort((x,y)=>clabel(x,cats).localeCompare(clabel(y,cats))).map(c=>`<option value="${c.id}"${String(c.id)===String(v)?' selected':''}>${esc(clabel(c,cats))}</option>`).join('');
   return `<div class="card"><div class="row"><label>Show products in <select id="pfil"><option value="">All categories</option>${(cats||[]).slice().sort((x,y)=>clabel(x,cats).localeCompare(clabel(y,cats))).map(c=>`<option value="${c.id}"${String(c.id)===PF?' selected':''}>${esc(clabel(c,cats))}</option>`).join('')}</select></label></div></div><div class="card"><h3>Add product</h3><div class="row"><input id="pn" placeholder="Name (EN)"><input id="pa" placeholder="Name (AR)">
-   <input id="pp" type="number" placeholder="Price EGP"><input id="ps" type="number" min="0" placeholder="Stock"><select id="pc">${co(PF)}</select><input id="pi" placeholder="Image URL (or upload after adding)"><button class="b p" id="addP">Add</button></div></div>`+
+   <input id="pp" type="number" placeholder="Price EGP"><input id="ps" type="number" min="0" placeholder="Stock (total, split across sizes)"><select id="pc">${co(PF)}</select><input id="pi" placeholder="Image URL (or upload after adding)"><button class="b p" id="addP">Add</button></div></div>`+
    `<p>Pick a new picture and press Save to replace the current one. Offer = fill the offer price (lower than the price), then Save. Remove offer clears it.</p>`+
-   tbl(['Product','Category','Price (EGP)','Stock','Offer','Picture','Actions'],(data||[]).filter(p=>!PF||String(p.category_id)===PF).map(p=>[`<b>${esc(p.name_en)}</b>${p.name_ar?`<br><small>${esc(p.name_ar)}</small>`:''}${p.archived?'<br><span class="tag">archived</span>':''}${p.stock<=0?'<br><span class="tag">out of stock</span>':''}`,
-   `<select name="cat">${co(p.category_id)}</select>`,`<input name="price" type="number" min="0" value="${esc(p.price)}">`,`<input name="stock" type="number" min="0" value="${esc(p.stock)}">`,
+   tbl(['Product','Category','Price (EGP)','Stock by size','Offer','Picture','Actions'],(data||[]).filter(p=>!PF||String(p.category_id)===PF).map(p=>[`<b>${esc(p.name_en)}</b>${p.name_ar?`<br><small>${esc(p.name_ar)}</small>`:''}${p.archived?'<br><span class="tag">archived</span>':''}${p.stock<=0?'<br><span class="tag">out of stock</span>':''}`,
+   `<select name="cat">${co(p.category_id)}</select>`,`<input name="price" type="number" min="0" value="${esc(p.price)}">`,sizeCell(p),
    `<input name="sale" type="number" min="0" placeholder="Offer price" value="${esc(p.sale_price??'')}"><br><input name="label" placeholder="Label e.g. -15%" value="${esc(p.offer_label||'')}"><br><input name="ends" type="date" style="width:140px" value="${esc(p.offer_ends_at||'')}">`,
    `<img src="${esc(p.image_url||'')}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px;display:block;margin-bottom:6px"><input name="file" type="file" accept="image/*" style="width:150px">`,
    `<span data-pid="${p.id}"><button class="b p" data-pu>Save</button> <button class="b" data-ro>Remove offer</button> <button class="b" data-pr="${p.archived?0:1}">${p.archived?'Restore':'Archive'}</button></span>`]));},
@@ -698,7 +701,11 @@ $('#v').addEventListener('change',e=>{if(!e.target.classList||!e.target.classLis
   var n=document.querySelectorAll('.osel:checked').length,c=document.getElementById('oselCount'),b=document.getElementById('oselPreview');
   if(c)c.textContent=n+' selected'; if(b)b.disabled=!n;
   var dl=document.getElementById('oselDelete'); if(dl)dl.disabled=!n;});
-$('#v').addEventListener('input',e=>{if(e.target.id!=='osrch')return;const q=e.target.value.trim().toLowerCase();const tb=[...document.querySelectorAll('#v table')].pop();if(!tb)return;[...tb.rows].slice(1).forEach(r=>{r.style.display=!q||r.textContent.toLowerCase().includes(q)?'':'none';});});
+$('#v').addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.szk!=null&&e.target.dataset.sz!=null){
+  const id=e.target.dataset.sz;let tot=0;
+  TGSizes.order.forEach(k=>{const x=document.querySelector('#v [data-sz="'+id+'"][data-szk="'+k+'"]');tot+=Math.max(0,Math.round(Number(x&&x.value)||0));});
+  const o=document.querySelector('#v [data-sztotal="'+id+'"]');if(o)o.textContent=tot;return;}
+  if(e.target.id!=='osrch')return;const q=e.target.value.trim().toLowerCase();const tb=[...document.querySelectorAll('#v table')].pop();if(!tb)return;[...tb.rows].slice(1).forEach(r=>{r.style.display=!q||r.textContent.toLowerCase().includes(q)?'':'none';});});
 $('#v').addEventListener('change',async e=>{const id=e.target.dataset.st;
   if(id){if(e.target.dataset.aw&&!await TG.ask('Payment is not confirmed yet. Move this order anyway?')){show('Orders');return;}const r=await sb.rpc('set_order_status',{p_order:+id,p_status:e.target.value});if(!r.error)sb.functions.invoke('swift-action',{body:{action:'status',order_id:+id}});done(r);}});
 $('#v').addEventListener('change',async e=>{const t=e.target;if(!t.dataset.role)return;
@@ -891,12 +898,16 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
   if('pu' in d){const tr=t.closest('tr'),id=t.parentElement.dataset.pid;
     const price=+val(tr,'price'),sale=val(tr,'sale')===''?null:+val(tr,'sale');
     if(sale!==null&&sale>=price)return alert('Offer price must be lower than the normal price.');
-    const upd={price,category_id:val(tr,'cat')||null,stock:parseInt(val(tr,'stock'))||0,sale_price:sale,offer_label:sale===null?null:(val(tr,'label')||null),offer_ends_at:sale===null?null:(val(tr,'ends')||null)};
+    const upd={price,category_id:val(tr,'cat')||null,sale_price:sale,offer_label:sale===null?null:(val(tr,'label')||null),offer_ends_at:sale===null?null:(val(tr,'ends')||null)};
+    /* the six size numbers on this row; products.stock is kept equal to their sum by the database */
+    const sizes=TGSizes.order.map(k=>({product_id:+id,size:k,stock:Math.max(0,Math.round(Number((tr.querySelector('[data-szk="'+k+'"]')||{}).value)||0))}));
     const f=tr.querySelector('[name=file]').files[0];
     if(f){const path=`${id}-${Date.now()}-${f.name.replace(/[^\w.-]/g,'_')}`;
       const u=await sb.storage.from('product-images').upload(path,f);if(u.error)return alert(u.error.message);
       upd.image_url=sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;}
-    return done(await sb.from('products').update(upd).eq('id',id));}
+    const pr=await sb.from('products').update(upd).eq('id',id);
+    if(pr.error)return done(pr);
+    return done(await sb.from('product_sizes').upsert(sizes,{onConflict:'product_id,size'}));}
   if('ro' in d)return done(await sb.from('products').update({sale_price:null,offer_label:null,offer_ends_at:null}).eq('id',t.parentElement.dataset.pid));
   if(d.pr!==undefined)return done(await sb.from('products').update({archived:d.pr==='1'}).eq('id',t.parentElement.dataset.pid));
   if(t.id==='addR')return done(await sb.from('reviews').insert({kind:'review',author:$('#ra').value,rating:+$('#rr').value||null,body:$('#rb').value,visible:true}));
