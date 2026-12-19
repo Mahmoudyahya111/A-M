@@ -28,6 +28,12 @@ window.TGMaterials = (function () {
       lead: 'The weights, the yarns and the fabrics from the book, and a calculator that turns a factory\u2019s quote into grams, shirts per kilo and pounds per shirt. Chapters 5, 6, 13, 15 and 17.',
       calc_h: 'Check a factory\u2019s fabric numbers',
       calc_lead: 'Type what the factory told you. Everything below updates as you type.',
+      d_fab: 'The cloth you are making the shirt from. It picks the weight and the metres the book expects for that fabric.',
+      d_gsm: 'Grams per square metre, printed on the roll ticket. The book puts a tee between 140 and 320 gsm.',
+      d_cons: 'How many metres one shirt uses. The book says 0.70 to 0.90 m for a tee, and more when the cloth is narrow.',
+      d_price: 'What the supplier charges for the cloth - per metre, or per kilo if that is how the mill quotes it.',
+      d_qty: 'How many pieces you are cutting. It turns the per-shirt numbers into the cloth and money for the whole run.',
+      d_eff: 'How much of the cloth the cutting marker actually uses. The book: under 75% is waste, 85-90% is excellent.',
       fabric: 'Fabric', gsm: 'Weight (gsm)', width: 'Roll width (cm)', cons: 'Consumption per shirt (m)',
       price: 'Price', per_m: 'per metre', per_kg: 'per kilo', qty: 'Pieces in the order', eff: 'Marker efficiency (%)',
       width_hint: 'The number on the roll ticket. Tubular fabric is about half the open width, so the same shirt takes twice the metres.',
@@ -63,6 +69,12 @@ window.TGMaterials = (function () {
       lead: 'الأوزان والخيوط والأقمشة من الكتاب، وحاسبة تحوّل عرض المصنع إلى جرامات وكم تيشيرت في الكيلو وتكلفة القماش في القطعة. الفصول 5 و6 و13 و15 و17.',
       calc_h: 'افحص أرقام القماش من المصنع',
       calc_lead: 'اكتب اللي قاله المصنع. كل اللي تحت بيتحسب وأنت بتكتب.',
+      d_fab: 'الخامة اللي بتعمل منها التيشيرت. بتحدد الوزن والأمتار اللي الكتاب بيتوقعها للخامة دي.',
+      d_gsm: 'جرامات المتر المربع، مكتوبة على تيكت الرول. الكتاب بيحط التيشيرت بين 140 و320 جرام.',
+      d_cons: 'التيشيرت بياخد كام متر. الكتاب بيقول 0.70 لـ 0.90 متر للتيشيرت، وأكتر لما القماش يبقى ضيق.',
+      d_price: 'اللي المورد بياخده على القماش - للمتر، أو للكيلو لو المصبغة بتسعّر كده.',
+      d_qty: 'عدد القطع اللي بتقصها. بيحوّل أرقام القطعة الواحدة لقماش وفلوس للطلبية كلها.',
+      d_eff: 'قد إيه الماركر بيستغل القماش فعلاً. الكتاب: أقل من 75% هالك، و85-90% ممتاز.',
       fabric: 'الخامة', gsm: 'الوزن (جرام/م²)', width: 'عرض الرول (سم)', cons: 'استهلاك التيشيرت (متر)',
       price: 'السعر', per_m: 'للمتر', per_kg: 'للكيلو', qty: 'عدد القطع في الطلبية', eff: 'كفاءة الماركر (%)',
       width_hint: 'الرقم اللي على تيكت الرول. القماش التوبي عرضه حوالي نصف العرض المفتوح، والتيشيرت بياخد ضعف الأمتار.',
@@ -301,7 +313,11 @@ window.TGMaterials = (function () {
       '<label>' + t('qty') + '<input id="matQty" type="number" min="0" step="1" inputmode="numeric" value="' + S.qty + '"></label>' +
       '<div class="mat-wide"><select id="matUnit"><option value="m"' + (S.unit === 'm' ? ' selected' : '') + '>' + t('per_m') + '</option><option value="kg"' + (S.unit === 'kg' ? ' selected' : '') + '>' + t('per_kg') + '</option></select></div>' +
       '<label>' + t('eff') + '<input id="matEff" type="number" min="1" max="100" step="1" inputmode="numeric" value="' + S.eff + '"></label>' +
-      '</div><p class="mat-note">' + t('width_hint') + '</p></div>';
+      '</div>' +
+      '<div class="mat-defs">' +
+      [[t('fabric'), t('d_fab')], [t('gsm'), t('d_gsm')], [t('width'), t('width_hint')], [t('cons'), t('d_cons')], [t('price'), t('d_price')], [t('qty'), t('d_qty')], [t('eff'), t('d_eff')]].map(function (r) {
+        return '<p><b>' + r[0] + '</b> ' + r[1] + '</p>';
+      }).join('') + '</div></div>';
 
     h += '<div id="matOut">' + result() + '</div>';
 
@@ -375,6 +391,9 @@ window.TGMaterials = (function () {
     st.textContent =
       '#mat .mat-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 6px}' +
       '#mat .mat-note{font-size:12px;opacity:.78;margin:6px 0 12px}' +
+      '#mat .mat-defs{margin:12px 0 0;border-top:1px solid var(--line);padding-top:8px}' +
+      '#mat .mat-defs p{font-size:12px;opacity:.75;margin:0 0 6px;line-height:1.4}' +
+      '#mat .mat-defs b{opacity:1}' +
       '#mat .mat-src{font-size:11px;opacity:.6;margin:10px 0 0}' +
       '#mat .mat-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}' +
       '#mat .mat-form label{display:grid;grid-template-rows:1fr auto;align-items:end;gap:4px;font-size:12px;opacity:.85;height:100%}' +

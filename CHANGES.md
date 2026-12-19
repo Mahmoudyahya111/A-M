@@ -696,3 +696,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 
 - #206 Put the document engine's cache-buster back. #196 bumped it and a later edit to `admin.html` was written from an older copy, so the page went back to handing out the previous version tag and a phone that had already loaded the tab would keep the old engine until the cache expired. The engine itself was never lost. One line, no behaviour change.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #207 Plain descriptions on the Fabrics and the Cost and price tabs. Every box now carries one line saying what it is and what to put there, and where the book has a number the line gives it: the fabric weight the book expects for a tee, the 0.70-0.90 m of cloth one shirt takes, the marker efficiency the book calls waste and the band it calls excellent, and on the cost tab what the running costs, the ad cost, the fees and the returns are doing inside the shirt's cost rather than off the profit. Short lines under the form, not a wall of text.
+  - Files: `tg-materials.js`, `tg-cost.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

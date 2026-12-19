@@ -26,6 +26,8 @@ window.TGCost = (function () {
       fixed: 'Running costs a month (EGP)', volume: 'Shirts you expect to sell a month',
       cac: 'Ad cost to get one sale (EGP)', pay_pct: 'Payment fee (%)', pay_fixed: 'Payment fee per order (EGP)',
       cod: 'Cash collection per order (EGP)', ret_pct: 'Returns (%)', ret_loss: 'What one return costs you (EGP)',
+      d_shared: 'Your running costs spread over the shirts you expect to sell, the ad cost for one sale, the payment and cash fees, and what returns cost you. The book counts all of these inside the shirt\u2019s cost, not off the profit.',
+      d_item: 'The cloth and the making of this one shirt. Fabric carries the book\u2019s 5% waste; the factory\u2019s price is the CMT the book puts first.',
       shared_lead: 'The book\u2019s own example: 2.75% + 3 EGP on a card, 5-10 EGP to collect cash, 10-15% of sales coming back at about 50 EGP each, and 80-150 EGP of ads for a shirt that sells at 500-800.',
       save: 'Save', saved: 'Saved', save_err: 'Could not save',
       pick_h: 'One shirt at a time',
@@ -64,6 +66,8 @@ window.TGCost = (function () {
       fixed: 'مصاريفك في الشهر (جنيه)', volume: 'تيشيرتات متوقع تبيعها في الشهر',
       cac: 'تكلفة الإعلان للبيعة الواحدة (جنيه)', pay_pct: 'نسبة رسوم الدفع (%)', pay_fixed: 'رسوم الدفع للطلب (جنيه)',
       cod: 'تحصيل الكاش للطلب (جنيه)', ret_pct: 'نسبة المرتجعات (%)', ret_loss: 'المرتجع الواحد يكلفك (جنيه)',
+      d_shared: 'مصاريفك الثابتة موزعة على التيشيرتات اللي متوقع تبيعها، وتكلفة الإعلان للبيعة، ورسوم الدفع والتحصيل، والمرتجعات بتكلفك كام. الكتاب بيحسب كل ده جوه تكلفة القطعة، مش من الربح.',
+      d_item: 'قماش التيشيرت ده ومصنعيته. القماش عليه 5% هالك زي الكتاب؛ وسعر المصنع هو المصنعية اللي الكتاب بيبدأ بيها.',
       shared_lead: 'مثال الكتاب نفسه: 2.75% + 3 جنيه على الفيزا، و5-10 جنيه تحصيل كاش، و10-15% من المبيعات بترجع بحوالي 50 جنيه للقطعة، و80-150 جنيه إعلانات لتيشيرت بيتباع بـ 500-800.',
       save: 'حفظ', saved: 'اتحفظ', save_err: 'مقدرتش أحفظ',
       pick_h: 'تيشيرت واحد في المرة',
@@ -259,6 +263,7 @@ window.TGCost = (function () {
       return '<label>' + label + '<input data-sh="' + k + '" type="number" min="0" step="' + (step || 1) + '" inputmode="decimal" value="' + sh[k] + '"></label>';
     }
     return '<div class="card"><h3>' + t('shared_h') + '</h3><p class="cost-note">' + t('shared_lead') + '</p>' +
+      '<p class="cost-hint">' + t('d_shared') + '</p>' +
       '<div class="cost-form">' +
       f('fixed', t('fixed'), 100) + f('volume', t('volume')) + f('cac', t('cac')) +
       f('payPct', t('pay_pct'), 0.05) + f('payFixed', t('pay_fixed')) + f('cod', t('cod')) +
@@ -278,6 +283,7 @@ window.TGCost = (function () {
       S.products.map(function (p) { return '<option value="' + p.id + '"' + (String(p.id) === String(S.sel) ? ' selected' : '') + '>' + esc(pname(p)) + '</option>'; }).join('') +
       '</select></label></div>' +
       '<h3 style="margin:16px 0 8px">' + t('fab_h') + '</h3>' +
+      '<p class="cost-hint">' + t('d_item') + '</p>' +
       '<div class="cost-form">' +
       f('gsm', t('gsm'), 5) + f('width', t('width')) + f('cons', t('cons'), 0.05) + f('priceM', t('price_m'), 5) +
       f('cmt', t('cmt'), 5) + f('trims', t('trims')) + f('inbound', t('inbound'), 1) +
