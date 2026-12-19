@@ -801,3 +801,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #257 The campaign tracker now reads the campaign tag saved with each order, not only the orders that happen to fall between the campaign dates: a new column shows how many orders arrived on a tagged link and what they were worth. Above the table it says plainly whether a Pixel ID is saved. With no pixel it says nothing is sent to Meta, that the Meta numbers do not exist rather than being zero, and that the orders shown come from the store alone.
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #258 The spoken lines now come from what he asks to be said ("say: ..." or "قول: ...") rather than from a quoted on-screen phrase, so a clip is told what to speak instead of only what to display.
+  - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

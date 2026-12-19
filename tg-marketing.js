@@ -784,7 +784,13 @@
     var overlays = quoted.slice(0, 3);
     if (!overlays.length) overlays = [f.name].concat(f.price ? [String(f.price) + (ar ? ' \u062c.\u0645' : ' EGP')] : []);
     var styleWords = (t.match(/(\u0646\u0647\u0627\u0631|\u0637\u0628\u064a\u0639\u064a|\u0627\u0633\u062a\u0648\u062f\u064a\u0648|\u0634\u0627\u0631\u0639|natural|studio|street|minimal|dark|\u062f\u0627\u0643\u0646|\u0641\u0627\u062a\u062d)/gi) || []);
-    var lines = quoted.length ? quoted.slice(0, 2) : [];
+    /* what he actually asks to be said wins over a quoted overlay: "say: ..." / "قول: ..." */
+    var say = t.match(/(?:\u0642\u0648\u0644|\u0642\u0644|\u0627\u062a\u0643\u0644\u0645|\u0628\u0635\u0648\u062a|say|speak)\s*:?\s*([\s\S]+)$/i);
+    var lines = [];
+    if (say && say[1] && say[1].trim().length > 2) {
+      lines = say[1].split(/[\n\u061f!.;\u061b]+/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 1; }).slice(0, 2);
+    }
+    if (!lines.length) lines = quoted.length ? quoted.slice(0, 2) : [];
     if (!lines.length) {
       var first = parts[0].replace(/^[\s:]+/, '').trim();
       lines = [first.length > 70 ? first.slice(0, 70) : first];
