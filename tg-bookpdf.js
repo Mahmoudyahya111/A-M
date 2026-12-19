@@ -262,12 +262,13 @@ window.TGBookPdf = (function () {
   }
 
   /* ---------------- the golden sample sign-off (chapter 12) ---------------- */
-  async function golden(lang) {
+  async function golden(lang, id) {
     var F = window.TGFactory;
     if (!F || !F.pdfData) throw new Error(L(lang, 'The Factory tab is not loaded.', 'تاب المصنع مش محمّل.'));
     var d = await F.pdfData(), B = d.BOOK, f = d.F;
     var approved = f.samples.filter(function (x) { return x.status === 'approved'; });
-    var rec = approved.length ? approved[approved.length - 1] : (f.samples.length ? f.samples[f.samples.length - 1] : null);
+    var rec = id ? (f.samples.filter(function (x) { return String(x.id) === String(id); })[0] || null)
+      : (approved.length ? approved[approved.length - 1] : (f.samples.length ? f.samples[f.samples.length - 1] : null));
     var fac = rec ? ((f.factories.filter(function (x) { return String(x.id) === String(rec.factory); })[0] || {}).name || '') : '';
     var sec = [];
     if (!rec || rec.status !== 'approved') {
@@ -423,8 +424,9 @@ window.TGBookPdf = (function () {
   }
 
   /* ---------------- run ---------------- */
+  var EXTRA = null;
   function extra() {
-    try { return (window.TGBookPdfExtra && window.TGBookPdfExtra()) || {}; } catch (e) { return {}; }
+    try { if (EXTRA) return EXTRA; return (window.TGBookPdfExtra && window.TGBookPdfExtra()) || {}; } catch (e) { return {}; }
   }
 
   async function go(kind, lang, fmt) {
@@ -434,7 +436,7 @@ window.TGBookPdf = (function () {
       else if (kind === 'cost') specObj = await cost(lang);
       else if (kind === 'factory') specObj = await factory(lang);
       else if (kind === 'grading') specObj = grading(lang, extra());
-      else if (kind === 'golden') specObj = await golden(lang);
+      else if (kind === 'golden') specObj = await golden(lang, extra().id);
       else if (kind === 'spec') specObj = await spec(lang, extra());
       else throw new Error('Unknown page: ' + kind);
       specObj.lang = lang;
@@ -458,5 +460,6 @@ window.TGBookPdf = (function () {
     go(p[0], p[1] === 'ar' ? 'ar' : 'en', xl ? 'xlsx' : 'pdf');
   });
 
-  return { buttons: buttons, go: go };
+  function goWith(kind, lang, fmt, details) { EXTRA = details || {}; return go(kind, lang, fmt).then(function (r) { EXTRA = null; return r; }, function (e) { EXTRA = null; throw e; }); }
+  return { buttons: buttons, go: go, goWith: goWith };
 })();

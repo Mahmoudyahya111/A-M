@@ -909,7 +909,7 @@ window.TGDocs = (function () {
       '<p><small>Build a PDF with the TELEGANT logo on it, in Arabic or English: the manufacturing contract, an invoice, or any other document. Everything is made in this browser and nothing is uploaded. The details are kept on this device, so the next one takes a moment instead of typing.</small></p>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
       '<label style="min-width:0"><span style="display:block;font-size:12px;color:#7a7161;margin:0 0 3px">Document</span><select id="dcType" style="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit">' +
-      ['contract:Manufacturing contract (CM)', 'invoice:Invoice', 'custom:Any other document'].map(function (o) { var p = o.split(':');
+      ['contract:Manufacturing contract (CM)', 'invoice:Invoice', 'custom:Any other document', 'golden:Golden sample sign-off'].map(function (o) { var p = o.split(':');
         return '<option value="' + p[0] + '"' + (S.type === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select></label>' +
       '<label style="min-width:0"><span style="display:block;font-size:12px;color:#7a7161;margin:0 0 3px">Language</span><select id="dcLang" style="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit">' +
       [['ar', 'العربية'], ['en', 'English']].map(function (o) { return '<option value="' + o[0] + '"' + (S.lang === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
@@ -919,14 +919,41 @@ window.TGDocs = (function () {
       '<button class="b" id="dcSave" style="padding:10px">Save the details</button>' +
       '<button class="b" id="dcClear" style="padding:10px">Clear</button></div>' +
       '<p id="dcMsg" style="margin:10px 0 0;font-size:12.5px"></p></div>' +
-      '<div class="card" id="dcForm">' + formHtml() + '</div>';
+      (S.type === 'golden'
+        ? '<div class="card" id="dcForm">' + goldenCard() + '</div>'
+        : '<div class="card" id="dcForm">' + formHtml() + '</div>');
     setTimeout(wire, 0);
     return h;
+  }
+
+  /* Golden sample sign-offs: a document exists only once the check was completed, approved or rejected. */
+  function goldenCard() {
+    return '<h3>Golden sample sign-off</h3>' +
+      '<p><small>A sample still under inspection has no document here. The moment you complete the check on Factory and receiving, approved or rejected, its signed sheet appears in this list with the measurements, the tolerances and what was agreed, ready to send to the factory in Arabic or English, as a PDF or an Excel sheet, with the TELEGANT logo.</small></p>' +
+      '<div id="dcGolden"><small>Reading the sign-offs…</small></div>';
+  }
+
+  async function goldenList() {
+    var box = document.getElementById('dcGolden');
+    if (!box || !window.TGFactory || !TGFactory.pdfData) return;
+    var d;
+    try { d = await TGFactory.pdfData(); } catch (e) { box.innerHTML = '<small>' + (e && e.message ? e.message : 'Could not read the sign-offs.') + '</small>'; return; }
+    var done = (d.F.samples || []).filter(function (x) { return x.status === 'approved' || x.status === 'refused'; });
+    if (!done.length) { box.innerHTML = '<small>No completed sign-off yet. Fill the sample on Factory and receiving and complete the check; the sheet will appear here.</small>'; return; }
+    box.innerHTML = '<table><tr><th>Factory</th><th>Date</th><th>Rev</th><th>Result</th><th>Download</th></tr>' +
+      done.slice().reverse().map(function (x) {
+        var fac = ((d.F.factories || []).filter(function (f) { return String(f.id) === String(x.factory); })[0] || {}).name || '-';
+        var res = x.status === 'approved' ? 'Approved' : (x.decision === 'reject' ? 'Rejected' : 'Sent back with comments');
+        return '<tr><td>' + fac + '</td><td>' + (x.date || '-') + '</td><td>' + (x.rev || '-') + '</td><td>' + res + '</td>' +
+          '<td><button class="b" data-gsdoc="' + x.id + '|en|pdf">PDF EN</button> <button class="b" data-gsdoc="' + x.id + '|ar|pdf">PDF AR</button> ' +
+          '<button class="b" data-gsdoc="' + x.id + '|en|xlsx">Excel EN</button> <button class="b" data-gsdoc="' + x.id + '|ar|xlsx">Excel AR</button></td></tr>';
+      }).join('') + '</table>';
   }
 
   function msg(t, bad) { var m = document.getElementById('dcMsg'); if (m) { m.textContent = t || ''; m.style.color = bad ? '#c0392b' : '#2e7d32'; } }
 
   async function generate() {
+    if (S.type === 'golden') { msg('Each completed sign-off has its own PDF and Excel buttons in the list above.'); return; }
     var v = collect(), btn = document.getElementById('dcGo');
     keep(S.type, v);
     btn.disabled = true; btn.textContent = 'Building…'; msg('Building the PDF…');
@@ -944,10 +971,21 @@ window.TGDocs = (function () {
   }
 
   function wire() {
+    if (S.type === 'golden') {
+      goldenList();
+      var gb = document.getElementById('dcForm');
+      if (gb && !gb.dataset.gsw) { gb.dataset.gsw = '1'; gb.addEventListener('click', function (ev) {
+        var bt = ev.target && ev.target.closest ? ev.target.closest('[data-gsdoc]') : null;
+        if (!bt) return;
+        ev.preventDefault();
+        var p = bt.getAttribute('data-gsdoc').split('|');
+        if (window.TGBookPdf && TGBookPdf.goWith) TGBookPdf.goWith('golden', p[1], p[2], { id: p[0] });
+      }); }
+    }
     var t = document.getElementById('dcType'), l = document.getElementById('dcLang'),
       g = document.getElementById('dcGo'), s = document.getElementById('dcSave'), c = document.getElementById('dcClear');
     if (!g || g.dataset.wired) return; g.dataset.wired = '1';
-    if (t) t.onchange = function () { keep(S.type, collect()); S.type = t.value; var f = document.getElementById('dcForm'); if (f) f.innerHTML = formHtml(); };
+    if (t) t.onchange = function () { keep(S.type, collect()); S.type = t.value; var f = document.getElementById('dcForm'); if (f) { f.innerHTML = S.type === 'golden' ? goldenCard() : formHtml(); f.dataset.gsw = ''; } wire(); };
     if (l) l.onchange = function () { S.lang = l.value; msg(S.lang === 'ar' ? 'The document will be in Arabic.' : 'The document will be in English.'); };
     g.onclick = generate;
     if (s) s.onclick = function () { keep(S.type, collect()); msg('Saved on this device.'); };
