@@ -809,3 +809,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #261 One repeated word removed from the Arabic size line, so a caption no longer says "your size" twice in the same sentence. The script version tag moves to 260b so the change reaches the page.
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #262 The Marketing tab now follows the same language switch as the rest of admin: its buttons, headings, helper lines, chips and messages come out in Arabic when admin is in Arabic, and the tab lays itself out right to left. The note that sends him to Settings for the Pixel is in both languages too.
+  - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

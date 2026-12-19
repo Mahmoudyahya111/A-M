@@ -96,7 +96,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-sizes.js?v=295e986d"></script>
 <script src="tg-mail.js?v=204"></script>
 <script src="tg-pattern.js?v=209a"></script>
-<script src="tg-marketing.js?v=260b"></script>
+<script src="tg-marketing.js?v=261a"></script>
 <script src="tg-erp.js?v=235a"></script>
 <script src="tg-materials.js?v=226a"></script>
 <script src="tg-cost.js?v=211a"></script>
@@ -832,7 +832,7 @@ async 'Staff speed'(){return await speedTab();},
    <textarea id="ptPrompt" readonly style="${ta};min-height:260px">${esc(TGPattern.promptFor(null))}</textarea><div class="row" style="margin-top:8px"><button class="b" data-pt="copy">Copy prompt</button><button class="b" data-pt="prompt">Rebuild the prompt from the scale above</button></div>
    <small>The answer must be exactly this shape, numbers in cm: <code style="font-size:11px;word-break:break-all">{"chest":0,"length":0,"shoulder":0,"sleeve":0,"neckW":0,"frontDrop":0,"backDrop":0,"armhole":0,"collarH":0,"sleeveW":0,"confidence":"low|medium|high","assumptions":"short text"}</code></small>
    <textarea id="ptJson" placeholder="Paste the AI's answer here" style="${ta}"></textarea><div class="row" style="margin-top:8px"><button class="b p" data-pt="fill">Check and fill the measurements</button></div><p id="ptJsonMsg" class="note" style="margin:6px 0 0"></p></div>`;},
- async Marketing(){setTimeout(()=>window.TGMarketing.render().then(()=>{const p=document.querySelector('#mkroot details[data-s="pixel"]');if(p){const n=document.createElement('p');n.className='note';n.innerHTML='The Facebook Pixel and the campaign link builder moved to the <b>Settings</b> tab.';p.replaceWith(n);}}).catch(e=>{$('#mkroot').innerHTML='<div class="card">Could not load Marketing: '+esc(e.message||e)+'</div>'}),0);return '<div id="mkroot">Loading…</div>'},
+ async Marketing(){setTimeout(()=>window.TGMarketing.render().then(()=>{const p=document.querySelector('#mkroot details[data-s="pixel"]');if(p){const n=document.createElement('p');n.className='note';n.innerHTML=(window.TG&&TG.lang&&TG.lang()==='ar')?'بيكسل فيسبوك ومولّد لينك الحملة انتقلوا لتبويب <b>الإعدادات</b>.':'The Facebook Pixel and the campaign link builder moved to the <b>Settings</b> tab.';p.replaceWith(n);}}).catch(e=>{$('#mkroot').innerHTML='<div class="card">Could not load Marketing: '+esc(e.message||e)+'</div>'}),0);return '<div id="mkroot">'+((window.TG&&TG.lang&&TG.lang()==='ar')?'بيتحمّل…':'Loading…')+'</div>'},
  async Settings(){const al=await sb.from('chat_alert_cfg').select('enabled').eq('id',1).maybeSingle();const alOn=!(al.data&&al.data.enabled===false);const mc=(await sb.from('order_mail_cfg').select('*').eq('id',1).maybeSingle()).data||{types:{},provider:'gmail',from_name:'TELEGANT',from_email:''};window._mc=mc;
   setTimeout(()=>window.TGMarketing.render().then(()=>{const p=document.querySelector('#mkroot details[data-s="pixel"]'),h=document.getElementById('stPx');if(p&&h){p.open=true;h.appendChild(p);}}).catch(e=>{const h=document.getElementById('stPx');if(h)h.textContent='Could not load: '+(e.message||e);}),0);
   return `<h3 style="margin:6px 0">Facebook Pixel</h3><div id="stPx"></div><div id="mkroot" hidden>Loading…</div>
