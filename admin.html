@@ -1043,7 +1043,8 @@ $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.
      shows, under "More", so nothing can disappear by being left out of a list. */
   const GROUPS=[['Selling',['Orders','Products','Categories','Discounts','Reviews','Pages','Customers','Messages']],
     ['Money',['Accounting','ERP']],
-    ['Making',['Pattern maker','Size','Fabrics','Cost and price','Factory and receiving','Shrinkage lab']],
+    ['Making',['Pattern maker','Size','Shrinkage lab']],
+    ['Book',['Fabrics','Cost and price','Factory and receiving']],
     ['Growth',['Analytics','Marketing','Staff speed','Service KPIs','Agents','Chat']],
     ['System',['Users','Access','Settings','Documents']]];
   const placed={};GROUPS.forEach(g=>g[1].forEach(n=>{placed[n]=1;}));
