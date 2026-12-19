@@ -1,0 +1,6 @@
+-- Undo of stock-by-size-3-orders.sql: put the three functions back as they were before it.
+-- Run the three files in backups/ in this order:
+--   backups/place_order-before-stock-by-size.sql
+--   backups/cancel_order-before-stock-by-size.sql
+--   backups/refund_order-before-stock-by-size.sql
+-- After that, orders take and return stock from products.stock again, exactly as before.
