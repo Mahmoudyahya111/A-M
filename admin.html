@@ -42,7 +42,10 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 #v{min-width:0}
 #pageHead{display:flex;align-items:center;gap:10px;padding:16px 0 10px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+#pageHead{flex-wrap:wrap}
 #pageHead b{font:600 20px Georgia,serif;flex:1}
+#pageSub{flex-basis:100%;font-size:12.5px;line-height:1.45;opacity:.78;max-width:90ch;margin:4px 0 0}
+#pageSub span[dir=rtl]{display:block;margin-top:2px}
 #menuBtn{display:none}
 #hdrBtn{display:none}
 #hdrTools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -71,11 +74,11 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <div id="app">
 <aside id="side"><nav id="nav"></nav></aside>
 <div id="scrim"></div>
-<main id="main"><div id="pageHead"><b id="pageTitle">Admin</b></div><div id="v">Loading…</div></main>
+<main id="main"><div id="pageHead"><b id="pageTitle">Admin</b><div id="pageSub"></div></div><div id="v">Loading…</div></main>
 </div>
 <script src="supabase.min.js?v=2.45.4"></script>
 <script src="tg-core.js?v=627c374b"></script>
-<script src="tg-date.js?v=236a"></script>
+<script src="tg-date.js?v=238a"></script>
 <script src="tg-ui.js?v=849733e0"></script><script src="tg-chartfx.js?v=1795561850"></script>
 <script src="tg-colors.js"></script>
 <script src="tg-report.js"></script>
@@ -867,8 +870,38 @@ function tgPreview(title, lines, foot){
     document.body.appendChild(d);
   });
 }
+/* One plain line for every page: what this page is for, in English and in Arabic,
+   so nobody has to guess what a tab is called or what it does before opening it. */
+const TABHELP={
+'Orders':['Every order that came in, newest first. Open one to see the items, the address, the payment and the delivery, and to cancel or refund it.','كل طلب جالك، الأحدث الأول. افتح الطلب تشوف الأصناف والعنوان والدفع والتوصيل، وتقدر تلغيه أو ترجّع فلوسه.'],
+'Products':['The clothes you sell: name, price, photos, sizes and stock. Add a product or edit one here, and set an offer with an end date.','الهدوم اللي بتبيعها: الاسم والسعر والصور والمقاسات والمخزون. ضيف منتج أو عدّل واحد، وحط عرض بتاريخ ينتهي.'],
+'Categories':['The groups your products sit in, so the shop can list them by type.','الأقسام اللي المنتجات بتتقسم عليها، عشان المتجر يعرضها نوع نوع.'],
+'Discounts':['Money-off codes for the cart. You make a code, choose percent or amount, and say when it expires and how many times it can be used.','أكواد خصم للسلة. تعمل كود، تختار نسبة ولا مبلغ، وتحدد امتى ينتهي وكام مرة يتستخدم.'],
+'Reviews':['What customers wrote about the products, and whether each one shows on the site.','اللي العملاء كتبوه عن المنتجات، وهل كل واحد ظاهر على الموقع.'],
+'Pages':['The pages of the shop itself: what is published, what is hidden, and what each page says.','صفحات المتجر نفسه: إيه المنشور وإيه المخفي، وكل صفحة بتقول إيه.'],
+'Customers':['Everyone who ordered or made an account, with their orders and what they spent.','كل اللي طلبوا أو عملوا حساب، مع طلباتهم واللي دفعوه.'],
+'Messages':['The inbox: what customers sent you, and your replies.','الرسائل: اللي العملاء بعتوه، وردودك.'],
+'Accounting':['The money: what came in from orders, what you spent, and the balance between two dates. This is where you add a purchase or an expense by hand.','الفلوس: اللي دخل من الطلبات، واللي صرفته، والرصيد بين تاريخين. وهنا تضيف مشتريات أو مصاريف بإيدك.'],
+'ERP':['Stock, buying, cost and margin, what to make, and fulfilment in one place: what each piece costs you and what is left after it sells.','المخزون والشراء والتكلفة والهامش، وإيه اللي تنتجه، والتوريد، في مكان واحد: القطعة بتكلفك كام وفاضل منها إيه بعد ما تتباع.'],
+'Pattern maker':['Turns measurements into a pattern: the spec sheet, and the full-size sheets you print at 100% for the factory.','يحوّل المقاسات لبترون: ورقة المواصفات، والورق بالمقاس الكامل تطبعه 100% للمصنع.'],
+'Size':['The size chart the shop and the factory both use: chest, length, shoulder, sleeve and neck for each size.','جدول المقاسات اللي المتجر والمصنع بيستخدموه: الصدر والطول والكتف والكم والرقبة لكل مقاس.'],
+'Fabrics':['Fabric and thread: what a metre weighs, how much one piece uses, and what the factory numbers mean in grams and cost per piece.','الخامات والخيوط: المتر وزنه كام، والقطعة بتاخد كام، وأرقام المصنع معناها إيه بالجرام وتكلفة القطعة.'],
+'Cost and price':['What one piece costs you and what you sell it for, with the book floor kept in view: profit stays above 50%.','القطعة بتكلفك كام وتبيعها بكام، وحد الكتاب قدامك: الربح يفضل فوق 50%.'],
+'Factory and receiving':['One file per factory: what it does, its price, its lead time and what it pays you if it is late. Then the golden sample it signed, and the receiving sheet that measures each delivery against it.','ملف لكل مصنع: بيعمل إيه، وبكام، وبياخد قد إيه، ويدفع لك كام لو اتأخر. وبعده العينة الذهبية اللي وقّعها، وشيت الاستلام اللي بيقيس كل شحنة عليها.'],
+'Analytics':['How the shop is doing: visits, orders, what sells and what does not.','المتجر ماشي إزاي: الزيارات والطلبات، وإيه اللي بيتباع وإيه اللي واقف.'],
+'Marketing':['Posts and campaigns: write them, put them on a calendar, and see what each campaign brought back.','البوستات والحملات: تكتبها، تحطها على تقويم، وتشوف كل حملة رجّعت إيه.'],
+'Staff speed':['How fast orders move: how long each one took to be made, to be handed over and to arrive.','الطلبات بتتحرك بسرعة قد إيه: كل طلب خد قد إيه في التجهيز والتسليم والوصول.'],
+'Service KPIs':['Answer speed and customer service numbers: how long people wait for a reply.','سرعة الرد وأرقام خدمة العملاء: الناس بتستنى الرد قد إيه.'],
+'Agents':['The delivery and factory accounts, and what each one can see.','حسابات الدليفري والمصنع، وكل واحد بيشوف إيه.'],
+'Chat':['The live chat with customers, and the console that runs it.','الشات المباشر مع العملاء، والشاشة اللي بتشغله.'],
+'Users':['Everyone with an account on the site: who they are and whether the account is active.','كل اللي عنده حساب على الموقع: مين وإيه حالته.'],
+'Access':['Who may open which page here, and whether they can only look or also change.','مين يفتح أنهي صفحة هنا، ويبص بس ولا يغيّر كمان.'],
+'Settings':['The shop settings: name, contact, delivery fees and the rest of what the site reads.','إعدادات المتجر: الاسم والتواصل ومصاريف التوصيل وباقي اللي الموقع بيقراه.'],
+'Documents':['Every document the admin produced: sign-offs, receiving sheets and reports, ready to download again.','كل مستند طلع من الأدمن: التوقيعات وشيتات الاستلام والتقارير، جاهز تنزله تاني.']
+};
 async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!=='Orders')ipStop();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
   if($('#pageTitle'))$('#pageTitle').textContent=n;
+  if($('#pageSub')){const h=TABHELP[n];$('#pageSub').innerHTML=h?('<span>'+esc(h[0])+'</span><span dir="rtl">'+esc(h[1])+'</span>'):'';}
   (function(){var g=document.querySelector('#nav .navgrp button.on');var grp=g&&g.parentNode;
     if(grp&&grp.classList.contains('folded')){grp.classList.remove('folded');var i=grp.querySelector('.grph i');if(i)i.textContent='\u2304';}})();
   if($('#side'))$('#side').classList.remove('open');

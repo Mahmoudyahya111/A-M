@@ -21,7 +21,11 @@
       'background:var(--cardSolid,#fffcf4);padding:6px;border:1px solid var(--line,#d9c9a3);border-radius:10px;',
       'box-shadow:0 8px 22px rgba(0,0,0,.18);white-space:nowrap}',
       '.tgd.act .tgd-act,.tgd:focus-within .tgd-act{display:flex}',
-      '.tgd.bad>.tgd-in{border-color:#c0392b}'
+      '.tgd.bad>.tgd-in{border-color:#c0392b}',
+      /* on a narrow screen there is no free space beside the box, so the buttons take their own
+         line right under it: they cover nothing, and the box itself never moves */
+      '@media(max-width:560px){.tgd-act{position:static;margin-top:4px;width:auto;white-space:nowrap;box-shadow:none;border-radius:8px}',
+      '.tgd.act .tgd-act{display:flex}.tgd:focus-within .tgd-act{display:flex}}'
     ].join('');
     document.head.appendChild(st);
   }

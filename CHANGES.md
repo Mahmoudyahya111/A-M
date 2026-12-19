@@ -761,3 +761,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-date.js` (new), `admin.html`, `tg-discounts.js`, `tg-erp.js`, `tg-factory.js`, `tg-marketing.js`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #236 The Calendar and Today buttons on a date box are drawn over the card, and a card that scrolls sideways would have cut them off. The card now lets them show while they are open and goes back to normal when they close.
   - Files: `tg-date.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #237 Two things on the same pass. Every page now says in plain words what it is for, in English and in Arabic, right under its title, all 25 pages, so nothing has to be guessed from a tab name. And on a phone the Calendar and Today buttons sat on top of the field underneath and hid its label; they now take their own line right under the date box, so they cover nothing and the box itself never moves.
+  - Files: `admin.html`, `tg-date.js`, `CHANGES.md`. Revert: `git revert <sha>`.
