@@ -569,3 +569,8 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - `products.stock` is kept, as the maintained total: a trigger rolls every size change up into it, so the shop's out-of-stock button, the ERP totals, the admin low-stock list and the manufacturer's view keep reading the same field and stay correct. A new product gets its six size rows automatically, split from the number typed in the admin (remainder to the larger sizes: 15 becomes 2,2,2,3,3,3), so the editor and the ERP never open on an empty box.
   - Custom-size orders are made to measure and are not counted in size stock.
   - Files: `sql/stock-by-size-1-table.sql` (new), `CHANGES.md`. Revert: `git revert <sha>` plus `sql/stock-by-size-1-undo-table.sql` (drops the triggers, the functions and the table; `products.stock` is left as it is and stays correct).
+
+- #176 Stock per size: the migration, with every total unchanged. Each product's single number was split across its six sizes and the split run on the live database. The remainder went to the larger sizes, because a missing XXL is what stops a sale, not a missing S.
+  - Before: White 2, Grey 16, Red 14, Navy 15, Black 12 (59 units). After: White 2 (0,0,0,0,1,1), Grey 16 (2,2,3,3,3,3), Red 14 (2,2,2,2,3,3), Navy 15 (2,2,2,3,3,3), Black 12 (2,2,2,2,2,2) - checked row by row against the old numbers, every product's total is the number it had before (59 units in all).
+  - He said the split does not matter because the store is not live yet, and he will correct the real numbers in the product editor (#179).
+  - Files: `sql/stock-by-size-2-migrate.sql` (new), `CHANGES.md`. Revert: `git revert <sha>` (the file is a one-off data step; to undo the data, delete the size rows and the totals stay as they are).
