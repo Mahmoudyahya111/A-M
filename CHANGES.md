@@ -700,3 +700,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-materials.js`, `tg-cost.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #208 A "Book" group in the tab bar. Fabrics, Cost and price, and Factory and receiving moved out of Making into their own group, in the book's own order: fabric first, then the cost of the piece, then the factory and the receiving sheet. Pattern maker stays under Making because it existed before, and the parts of it that come from the book are marked on the page. No tab is removed and no page changes behaviour.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #209 The length column of the spec sheet grades the book's way after XL. It stepped 2 cm to XL and then jumped back down at XXL instead of adding 1 cm; the grading now walks one size at a time, so a 68 cm M reads 66, 68, 70, 72, 73 across S to XXL, which is the book's 2 cm a size and 1 cm after XL.
+  - Files: `tg-pattern.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

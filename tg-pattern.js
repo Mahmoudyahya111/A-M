@@ -85,11 +85,16 @@ window.TGPattern = (function () {
     ];
     var out = rows.map(function (r) {
       var vals = order.map(function (k, i) {
-        var d = i - mi;
-        if (d === 0) return +m[r[0]];
-        var step = (r[0] === 'shoulder') ? shoulderStep : GRADE[r[0]];
-        if (r[0] === 'length' && i > order.indexOf('xl')) step = 1;   // the book: 1 cm after XL
-        return Math.round((+m[r[0]] + d * step) * 2) / 2;
+        if (i === mi) return +m[r[0]];
+        var v = +m[r[0]], step = (r[0] === 'shoulder') ? shoulderStep : GRADE[r[0]];
+        var dir = i > mi ? 1 : -1, at = mi;
+        while (at !== i) {
+          var to = dir > 0 ? at + 1 : at;
+          var st = (r[0] === 'length' && to > order.indexOf('xl')) ? 1 : step;   // the book: 1 cm a size after XL
+          v += dir * st;
+          at += dir;
+        }
+        return Math.round(v * 2) / 2;
       });
       return { key: r[0], en: r[1], ar: r[2], vals: vals, tol: GTOL[r[0]] };
     });
