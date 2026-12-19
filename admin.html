@@ -762,11 +762,13 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
   if(d.oc){const o=(await sb.from('orders').select('*').eq('id',+d.oc).single()).data;
     const f=await TG.form({title:'Cancel order '+o.order_number,ok:'Cancel order',fields:[{id:'reason',label:'Reason (the customer sees it, it is in the email and in your reports)',type:'textarea',required:true},{id:'refund',label:'Refund',type:'select',options:[['no','No refund'],['full','Refund the full amount ('+fm(o.total)+' EGP)']]}]});if(!f)return;
     const r=await sb.rpc('cancel_order',{p_order:o.id,p_reason:f.reason});if(r.error)return alert(r.error.message);
-    if(f.refund==='full'){const q=await sb.rpc('refund_order',{p_order:o.id,p_amount:+o.total,p_reason:f.reason});if(q.error)alert(q.error.message);else sb.functions.invoke('swift-action',{body:{action:'refund',order_id:o.id}});}
+    if(f.refund==='full'){const q=await sb.rpc('refund_order',{p_order:o.id,p_amount:+o.total,p_reason:f.reason,p_returned:false});   // cancel_order already returned the stockif(q.error)alert(q.error.message);else sb.functions.invoke('swift-action',{body:{action:'refund',order_id:o.id}});}
     sb.functions.invoke('swift-action',{body:{action:'cancel',order_id:o.id}});return show('Orders');}
   if(d.orf){const o=(await sb.from('orders').select('*').eq('id',+d.orf).single()).data;
-    const f=await TG.form({title:'Refund order '+o.order_number,ok:'Record refund',fields:[{id:'amount',label:'Amount in EGP (up to '+fm(o.total)+')',type:'number',value:o.total,required:true},{id:'reason',label:'Note (the customer sees it and it goes in your reports)',type:'textarea',required:true}]});if(!f)return;
-    const r=await sb.rpc('refund_order',{p_order:o.id,p_amount:+f.amount,p_reason:f.reason});if(r.error)return alert(r.error.message);
+    /* the stock question is answered here, per refund: a shirt that came back goes back on the
+       shelf, one the customer keeps must not be counted twice */
+    const f=await TG.form({title:'Refund order '+o.order_number,ok:'Record refund',fields:[{id:'amount',label:'Amount in EGP (up to '+fm(o.total)+')',type:'number',value:o.total,required:true},{id:'reason',label:'Note (the customer sees it and it goes in your reports)',type:'textarea',required:true},{id:'returned',label:'Did the item come back?',type:'select',required:true,options:[['','Choose one'],['yes','Yes - it is back, put the size back in stock'],['no','No - the customer keeps it, leave stock as it is']]}]});if(!f)return;
+    const r=await sb.rpc('refund_order',{p_order:o.id,p_amount:+f.amount,p_reason:f.reason,p_returned:f.returned==='yes'});if(r.error)return alert(r.error.message);
     sb.functions.invoke('swift-action',{body:{action:'refund',order_id:o.id}});return show('Orders');}
   if(d.em){const o=(await sb.from('orders').select('*').eq('id',+d.em).single()).data;
     const f=await TG.form({title:'Email '+(o.customer_name||'the customer')+' about '+o.order_number,ok:'Send email',fields:[{id:'subject',label:'Subject',value:'About your order '+o.order_number,required:true},{id:'message',label:'Message (sent with the TELEGANT logo)',type:'textarea',required:true}]});if(!f)return;
