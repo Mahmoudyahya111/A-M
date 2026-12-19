@@ -765,3 +765,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `admin.html`, `tg-date.js`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #239 A deleted order now leaves every figure, not only the Orders list. Accounting, the statement, ERP, analytics, staff speed and both Excel exports skip orders in the deleted state, so a test or mistaken order that is removed stops counting anywhere.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #240 The sidebar scrolls on a laptop too. Its height was a guess at the header height, so on a 1366x768 screen the bottom of the menu sat below the window and the last items could not be reached. The sidebar and the page are now two separate scrollers, each sized to the window under the measured header height, and the height is re-measured when the window is resized.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
