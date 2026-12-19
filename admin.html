@@ -143,9 +143,14 @@ const PTK=['chest','length','shoulder','sleeve','neckW','frontDrop','backDrop','
 function proofThumb(o,proofs,size){
   if(!o.payment_proof)return '';
   const url=proofs[o.payment_proof],px=size||76;
+  /* the customer may send a PDF: a PDF cannot be shown as a picture, so it opens in a tab instead */
+  const pdf=/\.pdf$/i.test(o.payment_proof);
+  if(pdf) return url
+    ? `<a class="b" href="${esc(url)}" target="_blank" rel="noopener" style="display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none">View receipt (PDF)</a>`
+    : `<button class="b" data-pf="${esc(o.payment_proof)}">View receipt (PDF)</button>`;
   return url
-    ? `<a href="${esc(url)}" target="_blank" rel="noopener" style="display:inline-block"><img src="${esc(url)}" alt="Transfer screenshot" style="width:${px}px;height:${px}px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block"></a>`
-    : `<button class="b" data-pf="${esc(o.payment_proof)}">View transfer screenshot</button>`;
+    ? `<a href="${esc(url)}" target="_blank" rel="noopener" style="display:inline-block"><img src="${esc(url)}" alt="Transfer receipt" style="width:${px}px;height:${px}px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block"></a>`
+    : `<button class="b" data-pf="${esc(o.payment_proof)}">View transfer receipt</button>`;
 }
 function payCell(o,proofs){
   const aw=o.payment_status==='awaiting';
@@ -154,7 +159,7 @@ function payCell(o,proofs){
     :o.payment_method==='instapay_delivery'?`<span class="tag">InstaPay at delivery</span>`
     :`<span class="tag">Cash on delivery</span>`;
   const ref=o.payment_ref?`<br><small>Transfer ref: <b>${esc(o.payment_ref)}</b></small>`:'';
-  const proof=o.payment_proof?`<br>${proofThumb(o,proofs)}<br><small>Transfer screenshot</small>`:'';
+  const proof=o.payment_proof?`<br>${proofThumb(o,proofs)}<br><small>Transfer receipt</small>`:'';
   /* what to expect on the screenshot: the reduced transfer, and the round total as an accepted alternative */
   const ipd=+o.instapay_fee_discount||0, ipm=o.payment_method==='instapay_now'||o.payment_method==='instapay_delivery';
   const expect=ipm?`<br><small>Transfer <b>${fm2(o.total)} EGP</b>${ipd>0?` (we covered ${fm2(ipd)})<br>${fm2(+o.total+ipd)} EGP is also fine`:''}</small>`:'';
