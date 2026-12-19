@@ -29,7 +29,6 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 <header><img src="MEBG-GOLDEN.png" alt="TELEGANT" style="height:44px"><b>Admin</b>
 <span id="who"></span><select id="staffGo" class="b" style="max-width:170px" title="Open the staff screen as the driver or the manufacturer sees it"><option value="">Staff views…</option><option value="staff.html?view=delivery">Staff: Delivery view</option><option value="staff.html?view=manufacturer">Staff: Manufacturing view</option></select><select id="repLang" class="b" title="Language of every PDF and Excel download"><option value="en">Reports: English</option><option value="ar">Reports: العربية</option></select><a class="b" href="index.html" id="backSite" style="text-decoration:none;color:var(--ink)">&larr; Back to website</a><a class="b" href="chat-admin.html" style="text-decoration:none;color:var(--ink)">Chat console</a><button class="b" id="th">Light / dark</button><button class="b" id="out">Sign out</button></header>
 <nav id="nav"></nav><main id="v">Loading…</main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="supabase.min.js?v=2.45.4"></script>
 <script src="tg-core.js?v=627c374b"></script>
 <script src="tg-ui.js?v=849733e0"></script><script src="tg-chartfx.js?v=1795561850"></script>
@@ -41,6 +40,22 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 <script src="tg-marketing.js?v=ce0c35c8"></script>
 <script src="tg-erp.js?v=8246dd2b"></script>
 <script src="tg-discounts.js"></script>
+<script>
+/* Excel export is the only thing on this page that needs the 861 KB xlsx library, so it is fetched the
+   first time an export button is pressed instead of on every admin open. */
+window.TGXLSX=function(){
+  if(window.XLSX)return Promise.resolve(window.XLSX);
+  if(window.__xlsxP)return window.__xlsxP;
+  window.__xlsxP=new Promise(function(res,rej){
+    var sc=document.createElement('script');
+    sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    sc.onload=function(){res(window.XLSX);};
+    sc.onerror=function(){window.__xlsxP=null;rej(new Error('The Excel library could not be loaded. Check the connection and try again.'));};
+    document.head.appendChild(sc);
+  });
+  return window.__xlsxP;
+};
+</script>
 <script>
 const $=s=>document.querySelector(s),sb=TG.sb,ST=['new','obtaining material','cutting','assembling','adding product photo','ready for pickup','on the way to manufacturer','picked up','on the way to customer','arrived at customer','delivered'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -766,7 +781,7 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
   if(t.id==='applyS'){SR.f=$('#sf').value;SR.t=$('#stt').value;return show('Accounting');}
   if(t.id==='clearS'){SR.f=SR.t='';return show('Accounting');}
   if(d.cp&&await TG.ask('Confirm that the InstaPay transfer for this order has arrived? The manufacturer will then see the order.')){const r=await sb.rpc('confirm_payment',{p_order:+d.cp});if(!r.error)sb.functions.invoke('swift-action',{body:{action:'payment',order_id:+d.cp}});return done(r);}
-  if(d.xl==='statement'){const rows=await statement(),os=await all('orders',q=>q.eq('status','delivered')),ls=await all('ledger'),wb=XLSX.utils.book_new(),items=[];
+  if(d.xl==='statement'){try{await TGXLSX();}catch(e){return alert(e.message);}const rows=await statement(),os=await all('orders',q=>q.eq('status','delivered')),ls=await all('ledger'),wb=XLSX.utils.book_new(),items=[];
     XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.map(r=>({Date:r.date,Reference:r.ref,Type:r.type,Description:r.desc,'Money out':r.debit||'','Money in':r.credit||'',Balance:r.bal}))),'Statement');
     os.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(x=>{const dd=x.sizeDetail||{};items.push({Order:o.order_number,Delivered:String(o.delivered_at||o.created_at).slice(0,10),Customer:o.customer_name,Phone:o.phone,Item:x.name||x.color,Size:x.size==='Custom'?`Custom chest ${dd.chest} / length ${dd.length} / shoulder ${dd.shoulder}`:x.size,Qty:x.qty,'Unit price':x.price,'Line total':(x.qty||1)*(x.price||0),'Express fee (order)':o.delivery_fee,'Payment method':PM[o.payment_method]||o.payment_method,'Order total':o.total});}));
     XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(items),'Order details');
@@ -774,7 +789,7 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
     XLSX.writeFile(wb,'telegant-statement-'+new Date().toISOString().slice(0,10)+'.xlsx');return;}
   if(t.id==='addL')return done(await sb.from('ledger').insert({entry_date:$('#ld').value,kind:$('#lk').value,category:$('#lc').value||null,supplier:$('#ls').value||null,description:$('#lx').value||null,amount:+$('#la').value||0}));
   if(d.ld&&await TG.ask('Delete this entry?'))return done(await sb.from('ledger').delete().eq('id',d.ld));
-  if(d.xl){let data;
+  if(d.xl){try{await TGXLSX();}catch(e){return alert(e.message);}let data;
     if(d.xl==='sales')data=(await all('orders')).map(o=>({Order:o.order_number,Placed:o.created_at,Delivered:o.delivered_at||'',Customer:o.customer_name,Phone:o.phone,Email:o.email,Address:o.address,Items:itemParts(o.items).join('; '),Subtotal:o.subtotal,Express:o.express?'Yes':'No','Delivery fee':o.delivery_fee,Total:o.total,'Payment method':PM[o.payment_method]||o.payment_method,'Payment status':o.payment_status,Status:o.status}));
     else if(d.xl==='ledger')data=(await all('ledger')).map(r=>({Date:r.entry_date,Type:r.kind,Category:r.category,Supplier:r.supplier,Description:r.description,Amount:r.amount}));
     else data=((await sb.from('accounting_monthly').select('*').order('m')).data||[]).map(r=>({Month:String(r.m).slice(0,7),Revenue:r.revenue,Costs:r.costs,Profit:r.revenue-r.costs}));

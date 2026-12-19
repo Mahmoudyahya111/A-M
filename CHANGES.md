@@ -543,3 +543,7 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - The gate: the manufacturer's own view showed 0 orders while the payment was awaiting and TG-10066 with status "new" the moment the owner confirmed; `confirm_payment` refuses the manufacturer and the customer ("Only the owner can confirm payments") and is not executable by anon; the send action refuses anyone but the owner; the new function never writes `payment_status`, only `payment_proof` and `payment_ref`.
   - `swift-action` was not touched: it stays at v24, and an InstaPay confirmation falls back to it if `instapay-receipt` fails.
   - Files: `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #170 Admin: the 861 KB Excel library no longer loads on every open. `admin.html` pulled `xlsx.full.min.js` from the CDN as a blocking script on load, for two export buttons that most sessions never press: measured, that single file was 861 KB of the page's ~1.35 MB, 64% of everything the admin fetched. It is now fetched the first time a Statement or Excel export is pressed (one shared promise, so two quick presses load it once) and the button says so if it cannot be fetched. Nothing else about the exports changed.
+  - Measured before: admin open 22 requests, ~1.35 MB uncached, the xlsx fetch the largest by far. After: the same page without that request; the library arrives only on an export press.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
