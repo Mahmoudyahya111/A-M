@@ -237,7 +237,13 @@ function ptSpecSave(){var c={sh:($('#ptShStep')||{}).value||'1',mode:($('#ptShMo
 window.TGBookPdfExtra=function(){try{var m={},ok=0;PTK.forEach(function(k){var e=$('#pt_'+k);var v=e?parseFloat(e.value):0;if(v>0){m[k]=v;ok++;}});
   var cfg=ptShCfg();
   return {m:ok===PTK.length?m:null,size:($('#ptSize')||{}).value||'m',sh:($('#ptShStep')||{}).value||cfg.sh,mode:(($('#ptShMode')||{}).value||cfg.mode),pct:+(($('#ptShrinkPct')||{}).value||cfg.pct)};}catch(e){return {};}};
-function ptSpecCardRender(){var box=$('#ptSpecCard');if(!box)return;
+/* the fabric box on the pattern tab suggests the book's fabrics and the ones he added on the Fabrics tab */
+function ptFabList(){var f=$('#ptFab');if(!f||!window.TGMaterials||!TGMaterials.fabricNames)return;
+  var names=TGMaterials.fabricNames()||[],dl=document.getElementById('ptFabList');
+  if(!dl){dl=document.createElement('datalist');dl.id='ptFabList';document.body.appendChild(dl);}
+  dl.innerHTML=names.map(function(x){return '<option value="'+String(x).replace(/"/g,'&quot;')+'"></option>';}).join('');
+  f.setAttribute('list','ptFabList');}
+function ptSpecCardRender(){var box=$('#ptSpecCard');if(!box)return;ptFabList();
   var ar=ptAr(),c=ptShCfg();
   var T=ar?{h:'ورقة المواصفات اللي المصنع بيوقّع عليها (الكتاب، فصل 9)',
       s:'جدول واحد المصنع بيشتغل عليه وبيوقّعه: الخمس نقاط اللي ورقة الكتاب نفسها بتستخدمها، وكل مقاس متدرّج من المقاس اللي قسته، وجنب كل نقطة السماحية. تحته ملاحظات القَصّة المصرية من الكتاب، والمكانين اللي الكتاب بيدي فيهم إجابتين مكتوبين بالرقمين عشان انت اللي تختار.',
@@ -815,7 +821,7 @@ function tgPreview(title, lines, foot){
 }
 async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!=='Orders')ipStop();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
   $('#v').innerHTML=(!CANEDIT(n)?`<div class="card" style="border-color:#c9a24b"><b>View only.</b> You can see everything on this page but nothing on it can be saved. Ask the owner if you need to change something here.</div>`:'')+await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptSpecCardRender();ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Messages')TGMail.wire();if(n==='Factory and receiving')TGFactory.wire();if(n==='Access')accessWire();}
-const done=(r,n)=>{if(r&&r.error){const m=String(r.error.message||r.error);alert(/row-level security|permission denied|Not allowed|Only an owner/i.test(m)?'You have view only on this page, so nothing was saved. Ask the owner for edit access if you need it.':m);}show(n||$('#v').dataset.tab)};>>>>>>> c4324e3 (#210 A PDF for every Book section, in English and Arabic)
+const done=(r,n)=>{if(r&&r.error){const m=String(r.error.message||r.error);alert(/row-level security|permission denied|Not allowed|Only an owner/i.test(m)?'You have view only on this page, so nothing was saved. Ask the owner for edit access if you need it.':m);}show(n||$('#v').dataset.tab)};
 /* ---- InstaPay card: live, without hammering a free-plan project ----
    One small query every 60 seconds, only while the Orders tab is open, only while the page is
    visible, and never while a question or a field is in front of him. The table is re-rendered only

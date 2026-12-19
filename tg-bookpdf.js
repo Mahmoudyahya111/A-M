@@ -76,8 +76,12 @@ window.TGBookPdf = (function () {
         rows: d.YARNS.map(function (y) { return [y.y, L(lang, y.en, y.ar)]; }) },
       { title: L(lang, 'Spinning type (chapter 5)', 'نوع الغزل (فصل 5)'), head: [L(lang, 'Spinning', 'الغزل'), L(lang, 'What it means', 'معناه')],
         rows: d.SPINS.map(function (s) { return [s.s, L(lang, s.en, s.ar)]; }) },
-      { title: L(lang, 'The fabrics (chapters 5 and 6)', 'الأقمشة (فصل 5 و6)'), head: [L(lang, 'Fabric', 'القماش'), L(lang, 'Composition', 'التركيب'), L(lang, 'Yarn', 'الخيط'), L(lang, 'Weight band', 'نطاق الوزن'), L(lang, 'What it is for', 'بيستخدم في إيه'), L(lang, 'The test', 'الاختبار')],
-        rows: d.FAB.map(function (x) { return [L(lang, x.en, x.ar), L(lang, x.comp.en, x.comp.ar), typeof x.yarn === 'string' ? x.yarn : L(lang, x.yarn.en, x.yarn.ar), (x.band && x.band[1]) ? x.band[0] + ' - ' + x.band[1] : '-', L(lang, x.use.en, x.use.ar), L(lang, x.test.en, x.test.ar)]; }) },
+      { title: L(lang, 'The fabrics (chapters 5 and 6)', 'الأقمشة (فصل 5 و6)'), head: [L(lang, 'Fabric', 'القماش'), L(lang, 'Source', 'المصدر'), L(lang, 'Composition', 'التركيب'), L(lang, 'Yarn', 'الخيط'), L(lang, 'Weight band', 'نطاق الوزن'), L(lang, 'What it is for', 'بيستخدم في إيه'), L(lang, 'The test', 'الاختبار')],
+        rows: d.FAB.map(function (x) { return [L(lang, x.en, x.ar), L(lang, 'Book, chapters 5 and 6', 'الكتاب، فصل 5 و6'), L(lang, x.comp.en, x.comp.ar), typeof x.yarn === 'string' ? x.yarn : L(lang, x.yarn.en, x.yarn.ar), (x.band && x.band[1]) ? x.band[0] + ' - ' + x.band[1] : '-', L(lang, x.use.en, x.use.ar), L(lang, x.test.en, x.test.ar)]; })
+          .concat((d.MINE || []).map(function (x) { return [L(lang, x.en, x.ar), L(lang, 'Yours', 'إضافتك'), L(lang, x.comp.en, x.comp.ar), '-', x.gsm ? x.gsm + ' gsm' : '-', x.width ? L(lang, x.width + ' cm wide', x.width + ' سم عرض') : '-', x.supplier || '']; })) },
+      (d.MINE && d.MINE.length ? { title: L(lang, 'Materials you added', 'مواد ضفتها بنفسك'), head: [L(lang, 'Material', 'المادة'), L(lang, 'Weight', 'الوزن'), L(lang, 'Width', 'العرض'), L(lang, 'Shrinkage', 'الانكماش'), L(lang, 'Price per kilo', 'سعر الكيلو'), L(lang, 'Shirts from one kilo', 'قمصان من الكيلو'), L(lang, 'Supplier', 'المورد'), L(lang, 'Note', 'ملاحظة')],
+        rows: d.MINE.map(function (x) { return [L(lang, x.en, x.ar) + (x.retired ? ' (' + L(lang, 'retired', 'موقوفة') + ')' : '') + (L(lang, x.comp.en, x.comp.ar) ? ' - ' + L(lang, x.comp.en, x.comp.ar) : ''),
+          x.gsm ? x.gsm + ' gsm' : '-', x.width ? x.width + ' cm' : '-', x.shrink ? x.shrink + '%' : '-', x.priceKg ? egp(x.priceKg, lang) : '-', x.shirtsKg ? n(x.shirtsKg, 2) : '-', x.supplier || '-', x.note || '']; }) } : null),
       { title: L(lang, 'Blends (chapter 5)', 'الخلطات (فصل 5)'), head: [L(lang, 'Blend', 'الخلطة'), L(lang, 'What it means', 'معناها')],
         rows: d.BLENDS.map(function (b) { return [L(lang, b.b.en, b.b.ar), L(lang, b.en, b.ar)]; }) },
       { title: L(lang, 'Dyeing and finishing (chapter 6)', 'الصباغة والتجهيز (فصل 6)'), head: [L(lang, 'Finishing', 'التجهيز'), L(lang, 'What to ask for', 'تطلب إيه')],
@@ -88,6 +92,7 @@ window.TGBookPdf = (function () {
         rows: d.TRIMS.map(function (x) { return [L(lang, x.tr.en, x.tr.ar), L(lang, x.d.en, x.d.ar)]; }) }
     ];
 
+    sec = sec.filter(function (x) { return !!x; });
     return {
       title: L(lang, 'Fabrics and what a kilo really gives', 'الأقمشة والكيلو بيدي كام قميص'),
       subtitle: head(lang, 'Book chapters 5, 6, 7, 13, 15 and 17', 'فصول الكتاب 5، 6، 7، 13، 15، 17'),

@@ -61,6 +61,13 @@ window.TGMaterials = (function () {
       col_item: 'Item', col_what: 'What it is', col_use: 'What it is for', col_test: 'The test',
       col_weight: 'Weight', col_meaning: 'What it means', col_yarn: 'Count', col_fabric: 'Fabric',
       col_comp: 'Composition', col_finish: 'Process', col_trim: 'Trim', col_demand: 'What to demand',
+      from_book: 'From the book', from_me: 'Your own materials', col_src: 'Source', src_book: 'Book, chapters 5 and 6', src_mine: 'Yours',
+      mine_h: 'Materials you added', mine_lead: 'Add the fabrics and materials you actually buy. They sit beside the book rows in the picker above, in this list, in Cost and price, and in the PDF, marked as yours so you always know which is which.',
+      mine_en: 'Name in English', mine_ar: 'Name in Arabic', mine_comp_en: 'Composition (English)', mine_comp_ar: 'Composition (Arabic)',
+      mine_shrink: 'Shrinkage (%)', mine_pricekg: 'Price per kilo', mine_shirtskg: 'Shirts from one kilo', mine_supplier: 'Supplier', mine_note: 'Note',
+      mine_add: 'Add this material', mine_save: 'Save the change', mine_cancel: 'Cancel', mine_edit: 'Edit', mine_retire: 'Retire', mine_restore: 'Bring back',
+      mine_retired: 'Retired (kept, not used)', mine_none: 'Nothing added yet. Fill the boxes above and press Add.', mine_need_name: 'Give the material a name first, in English or Arabic.',
+      mine_src: 'Yours, kept in this browser',
       egp: 'EGP', g: 'g', pcs: 'shirts', m: 'm', kg: 'kg',
       ch5: 'Book, chapter 5', ch6: 'Book, chapter 6', ch7: 'Book, chapter 7', ch13: 'Book, chapter 13', ch15: 'Book, chapter 15'
     },
@@ -102,6 +109,13 @@ window.TGMaterials = (function () {
       col_item: 'البند', col_what: 'إيه هو', col_use: 'لإيه', col_test: 'الاختبار',
       col_weight: 'الوزن', col_meaning: 'معناه إيه', col_yarn: 'النمرة', col_fabric: 'الخامة',
       col_comp: 'المكوّنات', col_finish: 'العملية', col_trim: 'الإكسسوار', col_demand: 'اطلب إيه',
+      from_book: 'من الكتاب', from_me: 'موادك انت', col_src: 'المصدر', src_book: 'الكتاب، فصل 5 و6', src_mine: 'إضافتك',
+      mine_h: 'مواد ضفتها بنفسك', mine_lead: 'ضيف الأقمشة والمواد اللي بتشتريها فعلاً. بتظهر جنب صفوف الكتاب في القائمة فوق، وفي الجدول ده، وفي التكلفة والسعر، وفي الـ PDF، ومكتوب عليها إنها بتاعتك عشان تفضل عارف مين مين.',
+      mine_en: 'الاسم بالإنجليزي', mine_ar: 'الاسم بالعربي', mine_comp_en: 'المكوّنات (إنجليزي)', mine_comp_ar: 'المكوّنات (عربي)',
+      mine_shrink: 'الانكماش (%)', mine_pricekg: 'سعر الكيلو', mine_shirtskg: 'قمصان من الكيلو', mine_supplier: 'المورد', mine_note: 'ملاحظة',
+      mine_add: 'ضيف المادة دي', mine_save: 'احفظ التعديل', mine_cancel: 'إلغاء', mine_edit: 'تعديل', mine_retire: 'إيقاف', mine_restore: 'رجّعها',
+      mine_retired: 'موقوفة (محفوظة، مش مستخدمة)', mine_none: 'مفيش حاجة مضافة لسه. املا الخانات فوق واضغط ضيف.', mine_need_name: 'اكتب اسم المادة الأول، بالعربي أو الإنجليزي.',
+      mine_src: 'إضافتك، محفوظة في المتصفح ده',
       egp: 'جنيه', g: 'جرام', pcs: 'تيشيرت', m: 'متر', kg: 'كيلو',
       ch5: 'الكتاب، فصل 5', ch6: 'الكتاب، فصل 6', ch7: 'الكتاب، فصل 7', ch13: 'الكتاب، فصل 13', ch15: 'الكتاب، فصل 15'
     }
@@ -211,7 +225,25 @@ window.TGMaterials = (function () {
   })();
   function save() { try { localStorage.setItem(SK, JSON.stringify(S)); } catch (e) { } }
 
-  function fab(id) { for (var i = 0; i < FAB.length; i++) if (FAB[i].id === id) return FAB[i]; return FAB[0]; }
+  /* ---- his own materials: he adds them, edits them, retires them; nothing is ever deleted ---- */
+  var CK = 'tg_mat_custom', MINE = [];
+  (function () {
+    try { var raw = localStorage.getItem(CK); var a = raw ? JSON.parse(raw) : null; if (Array.isArray(a)) MINE = a; } catch (e) { }
+  })();
+  function mineSave() { try { localStorage.setItem(CK, JSON.stringify(MINE)); } catch (e) { } }
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function asFab(x) {                                    // one shape for the calculator, the tables and the PDF
+    return { id: x.id, mine: true, en: x.en || '', ar: x.ar || '', comp: { en: x.compEn || '', ar: x.compAr || '' },
+      yarn: '', band: [0, 0], use: { en: '', ar: '' }, test: { en: '', ar: '' },
+      gsm: Number(x.gsm) || 0, width: Number(x.width) || 0, shrink: Number(x.shrink) || 0,
+      priceKg: Number(x.priceKg) || 0, shirtsKg: Number(x.shirtsKg) || 0,
+      supplier: x.supplier || '', note: x.note || '', retired: !!x.retired };
+  }
+  function allFab() { return FAB.concat(MINE.map(asFab)); }
+  function liveFab() { return FAB.concat(MINE.filter(function (x) { return !x.retired; }).map(asFab)); }
+  function mineById(id) { for (var i = 0; i < MINE.length; i++) if (MINE[i].id === id) return MINE[i]; return null; }
+  function fab(id) { for (var i = 0; i < FAB.length; i++) if (FAB[i].id === id) return FAB[i];
+    var m = mineById(id); if (m) return asFab(m); return FAB[0]; }
   function n(v, d) {
     var x = Number(v); if (!isFinite(x)) x = 0;
     return x.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d == null ? 1 : d });
@@ -233,12 +265,14 @@ window.TGMaterials = (function () {
     var mKg = perMetre > 0 ? 1000 / perMetre : 0;
     var pM = S.unit === 'kg' ? (perMetre / 1000) * price : price;   // price per metre, either way round
     var costShirt = pM * cons * 1.05;                           // the book's 5% waste
+    var fx = fab(S.fab);
+    var costKg = (fx && fx.mine && fx.priceKg > 0 && fx.shirtsKg > 0) ? fx.priceKg / fx.shirtsKg : 0;   // his supplier's per-kilo price
     var ordM = qty * cons * 1.05;
     var ordKg = ordM * perMetre / 1000;
     var ordCost = ordM * pM;
     var effM = qty * cons / (eff / 100);                        // fabric paid for if the marker wastes this much
     return { gsm: gsm, wm: wm, cons: cons, qty: qty, eff: eff, pM: pM, gShirt: gShirt, teesKg: teesKg, mKg: mKg,
-      costShirt: costShirt, ordM: ordM, ordKg: ordKg, ordCost: ordCost, effM: effM, perMetre: perMetre };
+      costShirt: costShirt, ordM: ordM, ordKg: ordKg, ordCost: ordCost, effM: effM, perMetre: perMetre, costKg: costKg };
   }
 
   function warnings(c) {
@@ -274,9 +308,9 @@ window.TGMaterials = (function () {
       kpi(t('tees_kg'), n(c.teesKg, 2) + ' ' + t('pcs')) +
       kpi(t('m_kg'), n(c.mKg, 2) + ' ' + t('m')) +
       kpi(t('m_tee'), n(c.cons * 1.05, 3) + ' ' + t('m')) +
-      kpi(t('cost_tee'), c.pM > 0 ? money(c.costShirt) : '-') +
+      kpi(t('cost_tee'), c.pM > 0 ? money(c.costShirt) : (c.costKg > 0 ? money(c.costKg) : '-')) +
       kpi(t('order_m'), n(c.ordM, 1) + ' ' + t('m'), n(c.ordKg, 1) + ' ' + t('kg')) +
-      kpi(t('order_cost'), c.pM > 0 ? money(c.ordCost) : '-') +
+      kpi(t('order_cost'), c.pM > 0 ? money(c.ordCost) : (c.costKg > 0 ? money(c.costKg * c.qty) : '-')) +
       '</div>';
     h += '<div class="card mat-note">' + t('eff_line') + ' ' + n(c.eff, 0) + '% ' + t('eff_line2') + ' ' +
       n(c.effM, 1) + ' ' + t('m') + (c.qty ? ' (' + n(c.effM - c.qty * c.cons, 1) + ' ' + t('m') + ')' : '') + '.</div>';
@@ -288,6 +322,76 @@ window.TGMaterials = (function () {
     h += '<div class="card"><h3>' + t('sentence_h') + '</h3><p class="mat-note">' + t('sentence_lead') + '</p>' +
       '<textarea readonly rows="5" class="mat-sentence" id="matSentence">' + sentence() + '</textarea></div>';
     return h;
+  }
+
+  /* the form he fills to add or edit a material, and the list of what he added */
+  var EDIT = null;                                          // the id being edited, null when adding
+  function fv(id) { var el = document.getElementById(id); return el ? el.value : ''; }
+  function mineCard() {
+    var e = EDIT ? (mineById(EDIT) || {}) : {};
+    var live = MINE.filter(function (x) { return !x.retired; }), gone = MINE.filter(function (x) { return x.retired; });
+    var h = '<div class="card"><h3>' + t('mine_h') + '</h3><p class="mat-note">' + t('mine_lead') + '</p>' +
+      '<div class="mat-form">' +
+      '<label>' + t('mine_en') + '<input id="matNEn" value="' + esc(e.en || '') + '"></label>' +
+      '<label>' + t('mine_ar') + '<input id="matNAr" dir="rtl" value="' + esc(e.ar || '') + '"></label>' +
+      '<label>' + t('mine_comp_en') + '<input id="matCompEn" value="' + esc(e.compEn || '') + '"></label>' +
+      '<label>' + t('mine_comp_ar') + '<input id="matCompAr" dir="rtl" value="' + esc(e.compAr || '') + '"></label>' +
+      '<label>' + t('gsm') + '<input id="matMgsm" type="number" min="0" step="5" inputmode="numeric" value="' + (e.gsm || '') + '"></label>' +
+      '<label>' + t('width') + '<input id="matMwidth" type="number" min="0" step="1" inputmode="numeric" value="' + (e.width || '') + '"></label>' +
+      '<label>' + t('mine_shrink') + '<input id="matMshrink" type="number" min="0" step="0.5" inputmode="decimal" value="' + (e.shrink || '') + '"></label>' +
+      '<label>' + t('mine_pricekg') + '<input id="matMpriceKg" type="number" min="0" step="1" inputmode="decimal" value="' + (e.priceKg || '') + '"></label>' +
+      '<label>' + t('mine_shirtskg') + '<input id="matMshirtsKg" type="number" min="0" step="0.5" inputmode="decimal" value="' + (e.shirtsKg || '') + '"></label>' +
+      '<label>' + t('mine_supplier') + '<input id="matMsupplier" value="' + esc(e.supplier || '') + '"></label>' +
+      '<label class="mat-wide">' + t('mine_note') + '<input id="matMnote" value="' + esc(e.note || '') + '"></label>' +
+      '</div>' +
+      '<div class="row" style="margin:10px 0 0;gap:8px"><button class="b p" data-mat="save">' + (EDIT ? t('mine_save') : t('mine_add')) + '</button>' +
+      (EDIT ? '<button class="b" data-mat="cancel">' + t('mine_cancel') + '</button>' : '') + '</div>';
+
+    if (live.length) {
+      h += '<table class="tight" style="margin-top:12px"><tr><th>' + t('col_item') + '</th><th>' + t('gsm') + '</th><th>' + t('width') + '</th><th>' + t('mine_pricekg') + '</th><th>' + t('mine_shirtskg') + '</th><th>' + t('mine_supplier') + '</th><th></th></tr>' +
+        live.map(function (x) {
+          return '<tr><td><b>' + L(asFab(x)) + '</b>' + (L(asFab(x).comp) ? '<br><small>' + L(asFab(x).comp) + '</small>' : '') + '</td>' +
+            '<td>' + (x.gsm || '-') + '</td><td>' + (x.width || '-') + '</td><td>' + (x.priceKg || '-') + '</td><td>' + (x.shirtsKg || '-') + '</td><td>' + esc(x.supplier || '-') + '</td>' +
+            '<td><button class="b" data-mat="edit|' + x.id + '">' + t('mine_edit') + '</button> <button class="b" data-mat="retire|' + x.id + '">' + t('mine_retire') + '</button></td></tr>';
+        }).join('') + '</table>';
+    } else {
+      h += '<p class="mat-note" style="margin-top:12px">' + t('mine_none') + '</p>';
+    }
+    if (gone.length) {
+      h += '<p class="mat-note" style="margin-top:12px"><b>' + t('mine_retired') + '</b></p><table class="tight"><tr><th>' + t('col_item') + '</th><th></th></tr>' +
+        gone.map(function (x) { return '<tr><td>' + L(asFab(x)) + '</td><td><button class="b" data-mat="restore|' + x.id + '">' + t('mine_restore') + '</button></td></tr>'; }).join('') + '</table>';
+    }
+    return h + '<p class="mat-src">' + t('mine_src') + '</p></div>';
+  }
+
+  function mineFabBlocks() {
+    var ar = lang() === 'ar';
+    return MINE.map(asFab).map(function (x) {
+      var rows = '';
+      function row(label, v) { return v ? '<div class="mat-fabrow"><span>' + label + '</span>' + v + '</div>' : ''; }
+      rows += '<div class="mat-fabrow"><span>' + t('col_src') + '</span>' + t('src_mine') + (x.retired ? ' · ' + t('mine_retired') : '') + '</div>';
+      rows += row(t('col_comp'), L(x.comp));
+      rows += row(t('col_weight'), x.gsm ? x.gsm + ' ' + (ar ? 'جرام' : 'gsm') : '');
+      rows += row(t('width'), x.width ? x.width + ' ' + (ar ? 'سم' : 'cm') : '');
+      rows += row(t('mine_shrink'), x.shrink ? x.shrink + '%' : '');
+      rows += row(t('mine_pricekg'), x.priceKg ? n(x.priceKg, 0) + ' ' + t('egp') : '');
+      rows += row(t('mine_shirtskg'), x.shirtsKg ? n(x.shirtsKg, 2) : '');
+      rows += row(t('mine_supplier'), esc(x.supplier));
+      rows += row(t('mine_note'), esc(x.note));
+      return '<div class="mat-fab"><b>' + L(x) + '</b>' + rows + '</div>';
+    }).join('');
+  }
+
+  function mineReadForm() {
+    var o = EDIT ? JSON.parse(JSON.stringify(mineById(EDIT) || {})) : { id: 'c' + Date.now().toString(36) };
+    o.en = fv('matNEn').trim(); o.ar = fv('matNAr').trim();
+    o.compEn = fv('matCompEn').trim(); o.compAr = fv('matCompAr').trim();
+    o.gsm = Number(fv('matMgsm')) || 0; o.width = Number(fv('matMwidth')) || 0;
+    o.shrink = Number(fv('matMshrink')) || 0;
+    o.priceKg = Number(fv('matMpriceKg')) || 0; o.shirtsKg = Number(fv('matMshirtsKg')) || 0;
+    o.supplier = fv('matMsupplier').trim(); o.note = fv('matMnote').trim();
+    o.retired = !!o.retired;
+    return o;
   }
 
   function opts(list, val, label, value) {
@@ -306,7 +410,10 @@ window.TGMaterials = (function () {
     /* the calculator */
     h += '<div class="card"><h3>' + t('calc_h') + '</h3><p class="mat-note">' + t('calc_lead') + '</p>' +
       '<div class="mat-form">' +
-      '<label>' + t('fabric') + '<select id="matFab">' + FAB.map(function (x) { return '<option value="' + x.id + '"' + (x.id === S.fab ? ' selected' : '') + '>' + L(x) + '</option>'; }).join('') + '</select></label>' +
+      '<label>' + t('fabric') + '<select id="matFab">' +
+        '<optgroup label="' + t('from_book') + '">' + FAB.map(function (x) { return '<option value="' + x.id + '"' + (x.id === S.fab ? ' selected' : '') + '>' + L(x) + '</option>'; }).join('') + '</optgroup>' +
+        (MINE.filter(function (x) { return !x.retired; }).length ? '<optgroup label="' + t('from_me') + '">' + MINE.filter(function (x) { return !x.retired; }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === S.fab ? ' selected' : '') + '>' + L(asFab(x)) + '</option>'; }).join('') + '</optgroup>' : '') +
+        '</select></label>' +
       '<label>' + t('gsm') + '<input id="matGsm" type="number" min="0" step="5" inputmode="numeric" value="' + S.gsm + '"></label>' +
       '<label>' + t('width') + '<input id="matWidth" type="number" min="0" step="1" inputmode="numeric" value="' + S.width + '"></label>' +
       '<label>' + t('cons') + '<input id="matCons" type="number" min="0" step="0.05" inputmode="decimal" value="' + S.cons + '"></label>' +
@@ -321,6 +428,8 @@ window.TGMaterials = (function () {
       }).join('') + '</div></div>';
 
     h += '<div id="matOut">' + result() + '</div>';
+
+    h += mineCard();
 
     /* how it is worked out */
     h += '<div class="card"><h3>' + t('formula_h') + '</h3><p class="mat-note" style="margin:0">' + t('formula') + '</p></div>';
@@ -350,12 +459,14 @@ window.TGMaterials = (function () {
       FAB.map(function (x) {
         var band = x.band && x.band[1] > 0 ? (x.band[0] + ' - ' + x.band[1] + ' ' + (ar ? 'جرام' : 'gsm')) : '-';
         return '<div class="mat-fab"><b>' + L(x) + '</b>' +
+          '<div class="mat-fabrow"><span>' + t('col_src') + '</span>' + t('src_book') + '</div>' +
           '<div class="mat-fabrow"><span>' + t('col_comp') + '</span>' + L(x.comp) + '</div>' +
           '<div class="mat-fabrow"><span>' + t('col_yarn') + '</span>' + L(x.yarn) + '</div>' +
           '<div class="mat-fabrow"><span>' + t('col_weight') + '</span>' + band + '</div>' +
           '<div class="mat-fabrow"><span>' + t('col_use') + '</span>' + L(x.use) + '</div>' +
           '<div class="mat-fabrow"><span>' + t('col_test') + '</span>' + L(x.test) + '</div></div>';
       }).join('') +
+      mineFabBlocks() +
       '<p class="mat-src">' + t('ch5') + ' · ' + t('ch6') + '</p></div>';
 
     /* blends */
@@ -443,6 +554,31 @@ window.TGMaterials = (function () {
     var root = document.getElementById('mat');
     if (!root || root.dataset.wired) return;
     root.dataset.wired = '1';
+    root.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-mat]') : null;
+      if (!b) return;
+      e.preventDefault();
+      var p = String(b.getAttribute('data-mat')).split('|'), act = p[0];
+      if (act === 'save') {
+        var o = mineReadForm();
+        if (!o.en && !o.ar) { alert(t('mine_need_name')); return; }
+        if (EDIT) { for (var i = 0; i < MINE.length; i++) if (MINE[i].id === EDIT) MINE[i] = o; EDIT = null; }
+        else MINE.push(o);
+        mineSave();
+        var r0 = document.getElementById('mat'); if (r0) { r0.outerHTML = html(); wire(); }
+        return;
+      }
+      if (act === 'cancel') { EDIT = null; var r1 = document.getElementById('mat'); if (r1) { r1.outerHTML = html(); wire(); } return; }
+      if (act === 'edit') { EDIT = p[1]; var r2 = document.getElementById('mat'); if (r2) { r2.outerHTML = html(); wire(); var f = document.getElementById('matNEn'); if (f) f.scrollIntoView({ block: 'center' }); } return; }
+      if (act === 'retire' || act === 'restore') {
+        var m = mineById(p[1]); if (!m) return;
+        m.retired = act === 'retire';
+        if (m.retired && S.fab === m.id) S.fab = 'jersey';
+        mineSave();
+        var r3 = document.getElementById('mat'); if (r3) { r3.outerHTML = html(); wire(); }
+        return;
+      }
+    });
     root.addEventListener('input', function (e) {
       if (!e.target || !e.target.id || e.target.id === 'matLang' || e.target.id === 'matFab') return;
       if (e.target.id.indexOf('mat') !== 0) return;
@@ -457,8 +593,13 @@ window.TGMaterials = (function () {
       }
       if (el.id === 'matFab') {
         S.fab = el.value;
-        var f = fab(S.fab), g = document.getElementById('matGsm');
+        var f = fab(S.fab), g = document.getElementById('matGsm'), w = document.getElementById('matWidth'), pr = document.getElementById('matPrice'), un = document.getElementById('matUnit');
         if (g && f.gsm) g.value = f.gsm;
+        if (f.mine) {
+          if (w && f.width) w.value = f.width;
+          if (pr && f.priceKg) pr.value = f.priceKg;
+          if (un && f.priceKg) un.value = 'kg';
+        }
         read(); save(); paint(); return;
       }
       if (el.id.indexOf('mat') === 0) { read(); save(); paint(); }
@@ -469,7 +610,9 @@ window.TGMaterials = (function () {
   function pdfData() {
     var c = calc();
     return { S: JSON.parse(JSON.stringify(S)), c: c, warns: warnings(c), sentence: sentence(), fab: fab(S.fab),
-      FAB: FAB, WEIGHTS: WEIGHTS, YARNS: YARNS, SPINS: SPINS, BLENDS: BLENDS, FINS: FINS, TESTS: TESTS, TRIMS: TRIMS };
+      FAB: FAB, MINE: MINE.map(asFab), WEIGHTS: WEIGHTS, YARNS: YARNS, SPINS: SPINS, BLENDS: BLENDS, FINS: FINS, TESTS: TESTS, TRIMS: TRIMS };
   }
-  return { render: function () { css(); return html(); }, wire: wire, pdfData: pdfData };
+  /* the names a pattern maker can pick from: the book's and his own */
+  function fabricNames() { return allFab().filter(function (x) { return !x.retired; }).map(function (x) { return L(x); }); }
+  return { render: function () { css(); return html(); }, wire: wire, pdfData: pdfData, fabricNames: fabricNames, allFab: allFab };
 })();
