@@ -69,7 +69,8 @@ const $=s=>document.querySelector(s),sb=TG.sb,ST=['new','obtaining material','cu
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tbl=(h,r,cls)=>`<div class="card"><table${cls?' class="'+cls+'"':''}><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
 const val=(tr,n)=>tr.querySelector(`[name=${n}]`).value;
-let me,ISOWNER=false,MYTABS=[],PTOS=[];const slug=s=>String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||('x-'+Date.now());
+let me,ISOWNER=false,MYTABS=[],MYLEVELS={},PTOS=[];const slug=s=>String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||('x-'+Date.now());
+const CANEDIT=t=>ISOWNER||MYLEVELS[t]==='edit';
 let PF='',PE=null;
 const safeJSON=s=>{try{return JSON.parse(s)}catch(e){return null}};
 const secHtml=(h,p)=>`<div class="sec card" style="margin:0 0 10px"><input class="gsh" placeholder="Section heading" value="${esc(h)}" style="width:100%"><textarea class="gsb" placeholder="Section text" style="width:100%;min-height:70px;margin:6px 0;padding:7px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:inherit">${esc(p)}</textarea><button class="b" data-rmsec="1">Remove section</button></div>`;
@@ -538,31 +539,41 @@ async function sizeTab(){
       : '<p style="margin:0"><b>This request has no email address on it, so there is nothing to send to.</b> Ask the customer for an address, then send the sheet from Messages.</p>')+
    '</div>';
 }
-/* Who may open which page. Owner only: every call here is refused by the database for anyone else. */
+/* Who may open which page, and whether they may change it. Owner only: every call here is refused
+   by the database for anyone else, and the level is enforced there too, not by this screen. */
 async function accessTab(){
   const[g,k,l]=await Promise.all([sb.rpc('admin_tab_grants'),sb.rpc('admin_tab_keys'),sb.from('admin_tab_log').select('*').order('at',{ascending:false}).limit(12)]);
   const people=(g&&g.data)||[],keys=(k&&k.data)||[],log=(l&&l.data)||[];
-  const box=(t,on,attrs)=>`<label style="display:inline-flex;align-items:center;gap:6px;margin:0 14px 8px 0;font-weight:400"><input type="checkbox" ${on?'checked ':''}${attrs}> ${esc(t)}</label>`;
-  const grid=p=>keys.map(t=>box(t,p.tabs.indexOf(t)>=0,`data-atab="${esc(t)}" data-aemail="${esc(p.email)}"`)).join('');
-  return `<div class="card"><h3>Give someone a page</h3><p class="note">Type the address of an account that already exists, tick the pages it may open and press Give. The check is on the server: without a page the account cannot read what that page shows, even by typing the address. You always keep every page, and nothing here can take one away from you. Deleting orders, changing a role or a password and the AI photo reading stay yours alone.</p>
-   <div class="row"><input id="axEmail" type="email" dir="ltr" placeholder="name@mail.com" style="min-width:260px"><button class="b p" id="axAdd">Give these pages</button></div>
-   <div style="margin-top:10px">${keys.map(t=>box(t,false,'class="axnew" value="'+esc(t)+'"')).join('')}</div>
+  const opts=lv=>'<option value=""'+(lv?'':' selected')+'>No access</option><option value="view"'+(lv==='view'?' selected':'')+'>View only</option><option value="edit"'+(lv==='edit'?' selected':'')+'>Edit</option>';
+  const row=(name,lv,attrs)=>`<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:5px 0;border-bottom:1px solid var(--line);font-weight:400"><span>${esc(name)}</span><select ${attrs} style="width:132px">${opts(lv)}</select></label>`;
+  const grid=(lv,email)=>keys.map(t=>row(t,lv&&lv[t],`data-alv="${esc(t)}" data-aemail="${esc(email)}" data-has="${lv&&lv[t]?1:0}"`)).join('');
+  const newgrid=keys.map(t=>row(t,'',`class="axnew" data-tab="${esc(t)}"`)).join('');
+  return `<div class="card"><h3>Give someone a page</h3><p class="note">Type the address of an account that already exists, choose <b>View only</b> or <b>Edit</b> for each page it may open, then press Give. <b>View only</b> means the page opens and shows everything on it, but nothing on it can be saved, and that is enforced in the database, not by hiding buttons. <b>Edit</b> is what a page grant did before. You always keep every page with edit, and nothing here can take one away from you.</p>
+   <div class="row"><input id="axEmail" type="email" dir="ltr" placeholder="name@mail.com" style="min-width:240px"><button class="b p" id="axAdd">Give these pages</button></div>
+   <div style="margin-top:10px">${newgrid}</div>
    <p id="axMsg" class="note" style="margin:6px 0 0"></p></div>`+
-   (people.length?people.map(p=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><div><b dir="ltr">${esc(p.email)}</b> <span class="tag">${esc(p.role||'')}</span><br><small>Given ${new Date(p.since).toLocaleDateString()}${p.by?' · by '+esc(p.by):''}</small></div><div><button class="b" data-axnone="${esc(p.email)}">Remove all access</button></div></div><div style="margin-top:10px">${grid(p)}</div></div>`).join(''):'<div class="card"><p>No one else has a page yet. Everyone you give access to appears here, with what they hold and a box to take it away.</p></div>')+
+   (people.length?people.map(p=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><div><b dir="ltr">${esc(p.email)}</b> <span class="tag">${esc(p.role||'')}</span><br><small>Given ${new Date(p.since).toLocaleDateString()}${p.by?' · by '+esc(p.by):''}</small></div><div><button class="b" data-axnone="${esc(p.email)}">Remove all access</button></div></div><div style="margin-top:10px">${grid(p.levels||{},p.email)}</div></div>`).join(''):'<div class="card"><p>No one else has a page yet. Everyone you give access to appears here, with each page set to no access, view only or edit.</p></div>')+
    `<div class="card"><h3>Recent changes</h3>${log.length?tbl(['When','Change','Who'],log.map(x=>[new Date(x.at).toLocaleString(),(x.action==='grant'?'given ':'taken away ')+'<b>'+esc(x.tab)+'</b>',esc(x.target_email||'')+(x.actor_email?'<br><small>by '+esc(x.actor_email)+'</small>':'')])):'<p><small>Nothing yet.</small></p>'}</div>`;
 }
 function accessWire(){
   const add=$('#axAdd');
-  if(add)add.onclick=async()=>{const em=$('#axEmail').value.trim(),tabs=[].slice.call(document.querySelectorAll('.axnew')).filter(c=>c.checked).map(c=>c.value);
+  if(add)add.onclick=async()=>{const em=$('#axEmail').value.trim();
     if(!em)return alert('Type the email of the account first.');
-    if(!tabs.length)return alert('Tick at least one page.');
-    const r=await sb.rpc('admin_tab_grant',{p_email:em,p_tabs:tabs});
-    if(r.error)return alert(r.error.message);
-    if(r.data&&r.data.ok===false)return alert(r.data.error||'Could not give those pages.');
+    const picks=[].slice.call(document.querySelectorAll('.axnew')).map(x=>[x.dataset.tab,x.value]).filter(x=>x[1]);
+    if(!picks.length)return alert('Choose at least one page.');
+    for(const lv of ['view','edit']){
+      const tabs=picks.filter(x=>x[1]===lv).map(x=>x[0]);
+      if(!tabs.length)continue;
+      const r=await sb.rpc('admin_tab_grant',{p_email:em,p_tabs:tabs,p_level:lv});
+      if(r.error)return alert(r.error.message);
+      if(r.data&&r.data.ok===false)return alert(r.data.error||'Could not give those pages.');
+    }
     show('Access');};
-  document.querySelectorAll('[data-atab]').forEach(c=>c.onchange=async()=>{
-    const r=c.checked?await sb.rpc('admin_tab_grant',{p_email:c.dataset.aemail,p_tabs:[c.dataset.atab]})
-                     :await sb.rpc('admin_tab_revoke',{p_email:c.dataset.aemail,p_tabs:[c.dataset.atab]});
+  document.querySelectorAll('[data-alv]').forEach(sel=>sel.onchange=async()=>{
+    const em=sel.dataset.aemail,t=sel.dataset.alv,v=sel.value;
+    const r=v===''?await sb.rpc('admin_tab_revoke',{p_email:em,p_tabs:[t]})
+                  :(sel.dataset.has==='1'?await sb.rpc('admin_tab_set_level',{p_email:em,p_tab:t,p_level:v})
+                                         :await sb.rpc('admin_tab_grant',{p_email:em,p_tabs:[t],p_level:v}));
     if(r.error)alert(r.error.message);show('Access');});
   document.querySelectorAll('[data-axnone]').forEach(b=>b.onclick=async()=>{
     const em=b.dataset.axnone;
@@ -772,8 +783,8 @@ function tgPreview(title, lines, foot){
   });
 }
 async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!=='Orders')ipStop();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
-  $('#v').innerHTML=await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Messages')TGMail.wire();if(n==='Factory and receiving')TGFactory.wire();if(n==='Access')accessWire();}
-const done=(r,n)=>{if(r&&r.error)alert(r.error.message||r.error);show(n||$('#v').dataset.tab)};
+  $('#v').innerHTML=(!CANEDIT(n)?`<div class="card" style="border-color:#c9a24b"><b>View only.</b> You can see everything on this page but nothing on it can be saved. Ask the owner if you need to change something here.</div>`:'')+await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Messages')TGMail.wire();if(n==='Factory and receiving')TGFactory.wire();if(n==='Access')accessWire();}
+const done=(r,n)=>{if(r&&r.error){const m=String(r.error.message||r.error);alert(/row-level security|permission denied|Not allowed|Only an owner/i.test(m)?'You have view only on this page, so nothing was saved. Ask the owner for edit access if you need it.':m);}show(n||$('#v').dataset.tab)};
 /* ---- InstaPay card: live, without hammering a free-plan project ----
    One small query every 60 seconds, only while the Orders tab is open, only while the page is
    visible, and never while a question or a field is in front of him. The table is re-rendered only
@@ -1035,7 +1046,7 @@ $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.
   ISOWNER=me.role==='owner';
   /* Which pages this account may open, answered by the database. The tab bar only draws what it
      is told; every table and function behind each page asks the same question itself. */
-  if(!ISOWNER){try{const q=await sb.rpc('admin_my_tabs');MYTABS=(q&&Array.isArray(q.data))?q.data:[];}catch(e){MYTABS=[];}}
+  if(!ISOWNER){try{const q=await sb.rpc('admin_my_levels');MYLEVELS=(q&&q.data&&typeof q.data==='object')?q.data:{};MYTABS=Object.keys(MYLEVELS);}catch(e){MYLEVELS={};MYTABS=[];}}
   if(!ISOWNER&&!MYTABS.length){location.replace('login.html');return;}
   $('#who').textContent=me.email;
   const names=Object.keys(TABS).filter(n=>ISOWNER||MYTABS.indexOf(n)>=0);

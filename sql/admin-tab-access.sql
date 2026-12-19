@@ -45,6 +45,10 @@ create table if not exists public.admin_tab_access (
   granted_by_email text,
   primary key (user_id, tab)
 );
+-- A grant carries its level: 'edit' (what a page grant did before) or 'view' (see the page, change nothing).
+alter table public.admin_tab_access add column if not exists level text not null default 'edit';
+alter table public.admin_tab_access drop constraint if exists admin_tab_access_level_chk;
+alter table public.admin_tab_access add constraint admin_tab_access_level_chk check (level in ('edit','view'));
 alter table public.admin_tab_access enable row level security;
 revoke all on public.admin_tab_access from anon, authenticated;
 
@@ -93,6 +97,34 @@ $$;
 revoke all on function public.admin_tab_allowed(text) from public;
 grant execute on function public.admin_tab_allowed(text) to authenticated;
 
+-- The same question, but for changing something: a view-only grant answers no here. Every policy that
+-- lets a page write, and every function that moves data, asks this one instead of the one above.
+create or replace function public.admin_tab_edit(p_tab text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select case
+    when public.is_owner() then true
+    when p_tab is null or p_tab = '' then false
+    else exists (select 1 from public.admin_tab_access a
+                  where a.user_id = auth.uid() and a.tab = p_tab and a.level = 'edit')
+      or (p_tab = 'Size' and exists (select 1 from public.size_tab_access s where s.user_id = auth.uid())
+          and exists (select 1 from public.admin_tab_access a
+                       where a.user_id = auth.uid() and a.tab = 'Size' and a.level = 'edit'))
+  end
+$$;
+revoke all on function public.admin_tab_edit(text) from public;
+grant execute on function public.admin_tab_edit(text) to authenticated;
+
+-- What the signed-in account holds, page and level, for the page to draw itself honestly.
+create or replace function public.admin_my_levels() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case
+    when public.is_owner() then (select jsonb_object_agg(t, 'edit') from unnest(public.admin_tab_keys()) t)
+    else coalesce((select jsonb_object_agg(a.tab, a.level) from public.admin_tab_access a where a.user_id = auth.uid()), '{}'::jsonb)
+  end
+$$;
+revoke all on function public.admin_my_levels() from public;
+grant execute on function public.admin_my_levels() to authenticated;
+
 -- What the signed-in account may open: every tab for an owner, their grants for anyone else.
 create or replace function public.admin_my_tabs() returns text[]
 language sql stable security definer set search_path = public as $$
@@ -115,19 +147,21 @@ revoke all on function public.admin_user_tabs(uuid) from public;
 grant execute on function public.admin_user_tabs(uuid) to authenticated;
 
 -- Give tabs to one account. Owner only. Records who gave what, and when.
-create or replace function public.admin_tab_grant(p_email text, p_tabs text[]) returns jsonb
+drop function if exists public.admin_tab_grant(text, text[]);
+create or replace function public.admin_tab_grant(p_email text, p_tabs text[], p_level text default 'edit') returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare uid uuid; t text; me uuid := auth.uid(); me_email text; added text[] := '{}';
 begin
   if not public.is_owner() then raise exception 'Only an owner can change admin access'; end if;
   if p_tabs is null or array_length(p_tabs, 1) is null then raise exception 'Choose at least one tab'; end if;
+  if p_level not in ('edit','view') then raise exception 'Choose view only or edit'; end if;
   select id into uid from auth.users where lower(email) = lower(btrim(p_email));
   if uid is null then return jsonb_build_object('ok', false, 'error', 'No account with that address.'); end if;
   select email into me_email from auth.users where id = me;
   foreach t in array p_tabs loop
     if not (t = any(public.admin_tab_keys())) then raise exception 'Unknown tab: %', t; end if;
-    insert into public.admin_tab_access(user_id, tab, granted_by, granted_by_email)
-      values (uid, t, me, me_email) on conflict (user_id, tab) do nothing;
+    insert into public.admin_tab_access(user_id, tab, granted_by, granted_by_email, level)
+      values (uid, t, me, me_email, p_level) on conflict (user_id, tab) do nothing;
     if found then
       insert into public.admin_tab_log(action, tab, target_user, target_email, actor, actor_email)
         values ('grant', t, uid, lower(btrim(p_email)), me, me_email);
@@ -136,10 +170,11 @@ begin
     -- keep the Size tab's original table in step, so nothing that reads it goes quiet
     if t = 'Size' then insert into public.size_tab_access(user_id) values (uid) on conflict do nothing; end if;
   end loop;
-  return jsonb_build_object('ok', true, 'added', to_jsonb(added), 'tabs', to_jsonb(public.admin_user_tabs(uid)));
+  return jsonb_build_object('ok', true, 'added', to_jsonb(added), 'tabs', to_jsonb(public.admin_user_tabs(uid)),
+                            'levels', public.admin_user_levels(uid));
 end $$;
-revoke all on function public.admin_tab_grant(text, text[]) from public;
-grant execute on function public.admin_tab_grant(text, text[]) to authenticated;
+revoke all on function public.admin_tab_grant(text, text[], text) from public;
+grant execute on function public.admin_tab_grant(text, text[], text) to authenticated;
 
 -- Take tabs away from one account. Owner only. Also recorded.
 create or replace function public.admin_tab_revoke(p_email text, p_tabs text[]) returns jsonb
@@ -165,6 +200,36 @@ end $$;
 revoke all on function public.admin_tab_revoke(text, text[]) from public;
 grant execute on function public.admin_tab_revoke(text, text[]) to authenticated;
 
+-- Change the level of a page someone already has, without taking it away. Owner only, recorded.
+create or replace function public.admin_tab_set_level(p_email text, p_tab text, p_level text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid; me uuid := auth.uid(); me_email text;
+begin
+  if not public.is_owner() then raise exception 'Only an owner can change admin access'; end if;
+  if p_level not in ('edit','view') then raise exception 'Choose view only or edit'; end if;
+  select id into uid from auth.users where lower(email) = lower(btrim(p_email));
+  if uid is null then return jsonb_build_object('ok', false, 'error', 'No account with that address.'); end if;
+  select email into me_email from auth.users where id = me;
+  update public.admin_tab_access set level = p_level where user_id = uid and tab = p_tab;
+  if found then
+    insert into public.admin_tab_log(action, tab, target_user, target_email, actor, actor_email)
+      values ('grant', p_tab, uid, lower(btrim(p_email)), me, me_email);
+  end if;
+  return jsonb_build_object('ok', true, 'levels', public.admin_user_levels(uid));
+end $$;
+revoke all on function public.admin_tab_set_level(text, text, text) from public;
+grant execute on function public.admin_tab_set_level(text, text, text) to authenticated;
+
+-- One account's page -> level map (owner only).
+create or replace function public.admin_user_levels(p_user uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case when public.is_owner()
+    then coalesce((select jsonb_object_agg(a.tab, a.level) from public.admin_tab_access a where a.user_id = p_user), '{}'::jsonb)
+    else '{}'::jsonb end
+$$;
+revoke all on function public.admin_user_levels(uuid) from public;
+grant execute on function public.admin_user_levels(uuid) to authenticated;
+
 -- Everyone who holds at least one tab, for the access panel. Owner only.
 create or replace function public.admin_tab_grants() returns jsonb
 language sql stable security definer set search_path = public as $$
@@ -172,6 +237,7 @@ language sql stable security definer set search_path = public as $$
   from (
     select jsonb_build_object('email', p.email, 'role', p.role,
              'tabs', jsonb_agg(a.tab order by a.tab),
+             'levels', jsonb_object_agg(a.tab, a.level),
              'since', min(a.granted_at),
              'by', max(a.granted_by_email)) as x
     from public.admin_tab_access a join public.profiles p on p.id = a.user_id
@@ -234,20 +300,20 @@ create policy "staff read presence" on public.agent_presence for select
 -- Customers
 drop policy if exists "blocked_owner" on public.blocked_contacts;
 create policy "blocked_owner" on public.blocked_contacts for all
-  using ((select public.admin_tab_allowed('Customers')))
-  with check ((select public.admin_tab_allowed('Customers')));
+  using ((select public.admin_tab_edit('Customers')))
+  with check ((select public.admin_tab_edit('Customers')));
 
 -- Categories (the Categories tab also puts products into a category, so it may write products)
 drop policy if exists "owner writes categories" on public.categories;
 create policy "owner writes categories" on public.categories for all
-  using ((select public.admin_tab_allowed('Categories')))
-  with check ((select public.admin_tab_allowed('Categories')));
+  using ((select public.admin_tab_edit('Categories')))
+  with check ((select public.admin_tab_edit('Categories')));
 
 -- Chat
 drop policy if exists "chat_alert_cfg_owner" on public.chat_alert_cfg;
 create policy "chat_alert_cfg_owner" on public.chat_alert_cfg for all
-  using ((select public.admin_tab_allowed('Chat')) or (select public.admin_tab_allowed('Settings')))
-  with check ((select public.admin_tab_allowed('Chat')) or (select public.admin_tab_allowed('Settings')));
+  using ((select public.admin_tab_edit('Chat')) or (select public.admin_tab_edit('Settings')))
+  with check ((select public.admin_tab_edit('Chat')) or (select public.admin_tab_edit('Settings')));
 drop policy if exists "read messages" on public.chat_messages;
 create policy "read messages" on public.chat_messages for select
   using (public.is_staff() or (select public.admin_tab_allowed('Chat'))
@@ -259,20 +325,20 @@ create policy "read chats" on public.chats for select
 -- Discounts
 drop policy if exists "owner manages discount codes" on public.discount_codes;
 create policy "owner manages discount codes" on public.discount_codes for all
-  using ((select public.admin_tab_allowed('Discounts')))
-  with check ((select public.admin_tab_allowed('Discounts')));
+  using ((select public.admin_tab_edit('Discounts')))
+  with check ((select public.admin_tab_edit('Discounts')));
 
 -- Accounting and ERP both run on the ledger
 drop policy if exists "owner only ledger" on public.ledger;
 create policy "owner only ledger" on public.ledger for all
-  using ((select public.admin_tab_allowed('Accounting')) or (select public.admin_tab_allowed('ERP')))
-  with check ((select public.admin_tab_allowed('Accounting')) or (select public.admin_tab_allowed('ERP')));
+  using ((select public.admin_tab_edit('Accounting')) or (select public.admin_tab_edit('ERP')))
+  with check ((select public.admin_tab_edit('Accounting')) or (select public.admin_tab_edit('ERP')));
 
 -- Marketing
 drop policy if exists "owner manages marketing" on public.marketing_items;
 create policy "owner manages marketing" on public.marketing_items for all
-  using ((select public.admin_tab_allowed('Marketing')))
-  with check ((select public.admin_tab_allowed('Marketing')));
+  using ((select public.admin_tab_edit('Marketing')))
+  with check ((select public.admin_tab_edit('Marketing')));
 
 -- Orders. Three tabs read orders because those three tabs show orders: Orders, Accounting
 -- (sales, statement, the Excel export) and ERP (order flow, overdue orders, revenue).
@@ -282,7 +348,7 @@ create policy "owner or own" on public.orders for select
     or (select public.admin_tab_allowed('ERP')) or (user_id = auth.uid()));
 drop policy if exists "owner updates" on public.orders;
 create policy "owner updates" on public.orders for update
-  using ((select public.admin_tab_allowed('Orders')));
+  using ((select public.admin_tab_edit('Orders')));
 drop policy if exists "owner or customer reads events" on public.order_events;
 create policy "owner or customer reads events" on public.order_events for select
   using ((select public.admin_tab_allowed('Orders'))
@@ -296,7 +362,7 @@ create policy "owner reads deletions" on public.order_deletions for select
   using ((select public.admin_tab_allowed('Orders')));
 drop policy if exists "owner logs order emails" on public.order_emails;
 create policy "owner logs order emails" on public.order_emails for insert
-  with check ((select public.admin_tab_allowed('Orders')));
+  with check ((select public.admin_tab_edit('Orders')));
 drop policy if exists "owner reads order emails" on public.order_emails;
 create policy "owner reads order emails" on public.order_emails for select
   using ((select public.admin_tab_allowed('Orders')));
@@ -304,18 +370,18 @@ create policy "owner reads order emails" on public.order_emails for select
 -- Settings (and the two settings the Orders and ERP tabs own themselves)
 drop policy if exists "owner writes settings" on public.site_settings;
 create policy "owner writes settings" on public.site_settings for all
-  using ((select public.admin_tab_allowed('Settings'))
-    or (key = 'instapay' and (select public.admin_tab_allowed('Orders')))
-    or (key = 'erp_costs' and (select public.admin_tab_allowed('ERP')))
-    or (key = 'cost_sheet' and (select public.admin_tab_allowed('Cost and price')))
-    or (key = 'factory_book' and (select public.admin_tab_allowed('Factory and receiving')))
-    or (key = any (array['chat_enabled','chat_schedule']) and (select public.admin_tab_allowed('Chat'))))
-  with check ((select public.admin_tab_allowed('Settings'))
-    or (key = 'instapay' and (select public.admin_tab_allowed('Orders')))
-    or (key = 'erp_costs' and (select public.admin_tab_allowed('ERP')))
-    or (key = 'cost_sheet' and (select public.admin_tab_allowed('Cost and price')))
-    or (key = 'factory_book' and (select public.admin_tab_allowed('Factory and receiving')))
-    or (key = any (array['chat_enabled','chat_schedule']) and (select public.admin_tab_allowed('Chat'))));
+  using ((select public.admin_tab_edit('Settings'))
+    or (key = 'instapay' and (select public.admin_tab_edit('Orders')))
+    or (key = 'erp_costs' and (select public.admin_tab_edit('ERP')))
+    or (key = 'cost_sheet' and (select public.admin_tab_edit('Cost and price')))
+    or (key = 'factory_book' and (select public.admin_tab_edit('Factory and receiving')))
+    or (key = any (array['chat_enabled','chat_schedule']) and (select public.admin_tab_edit('Chat'))))
+  with check ((select public.admin_tab_edit('Settings'))
+    or (key = 'instapay' and (select public.admin_tab_edit('Orders')))
+    or (key = 'erp_costs' and (select public.admin_tab_edit('ERP')))
+    or (key = 'cost_sheet' and (select public.admin_tab_edit('Cost and price')))
+    or (key = 'factory_book' and (select public.admin_tab_edit('Factory and receiving')))
+    or (key = any (array['chat_enabled','chat_schedule']) and (select public.admin_tab_edit('Chat'))));
 drop policy if exists "anyone reads public settings" on public.site_settings;
 create policy "anyone reads public settings" on public.site_settings for select
   using (key = any (array['pixel','instapay','chat_enabled','chat_schedule'])
@@ -326,25 +392,25 @@ create policy "anyone reads public settings" on public.site_settings for select
     or (key = 'factory_book' and (select public.admin_tab_allowed('Factory and receiving'))));
 drop policy if exists "order_mail_cfg_owner" on public.order_mail_cfg;
 create policy "order_mail_cfg_owner" on public.order_mail_cfg for all
-  using ((select public.admin_tab_allowed('Settings')))
-  with check ((select public.admin_tab_allowed('Settings')));
+  using ((select public.admin_tab_edit('Settings')))
+  with check ((select public.admin_tab_edit('Settings')));
 
 -- Pages
 drop policy if exists "owner writes pages" on public.pages;
 create policy "owner writes pages" on public.pages for all
-  using ((select public.admin_tab_allowed('Pages')))
-  with check ((select public.admin_tab_allowed('Pages')));
+  using ((select public.admin_tab_edit('Pages')))
+  with check ((select public.admin_tab_edit('Pages')));
 drop policy if exists "public reads pages" on public.pages;
 create policy "public reads pages" on public.pages for select
   using (published or (select public.admin_tab_allowed('Pages')));
 drop policy if exists "owner manages pages_trash" on public.pages_trash;
 create policy "owner manages pages_trash" on public.pages_trash for all
-  using ((select public.admin_tab_allowed('Pages')))
-  with check ((select public.admin_tab_allowed('Pages')));
+  using ((select public.admin_tab_edit('Pages')))
+  with check ((select public.admin_tab_edit('Pages')));
 drop policy if exists "owner writes site_pages" on public.site_pages;
 create policy "owner writes site_pages" on public.site_pages for all
-  using ((select public.admin_tab_allowed('Pages')))
-  with check ((select public.admin_tab_allowed('Pages')));
+  using ((select public.admin_tab_edit('Pages')))
+  with check ((select public.admin_tab_edit('Pages')));
 
 -- Size
 drop policy if exists "pm_read" on public.pattern_measures;
@@ -352,14 +418,14 @@ create policy "pm_read" on public.pattern_measures for select
   using ((select public.admin_tab_allowed('Size')));
 drop policy if exists "pm_update" on public.pattern_measures;
 create policy "pm_update" on public.pattern_measures for update
-  using ((select public.admin_tab_allowed('Size')))
-  with check ((select public.admin_tab_allowed('Size')));
+  using ((select public.admin_tab_edit('Size')))
+  with check ((select public.admin_tab_edit('Size')));
 
 -- Products (the Categories tab may put a product in a category)
 drop policy if exists "owner writes" on public.products;
 create policy "owner writes" on public.products for all
-  using ((select public.admin_tab_allowed('Products')) or (select public.admin_tab_allowed('Categories')))
-  with check ((select public.admin_tab_allowed('Products')) or (select public.admin_tab_allowed('Categories')));
+  using ((select public.admin_tab_edit('Products')) or (select public.admin_tab_edit('Categories')))
+  with check ((select public.admin_tab_edit('Products')) or (select public.admin_tab_edit('Categories')));
 
 -- Users
 -- The Users tab is read-only for a grant holder: changing a role would let them make themselves
@@ -377,8 +443,8 @@ create policy "read own or owner" on public.profiles for select
 -- Reviews
 drop policy if exists "owner manages" on public.reviews;
 create policy "owner manages" on public.reviews for all
-  using ((select public.admin_tab_allowed('Reviews')))
-  with check ((select public.admin_tab_allowed('Reviews')));
+  using ((select public.admin_tab_edit('Reviews')))
+  with check ((select public.admin_tab_edit('Reviews')));
 drop policy if exists "public sees visible" on public.reviews;
 create policy "public sees visible" on public.reviews for select
   using (visible or (select public.admin_tab_allowed('Reviews')));
@@ -389,18 +455,18 @@ create policy "owner reads proofs" on storage.objects for select
   using ((bucket_id = 'payment-proofs'::text) and (select public.admin_tab_allowed('Orders')));
 drop policy if exists "owner deletes proofs" on storage.objects;
 create policy "owner deletes proofs" on storage.objects for delete
-  using ((bucket_id = 'payment-proofs'::text) and (select public.admin_tab_allowed('Orders')));
+  using ((bucket_id = 'payment-proofs'::text) and (select public.admin_tab_edit('Orders')));
 
 -- Product pictures belong to the Products tab.
 drop policy if exists "owner uploads product images" on storage.objects;
 create policy "owner uploads product images" on storage.objects for insert
-  with check ((bucket_id = 'product-images'::text) and (select public.admin_tab_allowed('Products')));
+  with check ((bucket_id = 'product-images'::text) and (select public.admin_tab_edit('Products')));
 drop policy if exists "owner updates product images" on storage.objects;
 create policy "owner updates product images" on storage.objects for update
-  using ((bucket_id = 'product-images'::text) and (select public.admin_tab_allowed('Products')));
+  using ((bucket_id = 'product-images'::text) and (select public.admin_tab_edit('Products')));
 drop policy if exists "owner deletes product images" on storage.objects;
 create policy "owner deletes product images" on storage.objects for delete
-  using ((bucket_id = 'product-images'::text) and (select public.admin_tab_allowed('Products')));
+  using ((bucket_id = 'product-images'::text) and (select public.admin_tab_edit('Products')));
 
 -- ---------------------------------------------------------------------------------------------
 -- 3. Every function a tab uses asks that tab's own question too. The owner is always allowed;
@@ -415,7 +481,7 @@ CREATE OR REPLACE FUNCTION public.live_summary()
 AS $function$
 declare r jsonb;
 begin
-  if not coalesce(public.admin_tab_allowed('Analytics'),false) then raise exception 'Only an owner, or someone given the Analytics tab, can see this'; end if;
+  if not coalesce(public.admin_tab_allowed('Analytics'),false) then raise exception 'Only an owner, or someone given edit on the Analytics tab, can see this'; end if;
   with l as (select * from live_presence where last_seen > now() - interval '90 seconds')
   select jsonb_build_object('now',(select count(*) from l),
     'ads',(select count(*) from l where channel in ('meta_paid','meta_click')),
@@ -433,7 +499,7 @@ CREATE OR REPLACE FUNCTION public.meta_ads_summary(p_days integer DEFAULT 30)
 AS $function$
 declare since timestamptz := now() - make_interval(days => least(greatest(p_days,1),365)); r jsonb;
 begin
-  if not coalesce(public.admin_tab_allowed('Analytics'),false) then raise exception 'Only an owner, or someone given the Analytics tab, can see this'; end if;
+  if not coalesce(public.admin_tab_allowed('Analytics'),false) then raise exception 'Only an owner, or someone given edit on the Analytics tab, can see this'; end if;
   with v as (select * from page_events where event_type='view' and created_at >= since and channel is not null)
   select jsonb_build_object(
     'tracked_views',(select count(*) from v),
@@ -452,7 +518,7 @@ CREATE OR REPLACE FUNCTION public.sizing_stats(p_days integer DEFAULT 30)
 AS $function$
 declare d int := greatest(1, least(coalesce(p_days, 30), 365)); r jsonb;
 begin
-  if not public.admin_tab_allowed('Analytics') then raise exception 'Only an owner, or someone given the Analytics tab, can see this'; end if;
+  if not public.admin_tab_allowed('Analytics') then raise exception 'Only an owner, or someone given edit on the Analytics tab, can see this'; end if;
   select jsonb_build_object(
     'total',  (select coalesce(sum(n),0) from public.sizing_stats where day > current_date - d),
     'inbody', (select coalesce(sum(n),0) from public.sizing_stats where day > current_date - d and inbody),
@@ -470,7 +536,7 @@ CREATE OR REPLACE FUNCTION public.service_report(p_from date, p_to date)
 AS $function$
 declare tz text := 'Africa/Cairo';
 begin
-  if not public.admin_tab_allowed('Service KPIs') then raise exception 'Only an owner, or someone given the Service KPIs tab, can see this'; end if;
+  if not public.admin_tab_allowed('Service KPIs') then raise exception 'Only an owner, or someone given edit on the Service KPIs tab, can see this'; end if;
   return (with c as (
       select ch.*,
         (select extract(epoch from (min(m.created_at) filter (where m.sender_role = 'staff') - min(m.created_at) filter (where m.sender_role = 'customer'))) from chat_messages m where m.chat_id = ch.id) as frt,
@@ -507,7 +573,7 @@ CREATE OR REPLACE FUNCTION public.agent_report(p_from date, p_to date)
 AS $function$
 declare tz text := 'Africa/Cairo';
 begin
-  if not public.admin_tab_allowed('Agents') then raise exception 'Only an owner, or someone given the Agents tab, can see this'; end if;
+  if not public.admin_tab_allowed('Agents') then raise exception 'Only an owner, or someone given edit on the Agents tab, can see this'; end if;
   perform presence_sweep();
   return jsonb_build_object(
    'agents', coalesce((select jsonb_agg(x order by x->>'name') from (
@@ -534,7 +600,7 @@ CREATE OR REPLACE FUNCTION public.customer_lookup(p_q text)
 AS $function$
 declare q text := btrim(coalesce(p_q,'')); e text; ph text; r jsonb; isb boolean;
 begin
-  if not coalesce(public.admin_tab_allowed('Customers'),false) then raise exception 'Only an owner, or someone given the Customers tab, can look a customer up'; end if;
+  if not coalesce(public.admin_tab_allowed('Customers'),false) then raise exception 'Only an owner, or someone given edit on the Customers tab, can look a customer up'; end if;
   if length(q) < 5 or length(q) > 120 then raise exception 'Enter a full email or phone number'; end if;
   if position('@' in q) > 0 then e := norm_email(q); else ph := norm_phone(q); end if;
   select exists (select 1 from blocked_contacts b where (e is not null and b.kind='email' and b.value=e) or (ph is not null and b.kind='phone' and b.value=ph)) into isb;
@@ -549,7 +615,7 @@ CREATE OR REPLACE FUNCTION public.confirm_payment(p_order bigint)
  SET search_path TO 'public'
 AS $function$
 begin
-  if not public.admin_tab_allowed('Orders') then raise exception 'Only an owner, or someone given the Orders tab, can confirm payments'; end if;
+  if not public.admin_tab_edit('Orders') then raise exception 'Only an owner, or someone given edit on the Orders tab, can confirm payments'; end if;
   update orders set payment_status = 'received' where id = p_order and payment_status = 'awaiting';
   insert into order_events(order_id, status, by_role) values (p_order, 'payment received', coalesce(my_role(), 'owner'));
 end $function$;
@@ -561,7 +627,7 @@ CREATE OR REPLACE FUNCTION public.refund_order(p_order bigint, p_amount numeric,
 AS $function$
 declare o orders; it jsonb; q int; sz text;
 begin
-  if not public.admin_tab_allowed('Orders') then raise exception 'Only an owner, or someone given the Orders tab, can refund'; end if;
+  if not public.admin_tab_edit('Orders') then raise exception 'Only an owner, or someone given edit on the Orders tab, can refund'; end if;
   select * into o from orders where id = p_order for update;
   if not found then raise exception 'Order not found'; end if;
   if o.refund_status = 'refunded' then raise exception 'This order is already refunded'; end if;
@@ -595,7 +661,7 @@ begin
   if not found then raise exception 'Order not found'; end if;
   if o.status = 'cancelled' then raise exception 'This order is already cancelled'; end if;
   if o.status = 'delivered' then raise exception 'A delivered order cannot be cancelled. Use a refund instead.'; end if;
-  if public.admin_tab_allowed('Orders') then null;
+  if public.admin_tab_edit('Orders') then null;
   elsif o.user_id = auth.uid() then
     if o.status not in ('new', 'obtaining material') then raise exception 'This order can no longer be cancelled because we have started making it. Please contact us.'; end if;
   else raise exception 'Not allowed'; end if;
@@ -610,7 +676,7 @@ begin
        where p.id = s.product_id and p.slug = it->>'color' and s.size = sz;
     end if;
   end loop;
-  update orders set status = 'cancelled', cancel_reason = left(trim(p_reason), 500), cancelled_by = case when public.admin_tab_allowed('Orders') then 'owner' else 'customer' end,
+  update orders set status = 'cancelled', cancel_reason = left(trim(p_reason), 500), cancelled_by = case when public.admin_tab_edit('Orders') then 'owner' else 'customer' end,
          cancelled_at = now(), refund_status = case when payment_status = 'received' then 'due' else 'none' end where id = p_order;
   insert into order_events(order_id, status, by_role) values (p_order, 'cancelled', coalesce(r, 'customer'));
   return o.order_number;
@@ -630,11 +696,11 @@ begin
     raise exception 'This InstaPay transfer is not confirmed yet. Nothing goes to manufacturing or delivery until you press "Confirm payment received" on this order.';
   end if;
   i := array_position(f, p_status); c := coalesce(array_position(f, cur), 0);
-  if public.admin_tab_allowed('Orders') then null;
+  if public.admin_tab_edit('Orders') then null;
   elsif r = 'manufacturer' and i between 2 and 6 and i = c + 1 then null;
   elsif r = 'delivery'     and i between 7 and 9 and i = c + 1 then null;
   else raise exception 'This step is not allowed from the current status (%).', cur; end if;
-  if p_status = 'ready for pickup' and photo is null and not public.admin_tab_allowed('Orders') then raise exception 'Upload the product photo first'; end if;
+  if p_status = 'ready for pickup' and photo is null and not public.admin_tab_edit('Orders') then raise exception 'Upload the product photo first'; end if;
   update orders set status = p_status where id = p_order;
   insert into order_events(order_id, status, by_role) values (p_order, p_status, r);
 end $function$;
@@ -645,7 +711,7 @@ CREATE OR REPLACE FUNCTION public.set_order_photo(p_order bigint, p_url text)
  SET search_path TO 'public'
 AS $function$
 begin
-  if not (my_role() in ('manufacturer','owner') or public.admin_tab_allowed('Orders')) then raise exception 'Not allowed'; end if;
+  if not (my_role() in ('manufacturer','owner') or public.admin_tab_edit('Orders')) then raise exception 'Not allowed'; end if;
   update orders set product_photo = p_url where id = p_order;
 end $function$;
 CREATE OR REPLACE FUNCTION public.size_request_set_status(p_id uuid, p_status text)
@@ -656,7 +722,7 @@ CREATE OR REPLACE FUNCTION public.size_request_set_status(p_id uuid, p_status te
 AS $function$
 declare em text;
 begin
-  if not public.admin_tab_allowed('Size') then raise exception 'Only an owner, or someone given the Size tab, can move a size request'; end if;
+  if not public.admin_tab_edit('Size') then raise exception 'Only an owner, or someone given edit on the Size tab, can move a size request'; end if;
   if p_status not in ('new','ready','sent','resolved','cancelled') then raise exception 'Unknown status: %', p_status; end if;
   select email into em from public.profiles where id = auth.uid();
   update public.pattern_measures
@@ -672,7 +738,7 @@ CREATE OR REPLACE FUNCTION public.agent_login()
  SET search_path TO 'public'
 AS $function$
 begin
-  if not (is_staff() or public.admin_tab_allowed('Chat')) then raise exception 'Not allowed'; end if;
+  if not (is_staff() or public.admin_tab_edit('Chat')) then raise exception 'Not allowed'; end if;
   perform presence_sweep();
   if exists (select 1 from agent_logins where user_id = auth.uid() and logout_at is null) then
     update agent_logins set last_seen = now() where user_id = auth.uid() and logout_at is null;
@@ -686,7 +752,7 @@ CREATE OR REPLACE FUNCTION public.agent_logout()
  SET search_path TO 'public'
 AS $function$
 begin
-  if not (is_staff() or public.admin_tab_allowed('Chat')) then return; end if;
+  if not (is_staff() or public.admin_tab_edit('Chat')) then return; end if;
   update presence_log set ended_at = now() where user_id = auth.uid() and ended_at is null;
   update agent_logins set logout_at = now() where user_id = auth.uid() and logout_at is null;
   update agent_presence set status = 'offline', since = now() where user_id = auth.uid();
@@ -698,7 +764,7 @@ CREATE OR REPLACE FUNCTION public.set_presence(p text)
  SET search_path TO 'public'
 AS $function$
 begin
-  if not (is_staff() or public.admin_tab_allowed('Chat')) then raise exception 'Not allowed'; end if;
+  if not (is_staff() or public.admin_tab_edit('Chat')) then raise exception 'Not allowed'; end if;
   if p not in ('available','break','offline') then raise exception 'Invalid status'; end if;
   perform agent_login();
   if (select status from agent_presence where user_id = auth.uid()) = p then return; end if;
@@ -725,12 +791,12 @@ CREATE OR REPLACE FUNCTION public.chat_claim(p_chat bigint)
 AS $function$
 declare ch chats; nm text;
 begin
-  if not (is_staff() or public.admin_tab_allowed('Chat')) then raise exception 'Not allowed'; end if;
+  if not (is_staff() or public.admin_tab_edit('Chat')) then raise exception 'Not allowed'; end if;
   select * into ch from chats where id = p_chat for update; if not found then raise exception 'Chat not found'; end if;
   if ch.status = 'closed' then raise exception 'This chat is closed'; end if;
   if my_role() = 'support' and coalesce((select status from agent_presence where user_id = auth.uid()), 'offline') <> 'available' then
     raise exception 'Set yourself to Available before taking chats'; end if;
-  if ch.claimed_by is not null and ch.claimed_by <> auth.uid() and not public.admin_tab_allowed('Chat') then raise exception 'Already taken by %', ch.claimed_name; end if;
+  if ch.claimed_by is not null and ch.claimed_by <> auth.uid() and not public.admin_tab_edit('Chat') then raise exception 'Already taken by %', ch.claimed_name; end if;
   nm := agent_name(auth.uid());
   update chats set status = 'claimed', claimed_by = auth.uid(), claimed_name = nm, claimed_at = coalesce(claimed_at, now()) where id = p_chat;
   insert into chat_messages(chat_id, sender_role, sender_name, body) values (p_chat, 'system', nm, nm || ' joined the chat');
@@ -744,7 +810,7 @@ AS $function$
 declare ch chats;
 begin
   select * into ch from chats where id = p_chat for update; if not found then raise exception 'Chat not found'; end if;
-  if not (ch.user_id = auth.uid() or ch.claimed_by = auth.uid() or public.admin_tab_allowed('Chat')) then raise exception 'Not allowed'; end if;
+  if not (ch.user_id = auth.uid() or ch.claimed_by = auth.uid() or public.admin_tab_edit('Chat')) then raise exception 'Not allowed'; end if;
   if ch.status = 'closed' then return; end if;
   update chats set status = 'closed', closed_at = now() where id = p_chat;
   insert into chat_messages(chat_id, sender_role, sender_name, body) values (p_chat, 'system', '', 'Chat closed');
@@ -764,7 +830,7 @@ begin
     select coalesce(nullif(full_name,''), split_part(email,'@',1)) into nm from profiles where id = auth.uid();
     insert into chat_messages(chat_id, sender_role, sender_name, body) values (p_chat, 'customer', nm, left(p_body, 2000));
   else
-    if not ((is_staff() or public.admin_tab_allowed('Chat')) and ch.claimed_by = auth.uid()) then raise exception 'Only the agent who took this chat can reply'; end if;
+    if not ((is_staff() or public.admin_tab_edit('Chat')) and ch.claimed_by = auth.uid()) then raise exception 'Only the agent who took this chat can reply'; end if;
     insert into chat_messages(chat_id, sender_role, sender_name, body) values (p_chat, 'staff', agent_name(auth.uid()), left(p_body, 2000));
   end if;
 end $function$;
@@ -778,7 +844,7 @@ declare ch chats; nm text;
 begin
   select * into ch from chats where id = p_chat for update; if not found then raise exception 'Chat not found'; end if;
   if ch.status = 'closed' then raise exception 'This chat is closed'; end if;
-  if not (ch.claimed_by = auth.uid() or public.admin_tab_allowed('Chat')) then raise exception 'Only the agent who took this chat can transfer it'; end if;
+  if not (ch.claimed_by = auth.uid() or public.admin_tab_edit('Chat')) then raise exception 'Only the agent who took this chat can transfer it'; end if;
   if not exists (select 1 from profiles where id = p_to and role in ('owner','support') and status = 'approved') then raise exception 'That person cannot take chats'; end if;
   nm := agent_name(p_to);
   update chats set claimed_by = p_to, claimed_name = nm where id = p_chat;
@@ -792,7 +858,7 @@ end $function$;
 create or replace function public.admin_orders_for(p_tab text) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 begin
-  if not public.admin_tab_allowed(p_tab) then raise exception 'Not allowed'; end if;
+  if not public.admin_tab_edit(p_tab) then raise exception 'Not allowed'; end if;
   if p_tab = 'Staff speed' then
     return coalesce((select jsonb_agg(jsonb_build_object(
              'id', o.id, 'order_number', o.order_number, 'status', o.status,
@@ -829,7 +895,7 @@ grant execute on function public.admin_orders_for(text) to authenticated;
 create or replace function public.admin_order_events_for(p_tab text) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 begin
-  if not public.admin_tab_allowed(p_tab) then raise exception 'Not allowed'; end if;
+  if not public.admin_tab_edit(p_tab) then raise exception 'Not allowed'; end if;
   if p_tab = 'Staff speed' then
     return coalesce((select jsonb_agg(jsonb_build_object(
              'order_id', e.order_id, 'status', e.status, 'by_role', e.by_role,
@@ -875,15 +941,15 @@ grant execute on function public.admin_tab_revoke_all(text) to authenticated;
 -- Categories: a hidden category is still visible to the pages that manage them.
 drop policy if exists "public reads categories" on public.categories;
 create policy "public reads categories" on public.categories for select
-  using (active or (select public.admin_tab_allowed('Categories')) or (select public.admin_tab_allowed('Products')));
+  using (active or (select public.admin_tab_edit('Categories')) or (select public.admin_tab_edit('Products')));
 
 -- InstaPay instruction links are the Orders page's.
 drop policy if exists "owner reads instapay links" on public.instapay_links;
 create policy "owner reads instapay links" on public.instapay_links for select
-  using ((select public.admin_tab_allowed('Orders')));
+  using ((select public.admin_tab_edit('Orders')));
 
 -- The six size numbers on a product row are the Products page's.
 drop policy if exists "owner writes sizes" on public.product_sizes;
 create policy "owner writes sizes" on public.product_sizes for all
-  using ((select public.admin_tab_allowed('Products')))
-  with check ((select public.admin_tab_allowed('Products')));
+  using ((select public.admin_tab_edit('Products')))
+  with check ((select public.admin_tab_edit('Products')));
