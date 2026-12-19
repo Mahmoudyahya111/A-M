@@ -95,7 +95,8 @@ $('#xl').onclick=async()=>{const[c,m]=await Promise.all([all('chats'),all('chat_
 $('#th').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;localStorage.tg_theme=n};
 $('#out').onclick=async()=>{try{await sb.rpc('agent_logout')}catch(e){}try{await TG.signOut()}finally{location.href='login.html'}};
 (async()=>{me=await TG.profile();
-  if(!me||me.status!=='approved'||!['owner','support'].includes(me.role)){location.replace('login.html?next=chat-admin.html');return;}
+  var chatTab=false; if(me&&me.status==='approved'&&!['owner','support'].includes(me.role)){try{var ct=await sb.rpc('admin_tab_allowed',{p_tab:'Chat'});chatTab=!!(ct&&ct.data===true);}catch(e){}}
+  if(!me||me.status!=='approved'||(!['owner','support'].includes(me.role)&&!chatTab)){location.replace('login.html?next=chat-admin.html');return;}
   await sb.rpc('agent_login');staff=(await sb.rpc('staff_list')).data||[];$('#al').value=me.chat_alias||'';
   if(me.role==='owner'){$('#tg').style.display=$('#xl').style.display=$('#ad').style.display='';setChatBtn();}
   await loadPres();list();setInterval(list,4000);

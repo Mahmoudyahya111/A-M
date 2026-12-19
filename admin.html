@@ -69,7 +69,7 @@ const $=s=>document.querySelector(s),sb=TG.sb,ST=['new','obtaining material','cu
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tbl=(h,r,cls)=>`<div class="card"><table${cls?' class="'+cls+'"':''}><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
 const val=(tr,n)=>tr.querySelector(`[name=${n}]`).value;
-let me;const slug=s=>String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||('x-'+Date.now());
+let me,ISOWNER=false,MYTABS=[],PTOS=[];const slug=s=>String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||('x-'+Date.now());
 let PF='',PE=null;
 const safeJSON=s=>{try{return JSON.parse(s)}catch(e){return null}};
 const secHtml=(h,p)=>`<div class="sec card" style="margin:0 0 10px"><input class="gsh" placeholder="Section heading" value="${esc(h)}" style="width:100%"><textarea class="gsb" placeholder="Section text" style="width:100%;min-height:70px;margin:6px 0;padding:7px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:inherit">${esc(p)}</textarea><button class="b" data-rmsec="1">Remove section</button></div>`;
@@ -327,7 +327,8 @@ const dayBack=n=>new Date(Date.now()-n*864e5).toLocaleDateString('en-CA',{timeZo
 const shortDay=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 const stepStatuses=SPS.map(s=>s[1]);
 async function speedRows(){
-  const[os,evs]=await Promise.all([all('orders'),all('order_events')]);
+  const[sq,eq]=await Promise.all([sb.rpc('admin_orders_for',{p_tab:'Staff speed'}),sb.rpc('admin_order_events_for',{p_tab:'Staff speed'})]);
+  const os=(sq&&sq.data)||[],evs=(eq&&eq.data)||[];
   const by={};evs.forEach(e=>{(by[e.order_id]=by[e.order_id]||[]).push(e)});
   return os.map(o=>{
     const ev=(by[o.id]||[]).slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)),ft={new:+new Date(o.created_at)},role={new:'customer'};
@@ -537,6 +538,38 @@ async function sizeTab(){
       : '<p style="margin:0"><b>This request has no email address on it, so there is nothing to send to.</b> Ask the customer for an address, then send the sheet from Messages.</p>')+
    '</div>';
 }
+/* Who may open which page. Owner only: every call here is refused by the database for anyone else. */
+async function accessTab(){
+  const[g,k,l]=await Promise.all([sb.rpc('admin_tab_grants'),sb.rpc('admin_tab_keys'),sb.from('admin_tab_log').select('*').order('at',{ascending:false}).limit(12)]);
+  const people=(g&&g.data)||[],keys=(k&&k.data)||[],log=(l&&l.data)||[];
+  const box=(t,on,attrs)=>`<label style="display:inline-flex;align-items:center;gap:6px;margin:0 14px 8px 0;font-weight:400"><input type="checkbox" ${on?'checked ':''}${attrs}> ${esc(t)}</label>`;
+  const grid=p=>keys.map(t=>box(t,p.tabs.indexOf(t)>=0,`data-atab="${esc(t)}" data-aemail="${esc(p.email)}"`)).join('');
+  return `<div class="card"><h3>Give someone a page</h3><p class="note">Type the address of an account that already exists, tick the pages it may open and press Give. The check is on the server: without a page the account cannot read what that page shows, even by typing the address. You always keep every page, and nothing here can take one away from you. Deleting orders, changing a role or a password and the AI photo reading stay yours alone.</p>
+   <div class="row"><input id="axEmail" type="email" dir="ltr" placeholder="name@mail.com" style="min-width:260px"><button class="b p" id="axAdd">Give these pages</button></div>
+   <div style="margin-top:10px">${keys.map(t=>box(t,false,'class="axnew" value="'+esc(t)+'"')).join('')}</div>
+   <p id="axMsg" class="note" style="margin:6px 0 0"></p></div>`+
+   (people.length?people.map(p=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><div><b dir="ltr">${esc(p.email)}</b> <span class="tag">${esc(p.role||'')}</span><br><small>Given ${new Date(p.since).toLocaleDateString()}${p.by?' · by '+esc(p.by):''}</small></div><div><button class="b" data-axnone="${esc(p.email)}">Remove all access</button></div></div><div style="margin-top:10px">${grid(p)}</div></div>`).join(''):'<div class="card"><p>No one else has a page yet. Everyone you give access to appears here, with what they hold and a box to take it away.</p></div>')+
+   `<div class="card"><h3>Recent changes</h3>${log.length?tbl(['When','What','Page','Who'],log.map(x=>[new Date(x.at).toLocaleString(),x.action==='grant'?'given':'taken away',esc(x.tab),esc(x.target_email||'')+(x.actor_email?' · by '+esc(x.actor_email):'')])):'<p><small>Nothing yet.</small></p>'}</div>`;
+}
+function accessWire(){
+  const add=$('#axAdd');
+  if(add)add.onclick=async()=>{const em=$('#axEmail').value.trim(),tabs=[].slice.call(document.querySelectorAll('.axnew')).filter(c=>c.checked).map(c=>c.value);
+    if(!em)return alert('Type the email of the account first.');
+    if(!tabs.length)return alert('Tick at least one page.');
+    const r=await sb.rpc('admin_tab_grant',{p_email:em,p_tabs:tabs});
+    if(r.error)return alert(r.error.message);
+    if(r.data&&r.data.ok===false)return alert(r.data.error||'Could not give those pages.');
+    show('Access');};
+  document.querySelectorAll('[data-atab]').forEach(c=>c.onchange=async()=>{
+    const r=c.checked?await sb.rpc('admin_tab_grant',{p_email:c.dataset.aemail,p_tabs:[c.dataset.atab]})
+                     :await sb.rpc('admin_tab_revoke',{p_email:c.dataset.aemail,p_tabs:[c.dataset.atab]});
+    if(r.error)alert(r.error.message);show('Access');});
+  document.querySelectorAll('[data-axnone]').forEach(b=>b.onclick=async()=>{
+    const em=b.dataset.axnone;
+    if(!await TG.ask('Take every page away from '+em+'?'))return;
+    const r=await sb.rpc('admin_tab_revoke_all',{p_email:em});
+    if(r.error)alert(r.error.message);show('Access');});
+}
 const TABS={
  async 'Factory and receiving'(){return await TGFactory.render();},
  async Documents(){return TGDocs.render();},
@@ -559,8 +592,8 @@ async 'Staff speed'(){return await speedTab();},
   const waitCard=waiting?`<div class="card" style="border-color:#c0392b"><h3 style="color:#c0392b">${waiting.length} InstaPay order${waiting.length>1?'s':''} waiting for you to confirm the money</h3><p><small>Nothing goes to manufacturing or delivery until you press "Confirm payment received". Check the transfer screenshot against the amount, then confirm. The amount to expect is the transfer figure - the customer may also have sent the round total before the InstaPay fee was taken off, and either is correct.</small></p>${waiting.map(o=>`<div class="row" style="gap:14px;border-top:1px solid var(--line);padding:12px 0;align-items:flex-start"><div style="min-width:150px"><b>${esc(o.order_number)}</b><br><small>${esc(o.customer_name||'')}</small><br><b>${fm2(o.total)} EGP</b><br><small>${+o.instapay_fee_discount?'transfer this (we covered '+fm2(o.instapay_fee_discount)+' EGP)<br>'+fm2(+o.total+ +o.instapay_fee_discount)+' EGP also fine':'transfer this'}</small><br><small>Ref: ${esc(o.payment_ref||'-')}</small></div>${o.payment_proof?`<div>${proofThumb(o,proofs,84)}<br><small>Transfer receipt</small></div>`:'<div><small>No receipt yet</small></div>'}<div><button class="b" data-ipsend="${o.id}">${links[o.id]&&links[o.id].sent_at?'Email instructions again':'Email transfer instructions'}</button><br><small>${esc(linkLine(o))}</small></div><div><button class="b p" data-cp="${o.id}">Confirm payment received</button></div></div>`).join('')}<button class="b" data-oswait="1">Show only these in the table</button></div>`:'';
   IPP.fp=JSON.stringify([waiting.map(o=>[o.id,o.payment_proof||'',o.payment_ref||'']).sort(),(il&&il.data||[]).map(l=>[l.order_id,l.sent_at,l.last_upload_at]).sort()]);
   IPP.at=Date.now();
-  return ipCard+waitCard+`<div class="card"><div class="row"><input id="osrch" placeholder="Search by order number, name, phone or email" style="min-width:260px"><button class="b" type="button" data-ostog="1">${OSDEL?'Show live orders':'Show deleted ('+gone.length+')'}</button></div>${OSDEL?'<p><small>Deleted orders are out of every total, the staff queues and the customer\'s own list. Restore puts one back exactly as it was.</small></p>':'<p><small>Deleting takes an order out of every total, the staff queues and the customer\'s own list, and keeps a full record of it. Every deletion emails you that record, and you can restore the order from "Show deleted" at any time.</small></p>'}</div>`+tbl([OSDEL?'':'✓','Order','Customer','Items','Shipping','Payment','Total','Status'],view.map(o=>{const aw=o.payment_status==='awaiting';
-   return [OSDEL?'':`<input type="checkbox" class="osel" data-id="${o.id}" data-num="${esc(o.order_number)}" data-total="${o.total}" aria-label="Select ${esc(o.order_number)}">`,
+  return ipCard+waitCard+`<div class="card"><div class="row"><input id="osrch" placeholder="Search by order number, name, phone or email" style="min-width:260px"><button class="b" type="button" data-ostog="1">${OSDEL?'Show live orders':'Show deleted ('+gone.length+')'}</button></div>${OSDEL?'<p><small>Deleted orders are out of every total, the staff queues and the customer\'s own list. Restore puts one back exactly as it was.</small></p>':'<p><small>Deleting takes an order out of every total, the staff queues and the customer\'s own list, and keeps a full record of it. Every deletion emails you that record, and you can restore the order from "Show deleted" at any time.</small></p>'}</div>`+tbl([(OSDEL||!ISOWNER)?'':'✓','Order','Customer','Items','Shipping','Payment','Total','Status'],view.map(o=>{const aw=o.payment_status==='awaiting';
+   return [(OSDEL||!ISOWNER)?'':`<input type="checkbox" class="osel" data-id="${o.id}" data-num="${esc(o.order_number)}" data-total="${o.total}" aria-label="Select ${esc(o.order_number)}">`,
    `<b>${esc(o.order_number)}</b><br><small>${new Date(o.created_at).toLocaleString()}<br>Deliver by ${esc(o.delivery_date||'-')}</small>`,
    `${esc(o.customer_name)}<br><small>${esc(o.phone)}<br>${esc(o.email||'')}<br>${esc(o.address||'')}</small>`,
    (itemParts(o.items).map(esc).join('<br>')||'-')+`<br><button class="b" data-rp="style" data-id="${o.id}" data-fmt="pdf">Styling PDF</button> <button class="b" data-rp="style" data-id="${o.id}" data-fmt="xlsx">Styling Excel</button>`,
@@ -568,9 +601,14 @@ async 'Staff speed'(){return await speedTab();},
    payCell(o,proofs),
    `<b>${fm2(o.total)} EGP</b><br><small>items ${fm(o.subtotal??o.total)}${+o.discount_amount?' &minus; code '+esc(o.discount_code||'')+' '+fm(o.discount_amount):''}${+o.instapay_fee_discount?' &minus; InstaPay fee '+fm2(o.instapay_fee_discount):''}${+o.delivery_fee?' + shipping '+fm(o.delivery_fee):''}</small>`,
    o.deleted_at?`<span class="tag" style="border-color:#c0392b;color:#c0392b">Deleted</span><br><small>by ${esc(o.deleted_by||'')} · ${new Date(o.deleted_at).toLocaleDateString()}</small><br><button class="b" data-orest="${o.id}">Restore</button>`:statusCell(o,aw)];}))
-   +(OSDEL?'':`<div class="card"><div class="row"><b id="oselCount">0 selected</b><button class="b" type="button" id="oselPreview" disabled>Preview deletion</button><button class="b" type="button" id="oselDelete" disabled>Delete selected</button></div><p><small>At most 100 at a time. The record of what was removed is saved before the order leaves, and the same record is emailed to you; if the email fails the order is still deleted and the record is kept, so nothing is ever lost.</small></p></div>`);},
+   +((OSDEL||!ISOWNER)?'':`<div class="card"><div class="row"><b id="oselCount">0 selected</b><button class="b" type="button" id="oselPreview" disabled>Preview deletion</button><button class="b" type="button" id="oselDelete" disabled>Delete selected</button></div><p><small>At most 100 at a time. The record of what was removed is saved before the order leaves, and the same record is emailed to you; if the email fails the order is still deleted and the record is kept, so nothing is ever lost.</small></p></div>`);},
  async Discounts(){const h=await window.TGDISC.render();setTimeout(()=>window.TGDISC.wire(),0);return h;},
+ async Access(){return await accessTab();},
  async Users(){const{data}=await sb.from('profiles').select('*').order('created_at',{ascending:false});
+  /* Adding people, changing a role and setting a password stay with the owner: a role change would
+     let a page holder make themselves an owner. This page is a list for anyone else. */
+  if(!ISOWNER)return `<div class="card"><h3>People</h3><p class="note">You can see who has an account. Adding someone, changing a role and setting a password are the owner's alone.</p></div>`+
+    tbl(['Email','Name','Role','Status','Joined'],(data||[]).map(u=>[esc(u.email),esc(u.full_name||''),esc(u.role),`<span class="tag">${esc(u.status)}</span>`,new Date(u.created_at).toLocaleDateString()]));
   return `<div id="adrBox"></div><div class="card"><h3>Add user (manufacturer, delivery, support or another owner)</h3><div class="row">
    <input id="ue" type="email" placeholder="Email"><input id="up" type="text" placeholder="Password (8+)"><button class="b" type="button" id="genU">Generate</button>
    <select id="ur"><option>manufacturer</option><option>delivery</option><option>support</option><option>owner</option></select><button class="b p" id="addU">Add user</button></div></div>`+
@@ -655,7 +693,7 @@ async 'Staff speed'(){return await speedTab();},
    tbl(['Agent','Now','First login','Last logout','Online','Available','On break','Breaks','Chats','Avg rating'],(d.agents||[]).map(x=>[esc(x.name)+` <small>${esc(x.role)}</small>`,`<span style="color:${PDOT[x.status][0]}">●</span> ${PDOT[x.status][1]}`,cairo(x.first_login),cairo(x.last_logout),dur(x.online_s),dur(x.available_s),dur(x.break_s),x.breaks,x.chats,stars(x.avg_rating)]))+
    tbl(['Agent','Break started','Break ended','Length'],(d.breaks||[]).map(x=>[esc(x.name),cairo(x.start),x.end?cairo(x.end):'still on break',dur(x.secs)]))+
    tbl(['Agent','Logged in','Logged out','Length'],(d.logins||[]).map(x=>[esc(x.name),cairo(x.in),x.out?cairo(x.out):'online now',dur(x.secs)]));},
- async 'Pattern maker'(){const{data:os}=await sb.from('orders').select('id,order_number,items').neq('status','cancelled').order('created_at',{ascending:false}).limit(100);
+ async 'Pattern maker'(){const ptq=await sb.rpc('admin_orders_for',{p_tab:'Pattern maker'});const os=(ptq&&ptq.data)||[];PTOS=os;
   const F=[['chest','Chest width (flat)'],['length','Body length'],['shoulder','Shoulder width'],['sleeve','Sleeve length'],['sleeveW','Sleeve width (flat)'],['neckW','Neck width'],['frontDrop','Front neck drop'],['backDrop','Back neck drop'],['armhole','Armhole depth'],['collarH','Collar height']];
   const ta='width:100%;min-height:70px;padding:8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;margin-top:6px';
   return `<div class="card"><h3>Pattern maker</h3><small>Pick a model and a size, or enter the finished garment measurements in cm (flat). You get a professional PDF for the manufacturer: tech spec, scaled overview of all pieces, and optional full-size sheets to print at 100%. Each model keeps its own collar height, neck drops, fabric and photo.</small>
@@ -672,7 +710,7 @@ async 'Staff speed'(){return await speedTab();},
     <select id="ptRefType"><option value="chest">Scale: chest width (flat) is</option><option value="length">Scale: body length is</option><option value="height">Scale: person's height is</option></select><input id="ptRefVal" type="number" step="0.5" placeholder="cm" style="width:90px"></div>
    <div class="row"><label>InBody sheet (optional) height <input id="ib_h" type="number" step="0.5" placeholder="cm" style="width:76px"></label><label>weight <input id="ib_w" type="number" step="0.1" placeholder="kg" style="width:76px"></label><label>body fat <input id="ib_f" type="number" step="0.1" placeholder="%" style="width:66px"></label><label>muscle <input id="ib_m" type="number" step="0.1" placeholder="kg" style="width:66px"></label><label>date on it <input id="ib_d" type="date" style="width:140px"></label></div>
    <p id="ptIbMsg" class="note" style="margin:6px 0 0"></p>
-   <div class="row"><button class="b p" data-pt="ai">Read measurements from the photo (AI)</button><button class="b" data-pt="hand">Measure on the photo by hand</button></div><p id="ptStatus" style="margin:6px 0 0;color:var(--gold)"></p>
+   <div class="row">${ISOWNER?'<button class="b p" data-pt="ai">Read measurements from the photo (AI)</button>':''}<button class="b" data-pt="hand">Measure on the photo by hand</button></div><p id="ptStatus" style="margin:6px 0 0;color:var(--gold)"></p>
    <div class="row"><button class="b p" data-pt="pdf">Pattern PDF (spec + overview)</button><button class="b" data-pt="full">Pattern PDF + full-size sheets (print at 100%)</button><button class="b" data-pt="cspdf">Measurements PDF for the customer</button></div></div>
   <div class="card"><h3>Spec sheet the factory signs (book, chapter 9)</h3><small>One table the factory works to and signs: the five points the book's own sheet uses, every size graded from the size you measured, with the tolerance beside each point. The book's Egyptian fit notes are under it, and the two places the book gives two different answers are shown with both numbers so you pick, not me.</small>
    <div class="row" style="margin:10px 0"><label>Shoulder step <select id="ptShStep"><option value="1">1 cm - chapter 9's text</option><option value="2">2 cm - chapter 9's own example table</option></select></label>
@@ -733,8 +771,8 @@ function tgPreview(title, lines, foot){
     document.body.appendChild(d);
   });
 }
-async function show(n){if(n!=='Orders')ipStop();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
-  $('#v').innerHTML=await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Messages')TGMail.wire();if(n==='Factory and receiving')TGFactory.wire();}
+async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!=='Orders')ipStop();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
+  $('#v').innerHTML=await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Messages')TGMail.wire();if(n==='Factory and receiving')TGFactory.wire();if(n==='Access')accessWire();}
 const done=(r,n)=>{if(r&&r.error)alert(r.error.message||r.error);show(n||$('#v').dataset.tab)};
 /* ---- InstaPay card: live, without hammering a free-plan project ----
    One small query every 60 seconds, only while the Orders tab is open, only while the page is
@@ -788,7 +826,7 @@ $('#v').addEventListener('change',async e=>{const t=e.target;
   if(t.id==='ptRefVal')ptPromptSync();
   if(t.id&&t.id.indexOf('ib_')===0){ptIb();ptPromptSync();}
   if(t.id==='ptPhoto'&&t.files[0]){PTL={sig:'',json:null};const st=$('#ptStatus');if(st)st.textContent='Photo ready. Press "Read measurements from the photo (AI)" to read it, or "Measure on the photo by hand".';}
-  if(t.id==='ptOrder'&&t.value){const[id,ix]=t.value.split('|'),o=(await sb.from('orders').select('items,order_number').eq('id',+id).single()).data,x=(o.items||[])[+ix]||{},sd=x.sizeDetail||{},key=String(x.size||'').toLowerCase();
+  if(t.id==='ptOrder'&&t.value){const[id,ix]=t.value.split('|'),o=PTOS.find(z=>String(z.id)===String(id))||{},x=(o.items||[])[+ix]||{},sd=x.sizeDetail||{},key=String(x.size||'').toLowerCase();
     const m=(x.size==='Custom'||sd.label==='Custom')?TGPattern.fromMeasures(+sd.chest,+sd.length,+sd.shoulder):TGPattern.defaults(TGSizes.chart[key]?key:'m');PTK.forEach(k=>{$('#pt_'+k).value=m[k];});$('#ptSize').value=TGSizes.chart[key]?key:'custom';$('#ptRef').value=o.order_number;}
   if(t.id==='pfil'){PF=t.value;show('Products');}
   if(t.dataset.nm){const r=await sb.from('profiles').update({full_name:t.value.trim()}).eq('id',t.dataset.nm);if(r.error)alert(r.error.message);}});
@@ -994,23 +1032,25 @@ $('#th').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark
 $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.html'}};
 (async()=>{me=await TG.profile();
   if(!me||me.status!=='approved'){location.replace('login.html');return;}
-  const owner=me.role==='owner';let szok=false;
-  if(!owner){try{const q=await sb.rpc('size_tab_allowed');szok=!!(q&&q.data===true);}catch(e){}}
-  if(!owner&&!szok){location.replace('login.html');return;}
+  ISOWNER=me.role==='owner';
+  /* Which pages this account may open, answered by the database. The tab bar only draws what it
+     is told; every table and function behind each page asks the same question itself. */
+  if(!ISOWNER){try{const q=await sb.rpc('admin_my_tabs');MYTABS=(q&&Array.isArray(q.data))?q.data:[];}catch(e){MYTABS=[];}}
+  if(!ISOWNER&&!MYTABS.length){location.replace('login.html');return;}
   $('#who').textContent=me.email;
-  const names=Object.keys(TABS).filter(n=>owner||n==='Size');
+  const names=Object.keys(TABS).filter(n=>ISOWNER||MYTABS.indexOf(n)>=0);
   /* the tab bar, grouped so it stays short as tools are added. A tab that is not named here still
      shows, under "More", so nothing can disappear by being left out of a list. */
   const GROUPS=[['Selling',['Orders','Products','Categories','Discounts','Reviews','Pages','Customers','Messages']],
     ['Money',['Accounting','ERP']],
     ['Making',['Pattern maker','Size','Fabrics','Cost and price','Factory and receiving','Shrinkage lab']],
     ['Growth',['Analytics','Marketing','Staff speed','Service KPIs','Agents','Chat']],
-    ['System',['Users','Settings','Documents']]];
+    ['System',['Users','Access','Settings','Documents']]];
   const placed={};GROUPS.forEach(g=>g[1].forEach(n=>{placed[n]=1;}));
   const rest=names.filter(n=>!placed[n]);
   $('#nav').innerHTML=GROUPS.map(g=>{const b=g[1].filter(n=>names.indexOf(n)>=0);
     return b.length?`<div class="navgrp"><span>${g[0]}</span>${b.map(n=>`<button>${n}</button>`).join('')}</div>`:'';}).join('')+
     (rest.length?`<div class="navgrp"><span>More</span>${rest.map(n=>`<button>${n}</button>`).join('')}</div>`:'');
   $('#nav').onclick=e=>e.target.tagName==='BUTTON'&&show(e.target.textContent);
-  show(names.indexOf('Analytics')>=0?'Analytics':'Size');})();
+  show(names.indexOf('Orders')>=0?'Orders':(names[0]||'Size'));})();
 </script></body></html>

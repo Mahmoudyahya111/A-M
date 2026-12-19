@@ -64,9 +64,11 @@ create table if not exists public.size_tab_access (
 alter table public.size_tab_access enable row level security;
 revoke all on public.size_tab_access from anon, authenticated;
 
+-- The Size tab is one of the admin's pages now (see sql/admin-tab-access.sql): this asks the same
+-- question as every other page, so the two can never disagree.
 create or replace function public.size_tab_allowed() returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.size_tab_access where user_id = auth.uid())
+  select public.admin_tab_allowed('Size')
 $$;
 revoke all on function public.size_tab_allowed() from public;
 grant execute on function public.size_tab_allowed() to authenticated;
@@ -82,28 +84,19 @@ create policy pm_update on public.pattern_measures for update to authenticated
 -- No insert policy: rows are written only by the size-request function, which runs as the service role.
 
 -- Granting and revoking the tab, owner only.
+-- Granting and revoking the Size tab now goes through the general page access (sql/admin-tab-access.sql),
+-- which also keeps size_tab_access in step for the sheet function.
 create or replace function public.size_tab_grant(p_email text) returns jsonb
-language plpgsql security definer set search_path = public as $$
-declare uid uuid;
-begin
-  if not public.is_owner() then raise exception 'Owner only'; end if;
-  select id into uid from auth.users where lower(email) = lower(trim(p_email));
-  if uid is null then return jsonb_build_object('ok', false, 'error', 'No account with that address.'); end if;
-  insert into public.size_tab_access(user_id) values (uid) on conflict (user_id) do nothing;
-  return jsonb_build_object('ok', true);
-end $$;
+language sql security definer set search_path = public as $$
+  select public.admin_tab_grant(p_email, array['Size'])
+$$;
 revoke all on function public.size_tab_grant(text) from public;
 grant execute on function public.size_tab_grant(text) to authenticated;
 
 create or replace function public.size_tab_revoke(p_email text) returns jsonb
-language plpgsql security definer set search_path = public as $$
-declare uid uuid;
-begin
-  if not public.is_owner() then raise exception 'Owner only'; end if;
-  select id into uid from auth.users where lower(email) = lower(trim(p_email));
-  if uid is not null then delete from public.size_tab_access where user_id = uid; end if;
-  return jsonb_build_object('ok', true);
-end $$;
+language sql security definer set search_path = public as $$
+  select public.admin_tab_revoke(p_email, array['Size'])
+$$;
 revoke all on function public.size_tab_revoke(text) from public;
 grant execute on function public.size_tab_revoke(text) to authenticated;
 
