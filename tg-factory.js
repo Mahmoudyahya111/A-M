@@ -189,6 +189,32 @@ window.TGFactory = (function () {
   function approvedList(fid) {
     return F.samples.filter(function (s) { return String(s.factory) === String(fid) && s.status === 'approved'; });
   }
+  var ARD = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
+  function latin(s) {
+    s = String(s == null ? '' : s);
+    var out = '';
+    for (var i = 0; i < s.length; i++) { var c = s.charAt(i), k = ARD.indexOf(c); out += (k >= 0 ? String(k) : c); }
+    return out.replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); });
+  }
+  function dIso(v) {
+    var t = latin(v).trim();
+    if (!t) return '';
+    var m = t.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);
+    if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+    m = t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.]?(\d{2,4})?$/);
+    if (m) {
+      var y = m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : String(new Date().getFullYear());
+      var dd = ('0' + m[1]).slice(-2), mm = ('0' + m[2]).slice(-2);
+      if (+dd >= 1 && +dd <= 31 && +mm >= 1 && +mm <= 12) return y + '-' + mm + '-' + dd;
+    }
+    return '';
+  }
+  function dDisp(iso) {
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : (iso || '');
+  }
+  function todayIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
   function snapshot() {                                        // what the factory is held to: the store's chart, point by point
     var ch = (window.TGSizes && TGSizes.chart) || {}, ord = (window.TGSizes && TGSizes.order) || ['s', 'm', 'l', 'xl', 'xxl'];
     var rows = {};
@@ -340,7 +366,11 @@ window.TGFactory = (function () {
       '<div class="fac-form">' +
       '<label>' + t('gs_fac') + '<select data-gs="factory">' + facOptions(sv.factory) + '</select></label>' +
       '<label>' + t('gs_kind') + '<select data-gs="kind"><option value="pps"' + (sv.kind === 'pps' ? ' selected' : '') + '>' + t('gs_pps') + '</option><option value="fit"' + (sv.kind === 'fit' ? ' selected' : '') + '>' + t('gs_fit') + '</option><option value="top"' + (sv.kind === 'top' ? ' selected' : '') + '>' + t('gs_top') + '</option></select></label>' +
-      '<label>' + t('gs_date') + '<input data-gs="date" type="date" value="' + esc(sv.date || '') + '"></label>' +
+      '<label>' + t('gs_date') + '<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
+        '<input data-gs="date" type="text" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" value="' + esc(dDisp(sv.date)) + '" style="min-width:110px">' +
+        '<input id="gsDatePick" type="date" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0" value="' + esc(sv.date || '') + '">' +
+        '<button type="button" class="b" data-gspick="1">' + L2('Calendar', 'التقويم') + '</button>' +
+        '<button type="button" class="b" data-gstoday="1">' + L2('Today', 'النهاردة') + '</button></span></label>' +
       '<label>' + t('v_spi') + '<input data-gs="spi" type="number" min="0" step="1" inputmode="numeric" value="' + esc(sv.spi) + '"></label>' +
       '<label>' + t('v_shrink') + '<input data-gs="shrink" type="number" min="0" step="0.1" inputmode="decimal" value="' + esc(sv.shrink) + '"></label>' +
       '</div>' +
@@ -485,6 +515,15 @@ window.TGFactory = (function () {
     return o;
   }
 
+  var GS = {};                                            /* the sample as it stands on screen, before it is signed */
+  async function saveQuiet() {
+    var s = gsDraft(), rec = F.samples[F.samples.length - 1] || { id: uid() };
+    if (s.date) s.date = dIso(s.date) || s.date;            /* the store always holds YYYY-MM-DD */
+    for (var k in s) rec[k] = s[k];
+    if (!F.samples.length) F.samples.push(rec); else F.samples[F.samples.length - 1] = rec;
+    await save();
+  }
+
   async function redraw() {
     var v = document.getElementById('v');
     if (!v) return;
@@ -498,12 +537,26 @@ window.TGFactory = (function () {
     root.dataset.wired = '1';
     root.addEventListener('change', async function (e) {
       var el = e.target;
+      if (el && el.id === 'gsDatePick') {
+        var di2 = document.querySelector('[data-gs="date"]');
+        if (di2 && el.value) { di2.value = dDisp(el.value); GS.date = el.value; await saveQuiet(); }
+        return;
+      }
       if (el.id === 'facLang') { try { localStorage.setItem(LK, el.value); } catch (x) {} redraw(); return; }
       if (el.hasAttribute('data-gs')) {
+        /* the date is normalised in place; nothing on this card redraws while he is still typing or picking,
+           because replacing the field under the phone's date picker is what made the date look broken */
+        if (el.getAttribute('data-gs') === 'date') {
+          var iso = dIso(el.value);
+          if (iso) { el.value = dDisp(iso); GS.date = iso; } else GS.date = el.value;
+          await saveQuiet(); return;
+        }
         var s = gsDraft(); var last = F.samples[F.samples.length - 1] || { id: uid() };
         for (var k in s) last[k] = s[k];
         if (!F.samples.length) F.samples.push(last); else F.samples[F.samples.length - 1] = last;
-        await save(); redraw(); return;
+        await save();
+        if (el.getAttribute('data-gs') === 'factory' || el.getAttribute('data-gs') === 'kind') { redraw(); }
+        return;
       }
       if (el.hasAttribute('data-rc') || el.hasAttribute('data-ms')) {
         var r = rcDraft(); var rr = F.receipts[F.receipts.length - 1] || { id: uid() };
@@ -532,6 +585,19 @@ window.TGFactory = (function () {
         F.factories = F.factories.filter(function (f) { return f.id !== id; });
         await save(); redraw(); return;
       }
+      if (el.hasAttribute('data-gstoday')) {
+        var di = document.querySelector('[data-gs="date"]'), pk = document.getElementById('gsDatePick');
+        if (di) { di.value = dDisp(todayIso()); GS.date = todayIso(); }
+        if (pk) pk.value = todayIso();
+        await saveQuiet(); return;
+      }
+      if (el.hasAttribute('data-gspick')) {
+        var pk2 = document.getElementById('gsDatePick');
+        if (pk2) {
+          try { if (pk2.showPicker) pk2.showPicker(); else { pk2.style.position = 'static'; pk2.style.opacity = '1'; pk2.style.pointerEvents = 'auto'; pk2.style.width = 'auto'; pk2.style.height = 'auto'; pk2.focus(); } } catch (e) { pk2.focus(); }
+        }
+        return;
+      }
       if (el.hasAttribute('data-gsdec')) {
         var dec = el.getAttribute('data-gsdec'); var s2 = gsDraft();
         var prev = approvedFor(s2.factory);
@@ -539,7 +605,8 @@ window.TGFactory = (function () {
         for (var k2 in s2) rec[k2] = s2[k2];
         rec.decision = dec;
         if (dec === 'sealed') {
-          if (!rec.date) { alert(L2('Put the date you signed the sample.', 'اكتب تاريخ توقيع العينة.')); return; }
+          rec.date = dIso(rec.date) || rec.date;
+          if (!rec.date || !/^\d{4}-\d{2}-\d{2}$/.test(rec.date)) { alert(L2('Write the date you signed it as day/month/year, for example 19/12/2026.', 'اكتب تاريخ التوقيع يوم/شهر/سنة، مثلا 19/12/2026.')); return; }
           if (!num(rec.spi)) { alert(L2('Put the stitches per inch you counted on the sample.', 'اكتب عدد الغرز في البوصة اللي عديتها في العينة.')); return; }
           rec.status = 'approved';
           rec.rev = approvedList(rec.factory).length + 1;
