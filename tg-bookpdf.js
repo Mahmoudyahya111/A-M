@@ -20,6 +20,7 @@ window.TGBookPdf = (function () {
   function egp(v, lang, d) { return n(v, d == null ? 0 : d) + ' ' + L(lang, 'EGP', 'ج.م'); }
   function money(v, lang) { return Number(v) > 0 ? egp(v, lang, 0) : empty(lang); }
   function pct(v) { return (Number(v) * 100).toFixed(0) + '%'; }
+  function dd(iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3] + '/' + m[2] + '/' + m[1] : (iso || '-'); }
 
   /* the two buttons, the same shape on every Book tab */
   function buttons(kind, lang, quiet, label) {
@@ -286,7 +287,7 @@ window.TGBookPdf = (function () {
       sec.push({ title: L(lang, 'The sample', 'العينة'), head: [L(lang, 'Item', 'البند'), L(lang, 'Value', 'القيمة')], rows: [
         [L(lang, 'Factory', 'المصنع'), fac || '-'],
         [L(lang, 'Sample type', 'نوع العينة'), rec.kind || '-'],
-        [L(lang, 'Date signed', 'تاريخ التوقيع'), rec.date || '-'],
+        [L(lang, 'Date signed', 'تاريخ التوقيع'), dd(rec.date)],
         [L(lang, 'Revision', 'نسخة'), n(rec.rev || 1, 0)],
         [L(lang, 'Stitches per inch', 'غرز في البوصة'), rec.spi ? n(rec.spi, 0) : '-'],
         [L(lang, 'Shrinkage measured', 'الانكماش المقيس'), rec.shrink ? n(rec.shrink, 1) + '%' : '-'],
@@ -310,7 +311,7 @@ window.TGBookPdf = (function () {
       file: L(lang, 'telegant-golden-sample-en', 'telegant-golden-sample-ar'),
       kpis: rec && rec.status === 'approved' ? [
         [L(lang, 'Factory', 'المصنع'), fac || '-', ''],
-        [L(lang, 'Signed on', 'اتوقعت في'), rec.date || '-', L(lang, 'rev ', 'نسخة ') + n(rec.rev || 1, 0)],
+        [L(lang, 'Signed on', 'اتوقعت في'), dd(rec.date), L(lang, 'rev ', 'نسخة ') + n(rec.rev || 1, 0)],
         [L(lang, 'Stitches per inch', 'غرز في البوصة'), n(rec.spi, 0), L(lang, 'the book: 12', 'الكتاب: 12')]
       ] : [],
       sections: sec
@@ -407,8 +408,8 @@ window.TGBookPdf = (function () {
       (fd.F.samples || []).forEach(function (x) { if (x.status === 'approved') ap = x; });
       if (ap) {
         var fname = ((fd.F.factories || []).filter(function (x) { return String(x.id) === String(ap.factory); })[0] || {}).name || '';
-        refLine = L(lang, 'This sheet is measured against the golden sample signed on ' + (ap.date || '-') + ' (rev ' + (ap.rev || 1) + ')' + (fname ? ' for ' + fname : '') + '.',
-          'الورقة دي بتتقاس على العينة الذهبية الموقعة في ' + (ap.date || '-') + ' (نسخة ' + (ap.rev || 1) + ')' + (fname ? ' لمصنع ' + fname : '') + '.');
+        refLine = L(lang, 'This sheet is measured against the golden sample signed on ' + dd(ap.date) + ' (rev ' + (ap.rev || 1) + ')' + (fname ? ' for ' + fname : '') + '.',
+          'الورقة دي بتتقاس على العينة الذهبية الموقعة في ' + dd(ap.date) + ' (نسخة ' + (ap.rev || 1) + ')' + (fname ? ' لمصنع ' + fname : '') + '.');
       } else {
         refLine = L(lang, 'No golden sample is signed off yet, so this sheet is not tied to an approved reference.',
           'مفيش عينة ذهبية موقعة لسه، فالورقة دي مش مربوطة بمرجع معتمد.');
