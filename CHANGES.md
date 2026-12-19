@@ -785,3 +785,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #249 Two fixes on the campaign builder. Step 2 is calmer at phone width: the four choices are one tidy list, smaller type, the Arabic line quieter and the reason line sitting under the choice instead of competing with it. Step 3 now says what the number is: the total advert budget for the whole campaign, not a month and not a day, with the per-day figure shown underneath as a consequence. The same unit runs through the plan's money block, its table header, and the PDF and Excel, so no figure on the page is ambiguous.
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #250 The two parts #249 missed: the calmer step 2 list and the per-day line under the budget. The type is smaller, the Arabic line quieter, the reason line sits under the choice, and the per-day figure reads as a consequence of the total.
+  - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
