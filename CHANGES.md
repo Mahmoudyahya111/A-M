@@ -835,3 +835,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-docs.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #274 The cover box now says what it does: it hides anything printed in that corner, not only the old logo. The preview is the thing to look at before downloading, and the box can be switched off to add the logo without covering anything.
   - Files: `tg-docs.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #275 Date fields everywhere now open the calendar when he taps the box, and the Calendar and Today buttons are gone rather than moved. The admin's shared date control no longer draws anything over the page, and the pattern and quality card had its own copy of those buttons (that is the one in his screenshot, sitting on top of "Shrinkage in length"); it now uses the same behaviour. A second tap leaves the box free for typing, the dd/mm/yyyy order and Arabic digits are unchanged, and the red invalid state is unchanged.
+  - Files: `tg-date.js`, `tg-factory.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

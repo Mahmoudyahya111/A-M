@@ -1,13 +1,10 @@
 /* tg-date.js - one date control for the whole admin.
    A plain box he types into, day/month/year, Arabic-Indic digits accepted.
-   Tapping it reveals Calendar and Today, laid over the card so nothing moves.
-   The calendar opens the phone's own picker. The real value is kept as
-   YYYY-MM-DD in a hidden date input that keeps its original id, name and class,
-   so every screen that reads it keeps working unchanged. */
+   Tapping the box opens the calendar itself: no Calendar or Today buttons anywhere, nothing
+   laid over the page. A second tap puts the cursor in the box for whoever prefers typing.
+   The real value is kept as YYYY-MM-DD in a hidden date input that keeps its original id, name
+   and class, so every screen that reads it keeps working unchanged. */
 (function () {
-  var EN = { cal: 'Calendar', today: 'Today' };
-  var AR = { cal: '\u0627\u0644\u062a\u0642\u0648\u064a\u0645', today: '\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629' };
-
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
   function inject() {
@@ -15,17 +12,9 @@
     var st = document.createElement('style'); st.id = 'tgDateCss';
     st.textContent = [
       '.tgd{position:relative;display:inline-block;vertical-align:middle;min-width:132px;max-width:100%}',
-      '.tgd>.tgd-in{width:100%;box-sizing:border-box;min-height:38px;direction:ltr;text-align:start}',
+      '.tgd>.tgd-in{width:100%;box-sizing:border-box;min-height:38px;direction:ltr;text-align:start;cursor:pointer}',
       '.tgd>.tgd-iso{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;inset-inline-start:0;top:0;border:0;padding:0;margin:0}',
-      '.tgd-act{display:none;position:absolute;top:calc(100% + 4px);inset-inline-start:0;z-index:70;gap:6px;',
-      'background:var(--cardSolid,#fffcf4);padding:6px;border:1px solid var(--line,#d9c9a3);border-radius:10px;',
-      'box-shadow:0 8px 22px rgba(0,0,0,.18);white-space:nowrap}',
-      '.tgd.act .tgd-act,.tgd:focus-within .tgd-act{display:flex}',
-      '.tgd.bad>.tgd-in{border-color:#c0392b}',
-      /* on a narrow screen there is no free space beside the box, so the buttons take their own
-         line right under it: they cover nothing, and the box itself never moves */
-      '@media(max-width:560px){.tgd-act{position:static;margin-top:4px;width:auto;white-space:nowrap;box-shadow:none;border-radius:8px}',
-      '.tgd.act .tgd-act{display:flex}.tgd:focus-within .tgd-act{display:flex}}'
+      '.tgd.bad>.tgd-in{border-color:#c0392b}'
     ].join('');
     document.head.appendChild(st);
   }
@@ -65,7 +54,6 @@
   function html(o) {
     o = o || {};
     inject();
-    var w = o.lang === 'ar' ? AR : EN;
     var iso = /^\d{4}-\d{2}-\d{2}$/.test(o.value || '') ? o.value : parse(o.value);
     var id = o.id ? ' id="' + esc(o.id) + '"' : '';
     var nm = o.name ? ' name="' + esc(o.name) + '"' : '';
@@ -75,7 +63,6 @@
     return '<span class="tgd" data-tgd' + stl + '>' +
       '<input class="tgd-in" type="text" dir="ltr" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="DD/MM/YYYY"' + (o.req ? ' required' : '') + ' value="' + esc(disp(iso)) + '">' +
       '<input class="tgd-iso' + cls + '" type="date"' + id + nm + ' tabindex="-1" aria-hidden="true" value="' + esc(iso) + '"' + at + '>' +
-      '<span class="tgd-act"><button type="button" class="b" data-tgd-pick>' + w.cal + '</button><button type="button" class="b" data-tgd-today>' + w.today + '</button></span>' +
       '</span>';
   }
 
@@ -103,58 +90,25 @@
     return nat ? (nat.value || '') : '';
   }
 
-  /* the buttons are laid over the card, so a card that scrolls sideways must not clip them */
-  function openAct(w) {
-    if (!w) return;
-    w.classList.add('act');
-    var c = w.closest('.card');
-    if (c) { if (!c.hasAttribute('data-tgd-ovf')) c.setAttribute('data-tgd-ovf', c.style.overflow || ''); c.style.overflow = 'visible'; }
-  }
-  function closeAct(w) {
-    if (!w) return;
-    w.classList.remove('act');
-    var c = w.closest('.card');
-    if (c && c.hasAttribute('data-tgd-ovf')) { c.style.overflow = c.getAttribute('data-tgd-ovf'); c.removeAttribute('data-tgd-ovf'); }
-  }
-  function closeAll(except) {
-    document.querySelectorAll('.tgd.act').forEach(function (x) { if (x !== except) closeAct(x); });
-  }
-
   var wired = false;
   function wire(root) {
     root = root || document;
     if (root.__tgdWired) return; root.__tgdWired = true;
     inject();
+    /* the box itself is the calendar: the first tap opens the phone's own picker,
+       and a tap while the box already has the cursor leaves it free for typing */
     root.addEventListener('click', function (e) {
-      var t = e.target;
-      var b = t.closest && t.closest('[data-tgd-pick],[data-tgd-today]');
-      if (b) {
-        var wrap = b.closest('.tgd'), nat = wrap.querySelector('.tgd-iso'), inp = wrap.querySelector('.tgd-in');
-        if (b.hasAttribute('data-tgd-today')) {
-          var td = todayIso();
-          nat.value = td; inp.value = disp(td); wrap.classList.remove('bad');
-          fire(nat, 'input'); fire(nat, 'change');
-          inp.blur(); closeAct(wrap);
-        } else { openPicker(nat); }
-        e.preventDefault();
-        return;
-      }
-      var w = t.closest && t.closest('.tgd');
-      closeAll(w);
-      if (w) { var i2 = w.querySelector('.tgd-in'); if (i2 && document.activeElement !== i2) openAct(w); }
+      var inp = e.target;
+      if (!inp.classList || !inp.classList.contains('tgd-in')) return;
+      if (document.activeElement === inp && inp.dataset.tgdTapped === '1') { inp.dataset.tgdTapped = ''; return; }
+      inp.dataset.tgdTapped = '1';
+      var nat = inp.parentNode.querySelector('.tgd-iso');
+      if (nat) openPicker(nat);
     }, true);
-    root.addEventListener('focusin', function (e) {
-      var w = e.target.closest && e.target.closest('.tgd');
-      if (w) openAct(w);
-    });
-    root.addEventListener('focusout', function (e) {
-      var w = e.target.closest && e.target.closest('.tgd');
-      if (!w) return;
-      setTimeout(function () { if (!w.contains(document.activeElement)) closeAct(w); }, 160);
-    });
     root.addEventListener('input', function (e) {
       var inp = e.target;
       if (!inp.classList || !inp.classList.contains('tgd-in')) return;
+      inp.dataset.tgdTapped = '';
       var w = inp.closest('.tgd'), nat = w.querySelector('.tgd-iso');
       var iso = parse(inp.value);
       if (iso) { nat.value = iso; w.classList.remove('bad'); }

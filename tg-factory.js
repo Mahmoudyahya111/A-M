@@ -287,9 +287,7 @@ window.TGFactory = (function () {
       st.id = 'facDateCss';
       st.textContent = '#fac .gsdate{position:relative;display:inline-block;width:100%}' +
         '#fac .gsdate input{width:100%;box-sizing:border-box}' +
-        '#fac .gsact{display:none;position:absolute;top:calc(100% + 4px);inset-inline-start:0;z-index:40;gap:6px;' +
-        'background:var(--card,#fff);padding:6px;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.16)}' +
-        '#fac .gsdate:focus-within .gsact{display:flex}';
+        '#fac .gsdate input{cursor:pointer}';
       document.head.appendChild(st);
     }
     if (document.getElementById('facCss')) return;
@@ -385,12 +383,9 @@ window.TGFactory = (function () {
       '<label>' + t('gs_fac') + '<select data-gs="factory">' + facOptions(sv.factory) + '</select></label>' +
       '<label>' + t('gs_kind') + '<select data-gs="kind"><option value="pps"' + (sv.kind === 'pps' ? ' selected' : '') + '>' + t('gs_pps') + '</option><option value="fit"' + (sv.kind === 'fit' ? ' selected' : '') + '>' + t('gs_fit') + '</option><option value="top"' + (sv.kind === 'top' ? ' selected' : '') + '>' + t('gs_top') + '</option></select></label>' +
       '<label>' + t('gs_date') + '<span class="gsdate">' +
-        '<input data-gs="date" type="text" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" value="' + esc(dDisp(sv.date)) + '">' +
+        '<input data-gs="date" data-gsdateopen="1" type="text" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" value="' + esc(dDisp(sv.date)) + '">' +
         '<input id="gsDatePick" type="date" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0" value="' + esc(sv.date || '') + '">' +
-        '<span class="gsact">' +
-          '<button type="button" class="b" data-gspick="1">' + L2('Calendar', 'التقويم') + '</button>' +
-          '<button type="button" class="b" data-gstoday="1">' + L2('Today', 'النهاردة') + '</button>' +
-        '</span></span></label>' +
+        '</span></label>' +
       '<label>' + t('v_spi') + '<input data-gs="spi" type="number" min="0" step="1" inputmode="numeric" value="' + esc(sv.spi) + '"></label>' +
       '<label>' + t('v_shrink') + '<input data-gs="shrink" type="number" min="0" step="0.1" inputmode="decimal" value="' + esc(sv.shrink) + '"></label>' +
       '</div>' +
@@ -562,9 +557,10 @@ window.TGFactory = (function () {
       var el = e.target;
       if (el && el.id === 'gsDatePick') {
         var di2 = document.querySelector('[data-gs="date"]');
-        if (di2 && el.value) { di2.value = dDisp(el.value); GS.date = el.value; di2.blur(); await saveQuiet(); }
+        if (di2 && el.value) { di2.value = dDisp(el.value); GS.date = el.value; di2.setAttribute('data-gstapped', ''); di2.blur(); await saveQuiet(); }
         return;
       }
+      if (el && el.getAttribute && el.getAttribute('data-gs') === 'date') { el.setAttribute('data-gstapped', ''); }
       if (el.id === 'facLang') { try { localStorage.setItem(LK, el.value); } catch (x) {} redraw(); return; }
       if (el.hasAttribute('data-gs')) {
         /* the date is normalised in place; nothing on this card redraws while he is still typing or picking,
@@ -606,6 +602,14 @@ window.TGFactory = (function () {
         var id = el.getAttribute('data-facdel');
         F.factories = F.factories.filter(function (f) { return f.id !== id; });
         await save(); redraw(); return;
+      }
+      if (el.hasAttribute('data-gsdateopen')) {
+        /* first tap opens the calendar, a second tap leaves the box free for typing */
+        if (el.getAttribute('data-gstapped') === '1') { el.setAttribute('data-gstapped', ''); return; }
+        el.setAttribute('data-gstapped', '1');
+        var pk0 = document.getElementById('gsDatePick');
+        if (pk0) { try { if (pk0.showPicker) pk0.showPicker(); } catch (e) { pk0.focus(); pk0.click(); } }
+        return;
       }
       if (el.hasAttribute('data-gstoday')) {
         var di = document.querySelector('[data-gs="date"]'), pk = document.getElementById('gsDatePick');
