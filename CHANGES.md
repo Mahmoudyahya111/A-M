@@ -751,3 +751,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #231 The sidebar scrolls on its own. It was taller than the screen with all six groups open, and because it was pinned to the top its lower items could not be reached at all on a phone or a short window. It now has its own scroll with the height of the window, and room at the bottom on a phone so the last item clears the screen edge.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #232 The export row on a phone is a tidy two-by-two grid instead of buttons wrapping raggedly: PDF English and PDF عربي on the first line, Excel English and Excel عربي on the second, each filling its half. Nothing changes on a desktop.
+  - Files: `tg-bookpdf.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

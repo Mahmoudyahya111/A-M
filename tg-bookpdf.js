@@ -25,7 +25,10 @@ window.TGBookPdf = (function () {
   /* the two buttons, the same shape on every Book tab */
   function buttons(kind, lang, quiet, label) {
     var note = L(lang, 'Save, print or send this page: PDF or Excel, with the TELEGANT logo', 'احفظ أو اطبع أو ابعت الصفحة دي: PDF أو إكسل، وعليها لوجو TELEGANT');
-    return '<div class="row" style="margin:10px 0;align-items:center;gap:8px;flex-wrap:wrap">' +
+    if (!document.getElementById('bkExpCss')) { var st = document.createElement('style'); st.id = 'bkExpCss';
+      st.textContent = '@media(max-width:560px){.bkexp{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.bkexp>button{width:100%;box-sizing:border-box;white-space:normal}}';
+      document.head.appendChild(st); }
+    return '<div class="row bkexp" style="margin:10px 0;align-items:center;gap:8px;flex-wrap:wrap">' +
       (label ? '<b style="margin:0 6px 0 0">' + label + '</b>' : '') +
       (quiet ? '' : '<span class="note" style="margin:0">' + note + '</span>') +
       '<button class="b" data-bookpdf="' + kind + '|en">PDF English</button>' +
