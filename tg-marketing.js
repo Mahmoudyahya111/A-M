@@ -784,7 +784,16 @@
     var overlays = quoted.slice(0, 3);
     if (!overlays.length) overlays = [f.name].concat(f.price ? [String(f.price) + (ar ? ' \u062c.\u0645' : ' EGP')] : []);
     var styleWords = (t.match(/(\u0646\u0647\u0627\u0631|\u0637\u0628\u064a\u0639\u064a|\u0627\u0633\u062a\u0648\u062f\u064a\u0648|\u0634\u0627\u0631\u0639|natural|studio|street|minimal|dark|\u062f\u0627\u0643\u0646|\u0641\u0627\u062a\u062d)/gi) || []);
-    return { text: t, ar: ar, isVid: isVid, ratio: ratio, duration: dur, scenes: scenes, overlays: overlays, styleWords: styleWords, facts: f };
+    var lines = quoted.length ? quoted.slice(0, 2) : [];
+    if (!lines.length) {
+      var first = parts[0].replace(/^[\s:]+/, '').trim();
+      lines = [first.length > 70 ? first.slice(0, 70) : first];
+    }
+    var words = lines.join(' ').split(/\s+/).filter(function (x) { return x; }).length;
+    var wps = ar ? 2.2 : 2.5;
+    var fits = !isVid || (words / wps) <= Math.max(2, dur - 1);
+    return { text: t, ar: ar, isVid: isVid, ratio: ratio, duration: dur, scenes: scenes, overlays: overlays, styleWords: styleWords, facts: f,
+      speech: { lines: lines, words: words, seconds: Math.round((words / wps) * 10) / 10, wps: wps, fits: fits, room: Math.max(2, dur - 1) } };
   }
   function cbIdeaObj(p) {
     var f = p.facts, ar = p.ar;
@@ -804,6 +813,19 @@
       },
       idea: p.text,
       scenes: p.scenes,
+      audio: {
+        speech: {
+          on: true,
+          language: ar ? 'ar-EG' : 'en',
+          speaker: ar ? '\u0635\u0627\u062d\u0628 \u0627\u0644\u0628\u0631\u0627\u0646\u062f\u060c \u0628\u064a\u062a\u0643\u0644\u0645 \u0644\u0644\u0643\u0627\u0645\u064a\u0631\u0627' : 'the owner, talking to camera',
+          tone: ar ? '\u0647\u0627\u062f\u064a \u0648\u0648\u062f\u0648\u062f\u060c \u0637\u0628\u064a\u0639\u064a \u0645\u0634 \u0625\u0639\u0644\u0627\u0646\u064a' : 'calm and friendly, natural, not advertorial',
+          lines: p.speech.lines,
+          estimated_seconds: p.speech.seconds,
+          fits_duration: p.speech.fits
+        },
+        ambient_sound: ar ? '\u0635\u0648\u062a \u0627\u0644\u0645\u0643\u0627\u0646 \u0628\u0633\u064a\u0637\u060c \u0648\u0635\u0648\u062a \u0627\u0644\u0642\u0645\u0627\u0634 \u0644\u0648 \u0627\u062a\u062d\u0631\u0643' : 'quiet room tone, the fabric moving if it moves',
+        music: { on: false, level: 'off' }
+      },
       text_overlays: p.overlays,
       avoid: ar ? ['\u062a\u063a\u064a\u064a\u0631 \u0644\u0648\u0646 \u0627\u0644\u0645\u0646\u062a\u062c', '\u062a\u0645\u0644\u064a\u0633 \u0627\u0644\u0642\u0645\u0627\u0634 \u062d\u062a\u0649 \u064a\u0628\u062f\u0648 \u0628\u0644\u0627\u0633\u062a\u064a\u0643', '\u0644\u0648\u062c\u0648 \u0623\u0648 \u0634\u0639\u0627\u0631 \u0645\u062e\u062a\u0644\u0642', '\u062e\u0635\u0648\u0645\u0627\u062a \u063a\u064a\u0631 \u062d\u0642\u064a\u0642\u064a\u0629', '\u0627\u062f\u0639\u0627\u0621 \u062e\u0627\u0645\u0629 \u063a\u064a\u0631 \u0645\u0643\u062a\u0648\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u062a\u064a\u0643\u062a', '\u0643\u0644\u0627\u0645 \u0645\u0643\u062a\u0648\u0628 \u0639\u0644\u0649 \u0627\u0644\u0635\u0648\u0631\u0629', '\u0639\u0644\u0627\u0645\u0629 \u0645\u0627\u0621']
         : ['changing the product colour', 'smoothing the fabric until it looks plastic', 'an invented logo or badge', 'a discount that is not real', 'a fibre the care label does not state', 'text burned into the image', 'a watermark']
@@ -819,6 +841,14 @@
     if (!Array.isArray(o.text_overlays)) bad.push('text_overlays');
     if (!o.subject || typeof o.subject.product !== 'string') bad.push('subject.product');
     if (typeof o.duration_seconds !== 'number') bad.push('duration_seconds');
+    if (!o.audio || !o.audio.speech || typeof o.audio.speech.on !== 'boolean') bad.push('audio.speech.on');
+    else {
+      if (!Array.isArray(o.audio.speech.lines) || !o.audio.speech.lines.length || o.audio.speech.lines.some(function (x) { return typeof x !== 'string' || !x.trim(); })) bad.push('audio.speech.lines');
+      if (typeof o.audio.speech.language !== 'string' || !o.audio.speech.language) bad.push('audio.speech.language');
+      if (typeof o.audio.speech.fits_duration !== 'boolean') bad.push('audio.speech.fits_duration');
+    }
+    if (!o.audio || typeof o.audio.ambient_sound !== 'string') bad.push('audio.ambient_sound');
+    if (!o.audio || !o.audio.music || typeof o.audio.music.on !== 'boolean') bad.push('audio.music.on');
     o.scenes.forEach(function (s, i) { if (typeof s.shot !== 'string' || !s.shot) bad.push('scenes[' + i + '].shot'); });
     return bad;
   }
@@ -832,8 +862,17 @@
       : 'Subject: ' + (f.name || 'the piece') + (f.colour ? ', ' + f.colour : '') + ', fabric ' + (f.fabric || 'as stated on the care label, do not invent a fibre') + '. ';
     var scenes = p.scenes.map(function (s) { return (ar ? '\u0644\u0642\u0637\u0629 ' : 'Shot ') + s.n + (s.seconds ? ' (' + s.seconds + 's)' : '') + ': ' + s.shot + '. '; }).join('');
     var overlays = p.overlays.length ? (ar ? '\u0627\u0644\u0643\u0644\u0627\u0645 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629: ' : 'On-screen text: ') + p.overlays.join(' / ') + '. ' : '';
+    var au = ar
+      ? '\u0627\u0644\u0635\u0648\u062a: \u0642\u0648\u0644 \u0628\u0627\u0644\u062d\u0631\u0641\u060c \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u0629 \u0627\u0644\u0645\u0635\u0631\u064a\u0629\u060c \u0628\u0635\u0648\u062a ' + (p.facts.speakerAr || '\u0635\u0627\u062d\u0628 \u0627\u0644\u0628\u0631\u0627\u0646\u062f') + '\u060c \u0646\u0628\u0631\u0629 \u0647\u0627\u062f\u064a\u0629 \u0648\u0637\u0628\u064a\u0639\u064a\u0629: \u00ab' + p.speech.lines.join(' \u00bb \u00ab ') + '\u00bb. ' +
+        '\u0645\u0648\u0633\u064a\u0642\u0649: \u0644\u0623\u060c \u0645\u0641\u064a\u0634 \u0645\u0648\u0633\u064a\u0642\u0649. \u0635\u0648\u062a \u0627\u0644\u0645\u0643\u0627\u0646 \u0648\u0627\u0637\u064a. '
+      : 'Audio: speak these lines exactly, in ' + (ar ? 'Egyptian Arabic' : 'English') + ', in the voice of the owner, calm and friendly, natural and not advertorial: "' + p.speech.lines.join('" "') + '". No music at all. Keep the room sound low. ';
+    if (p.isVid && !p.speech.fits) {
+      au += ar
+        ? '\u0627\u0644\u0643\u0644\u0627\u0645 ' + p.speech.words + ' \u0643\u0644\u0645\u0629 \u0648\u0645\u062d\u062a\u0627\u062c \u062d\u0648\u0627\u0644\u064a ' + p.speech.seconds + ' \u062b\u0627\u0646\u064a\u0629\u060c \u0648\u0627\u0644\u0645\u0642\u0637\u0639 ' + p.duration + ' \u062b\u0627\u0646\u064a\u0629 \u0628\u0633\u060c \u0641\u0642\u0635\u0631 \u0627\u0644\u0643\u0644\u0627\u0645 \u0623\u0648 \u0637\u0648\u0651\u0644 \u0627\u0644\u0645\u0642\u0637\u0639. '
+        : 'The lines are ' + p.speech.words + ' words and need about ' + p.speech.seconds + ' seconds, but the clip is ' + p.duration + ' seconds, so shorten the lines or lengthen the clip. ';
+    }
     var avoid = (ar ? '\u062a\u062c\u0646\u0628: ' : 'Avoid: ') + (ar ? '\u062a\u063a\u064a\u064a\u0631 \u0644\u0648\u0646 \u0627\u0644\u0645\u0646\u062a\u062c\u060c \u0648\u062a\u0645\u0644\u064a\u0633 \u0627\u0644\u0642\u0645\u0627\u0634\u060c \u0648\u0623\u064a \u0644\u0648\u062c\u0648 \u0645\u062e\u062a\u0644\u0642\u060c \u0648\u0623\u064a \u062e\u0635\u0645 \u063a\u064a\u0631 \u062d\u0642\u064a\u0642\u064a\u060c \u0648\u0623\u064a \u062e\u0627\u0645\u0629 \u0645\u0634 \u0645\u0643\u062a\u0648\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u062a\u064a\u0643\u062a\u060c \u0648\u0643\u0644\u0627\u0645 \u0645\u0643\u062a\u0648\u0628 \u062c\u0648\u0647 \u0627\u0644\u0635\u0648\u0631\u0629' : 'changing the product colour, smoothing the fabric, any invented logo, any discount that is not real, any fibre the care label does not state, and text burned into the picture') + '.';
-    return head + subj + (ar ? '\u0627\u0644\u0637\u0631\u064a\u0642\u0629: ' : 'Look: ') + (p.styleWords.length ? p.styleWords.join(', ') + ', ' : '') + L2('\u0625\u0636\u0627\u0621\u0629 \u0637\u0628\u064a\u0639\u064a\u0629\u060c \u062e\u0644\u0641\u064a\u0629 \u0633\u0627\u062f\u0629\u060c \u0627\u0644\u0642\u0645\u0627\u0634 \u0648\u0627\u0644\u062e\u064a\u0627\u0637\u0629 \u0648\u0627\u0636\u062d\u064a\u0646. ', 'natural light, plain background, fabric and stitching clearly visible. ') + scenes + overlays + avoid;
+    return head + subj + (ar ? '\u0627\u0644\u0637\u0631\u064a\u0642\u0629: ' : 'Look: ') + (p.styleWords.length ? p.styleWords.join(', ') + ', ' : '') + L2('\u0625\u0636\u0627\u0621\u0629 \u0637\u0628\u064a\u0639\u064a\u0629\u060c \u062e\u0644\u0641\u064a\u0629 \u0633\u0627\u062f\u0629\u060c \u0627\u0644\u0642\u0645\u0627\u0634 \u0648\u0627\u0644\u062e\u064a\u0627\u0637\u0629 \u0648\u0627\u0636\u062d\u064a\u0646. ', 'natural light, plain background, fabric and stitching clearly visible. ') + scenes + overlays + au + avoid;
   }
   function cbIdeaHtml(idx) {
     var idea = idx == null ? (window.__cbIdea || '') : ((CB.plan && CB.plan.posts[idx] && CB.plan.posts[idx].idea) || '');
@@ -870,6 +909,9 @@
       '<div><b>JSON</b><span class="bmar" dir="rtl">\u062c\u064a\u0633\u0648\u0646</span>' +
       '<pre class="cbjson" id="cbj' + key + '">' + cbEsc(json) + '</pre><button class="b" data-cbcopy2="j|' + key + '">Copy the JSON</button>' +
       '<span class="bmar" dir="rtl">\u0627\u0646\u0633\u062e \u0627\u0644\u062c\u064a\u0633\u0648\u0646</span></div></div>' +
+      '<p class="help' + (parsed.isVid && !parsed.speech.fits ? ' err' : '') + '"><b>Spoken lines: ' + parsed.speech.words + ' words, about ' + parsed.speech.seconds + ' seconds.</b> ' +
+      (parsed.isVid ? (parsed.speech.fits ? 'That fits the ' + parsed.duration + ' second clip.' : 'That is longer than the ' + parsed.duration + ' second clip, so shorten the words or lengthen the clip.') : 'A still picture has no speech, but the lines are kept for the caption or a voiceover.') +
+      '<span class="bmar" dir="rtl">\u0627\u0644\u0643\u0644\u0627\u0645 \u0627\u0644\u0645\u0642\u0627\u0644: ' + parsed.speech.words + ' \u0643\u0644\u0645\u0629\u060c \u062d\u0648\u0627\u0644\u064a ' + parsed.speech.seconds + ' \u062b\u0627\u0646\u064a\u0629. ' + (parsed.isVid ? (parsed.speech.fits ? '\u064a\u0638\u0628\u0637 \u0645\u0639 \u0645\u0642\u0637\u0639 ' + parsed.duration + ' \u062b\u0627\u0646\u064a\u0629.' : '\u0623\u0637\u0648\u0644 \u0645\u0646 \u0645\u0642\u0637\u0639 ' + parsed.duration + ' \u062b\u0627\u0646\u064a\u0629\u060c \u0641\u0642\u0635\u0631 \u0627\u0644\u0643\u0644\u0627\u0645 \u0623\u0648 \u0637\u0648\u0651\u0644 \u0627\u0644\u0645\u0642\u0637\u0639.') : '') + '</span></p>' +
       cbToolHint(!!parsed.isVid) +
       '<p class="help">This is text for whatever tool you use. Admin does not send it anywhere.' +
       '<span class="bmar" dir="rtl">\u062f\u0647 \u0646\u0635 \u0644\u0644\u0623\u062f\u0627\u0629 \u0627\u0644\u0644\u064a \u0627\u0646\u062a \u0628\u062a\u0633\u062a\u062e\u062f\u0645\u0647\u0627. \u0627\u0644\u0623\u062f\u0645\u0646 \u0645\u0634 \u0628\u064a\u0628\u0639\u062a\u0647 \u0644\u0623\u064a \u062d\u062a\u0629.</span></p>';

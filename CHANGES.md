@@ -797,3 +797,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #255 The daily figure on step 3 now says plainly that it needs the dates when they are not set yet, and step 4 prints the consequence under the dates.
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #256 Audio is now part of the prompt and the JSON instead of being left to the model. The prompt asks for the exact lines to be spoken, in the language of the post, by the owner, calm and natural, with the room sound low and no music at all. The JSON carries audio.speech (on, language, speaker, tone, lines, estimated seconds, whether it fits the clip), audio.ambient_sound and audio.music (off by default). The lines are counted against the clip's length and the page says plainly when the script is too long for the seconds, so a clip no longer comes back with music and no speech.
+  - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
