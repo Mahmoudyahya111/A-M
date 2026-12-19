@@ -236,6 +236,7 @@ window.TGCost = (function () {
       '#cost .cost-line b{font-weight:600}' +
       '#cost .cost-good{color:#2e7d32}' +
       '#cost .cost-bad{color:#c0392b}' +
+      '#cost .cost-lad td:nth-child(1),#cost .cost-lad td:nth-child(2){white-space:nowrap}' +
       '#cost[dir=rtl] table th,#cost[dir=rtl] table td{text-align:right}' +
       '@media(max-width:560px){#cost .cost-krow{grid-template-columns:repeat(2,1fr)}#cost .cost-big{font-size:19px}#cost .cost-form{grid-template-columns:repeat(2,1fr)}}';
     document.head.appendChild(st);
@@ -342,7 +343,7 @@ window.TGCost = (function () {
         : '<p class="cost-note" style="margin:0">' + t('no_cost') + '</p>') +
       '</div>' +
       '<div class="card"><h3>' + t('ladder_h') + '</h3><p class="cost-note">' + t('ladder_lead') + '</p>' +
-      '<table class="tight"><tr><th>' + t('l_price') + '</th><th>' + t('l_profit') + '</th><th>' + t('l_margin') +
+      '<table class="tight cost-lad"><tr><th>' + t('l_price') + '</th><th>' + t('l_profit') + '</th><th>' + t('l_margin') +
       '</th><th>' + t('l_units') + '</th></tr>' + rows + '</table>' +
       '<p class="cost-note" style="margin:10px 0 0"><span class="cost-good">' + t('above_floor') + '</span> / <span class="cost-bad">' + t('below_floor') + '</span></p>' +
       '<p class="cost-src">' + t('ch18') + '</p></div>';

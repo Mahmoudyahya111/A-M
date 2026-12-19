@@ -655,3 +655,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - The brackets: in Arabic, "(4)", "(7)" and "(3)" came out with the bracket on the wrong side of the digits, and a bracketed number that began a line came out as ")7(" with the digits reversed. A bracket-and-digit run is now mirrored inside the Arabic shape pass, a bracketed number that opens a line is drawn as plain left-to-right text, and a bracketed number stays on its line with the word it counts. Compared with his own contract at 300 dpi: the 4 days, the 7 days and the 3 samples all read (4), (7), (3).
   - The masthead (logo, TELEGANT, gold rule) is now drawn on every page from the footer pass, so a page made by the item table carries it like any other; the English example's third page had been coming out with no header.
   - Files: `tg-docs.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>` (the signature can land alone again and the Arabic brackets flip back).
+
+- #193 The price ladder's two money columns stop wrapping. At 384 px "EGP 599" broke onto two lines in the ladder because the "Shirts to cover your monthly costs" column took the width. The price and the profit columns are now held on one line, so the table gives them what they need and the long heading wraps instead.
+  - Files: `tg-cost.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
