@@ -53,11 +53,360 @@
   ];
 
   var TPLN = { launch: L('إطلاق منتج', 'Launch'), offer: L('عرض', 'Offer'), features: L('مميزات', 'Features'), urgency: L('آخر القطع', 'Low stock'), style: L('طريقة اللبس', 'How to wear'), story: L('كواليس', 'Behind the scenes'), reviews: L('طلب رأي', 'Ask for reviews') };
+  var BMKT = [
+ {
+  "t_en": "Sell the story, not the shirt",
+  "t_ar": "بيع الحكاية، مش التيشيرت",
+  "ch": "Book, chapter 25",
+  "p_en": "What the book says a clothes brand is now: a media company that sells clothes as the way it earns. This block says what to post and how, so the posts look like the platform instead of an advert.",
+  "p_ar": "الكتاب بيقول إن براند الملبس بقى شركة محتوى بتبيع هدوم كوسيلة للكسب. البلوك ده بيقول تنشر إيه وإزاي، عشان البوست يبقى شبه المنصة مش إعلان.",
+  "items": [
+   {
+    "en": "The rule: the content has to look like the platform. TikTok wants spontaneous, fast, phone-shot video with trending sound. Instagram wants a cleaner look, good light, lifestyle.",
+    "ar": "القاعدة: المحتوى لازم يشبه المنصة. تيك توك عايز فيديو عفوي سريع مصور بالموبايل وموسيقى تريند. انستجرام عايز شكل أنضف وإضاءة حلوة ولايف ستايل.",
+    "rule": true
+   },
+   {
+    "en": "A designed banner saying 20% off, posted to TikTok, gets nothing. The book's reason: people open TikTok to escape adverts.",
+    "ar": "بانر مصمم مكتوب عليه خصم 20% على تيك توك مش بيجيب مشاهدات. سبب الكتاب: الناس بتفتح تيك توك تهرب من الإعلانات."
+   },
+   {
+    "en": "Do not sell the product, sell the story around it.",
+    "ar": "ما تبيعش المنتج، بيع الحكاية اللي حواليه.",
+    "rule": true
+   },
+   {
+    "en": "The rule on rhythm: one video every day beats ten videos in one day and then silence.",
+    "ar": "قاعدة الإيقاع: فيديو كل يوم أحسن من عشرة في يوم واحد وبعدها انقطاع.",
+    "rule": true
+   },
+   {
+    "en": "Keep it 15 to 30 seconds, change the angle every 3 to 5 seconds, and use trending sound quietly under it. Watch time is what makes it spread.",
+    "ar": "خليه من 15 لـ 30 ثانية، وغيّر الزاوية كل 3 لـ 5 ثواني، وحط موسيقى تريند بصوت واطي. مدة المشاهدة هي اللي بتنشره."
+   }
+  ],
+  "rule": false
+ },
+ {
+  "t_en": "The three parts of a video that spreads",
+  "t_ar": "تلات أجزاء لأي فيديو ينتشر",
+  "ch": "Book, chapter 25",
+  "p_en": "The book breaks every successful video into three parts. This block is the shape to copy when you write a script in the video planner above.",
+  "p_ar": "الكتاب بيقسّم أي فيديو ناجح لتلات أجزاء. البلوك ده الشكل اللي تنسخه وانت بتكتب السيناريو في مخطط الفيديو فوق.",
+  "items": [
+   {
+    "en": "First 3 seconds, the hook: the job is to stop the thumb. A visual hook is a sudden move, a bag being torn, the shirt thrown at the camera. A spoken hook is a line that provokes.",
+    "ar": "أول 3 ثواني، الخطاف: وظيفته يوقف الإصبع. خطاف بصري زي حركة مفاجئة أو تمزيق كيس أو رمي التيشيرت على الكاميرا. وخطاف بالكلام زي جملة تستفز.",
+    "rule": true
+   },
+   {
+    "en": "The book's own examples of a spoken hook: \"Do not buy this hoodie unless...\", \"The secret brand shops hide from you\", \"I wore a 50 pound shirt and a 500 pound shirt, the result is a shock\".",
+    "ar": "أمثلة الكتاب للخطاف بالكلام: \"ما تشتريش الهودي ده إلا لو...\"، \"السر اللي محلات البراندات مخبياه عنك\"، \"جربت تيشيرت بـ 50 وتيشيرت بـ 500 والنتيجة صدمة\"."
+   },
+   {
+    "en": "The middle, the value: the content itself, fast cuts, no dead air.",
+    "ar": "النص، القيمة: المحتوى نفسه، قص سريع، ومفيش وقت فاضي."
+   },
+   {
+    "en": "The end, one clear ask: \"the link is in the bio to order\", \"send it to the friend who dresses wrong\", \"black or beige? tell us in the comments\".",
+    "ar": "الآخر، طلب واحد واضح: \"الرابط في البايو للطلب\"، \"ابعتها لصاحبك اللي بيلبس غلط\"، \"أسود ولا بيج؟ اكتبلنا في الكومنتات\".",
+    "rule": true
+   }
+  ],
+  "rule": false
+ },
+ {
+  "t_en": "The four things to film",
+  "t_ar": "أربع حاجات تصورها",
+  "ch": "Book, chapter 25",
+  "p_en": "The book's answer to \"I have no ideas\": four subjects that cover a year of posts. Pick one per video.",
+  "p_ar": "إجابة الكتاب على \"معنديش أفكار\": أربع محاور تكفي سنة بوستات. اختار واحد لكل فيديو.",
+  "items": [
+   {
+    "en": "Behind the scenes: the fabric being cut, the logo being embroidered close up, an order being packed. It proves the quality without saying a word.",
+    "ar": "كواليس: القماش وهو بيتقص، تطريز اللوجو قريب، أوردر بيتحزم. بيثبت الجودة من غير كلام."
+   },
+   {
+    "en": "Styling and teaching: three ways to wear the same piece, how to take a look from casual to smart, the burn test that shows cotton from polyester. It makes you the expert.",
+    "ar": "تنسيق وتعليم: تلات طرق تلبس بيهم نفس القطعة، إزاي تحوّل اللوك من كاجوال لسمارت، واختبار الحرق اللي يفرّق القطن من البوليستر. بيخليك الخبير."
+   },
+   {
+    "en": "The founder's story: the factory that cheated you on the first 100 pieces and how you fixed it, the first time you saw someone in the street wearing your brand.",
+    "ar": "حكاية المؤسس: المصنع اللي نصب عليك في أول 100 قطعة وإزاي حليتها، وأول مرة شفت حد في الشارع لابس البراند بتاعك."
+   },
+   {
+    "en": "Sound and texture: the box opening, the steam of the iron on the fabric, a hand on the heavy fabric so its weight shows on screen.",
+    "ar": "الصوت والملمس: فتح العلبة، بخار المكواة على القماش، وإيد بتلمس القماش التقيل عشان ثقله يبان على الشاشة."
+   }
+  ],
+  "rule": false
+ },
+ {
+  "t_en": "Photos: four angles, and what the book forbids",
+  "t_ar": "الصور: أربع زوايا، واللي الكتاب بيمنعه",
+  "ch": "Book, chapter 20",
+  "p_en": "What the book requires in a product photo, and the two edits it forbids. This is what keeps a photo honest and still sells.",
+  "p_ar": "اللي الكتاب بيطلبه في صورة المنتج، والتعديلين اللي بيمنعهم. ده اللي يخلي الصورة صادقة وبرضه بتبيع.",
+  "items": [
+   {
+    "en": "Four photos per product: front, back, side while the model moves, and a macro of the fabric, the stitching or the logo. The macro is the one that answers the doubt.",
+    "ar": "أربع صور لكل منتج: أمام، خلف، جانب والموديل بيتحرك، وزوم قريب على القماش أو الخياطة أو اللوجو. الزوم هو اللي بيقتل الشك.",
+    "rule": true
+   },
+   {
+    "en": "Plain background only: white, light grey or beige. No busy background.",
+    "ar": "خلفية سادة بس: أبيض أو رمادي فاتح أو بيج. مفيش خلفية مشغولة.",
+    "rule": true
+   },
+   {
+    "en": "Allowed retouching: a spot on the model's face, the floor, the white balance.",
+    "ar": "المسموح في التعديل: حبة في وش الموديل، الأرضية، وتوازن اللون الأبيض."
+   },
+   {
+    "en": "Forbidden: changing the product's colour, or smoothing the fabric until it looks plastic. The book's reason: when the real piece arrives the customer calls it commercial fraud.",
+    "ar": "الممنوع: تغيير لون المنتج، أو تمليس القماش لحد ما يبقى شكله بلاستيك. سبب الكتاب: لما القطعة الحقيقية توصل، العميل يعتبره غش تجاري.",
+    "rule": true
+   },
+   {
+    "en": "Before every shot: steam the piece on the model, pin the back so the front sits right, and keep the trousers and shoes plain so they do not steal the eye.",
+    "ar": "قبل كل لقطة: اكوي القطعة بالبخار وهي على الموديل، دبّس الضهر عشان الأمام يظبط، وخلي البنطلون والجزمة بسيطين ما يسرقوش العين."
+   }
+  ],
+  "rule": false
+ },
+ {
+  "t_en": "What you may say about the fabric",
+  "t_ar": "الكلام المسموح عن الخامة",
+  "ch": "Book, chapter 7 and the care label chapter",
+  "p_en": "The book ties what you may claim to what the fabric actually is and to what the label states. Say only what the label can back.",
+  "p_ar": "الكتاب بيربط الكلام المسموح بالخامة الحقيقية وباللي التيكت بيقوله. قول بس اللي التيكت يقدر يثبته.",
+  "items": [
+   {
+    "en": "100% cotton: comfortable, healthy, absorbs sweat. Its faults, in the book's words: it shrinks and creases fast.",
+    "ar": "100% قطن: مريح وصحي وبيمتص العرق. وعيوبه بكلام الكتاب: بينكمش وبيتكرمش بسرعة."
+   },
+   {
+    "en": "CVC blend, cotton higher, for example 60 cotton and 40 polyester: holds its shape, resists shrinking, keeps the colour. Good for uniforms and hard wear.",
+    "ar": "مخلوط CVC، القطن أعلى، مثلا 60 قطن و40 بوليستر: بيثبت ويقاوم الانكماش ويحافظ على اللون. مناسب لليونيفورم والاستخدام التقيل."
+   },
+   {
+    "en": "A blend where polyester is higher, the book calls it cheap, it causes sweat smell and feels plastic, and it says it is forbidden for a brand that wants respect.",
+    "ar": "المخلوط اللي البوليستر فيه أعلى، الكتاب بيسميه رخيص، بيسبب ريحة عرق وملمسه بلاستيك، وبيقول إنه ممنوع لبراند عايز يحترم نفسه.",
+    "rule": true
+   },
+   {
+    "en": "The care label is compulsory: country of origin, fibre percentages, wash symbols. The book says without it the product may not be exported and it breaks the law in the local market.",
+    "ar": "تيكت الغسيل إلزامي: بلد المنشأ، نسب الألياف، ورموز الغسيل. الكتاب بيقول من غيره المنتج ممنوع من التصدير ومخالف قانونيا في السوق المحلي.",
+    "rule": true
+   },
+   {
+    "en": "So every fabric line in a caption has to match the label. If the label says a blend, the post says a blend.",
+    "ar": "يعني أي كلام عن الخامة في الكابشن لازم يطابق التيكت. لو التيكت بيقول مخلوط، البوست يقول مخلوط.",
+    "rule": true
+   }
+  ],
+  "rule": false
+ },
+ {
+  "t_en": "Price and offers",
+  "t_ar": "السعر والعروض",
+  "ch": "Book, chapter 18",
+  "p_en": "What the book says a price has to cover before any discount is possible. This block is here because an offer you cannot afford is a promise you cannot keep.",
+  "p_ar": "الكتاب بيقول السعر لازم يغطي إيه قبل أي خصم. البلوك ده موجود لأن العرض اللي مش مقدر عليه وعد مش هتقدر توفيه.",
+  "items": [
+   {
+    "en": "Do not price as cost plus a bit. Use a multiplier on the landed cost: fabric, making, trims and transport to the store.",
+    "ar": "ما تسعّرش بطريقة التكلفة زائد مكسب. استخدم مضاعف على التكلفة الواصلة: القماش والتصنيع والإكسسوار والنقل للمخزن.",
+    "rule": true
+   },
+   {
+    "en": "x2 on a 150 pound landed cost, 300 pounds, the book calls suicide for a direct brand: nothing is left for adverts or salaries.",
+    "ar": "مضاعف 2 على تكلفة 150 جنيه، يعني 300 جنيه، الكتاب بيسميه انتحار لبراند بيبيع مباشر: مفيش فلوس متبقية للإعلانات ولا المرتبات."
+   },
+   {
+    "en": "x3, 450 pounds, is the minimum to survive, a thin 15 to 20% margin, for a brand living on volume.",
+    "ar": "مضاعف 3، يعني 450 جنيه، هو الحد الأدنى للنجاة، هامش رفيع 15 لـ 20%، لبراند بيعتمد على الكمية."
+   },
+   {
+    "en": "x4, 600 pounds, is where the book wants a brand to be: of the 600, 150 making, 150 marketing and running, 150 kept for risk and future discounts, 150 profit.",
+    "ar": "مضاعف 4، يعني 600 جنيه، هو المكان اللي الكتاب عايز البراند فيه: من الـ 600، 150 تصنيع، 150 تسويق وتشغيل، 150 للمخاطر والخصومات الجاية، و150 ربح.",
+    "rule": true
+   },
+   {
+    "en": "That is why the book says a 20% Black Friday discount is safe at x4 and eats the margin below it. Check the price against the multiplier before you post an offer.",
+    "ar": "عشان كده الكتاب بيقول خصم 20% في البلاك فرايداي آمن على مضاعف 4 وبياكل الهامش تحت كده. راجع السعر على المضاعف قبل ما تنشر عرض.",
+    "rule": true
+   },
+   {
+    "en": "A high price with nothing behind it is cheating, a low price with high quality is stupidity, in the book's words.",
+    "ar": "السعر العالي من غير قيمة نصب، والسعر الواطي بجودة عالية غباء، بكلام الكتاب."
+   }
+  ],
+  "rule": false
+ },
+ {
+  "t_en": "Launching a collection",
+  "t_ar": "إطلاق كوليكشن",
+  "ch": "Book, chapter 26",
+  "p_en": "The book's launch plan, in the order it gives it. Use it when a new piece or a new colour arrives.",
+  "p_ar": "خطة الإطلاق في الكتاب، بالترتيب اللي قاله. استخدمها لما تنزل قطعة جديدة أو لون جديد.",
+  "items": [
+   {
+    "en": "30 days before: a coming soon page that collects email and phone, with a reason to sign up, early access two hours before everyone and 10% off the first order.",
+    "ar": "قبل الإطلاق بـ 30 يوم: صفحة قريبا بتجمع إيميل ورقم، ومعاها سبب يسجل عشانه: دخول مبكر ساعتين قبل الناس وخصم 10% على أول طلب.",
+    "rule": true
+   },
+   {
+    "en": "7 days before: show the lookbook, start explaining the fabric, send the influencers their boxes, and run a countdown.",
+    "ar": "قبل الإطلاق بـ 7 أيام: اعرض اللوك بوك، ابدأ تشرح الخامة، ابعت بوكسات المؤثرين، وشغّل عداد تنازلي."
+   },
+   {
+    "en": "The day: the list gets in first, then everyone, then a low stock story at night.",
+    "ar": "يوم الإطلاق: القايمة تدخل الأول، وبعدها الكل، وبالليل ستوري آخر قطع."
+   },
+   {
+    "en": "After: thank the buyers, and chase the cart that was left. The book's sequence is one hour, ten hours, twenty four hours, and the 24 hour email carries 5% off and recovers 10 to 15% of lost sales.",
+    "ar": "بعد كده: اشكر اللي اشترى، واطارد السلة المتروكة. ترتيب الكتاب: بعد ساعة، بعد 10 ساعات، بعد 24 ساعة، وإيميل الـ 24 ساعة معاه خصم 5% ويرجّع 10 لـ 15% من المبيعات الضايعة."
+   },
+   {
+    "en": "A caution on this page, not from the book: the book suggests holding stock back so the first drop sells out and looks wanted. Holding stock back is a real tactic; announcing sold out while pieces are on the shelf is a false claim and is not allowed here.",
+    "ar": "تحذير على الصفحة دي، مش من الكتاب: الكتاب بيقترح تحجز كمية عشان أول دفعة تخلص وتبان مطلوبة. حجز الكمية تكتيك حقيقي؛ أما إنك تعلن نفدت والقطع موجودة على الرف، ده كلام غير صحيح ومش مسموح هنا.",
+    "rule": true
+   }
+  ],
+  "rule": false
+ },
+ {
+  "t_en": "Paid adverts",
+  "t_ar": "الإعلانات المدفوعة",
+  "ch": "Book, chapter 27",
+  "p_en": "The book's numbers for running adverts on Facebook and Instagram, and the ones it says to ignore.",
+  "p_ar": "أرقام الكتاب في إدارة إعلانات فيسبوك وانستجرام، والأرقام اللي بيقول تجاهلها.",
+  "items": [
+   {
+    "en": "Goal: sales only. Traffic or engagement buys clicks from people who never buy.",
+    "ar": "الهدف: مبيعات بس. الترافيك أو التفاعل بيجيب ناس بتضغط وما بتشتريش.",
+    "rule": true
+   },
+   {
+    "en": "Split the budget 70% to people who do not know you, 20% to people who visited or left a cart, 10% to people who already bought.",
+    "ar": "اقسم الميزانية 70% لناس ما تعرفكش، 20% لناس زارت أو سابت سلة، 10% لناس اشترت قبل كده.",
+    "rule": true
+   },
+   {
+    "en": "The numbers to watch: ROAS, what came back for every pound spent. The book's floor is 3. Break-even for clothes is about 1.8 to 2.0. A cost per order above the profit on one piece loses money.",
+    "ar": "الأرقام اللي تتابعها: العائد على الإنفاق، يعني كل جنيه رجّع كام. حد الكتاب 3. نقطة التعادل في الملبس حوالي 1.8 لـ 2.0. وتكلفة الطلب لو أعلى من ربح القطعة يبقى بتخسر."
+   },
+   {
+    "en": "Do not touch a campaign for three days, or until it has spent three times the expected cost of one sale. Early changes send the algorithm back to the start.",
+    "ar": "ما تلمسش الحملة تلات أيام، أو لحد ما تصرف تلات أضعاف تكلفة البيعة المتوقعة. التدخل المبكر بيرجّع الخوارزمية من الأول.",
+    "rule": true
+   },
+   {
+    "en": "Trust the whole shop, not the platform: total site sales divided by total advert spend is the honest number when the platform under-reports.",
+    "ar": "اعتمد على المتجر كله مش على المنصة: إجمالي مبيعات الموقع مقسوم على إجمالي صرف الإعلانات هو الرقم الصادق لما المنصة تبلّغ أقل."
+   },
+   {
+    "en": "If fewer than 20 in every 100 stop on the first three seconds, the opening is the problem, not the audience.",
+    "ar": "لو أقل من 20 من كل 100 وقفوا على أول تلات ثواني، المشكلة في الافتتاحية مش في الجمهور.",
+    "rule": true
+   }
+  ],
+  "rule": false
+ },
+ {
+  "t_en": "Influencers",
+  "t_ar": "المؤثرين",
+  "ch": "Book, chapter 28",
+  "p_en": "Who the book says to work with, how to check them before sending anything, and the deal it recommends.",
+  "p_ar": "الكتاب بيقول تشتغل مع مين، وإزاي تفحصهم قبل ما تبعت حاجة، والاتفاق اللي بينصح بيه.",
+  "items": [
+   {
+    "en": "Micro accounts, 10 thousand to 100 thousand followers, are the target: their audience trusts them like friends, the niche is clear, engagement is high, and they accept a free piece.",
+    "ar": "حسابات المايكرو، من 10 آلاف لـ 100 ألف متابع، هي الهدف: جمهورهم بيثق فيهم كأصحاب، النيش واضح، التفاعل عالي، وبيقبلوا قطعة هدية.",
+    "rule": true
+   },
+   {
+    "en": "Nano accounts, under 10 thousand, are the book's hidden treasure and will work for one piece.",
+    "ar": "حسابات النانو، أقل من 10 آلاف، هي الكنز المخفي في الكتاب وبتشتغل مقابل قطعة واحدة."
+   },
+   {
+    "en": "Check before you send: engagement under 1.5% is dead or bought, look for 3% and above on a micro account. Read the comments, real people ask about size and where to buy. If 40% of the audience is outside Egypt, walk away.",
+    "ar": "افحص قبل ما تبعت: تفاعل أقل من 1.5% يبقى حساب ميت أو مشترى، ودوّر على 3% وفوق في المايكرو. اقرا الكومنتات، الناس الحقيقية بتسأل عن المقاس ومنين. ولو 40% من الجمهور بره مصر، امشي.",
+    "rule": true
+   },
+   {
+    "en": "Start with a gift, no strings. Then move the ones who sold to a code: 10% off for their audience and 10% commission for them.",
+    "ar": "ابدأ بهدية من غير التزامات. وبعدين اللي بيبيع منهم انقلهم لكود: خصم 10% لجمهورهم و10% عمولة لهم."
+   },
+   {
+    "en": "Agree reuse rights for six months, so their video can run as your own advert. The book says that video beats a studio advert ten times over.",
+    "ar": "اتفق على حق إعادة الاستخدام ست شهور، عشان الفيديو بتاعهم يشتغل إعلان من حسابك. الكتاب بيقول الفيديو ده أقوى من إعلان استوديو بعشر مرات.",
+    "rule": true
+   },
+   {
+    "en": "Seed thirty boxes in the same week, not one a month, so the target customer sees the brand everywhere at once.",
+    "ar": "ابعت 30 بوكس في نفس الأسبوع، مش واحد كل شهر، عشان العميل المستهدف يشوف البراند في كل حتة مرة واحدة."
+   }
+  ],
+  "rule": false
+ },
+ {
+  "t_en": "Not in the book",
+  "t_ar": "اللي مش في الكتاب",
+  "ch": "What was left out, and why",
+  "p_en": "So you know what you are not getting here. These subjects were looked for and the book does not cover them, so nothing was written rather than guessed.",
+  "p_ar": "عشان تعرف إيه اللي مش هتلاقيه هنا. المواضيع دي اتفحصت والكتاب مش بيتكلم عنها، فمحطّيناش حاجة بدل ما نخمّن.",
+  "items": [
+   {
+    "en": "Selling wholesale, or to shops and trade buyers: the book only covers the wholesale market as a place to buy fabric, not as a place to sell.",
+    "ar": "البيع بالجملة، أو للمحلات وتجار الجملة: الكتاب بيتكلم عن سوق الجملة كمكان تشتري منه قماش، مش كمكان تبيع فيه.",
+    "rule": true
+   },
+   {
+    "en": "Email marketing beyond the abandoned cart, search adverts, and pricing by competitor: not covered.",
+    "ar": "التسويق بالإيميل غير السلة المتروكة، وإعلانات البحث، والتسعير على أساس المنافس: مش موجود."
+   },
+   {
+    "en": "Nothing on this page is invented. Every line above is the book's own advice, with its chapter.",
+    "ar": "مفيش حاجة على الصفحة دي متألفة. كل سطر فوق نصيحة الكتاب نفسه، ومعاها فصله.",
+    "rule": true
+   }
+  ],
+  "rule": false
+ }
+];
+  function bmCss() {
+    if (document.getElementById('bmCss')) return;
+    var st = document.createElement('style'); st.id = 'bmCss';
+    st.textContent = '.bml{list-style:none;padding:0;margin:8px 0 0}' +
+      '.bml>li{border-inline-start:3px solid transparent;padding:6px 0 6px 10px;margin:0 0 6px}' +
+      '.bml>li.bmr{border-inline-start-color:var(--gold)}' +
+      '.bmar{display:block;direction:rtl;text-align:start;opacity:.88;margin-top:2px}' +
+      '.bmp{margin:0;font-size:13px;opacity:.82}';
+    document.head.appendChild(st);
+  }
+  function bmItem(it) {
+    return '<li' + (it.rule ? ' class="bmr"' : '') + '><span>' + esc(it.en) + '</span><span class="bmar" dir="rtl">' + esc(it.ar) + '</span></li>';
+  }
+  function bmSection() {
+    bmCss();
+    var intro = '<div class="note" style="margin:0 0 10px"><b>From the book.</b> ' +
+      esc('What the book on clothing brands says about selling and marketing, in its own order, with the chapter for each part. Every rule is marked. Nothing here is invented, and nothing here asks you to promise what you cannot deliver.') +
+      '<span class="bmar" dir="rtl">' + esc('اللي الكتاب بيقوله عن البيع والتسويق، بترتيبه، ومع كل جزء فصله. كل قاعدة معلّمة. مفيش حاجة متألفة، ومفيش حاجة بتطلب منك توعد بحاجة مش هتقدر تعملها.') + '</span></div>';
+    var body = intro + BMKT.map(function (b, i) {
+      var items = '<ul class="bml">' + b.items.map(bmItem).join('') + '</ul>';
+      var head = '<p class="bmp"><span>' + esc(b.p_en) + '</span><span class="bmar" dir="rtl">' + esc(b.p_ar) + '</span></p>';
+      return sec('bm' + i, b.t_en + ' <small style="opacity:.55">· ' + esc(b.ch) + '</small>', head + items, i === 0);
+    }).join('');
+    return sec('bookmkt', 'From the book: selling and marketing', body, false);
+  }
   V.mkt = async function () {
     var prods = (await sb.from('products').select('*').eq('archived', false).order('id')).data || [], plan = (await items('plan'))[0], posts = await items('post'), camps = await items('campaign');
     var pl = (plan && plan.data) || { goal: '', audience: '', budget: 0, channels: ['facebook', 'instagram', 'whatsapp'], notes: '' };
     var po = prods.map(function (p) { return '<option value="' + p.id + '">' + esc(AR ? p.name_ar : p.name_en) + '</option>'; }).join('');
     var h = '<div class="note okb" style="margin-bottom:12px">' + L('هذه الصفحة قوالب وأدوات تخطيط وتصميم تعمل داخل الموقع. لا تستخدم أي خدمة ذكاء اصطناعي ولا تولّد فيديو بالذكاء الاصطناعي. التسعير والاقتراحات قواعد عامة وليست ضماناً للنتائج.', 'This page is templates plus planning and design tools that run inside the site. It does not call any AI service and cannot generate AI video. Budget splits and ideas are rules of thumb, not guaranteed results.') + '</div>' +
+      bmSection() +
       sec('plan', '1. ' + L('خطة التسويق', 'Marketing strategy'), '<form class="f" id="mpl"><div class="row"><div><label>' + L('الهدف (مثال: ٣٠ طلب شهرياً)', 'Goal (e.g. 30 orders a month)') + '</label><input name="goal" value="' + esc(pl.goal) + '"></div><div><label>' + L('الميزانية الشهرية (ج.م)', 'Monthly budget (EGP)') + '</label><input name="budget" type="number" min="0" inputmode="numeric" value="' + (pl.budget || '') + '"></div></div><div><label>' + L('الجمهور المستهدف', 'Target audience') + '</label><input name="audience" value="' + esc(pl.audience) + '" placeholder="' + L('مثال: عرسان، ٢٥-40، القاهرة والجيزة', 'e.g. men 20-40, Cairo and Giza, office and university') + '"></div><div><label>' + L('القنوات', 'Channels') + '</label><div class="chk">' + CHANNELS.map(function (c) { return '<label><input type="checkbox" name="ch" value="' + c[0] + '" ' + (pl.channels.indexOf(c[0]) > -1 ? 'checked' : '') + '> ' + c[1] + '</label>'; }).join('') + '</div></div><div><label>' + L('ملاحظات', 'Notes') + '</label><textarea name="notes" rows="3">' + esc(pl.notes) + '</textarea></div><div id="mplo"></div><div class="rowf"><button class="b p">' + L('حفظ الخطة', 'Save plan') + '</button></div></form><div id="msug"></div>', true) +
       sec('cal', '2. ' + L('تقويم المحتوى', 'Content calendar'), '<div class="rowf"><button class="b p" id="mpn">+ ' + L('منشور', 'New post') + '</button></div><div id="mpl2"></div>') +
       sec('batch', '2b. ' + L('محتوى لعدة منشورات دفعة واحدة', 'Batch: create content for several posts'), '<div class="row"><div><label>' + L('المنتجات (من قائمة المتجر الحالية)', 'Products (live from the store, current list)') + '</label><div class="rowf"><select id="bcat"></select><label><input type="checkbox" id="bis" checked> ' + L('المتوفر فقط', 'In stock only') + '</label><button type="button" class="b" id="ball">' + L('تحديد الكل', 'Select all') + '</button><button type="button" class="b" id="bnone">' + L('إلغاء الكل', 'Clear') + '</button></div><div class="chk" id="bp"></div></div></div><div class="row"><div><label>' + L('عدد المنشورات (حتى ٣٠)', 'Number of posts (up to 30)') + '</label><input id="bn" type="number" min="1" max="30" value="7"></div><div><label>' + L('تاريخ البداية', 'Start date') + '</label>' + TGDate.html({id:'bd',value:new Date().toISOString().slice(0, 10)}) + '</div><div><label>' + L('كل', 'Every') + '</label><select id="bs"><option value="1">' + L('يوم', 'day') + '</option><option value="2">' + L('يومين', '2 days') + '</option><option value="3">' + L('٣ أيام', '3 days') + '</option><option value="7">' + L('أسبوع', 'week') + '</option></select></div></div><div class="row"><div><label>' + L('اللغة', 'Language') + '</label><select id="bl"><option value="ar">العربية</option><option value="en">English</option><option value="both">' + L('الاثنين بالتبادل', 'Both, alternating') + '</option></select></div><div><label>' + L('حجم الصورة', 'Image size') + '</label><select id="bz"><option value="1080x1350">' + L('منشور 4:5', 'Post 4:5') + '</option><option value="1080x1080">' + L('مربع 1:1', 'Square 1:1') + '</option><option value="1080x1920">' + L('ستوري 9:16', 'Story 9:16') + '</option></select></div><div><label>' + L('القناة', 'Channel') + '</label><select id="bch">' + CHANNELS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === 'instagram' ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></div><div><label>' + L('الألوان', 'Theme') + '</label><select id="bt"><option value="mix">' + L('تبديل', 'Mix') + '</option><option value="cream">' + L('كريمي', 'Cream') + '</option><option value="taupe">' + L('داكن', 'Dark') + '</option><option value="gold">' + L('ذهبي', 'Gold') + '</option></select></div></div><label>' + L('أنواع المحتوى (تتوزع بالتناوب)', 'Content mix (rotated across the posts)') + '</label><div class="chk" id="bm">' + Object.keys(TPL).map(function (k) { return '<label><input type="checkbox" value="' + k + '" ' + (k === 'reviews' ? '' : 'checked') + '> ' + (TPLN[k] || k) + '</label>'; }).join('') + '</div><div class="rowf"><button class="b p" id="bg">' + L('إنشاء', 'Generate') + '</button></div><p class="help">' + L('ينشئ نصاً وصورة لكل منشور من بيانات المنتجات. عدّل أي نص أو تاريخ أو شارة، احذف ما لا يعجبك، ثم أضف الكل للتقويم أو حمّل الصور. لا يوجد ذكاء اصطناعي، هذه قوالب.', 'Creates a caption and an image for each post from the product data. Edit any caption, date or badge, remove what you do not want, then add all to the calendar or download the images. Templates only, no AI.') + '</p><div id="bo"></div>') +
