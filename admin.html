@@ -44,6 +44,7 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 <script src="tg-erp.js?v=a41edd87"></script>
 <script src="tg-materials.js?v=196a"></script>
 <script src="tg-cost.js?v=196a"></script>
+<script src="tg-factory.js?v=1"></script>
 <script src="tg-docs.js?v=4b7e9a21"></script>
 <script src="tg-discounts.js"></script>
 <script>
@@ -490,6 +491,7 @@ async function sizeTab(){
     '<p style="margin:10px 0 0"><button class="b" onclick="sizeSave(\''+r.id+'\')">Save the measurements</button> <button class="b" onclick="sizeSheet(\''+r.id+'\')">Download the sheet</button> <span id="szMsg" class="note"></span></p></div>';
 }
 const TABS={
+ async 'Factory and receiving'(){return await TGFactory.render();},
  async Documents(){return TGDocs.render();},
  async Size(){return await sizeTab();},
  async Analytics(){const{data}=await sb.from('page_stats').select('*').order('views',{ascending:false});
@@ -676,7 +678,7 @@ function tgPreview(title, lines, foot){
   });
 }
 async function show(n){if(n!=='Orders')ipStop();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
-  $('#v').innerHTML=await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();}
+  $('#v').innerHTML=await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Factory and receiving')TGFactory.wire();}
 const done=(r,n)=>{if(r&&r.error)alert(r.error.message||r.error);show(n||$('#v').dataset.tab)};
 /* ---- InstaPay card: live, without hammering a free-plan project ----
    One small query every 60 seconds, only while the Orders tab is open, only while the page is
