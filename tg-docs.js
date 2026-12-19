@@ -158,6 +158,14 @@ window.TGDocs = (function () {
     blocks.forEach(function (b) {
       var ax = ar ? A4.w - M : M, al = ar ? 'right' : 'left';
       if (ar && b.text) b.text = quotes(b.text);
+      /* a small word in the outer margin, level with the block's first line: where the clause came from.
+         Kept out of the string because the Arabic bidi pass re-orders a bracketed word that shares a line
+         with Latin or digits. */
+      function sideTag(y, txt) {
+        if (!txt) return;
+        doc.setFont(p.fn, 'normal'); doc.setFontSize(6.5); doc.setTextColor(150, 140, 120);
+        draw(doc, txt, ar ? 3.5 : A4.w - 3.5, y, { align: ar ? 'left' : 'right' }, ar);
+      }
       switch (b.t) {
         case 'pagebreak': p.page(); break;
         case 'title': {
@@ -183,7 +191,7 @@ window.TGDocs = (function () {
           p.set(b.size || 11, true, b.colour || INK);
           p.need(lh3 + 12); p.st.y += 3.5;
           var lh4 = wrapLines(doc, b.text, CW - 4, ar);
-          lh4.forEach(function (l) { draw(doc, l, ar ? A4.w - M - 4 : M + 4, p.st.y, { align: al }, ar); p.st.y += lh3; });
+          lh4.forEach(function (l, i) { draw(doc, l, ar ? A4.w - M - 4 : M + 4, p.st.y, { align: al }, ar); if (i === 0) sideTag(p.st.y, b.srcTxt); p.st.y += lh3; });
           p.st.y += 1.8; break; }
         case 'p': {
           var sz2 = b.size || 10, lh5 = sz2 * 0.3528 * 1.5, ind = b.indent || 0;
@@ -194,6 +202,7 @@ window.TGDocs = (function () {
             var x = ar ? A4.w - M - ind : M + ind;
             if (i === 0 && b.hang) { draw(doc, l, ar ? x - b.hang : x + b.hang, p.st.y, { align: al }, ar); }
             else draw(doc, l, x, p.st.y, { align: al }, ar);
+            if (i === 0) sideTag(p.st.y, b.srcTxt);
             p.st.y += lh5;
           });
           p.st.y += (b.gap == null ? 1.2 : b.gap); break; }
@@ -204,7 +213,9 @@ window.TGDocs = (function () {
           bl.forEach(function (l, i) {
             p.need(lh6);
             if (i === 0) { doc.setFillColor.apply(doc, GOLD); doc.circle(ar ? A4.w - M - 2.2 : M + 2.2, p.st.y - 1.2, 0.9, 'F'); }
-            draw(doc, l, ar ? A4.w - M - 7 : M + 7, p.st.y, { align: al }, ar); p.st.y += lh6;
+            draw(doc, l, ar ? A4.w - M - 7 : M + 7, p.st.y, { align: al }, ar);
+            if (i === 0) sideTag(p.st.y, b.srcTxt);
+            p.st.y += lh6;
           });
           p.st.y += 0.8; break; }
         case 'kv': {
@@ -226,6 +237,7 @@ window.TGDocs = (function () {
             p.need(lh8);
             if (i === 0) draw(doc, num, ar ? A4.w - M : M, p.st.y, { align: ar ? 'right' : 'left' }, ar);
             draw(doc, l, ar ? A4.w - M - 7 : M + 7, p.st.y, { align: al }, ar);
+            if (i === 0) sideTag(p.st.y, b.srcTxt);
             p.st.y += lh8;
           });
           p.st.y += 0.8; break; }
@@ -521,6 +533,36 @@ window.TGDocs = (function () {
       egypt: 'EGP', piece: 'pcs'
     };
 
+    /* the book's own terms (chapter 11, negotiation and contracts). Same keys as the template above, so a
+       clause can come from either set; anything the book does not cover stays his template's wording. */
+    var BKT = ar ? {
+      b4a: 'يلتزم الطرف الثاني بأن يكون الإنتاج مطابقاً تماماً للعينة الذهبية الموقعة من الطرفين (Golden Sample) في اللون والمقاس وجودة الحياكة.',
+      b4b: 'أي اختلاف في اللون أو المقاس أو جودة الحياكة يُعاد تصنيعه على حساب الطرف الثاني دون أي مقابل.',
+      b4c: 'المواصفة المطلوبة عند هذا السعر: (12) غرزة في البوصة، حياكة نظيفة، والتسليم في الموعد.',
+      b6b: 'يُسدد 50% من قيمة العقد دفعة مقدمة عند توقيع العقد، ويُسدد الـ50% الباقي عند التسليم بعد اجتياز الفحص النهائي للجودة.',
+      b8a: 'غرامة التأخير: تُفرض غرامة يومية قدرها (1%) من إجمالي قيمة الفاتورة، وبحد أقصى 20% من إجمالي قيمة الفاتورة، دون حاجة لإنذار أو أعذار.',
+      b8b: 'إذا تجاوز التأخير 20 يوماً، يحق للطرف الأول إلغاء العقد واسترداد الدفعة المقدمة كاملة.',
+      c9t: 'يحق للطرف الأول إنهاء العقد فوراً مع استرداد الدفعة المقدمة كاملة في حالات: (تجاوز التأخير 20 يوماً، عدم مطابقة العينات، سوء التعبئة لغالبية المنتجات).',
+      pay1: 'دفعة مقدمة 50%: قدرها [X] ج.م، تُسدد عند توقيع العقد.',
+      pay2: 'الدفعة الباقية 50%: قدرها [X] ج.م، تُسدد عند التسليم بعد اجتياز الفحص النهائي للجودة.'
+    } : {
+      b4a: 'The second party shall ensure the production matches the signed golden sample (Golden Sample) exactly in colour, size and stitching quality.',
+      b4b: 'Any deviation in colour, size or stitching quality is remade at the second party\'s own cost, with nothing charged to the first party.',
+      b4c: 'The specification required at this price: (12) stitches per inch, clean stitching, and delivery on time.',
+      b6b: '50% of the agreement value is paid in advance on signature, and the remaining 50% on delivery after the goods pass the final quality inspection.',
+      b8a: 'Late delivery: a daily penalty of (1%) of the total invoice value, capped at 20% of the total invoice value, with no notice or excuse required.',
+      b8b: 'If the delay passes 20 days, the first party may cancel the agreement and recover the advance payment in full.',
+      c9t: 'The first party may terminate the agreement immediately with the advance payment recovered in full in these cases: (delay past 20 days, samples not matching, poor packing of most of the products).',
+      pay1: 'Advance payment, 50%: [X] EGP, paid on signature of the agreement.',
+      pay2: 'Remaining 50%: [X] EGP, paid on delivery after the goods pass the final quality inspection.'
+    };
+    var terms = v.terms === 'template' ? 'template' : 'book';   /* the book's terms are the default */
+    var showSrc = v.showSrc !== false;
+    function pick(k) { var bk = BKT[k]; return (terms === 'book' && bk) ? { t: bk, s: 'B' } : { t: T[k], s: 'T' }; }
+    var TAG = ar ? { B: 'كتاب', T: 'قالب' } : { B: 'Book', T: 'Template' };
+    function mk(k) { return pick(k).t; }
+    function st(k) { return showSrc ? TAG[pick(k).s] : ''; }
+
     B.push({ t: 'title', text: T.title });
     B.push({ t: 'sub', text: T.no + ': ' + f(v.no) });
     B.push({ t: 'sub', text: T.day + ' ' + f(v.day) + ' ' + T.dated + ': ' + f(dateEn(v.date) || v.date) });
@@ -538,35 +580,47 @@ window.TGDocs = (function () {
       if (v.factoryAddr || v.factoryPhone) { contact.push([T.addr + ' (' + (ar ? 'المصنع' : 'factory') + ')', f(v.factoryAddr)]); contact.push([T.phone + ' (' + (ar ? 'المصنع' : 'factory') + ')', f(v.factoryPhone)]); }
     }
     if (contact.length) B.push({ t: 'kv', rows: contact });
+    if (showSrc) B.push({ t: 'p', size: 8, colour: [122, 113, 97], text: ar
+      ? 'بجانب كل بند، في الهامش، كلمة تقول من أين جاء: كتاب = من الكتاب، الفصل الحادي عشر. قالب = من قالبك الذي أرسلته.'
+      : 'Beside each clause, in the margin, a word says where it came from: Book = the book, chapter 11. Template = the template you sent.' });
 
     B.push({ t: 'h', text: T.pre, size: 10.5 });
     B.push({ t: 'p', text: T.pre1 });
     B.push({ t: 'bullet', text: T.pre2 });
 
-    B.push({ t: 'h', text: T.c1 }); B.push({ t: 'p', text: T.c1t });
-    B.push({ t: 'h', text: T.c2 });
-    [T.c2a, T.c2b, T.c2c].forEach(function (x, i) { B.push({ t: 'num', n: i + 1, text: x }); });
-    B.push({ t: 'h', text: T.c3 });
-    [T.c3a, T.c3b, T.c3c, T.c3d].forEach(function (x, i) { B.push({ t: 'num', n: i + 1, text: x }); });
-    B.push({ t: 'h', text: T.c4 });
-    [T.c4a, T.c4b, T.c4c, T.c4d, T.c4e].forEach(function (x, i) { B.push({ t: 'num', n: i + 1, text: x }); });
-    B.push({ t: 'h', text: T.c5 });
-    [T.c5a, T.c5b, T.c5c].forEach(function (x, i) { B.push({ t: 'num', n: i + 1, text: x }); });
-    B.push({ t: 'h', text: T.c6 });
-    B.push({ t: 'num', n: 1, text: T.c6a.replace('[V]', f(money(v.value) || v.value)) });
-    B.push({ t: 'num', n: 2, text: T.c6b });
-    B.push({ t: 'bullet', text: T.c6b1 });
-    B.push({ t: 'bullet', text: T.c6b2 });
-    B.push({ t: 'num', n: 3, text: T.c6c });
-    B.push({ t: 'num', n: 4, text: T.c6d });
-    B.push({ t: 'h', text: T.c7 });
-    B.push({ t: 'num', n: 1, text: T.c7a.replace('[D]', f(v.days)) });
-    B.push({ t: 'num', n: 2, text: T.c7b.replace('[DD]', f(dateEn(v.deliveryDate) || v.deliveryDate)) });
-    B.push({ t: 'num', n: 3, text: T.c7c });
-    B.push({ t: 'h', text: T.c8 });
-    [T.c8a, T.c8b, T.c8c].forEach(function (x, i) { B.push({ t: 'num', n: i + 1, text: x }); });
-    B.push({ t: 'h', text: T.c9 }); B.push({ t: 'p', text: T.c9t });
-    B.push({ t: 'h', text: T.c10 }); B.push({ t: 'p', text: T.c10t });
+    var H = function (k) { B.push({ t: 'h', text: mk(k), srcTxt: st(k) }); };
+    var P_ = function (k) { B.push({ t: 'p', text: mk(k), srcTxt: st(k) }); };
+    var nums = function (keys) { keys.forEach(function (k, i) { B.push({ t: 'num', n: i + 1, text: mk(k), srcTxt: st(k) }); }); };
+    var bul = function (k) { B.push({ t: 'bullet', text: mk(k), srcTxt: st(k) }); };
+    H('c1'); P_('c1t');
+    H('c2'); nums(['c2a', 'c2b', 'c2c']);
+    H('c3'); nums(['c3a', 'c3b', 'c3c', 'c3d']);
+    H('c4');
+    nums(terms === 'book' ? ['b4a', 'b4b', 'b4c', 'c4b', 'c4c', 'c4d', 'c4e'] : ['c4a', 'c4b', 'c4c', 'c4d', 'c4e']);
+    H('c5'); nums(['c5a', 'c5b', 'c5c']);
+    H('c6');
+    B.push({ t: 'num', n: 1, text: mk('c6a').replace('[V]', f(money(v.value) || v.value)), srcTxt: st('c6a') });
+    if (terms === 'book') {
+      B.push({ t: 'num', n: 2, text: mk('b6b'), srcTxt: st('b6b') });
+      B.push({ t: 'num', n: 3, text: mk('c6c'), srcTxt: st('c6c') });
+      B.push({ t: 'num', n: 4, text: mk('c6d'), srcTxt: st('c6d') });
+    } else {
+      B.push({ t: 'num', n: 2, text: mk('c6b'), srcTxt: st('c6b') });
+      bul('c6b1'); bul('c6b2');
+      B.push({ t: 'num', n: 3, text: mk('c6c'), srcTxt: st('c6c') });
+      B.push({ t: 'num', n: 4, text: mk('c6d'), srcTxt: st('c6d') });
+    }
+    H('c7');
+    B.push({ t: 'num', n: 1, text: mk('c7a').replace('[D]', f(v.days)), srcTxt: st('c7a') });
+    B.push({ t: 'num', n: 2, text: mk('c7b').replace('[DD]', f(dateEn(v.deliveryDate) || v.deliveryDate)), srcTxt: st('c7b') });
+    B.push({ t: 'num', n: 3, text: mk('c7c'), srcTxt: st('c7c') });
+    H('c8');
+    nums(terms === 'book' ? ['b8a', 'b8b', 'c8b', 'c8c'] : ['c8a', 'c8b', 'c8c']);
+    /* the closing clauses and the signature travel together: a signature alone on a page is worse than a
+       shorter page before it */
+    B.push({ t: 'fit', h: 80 });
+    H('c9'); P_('c9t');
+    H('c10'); P_('c10t');
 
     B.push({ t: 'space', h: 3 });
     B.push({ t: 'sig', signLabel: T.sign, parties: [
@@ -588,9 +642,9 @@ window.TGDocs = (function () {
         foot: [{ v: T.poTot[0] + ': ' + (poQty ? money(poQty) + ' ' + T.piece : '-'), span: 5 }, { v: T.poTot[6] + ': ' + (poTotal ? money(poTotal) + ' ' + T.egypt : '-'), span: 3 }] });
       B.push({ t: 'h', text: T.payH, size: 10.5 });
       B.push({ t: 'p', text: T.payIntro, size: 9 });
-      [T.pay1, T.pay2, T.pay3].forEach(function (x, i) {
+      (terms === 'book' ? ['pay1', 'pay2'] : ['pay1', 'pay2', 'pay3']).forEach(function (k, i) {
         var val = [v.pay1, v.pay2, v.pay3][i];
-        B.push({ t: 'num', n: i + 1, size: 9.5, text: x.replace('[X]', f(money(val) || val)) });
+        B.push({ t: 'num', n: i + 1, size: 9.5, text: mk(k).replace('[X]', f(money(val) || val)), srcTxt: st(k) });
       });
       B.push({ t: 'h', text: T.techH, size: 10.5 });
       [T.tech1, T.tech2, T.tech3].forEach(function (x) { B.push({ t: 'bullet', text: x, size: 9.5 }); });
@@ -762,6 +816,13 @@ window.TGDocs = (function () {
     var h = '';
     h += sec('The contract', row([inp('no', 'Contract number', 'text', 'CM-2026-001', v.no), inp('date', 'Date', 'date', '', v.date || today())]) +
       row([inp('value', 'Total value (EGP)', 'text', '150000', v.value), inp('days', 'Term (days)', 'text', '30', v.days), inp('deliveryDate', 'Final delivery date', 'date', '', v.deliveryDate)]), true);
+    h += sec('Which terms go in the contract',
+      '<label style="display:block;margin:0 0 8px"><span style="display:block;font-size:12px;color:#7a7161;margin:0 0 3px">Set of terms</span>' +
+      '<select data-k="terms" style="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit">' +
+      [['book', "The book's terms (chapter 11) - the default"], ['template', 'His template, word for word']].map(function (o) {
+        return '<option value="' + o[0] + '"' + ((v.terms || 'book') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
+      '</select></label>' +
+      '<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-k="showSrc" ' + (v.showSrc === false ? '' : 'checked') + ' style="width:auto;margin-top:3px"> <span>Mark which source each clause came from, so you can see what the book changed. Turn it off before sending the contract out.</span></label>', true);
     h += sec('First party - TELEGANT (the brand)',
       row([inp('company', 'Company', 'text', 'TELEGANT', v.company || 'TELEGANT'), inp('companyRep', 'Represented by', 'text', 'Mahmoud Yahya', v.companyRep)]) +
       row([inp('companyTitle', 'Capacity', 'text', 'Managing Director', v.companyTitle || 'Managing Director'), inp('companyPhone', 'Phone', 'text', '', v.companyPhone)]) +
