@@ -221,6 +221,8 @@ window.TGFactory = (function () {
       '#fac .fac-hint{font-size:12px;opacity:.7;line-height:1.35}' +
       '#fac .fac-good{color:#2e7d32}#fac .fac-bad{color:#c0392b}#fac .fac-warn{color:#b8892f}' +
       '#fac table.tight td,#fac table.tight th{text-align:start;vertical-align:top}' +
+      '#fac .fac-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}' +
+      '#fac .fac-scroll table{min-width:600px}' +
       '#fac .fac-chk{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0}' +
       '#fac .fac-chk label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;font-size:13px;opacity:1;height:auto}' +
       '#fac .fac-chk input{width:18px;height:18px;margin:0}' +
@@ -249,7 +251,7 @@ window.TGFactory = (function () {
     }).join('');
     return '<div class="card"><h3>' + t('fac_h') + '</h3><p class="fac-note">' + t('fac_lead') + '</p>' +
       (F.factories.length
-        ? '<table class="tight"><tr><th>' + t('f_name') + '</th><th>' + t('f_area') + '</th><th>' + t('f_kind') + '</th><th>' + t('f_sys') + '</th><th>' + t('f_price') + '</th><th>' + t('f_moq') + '</th><th>' + t('f_lead_days') + '</th><th></th></tr>' + rows + '</table>'
+        ? '<div class="fac-scroll"><table class="tight"><tr><th>' + t('f_name') + '</th><th>' + t('f_area') + '</th><th>' + t('f_kind') + '</th><th>' + t('f_sys') + '</th><th>' + t('f_price') + '</th><th>' + t('f_moq') + '</th><th>' + t('f_lead_days') + '</th><th></th></tr>' + rows + '</table></div>'
         : '<p class="fac-note">' + t('none') + '</p>') +
       '<h3 style="margin:18px 0 8px">' + t('add') + '</h3>' +
       '<div class="fac-form">' +
