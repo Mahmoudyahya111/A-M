@@ -535,3 +535,11 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
 
 - #168 InstaPay: a PDF receipt opens instead of showing as a broken picture. The customer may send a photo or a PDF; the admin thumbnail was built for images only, so a PDF appeared as a broken image in the waiting card. A PDF now shows a "View receipt (PDF)" link that opens it, and the image path is unchanged. Found in the live admin while walking the flow.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #169 InstaPay: what was proven on the live store, recorded here so it does not live only in a chat. Walked on one test order (TG-10066, placed through the cart at 384, then deleted with its proof file and its link rows; stock put back):
+  - The number is gone from the customer's view: the cart box names no account, the public key cannot read the `instapay` setting at all (`/rest/v1/site_settings?key=eq.instapay` returns `[]`), and `place_order` accepted an InstaPay order with no reference.
+  - The owner's button sent the email (card flipped to "Instructions sent"), the emailed link opened `instapay.html`, a PDF went up, and the order carried `payment_ref` and `payment_proof`.
+  - The token is scoped to the order its row names - the upload endpoint takes no order parameter at all; a made-up token returns 404; an expired token returns 410 for both `info` and the upload while a valid one still works.
+  - The gate: the manufacturer's own view showed 0 orders while the payment was awaiting and TG-10066 with status "new" the moment the owner confirmed; `confirm_payment` refuses the manufacturer and the customer ("Only the owner can confirm payments") and is not executable by anon; the send action refuses anyone but the owner; the new function never writes `payment_status`, only `payment_proof` and `payment_ref`.
+  - `swift-action` was not touched: it stays at v24, and an InstaPay confirmation falls back to it if `instapay-receipt` fails.
+  - Files: `CHANGES.md`. Revert: `git revert <sha>`.
