@@ -382,12 +382,12 @@ window.TGERP = (function () {
   function sizeCell(r) {
     var cells = SZ.map(function (k) {
       var v = r.sizes && r.sizes[k] != null ? r.sizes[k] : '';
-      return '<label style="display:inline-block;text-align:center;font-size:10px;opacity:.8;margin:0 4px 2px 0">' + szLabel(k) +
-        '<br><input data-sz="' + r.id + '" data-szk="' + k + '" type="number" min="0" inputmode="numeric" value="' + esc(v) + '" style="width:44px;text-align:center;padding:4px 2px">' +
+      return '<label style="text-align:center;font-size:10px;opacity:.8">' + szLabel(k) +
+        '<br><input data-sz="' + r.id + '" data-szk="' + k + '" type="number" min="0" inputmode="numeric" value="' + esc(v) + '" style="width:40px;text-align:center;padding:4px 2px">' +
         '</label>';
     }).join('');
-    return '<div>' + cells + '</div>' +
-      '<div style="font-size:11px;opacity:.8;margin-top:2px">' + t('h_total') + ' <b data-sztotal="' + r.id + '">' + fm(r.stock) + '</b> ' +
+    return '<div style="display:grid;grid-template-columns:repeat(3,auto);gap:2px 8px;width:max-content">' + cells + '</div>' +
+      '<div style="font-size:11px;opacity:.8;margin-top:4px;white-space:nowrap">' + t('h_total') + ' <b data-sztotal="' + r.id + '">' + fm(r.stock) + '</b> ' +
       '<button class="b" data-erp="sizes:' + r.id + '">' + t('save') + '</button></div>';
   }
   function secStock(a) {

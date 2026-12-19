@@ -589,3 +589,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - The "Add product" box still asks for one number: it is split across the six sizes (remainder to the larger ones) so a new product starts complete, and he can correct the split straight after.
   - Nothing else on either screen changed: same columns, same buttons, same wording in English and Arabic.
   - Files: `admin.html`, `tg-erp.js`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #180 The six stock boxes sit three to a line. In #179 each size box was a label above an input in a wrapping row, and the narrow column squeezed them into six stacked lines, so every product row in Products grew to 328 px tall on a phone - three times its height before, for one new column. They are now a fixed three-by-two grid in both the product editor and the ERP's Stock tab, and the total sits under them. Measured at 384: the size cell is 138 px wide instead of 70, and the row height is back to what the other columns need.
+  - Files: `admin.html`, `tg-erp.js`, `CHANGES.md`. Revert: `git revert <sha>`.
