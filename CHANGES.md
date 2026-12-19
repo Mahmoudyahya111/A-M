@@ -819,3 +819,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #266 The book blocks now show their Arabic title, chapter line and paragraph when the page is in Arabic, and only the chosen language's half of each rule is shown instead of English and Arabic printed one after the other.
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #267 The note that sends him to Settings for the Pixel, and the "loading" line, now follow the Marketing tab's own language choice instead of the site-wide one, so nothing English is left at the top of an Arabic page.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
