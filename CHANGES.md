@@ -693,3 +693,6 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `admin.html`, `tg-discounts.js`, `tg-marketing.js`, `chat-admin.html`, `sql/admin-tab-access.sql` (new), `sql/size-requests.sql`, `CHANGES.md`. Revert: `git revert <sha>` (the Access tab and the page checks go; re-run `sql/size-requests.sql` afterwards).
 - #205 "Pieces to inspect", and a plain line under each field on the receiving sheet. "Pieces to pull" read as pieces being pulled out and rejected; it now says it is the sample you open and check, and that what it shows decides the whole delivery. The factory's making price and lead time got the same treatment: what each number is, and what it is used for.
   - Files: `tg-factory.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+
+- #206 Put the document engine's cache-buster back. #196 bumped it and a later edit to `admin.html` was written from an older copy, so the page went back to handing out the previous version tag and a phone that had already loaded the tab would keep the old engine until the cache expired. The engine itself was never lost. One line, no behaviour change.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
