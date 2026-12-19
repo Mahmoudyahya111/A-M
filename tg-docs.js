@@ -714,7 +714,7 @@ window.TGDocs = (function () {
   function inp(k, label, type, ph, val, extra) {
     return '<label style="display:block;margin:0 0 8px"><span style="display:block;font-size:12px;color:#7a7161;margin:0 0 3px">' + esc(label) + '</span>' +
       '<input data-k="' + esc(k) + '" type="' + (type || 'text') + '" placeholder="' + esc(ph || '') + '" value="' + esc(val || '') + '"' + (extra || '') +
-      ' style="width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:8px;background:transparent"></label>';
+      ' style="width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit"></label>';
   }
   function row(cells) { return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px">' + cells.join('') + '</div>'; }
   function sec(title, body, open) { return '<details' + (open ? ' open' : '') + ' style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px"><summary style="cursor:pointer;font-weight:600">' + esc(title) + '</summary><div style="padding:10px 0 0">' + body + '</div></details>'; }
@@ -772,7 +772,7 @@ window.TGDocs = (function () {
     var h = sec('The document', row([inp('title', 'Title', 'text', 'Letter / agreement / statement', v.title), inp('date', 'Date', 'date', '', v.date || today()), inp('ref', 'Reference', 'text', '', v.ref)]) +
       inp('to', 'To (name or company)', 'text', '', v.to), true);
     h += sec('Body', '<label style="display:block"><span style="display:block;font-size:12px;color:#7a7161;margin:0 0 3px">Text. A blank line starts a new paragraph, "# " makes a heading, "- " makes a bullet.</span>' +
-      '<textarea data-k="body" rows="10" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:8px;background:transparent;font:inherit">' + esc(v.body || '') + '</textarea></label>', true);
+      '<textarea data-k="body" rows="8" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit">' + esc(v.body || '') + '</textarea></label>', true);
     var it = v.items || [];
     h += sec('Item lines (optional)',
       (it.length ? it.map(function (r, i) {
@@ -782,7 +782,7 @@ window.TGDocs = (function () {
       }).join('') : '<p style="margin:0"><small>No lines yet.</small></p>') +
       '<p style="margin:10px 0 0"><button type="button" class="b" id="dcAddItem">+ Add a line</button></p>');
     h += sec('Closing', '<label style="display:block"><span style="display:block;font-size:12px;color:#7a7161;margin:0 0 3px">A closing line or paragraph, printed after the body.</span>' +
-      '<textarea data-k="closing" rows="3" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:8px;background:transparent;font:inherit">' + esc(v.closing || '') + '</textarea></label>');
+      '<textarea data-k="closing" rows="3" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit">' + esc(v.closing || '') + '</textarea></label>');
     h += sec('Signature', row([inp('signName', 'Name', 'text', '', v.signName), inp('signTitle', 'Title', 'text', '', v.signTitle), inp('signRole', 'Block label', 'text', '', v.signRole)]) +
       '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-k="sig" ' + (v.sig === false ? '' : 'checked') + ' style="width:auto"> <span>Show the signature block</span></label>');
     return h;
@@ -808,15 +808,17 @@ window.TGDocs = (function () {
   function render() {
     var h = '<div class="card"><h3>Documents</h3>' +
       '<p><small>Build a PDF with the TELEGANT logo on it, in Arabic or English: the manufacturing contract, an invoice, or any other document. Everything is made in this browser and nothing is uploaded. The details are kept on this device, so the next one takes a moment instead of typing.</small></p>' +
-      '<div class="row" style="gap:10px">' +
-      '<label><span style="font-size:12px;color:#7a7161">Document</span><br><select id="dcType" style="padding:9px;border-radius:8px;border:1px solid var(--line);background:transparent">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+      '<label style="min-width:0"><span style="display:block;font-size:12px;color:#7a7161;margin:0 0 3px">Document</span><select id="dcType" style="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit">' +
       ['contract:Manufacturing contract (CM)', 'invoice:Invoice', 'custom:Any other document'].map(function (o) { var p = o.split(':');
         return '<option value="' + p[0] + '"' + (S.type === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select></label>' +
-      '<label><span style="font-size:12px;color:#7a7161">Language</span><br><select id="dcLang" style="padding:9px;border-radius:8px;border:1px solid var(--line);background:transparent">' +
+      '<label style="min-width:0"><span style="display:block;font-size:12px;color:#7a7161;margin:0 0 3px">Language</span><select id="dcLang" style="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit">' +
       [['ar', 'العربية'], ['en', 'English']].map(function (o) { return '<option value="' + o[0] + '"' + (S.lang === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
-      '<button class="b p" id="dcGo" style="padding:11px 16px">Download the PDF</button>' +
-      '<button class="b" id="dcSave">Save the details</button>' +
-      '<button class="b" id="dcClear">Clear</button></div>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0">' +
+      '<button class="b p" id="dcGo" style="padding:12px 16px;grid-column:1/-1">Download the PDF</button>' +
+      '<button class="b" id="dcSave" style="padding:10px">Save the details</button>' +
+      '<button class="b" id="dcClear" style="padding:10px">Clear</button></div>' +
       '<p id="dcMsg" style="margin:10px 0 0;font-size:12.5px"></p></div>' +
       '<div class="card" id="dcForm">' + formHtml() + '</div>';
     setTimeout(wire, 0);
