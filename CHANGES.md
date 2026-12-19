@@ -833,3 +833,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-docs.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #273 The white box is tall enough to take a normal header logo with it. The first size left a strip of the old logo showing under the new one; on a real two-page invoice the old logo is now fully gone and the new one sits in its place.
   - Files: `tg-docs.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #274 The cover box now says what it does: it hides anything printed in that corner, not only the old logo. The preview is the thing to look at before downloading, and the box can be switched off to add the logo without covering anything.
+  - Files: `tg-docs.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

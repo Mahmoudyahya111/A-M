@@ -995,7 +995,7 @@ window.TGDocs = (function () {
       '<label style="min-width:0"><span style="display:block;font-size:12px;color:#7a7161;margin:0 0 3px">Size</span><select id="dcStampSize" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit">' +
       [['s', 'Small (12% of the width)'], ['m', 'Medium (18%)'], ['l', 'Large (26%)']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === 'm' ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
       '</div>' +
-      '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 0"><input id="dcStampCover" type="checkbox" checked style="width:auto;margin-top:3px"> <span><small>Cover the logo the document already has, with a white box behind the TELEGANT one. Turn it off if the page has a coloured header.</small></span></label>' +
+      '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 0"><input id="dcStampCover" type="checkbox" checked style="width:auto;margin-top:3px"> <span><small>Cover the logo the document already has: a white box over that corner, so anything printed in that corner goes with it. Look at the preview below; turn it off to only add the logo and leave everything as it was.</small></span></label>' +
       '<div id="dcStampWrap" style="margin:12px 0 0;display:none"><canvas id="dcStampCv" style="max-width:100%;border:1px solid var(--line);border-radius:8px;display:block"></canvas>' +
       '<small id="dcStampInfo" style="display:block;margin-top:6px"></small></div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0">' +
