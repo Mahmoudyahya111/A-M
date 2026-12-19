@@ -9,8 +9,7 @@ window.TGPattern = (function () {
     'Definitions: chest = flat width armpit to armpit. length = highest shoulder point beside the neck to the bottom hem. shoulder = seam to seam across the back. sleeve = shoulder seam to sleeve hem along the outside. neckW = neck opening width between the shoulder seams. frontDrop / backDrop = depth of the neck opening below the shoulder-neck point. armhole = straight depth from the shoulder tip down to the underarm. collarH = finished height of the mock-neck collar. sleeveW = sleeve width at the underarm.';
 
   function defaults(sz) { var c = TGSizes.chart[sz] || TGSizes.chart.m;
-    return {
-    grading: grading, chest: c.chest, length: c.length, shoulder: c.shoulder, sleeve: c.sleeve, neckW: Math.round(c.shoulder * 0.37), frontDrop: 7, backDrop: 2, armhole: Math.round(c.chest * 0.46), collarH: 4.5, sleeveW: Math.round(c.chest * 0.4) }; }
+    return { chest: c.chest, length: c.length, shoulder: c.shoulder, sleeve: c.sleeve, neckW: Math.round(c.shoulder * 0.37), frontDrop: 7, backDrop: 2, armhole: Math.round(c.chest * 0.46), collarH: 4.5, sleeveW: Math.round(c.chest * 0.4) }; }
 
   /* ---------- models: each garment model keeps its own style settings, fabric and photo.
      Add a model with ONE more line in MODELS below, or with "Save as model" on the Pattern
@@ -297,5 +296,5 @@ window.TGPattern = (function () {
     doc.save('telegant-measurements-' + (spec.ref || spec.size || 'order') + (ar ? '-ar' : '') + '.pdf');
   }
 
-  return { PROMPT: PROMPT, defaults: defaults, defaultsFor: defaultsFor, fromMeasures: fromMeasures, complete: complete, analyze: analyze, measureOnPhoto: measureOnPhoto, build: build, pdf: pdf, pdfCustomer: pdfCustomer, promptFor: promptFor, checkMeasures: checkMeasures, inbodyCheck: inbodyCheck, bbox: bbox, models: models, modelById: modelById, saveModel: saveModel, removeModel: removeModel, loadPhoto: loadPhoto };
+  return { grading: grading, PROMPT: PROMPT, defaults: defaults, defaultsFor: defaultsFor, fromMeasures: fromMeasures, complete: complete, analyze: analyze, measureOnPhoto: measureOnPhoto, build: build, pdf: pdf, pdfCustomer: pdfCustomer, promptFor: promptFor, checkMeasures: checkMeasures, inbodyCheck: inbodyCheck, bbox: bbox, models: models, modelById: modelById, saveModel: saveModel, removeModel: removeModel, loadPhoto: loadPhoto };
 })();
