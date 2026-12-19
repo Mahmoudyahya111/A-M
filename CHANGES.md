@@ -781,3 +781,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #247 The idea box outside the builder now answers: the buttons were only wired inside the campaign card, so the general idea section and the per-post boxes did nothing. Both are wired from the tab now.
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #248 Small polish on the idea box: with no product chosen the prompt says "the piece" in the language he wrote in instead of an English placeholder, the first shot no longer repeats "I want a 20 second video", and a missing space is fixed.
+  - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

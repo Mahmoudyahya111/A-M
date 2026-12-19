@@ -736,7 +736,7 @@
   function cbFacts(prod, fabric) {
     var p = prod || {};
     return {
-      name: p.name_en || p.name_ar || 'the piece',
+      name: p.name_en || p.name_ar || '',
       name_ar: p.name_ar || p.name_en || '',
       colour: cbColour(p),
       price: p.sale_price && Number(p.sale_price) < Number(p.price) ? Number(p.sale_price) : (p.price != null ? Number(p.price) : null),
@@ -752,6 +752,7 @@
     var ratio = /(\u0633\u062a\u0648\u0631\u064a|story|reel|tiktok|9:16)/i.test(t) ? '9:16' : '4:5';
     var dm = t.match(/(\d{1,2})\s*(\u062b\u0627\u0646\u064a\u0629|\u062b\u0648\u0627\u0646\u064a|sec|s\b|seconds)/i);
     var dur = dm ? Math.max(3, Math.min(60, +dm[1])) : (isVid ? 15 : 0);
+    t = t.replace(/^(\u0639\u0627\u064a\u0632|\u0645\u062d\u062a\u0627\u062c|\u0623\u0631\u064a\u062f|I want|make|\u0627\u0639\u0645\u0644)\s*(\u0641\u064a\u062f\u064a\u0648|\u0635\u0648\u0631\u0629|video|image)?\s*\d*\s*(\u062b\u0627\u0646\u064a\u0629|\u062b\u0648\u0627\u0646\u064a|sec|seconds)?\s*:?\s*/i, '').trim() || t;
     var parts = t.split(/[\n\u061f!.;\u061b]+|\s+\u062b\u0645\s+|\s+\u0628\u0639\u062f\u064a\u0646\s+|\s+then\s+/i).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 3; });
     if (!parts.length) parts = [t];
     if (parts.length === 1) parts = [parts[0], (ar ? 'لقطة قريبة على القماش والخياطة' : 'close shot of the fabric and the stitching'), (ar ? 'لقطة أخيرة على القطعة كاملة' : 'final shot of the whole piece')];
@@ -771,7 +772,7 @@
       duration_seconds: p.isVid ? p.duration : 0,
       style: style,
       subject: {
-        product: f.name,
+        product: f.name || (ar ? 'القطعة' : 'the piece'),
         product_ar: f.name_ar,
         colour: f.colour,
         fabric: f.fabric || (ar ? '\u0643\u0645\u0627 \u0647\u0648 \u0645\u0643\u062a\u0648\u0628 \u0639\u0644\u0649 \u062a\u064a\u0643\u062a \u0627\u0644\u063a\u0633\u064a\u0644 \u0648\u0644\u0627 \u062a\u062e\u062a\u0644\u0642 \u062e\u0627\u0645\u0629' : 'as stated on the care label, do not invent a fibre'),
@@ -804,12 +805,12 @@
       ? (p.isVid ? '\u0641\u064a\u062f\u064a\u0648 ' : '\u0635\u0648\u0631\u0629 ') + (p.isVid ? p.duration + ' \u062b\u0627\u0646\u064a\u0629\u060c ' : '') + '\u0645\u0642\u0627\u0633 ' + p.ratio + '\u060c '
       : (p.isVid ? 'A ' + p.duration + ' second video' : 'A picture') + ', aspect ratio ' + p.ratio + '. ';
     var subj = ar
-      ? '\u0627\u0644\u0645\u0648\u0636\u0648\u0639: ' + f.name + (f.colour ? '\u060c \u0644\u0648\u0646 ' + f.colour : '') + '\u060c \u0648\u0627\u0644\u062e\u0627\u0645\u0629 ' + (f.fabric || '\u0643\u0645\u0627 \u0647\u064a \u0645\u0643\u062a\u0648\u0628\u0629 \u0639\u0644\u0649 \u062a\u064a\u0643\u062a \u0627\u0644\u063a\u0633\u064a\u0644\u060c \u0645\u0646 \u063a\u064a\u0631 \u0627\u062e\u062a\u0644\u0627\u0642') + '. '
-      : 'Subject: ' + f.name + (f.colour ? ', ' + f.colour : '') + ', fabric ' + (f.fabric || 'as stated on the care label, do not invent a fibre') + '. ';
+      ? '\u0627\u0644\u0645\u0648\u0636\u0648\u0639: ' + (f.name || '\u0627\u0644\u0642\u0637\u0639\u0629') + (f.colour ? '\u060c \u0644\u0648\u0646 ' + f.colour : '') + '\u060c \u0648\u0627\u0644\u062e\u0627\u0645\u0629 ' + (f.fabric || '\u0643\u0645\u0627 \u0647\u064a \u0645\u0643\u062a\u0648\u0628\u0629 \u0639\u0644\u0649 \u062a\u064a\u0643\u062a \u0627\u0644\u063a\u0633\u064a\u0644\u060c \u0645\u0646 \u063a\u064a\u0631 \u0627\u062e\u062a\u0644\u0627\u0642') + '. '
+      : 'Subject: ' + (f.name || 'the piece') + (f.colour ? ', ' + f.colour : '') + ', fabric ' + (f.fabric || 'as stated on the care label, do not invent a fibre') + '. ';
     var scenes = p.scenes.map(function (s) { return (ar ? '\u0644\u0642\u0637\u0629 ' : 'Shot ') + s.n + (s.seconds ? ' (' + s.seconds + 's)' : '') + ': ' + s.shot + '. '; }).join('');
     var overlays = p.overlays.length ? (ar ? '\u0627\u0644\u0643\u0644\u0627\u0645 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629: ' : 'On-screen text: ') + p.overlays.join(' / ') + '. ' : '';
     var avoid = (ar ? '\u062a\u062c\u0646\u0628: ' : 'Avoid: ') + (ar ? '\u062a\u063a\u064a\u064a\u0631 \u0644\u0648\u0646 \u0627\u0644\u0645\u0646\u062a\u062c\u060c \u0648\u062a\u0645\u0644\u064a\u0633 \u0627\u0644\u0642\u0645\u0627\u0634\u060c \u0648\u0623\u064a \u0644\u0648\u062c\u0648 \u0645\u062e\u062a\u0644\u0642\u060c \u0648\u0623\u064a \u062e\u0635\u0645 \u063a\u064a\u0631 \u062d\u0642\u064a\u0642\u064a\u060c \u0648\u0623\u064a \u062e\u0627\u0645\u0629 \u0645\u0634 \u0645\u0643\u062a\u0648\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u062a\u064a\u0643\u062a\u060c \u0648\u0643\u0644\u0627\u0645 \u0645\u0643\u062a\u0648\u0628 \u062c\u0648\u0647 \u0627\u0644\u0635\u0648\u0631\u0629' : 'changing the product colour, smoothing the fabric, any invented logo, any discount that is not real, any fibre the care label does not state, and text burned into the picture') + '.';
-    return head + subj + (ar ? '\u0627\u0644\u0637\u0631\u064a\u0642\u0629: ' : 'Look: ') + (p.styleWords.length ? p.styleWords.join(', ') + ', ' : '') + L2('\u0625\u0636\u0627\u0621\u0629 \u0637\u0628\u064a\u0639\u064a\u0629\u060c \u062e\u0644\u0641\u064a\u0629 \u0633\u0627\u062f\u0629\u060c \u0627\u0644\u0642\u0645\u0627\u0634 \u0648\u0627\u0644\u062e\u064a\u0627\u0637\u0629 \u0648\u0627\u0636\u062d\u064a\u0646.', 'natural light, plain background, fabric and stitching clearly visible. ') + scenes + overlays + avoid;
+    return head + subj + (ar ? '\u0627\u0644\u0637\u0631\u064a\u0642\u0629: ' : 'Look: ') + (p.styleWords.length ? p.styleWords.join(', ') + ', ' : '') + L2('\u0625\u0636\u0627\u0621\u0629 \u0637\u0628\u064a\u0639\u064a\u0629\u060c \u062e\u0644\u0641\u064a\u0629 \u0633\u0627\u062f\u0629\u060c \u0627\u0644\u0642\u0645\u0627\u0634 \u0648\u0627\u0644\u062e\u064a\u0627\u0637\u0629 \u0648\u0627\u0636\u062d\u064a\u0646. ', 'natural light, plain background, fabric and stitching clearly visible. ') + scenes + overlays + avoid;
   }
   function cbIdeaHtml(idx) {
     var idea = idx == null ? (window.__cbIdea || '') : ((CB.plan && CB.plan.posts[idx] && CB.plan.posts[idx].idea) || '');
