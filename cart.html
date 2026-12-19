@@ -519,7 +519,9 @@ window.TELEGANT_I18N = {
         const box = document.getElementById('disc-code'); if (box) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
         return;
       }
-      if (/failed to fetch|networkerror|load failed|network error/i.test(m))
+      if (/is out of stock|is not made in size|Please choose a size/i.test(m))   // a size sold out while the cart was open
+        alert((ar ? 'هذا المقاس نفد من المخزون. ارجع إلى المتجر واختر مقاساً متوفراً.\n' : '') + m);
+      else if (/failed to fetch|networkerror|load failed|network error/i.test(m))
         alert(ar ? 'تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى، ولم يتم تسجيل أي طلب.'
                  : 'We could not reach the server. Check your connection and try again - no order was placed.');
       else alert(m);

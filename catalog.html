@@ -272,6 +272,7 @@ window.TELEGANT_I18N = {
   const nameEl = document.getElementById('modal-product-name');
   let currentProduct = null;
   let selectedSize = null;
+  let currentSizes = null;   // stock left per size for the product in the picker (null = not known)
 
   function currentLang(){
     const lang = document.documentElement.getAttribute('lang') || 'en';
@@ -329,6 +330,9 @@ window.TELEGANT_I18N = {
       };
       nameEl.textContent = currentProduct.name;
       selectedSize = null;
+      currentSizes = null;
+      if (window.TG && TG.stockPaint) TG.stockPaint(optionsWrap, null, chart);   // clear the last product's marks
+      if (window.TG && TG.stockFor) TG.stockFor(currentProduct.color).then(function (sizes) { currentSizes = sizes; if (window.TG && TG.stockPaint) TG.stockPaint(optionsWrap, sizes, chart); });
       customFields.classList.remove('show');
       optionsWrap.querySelectorAll('.size-option').forEach(el => { el.classList.remove('selected'); const i = el.querySelector('input'); if (i) i.checked = false; });
       tgOpenModal();
@@ -340,6 +344,11 @@ window.TELEGANT_I18N = {
   document.getElementById('add-to-cart-btn').addEventListener('click', () => {
     const t = currentLang();
     if (!selectedSize) { sizeMsg(t.pick_size_alert); return; }
+    /* a size with none left is refused here as well as on the server: the shop knows the number */
+    if (selectedSize !== 'custom' && window.TG && TG.stockLeft) {
+      const left = TG.stockLeft(currentSizes, selectedSize);
+      if (left !== null && left <= 0) { sizeMsg(TG.stockOutMsg ? TG.stockOutMsg() : 'That size is sold out.'); return; }
+    }
     let sizeInfo;
     if (selectedSize === 'custom') {
       const chest = Number(document.getElementById('custom-chest').value);
@@ -370,7 +379,7 @@ window.TELEGANT_I18N = {
 </script>
 <script src="supabase.min.js?v=2.45.4"></script>
 <script src="tg-core.js?v=627c374b"></script><script src="tg-pixel.js"></script><script src="tg-guard.js?v=1795556339"></script>
-<script src="tg-ui.js?v=849733e0"></script>
+<script src="tg-ui.js?v=849733e0"></script><script src="tg-stock.js"></script>
 <script>
 (async () => {
   const sb = TG.sb, q = new URLSearchParams(location.search), ar = document.documentElement.lang === 'ar';
