@@ -763,3 +763,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-date.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #237 Two things on the same pass. Every page now says in plain words what it is for, in English and in Arabic, right under its title, all 25 pages, so nothing has to be guessed from a tab name. And on a phone the Calendar and Today buttons sat on top of the field underneath and hid its label; they now take their own line right under the date box, so they cover nothing and the box itself never moves.
   - Files: `admin.html`, `tg-date.js`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #239 A deleted order now leaves every figure, not only the Orders list. Accounting, the statement, ERP, analytics, staff speed and both Excel exports skip orders in the deleted state, so a test or mistaken order that is removed stops counting anywhere.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
