@@ -21,9 +21,10 @@
 //      checkout email. Every other payment method still gets its confirmation from swift-action.
 //
 // The token is 32 random bytes as 64 hex characters. Only its SHA-256 is stored, so the database
-// cannot be read back into a working link. It is tied to one order, expires after 14 days, and can
-// do exactly one thing: accept a receipt for that order. It cannot read an order, list orders, or
-// reach any other row.
+// cannot be read back into a working link. It is tied to one order, expires three hours after it is
+// sent, and takes exactly one receipt: the first upload spends it and a second one is refused. A
+// link sent again from the order in the admin replaces the old one. It cannot read an order, list
+// orders, or reach any other row.
 //
 // Secrets used: SMTP_USER / SMTP_PASS (already set for swift-action), optional RESEND_API_KEY.
 // Tests go to mahmoudyahya66@gmail.com only, never to a customer.
@@ -42,7 +43,7 @@ const json = (o: unknown, s = 200) =>
 const SITE = 'https://mahmoudyahya111.github.io/A-M/';
 const LOGO = SITE + 'MEBG-GOLDEN.png';
 const WHATSAPP = '+20 110 163 2040';
-const DAYS = 14;
+const HOURS = 3; // a link is good for three hours from the moment it is sent
 const MAX_BYTES = 5 * 1024 * 1024;
 const TYPES: Record<string, string> = {
   'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp',
@@ -98,9 +99,6 @@ async function mail(to: string, subject: string, html: string, cfg: Cfg, kind: s
   return true;
 }
 
-/* best effort, per running copy of the function: a token may try ten uploads an hour */
-const tries = new Map<string, number[]>();
-
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const url = new URL(req.url);
@@ -118,15 +116,13 @@ Deno.serve(async (req) => {
     if (!link) return json({ ok: false, code: 'notfound' }, 404);
 
     const now = Date.now();
-    const mine = (tries.get(hash) || []).filter((t) => now - t < 3600000);
-    if (mine.length >= 10) return json({ ok: false, code: 'throttle' }, 429);
-    mine.push(now);
-    tries.set(hash, mine);
+    if (new Date(link.expires_at).getTime() < now) return json({ ok: false, code: 'expired' }, 410);
 
     const { data: order } = await db.from('orders').select('id,order_number,payment_status,deleted_at').eq('id', link.order_id).maybeSingle();
     if (!order || order.deleted_at) return json({ ok: false, code: 'notfound' }, 404);
     if (order.payment_status === 'received') return json({ ok: false, code: 'done' });
-    if (new Date(link.expires_at).getTime() < now) return json({ ok: false, code: 'expired' }, 410);
+    /* one receipt per link: the first upload spends it, a second is refused */
+    if ((link.uploads || 0) >= 1) return json({ ok: false, code: 'used' }, 409);
 
     let form: FormData;
     try {
@@ -145,12 +141,24 @@ Deno.serve(async (req) => {
     const useExt = TYPES[type] || (ext === 'jpeg' ? 'jpg' : ext);
     const path = `instapay/${order.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${useExt}`;
 
+    /* spend the link before storing anything, so two sends at the same moment cannot both land */
+    const claim = await db.from('instapay_links')
+      .update({ uploads: 1, last_upload_at: new Date().toISOString() })
+      .eq('id', link.id).eq('uploads', 0).select('id');
+    if (claim.error) {
+      console.error('claim failed', claim.error.message);
+      return json({ ok: false, code: 'attach' }, 500);
+    }
+    if (!claim.data || !claim.data.length) return json({ ok: false, code: 'used' }, 409);
+
     const up = await db.storage.from('payment-proofs').upload(path, file, {
       contentType: TYPES[type] ? type : useExt === 'pdf' ? 'application/pdf' : 'image/' + useExt,
       upsert: false,
     });
     if (up.error) {
       console.error('upload failed', up.error.message);
+      // nothing was stored, so give the link back
+      await db.from('instapay_links').update({ uploads: 0, last_upload_at: null }).eq('id', link.id);
       return json({ ok: false, code: 'upload' }, 500);
     }
 
@@ -161,10 +169,6 @@ Deno.serve(async (req) => {
       console.error('order update failed', upd.error.message);
       return json({ ok: false, code: 'attach' }, 500);
     }
-    await db.from('instapay_links').update({
-      uploads: (link.uploads || 0) + 1,
-      last_upload_at: new Date().toISOString(),
-    }).eq('id', link.id);
 
     return json({ ok: true, order_number: order.order_number });
   }
@@ -189,8 +193,10 @@ Deno.serve(async (req) => {
     if (!link) return json({ ok: false, code: 'notfound' }, 404);
     const { data: o } = await db.from('orders').select('id,order_number,total,payment_status,deleted_at').eq('id', link.order_id).maybeSingle();
     if (!o || o.deleted_at) return json({ ok: false, code: 'notfound' }, 404);
-    if (o.payment_status === 'received') return json({ ok: false, code: 'done' });
     if (new Date(link.expires_at).getTime() < Date.now()) return json({ ok: false, code: 'expired' }, 410);
+    if (o.payment_status === 'received') return json({ ok: false, code: 'done' });
+    /* the link has already taken its one receipt */
+    if ((link.uploads || 0) >= 1) return json({ ok: false, code: 'used' });
     const { data: ip } = await db.from('site_settings').select('value').eq('key', 'instapay').maybeSingle();
     return json({
       ok: true,
@@ -271,7 +277,11 @@ ${Number(o.instapay_fee_discount) > 0 ? ` <tr><td style="text-align:right">Insta
   if (!handle) return json({ ok: false, error: 'No InstaPay number is saved yet. Add it at the top of the Orders tab.' });
 
   const token = newToken();
-  const expires = new Date(Date.now() + DAYS * 86400000).toISOString();
+  const expires = new Date(Date.now() + HOURS * 3600000).toISOString();
+  /* a link sent again replaces the previous one, so an order never has two live links */
+  await db.from('instapay_links')
+    .update({ expires_at: new Date().toISOString() })
+    .eq('order_id', o.id).eq('uploads', 0).gt('expires_at', new Date().toISOString());
   const ins = await db.from('instapay_links').insert({
     order_id: o.id, token_hash: await sha256(token), created_by: user.id, expires_at: expires,
   }).select('id').single();
@@ -287,7 +297,7 @@ ${Number(o.instapay_fee_discount) > 0 ? ` <tr><td style="text-align:right">Insta
  <table style="width:100%;border-collapse:collapse;font-size:14px"><tr><td style="padding:7px 0;color:#666;width:42%;border-bottom:1px solid #eee">Order</td><td style="padding:7px 0;border-bottom:1px solid #eee"><b>${esc(o.order_number)}</b></td></tr>
  <tr><td style="padding:7px 0;color:#666;border-bottom:1px solid #eee">Amount to transfer</td><td style="padding:7px 0;border-bottom:1px solid #eee"><b>${money2(o.total)}</b></td></tr>
  <tr><td style="padding:7px 0;color:#666;border-bottom:1px solid #eee">InstaPay number</td><td style="padding:7px 0;border-bottom:1px solid #eee"><b>${esc(handle)}</b></td></tr></table>
- <p style="margin:16px 0 0;font-size:13px;color:#666">This link is for this order only and works for ${DAYS} days. If it expires, reply to this email and we will send a new one.</p>
+ <p style="margin:16px 0 0;font-size:13px;color:#666">This link is for this order only and takes one confirmation. It expires ${HOURS} hours after this email. If it has expired, or you need to send the confirmation again, reply to this email or message us on WhatsApp and we will send you a new link.</p>
  <p style="margin:10px 0 0;font-size:14px">We start making your order as soon as we confirm the money arrived.</p>`;
 
   try {

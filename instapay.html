@@ -50,6 +50,7 @@
         <tr><td data-i18n="to">InstaPay number</td><td><span class="num" id="vHandle">-</span></td></tr>
       </table>
       <p class="note" data-i18n="help">If you have not transferred yet, transfer the amount above first, then send us the confirmation here.</p>
+      <p class="note" id="expNote"></p>
       <form id="upForm" novalidate>
         <label for="ref" data-i18n="ref">Transfer reference (optional)</label>
         <input type="text" id="ref" name="ref" maxlength="80" autocomplete="off">
@@ -73,6 +74,11 @@
     <div id="expiredView" class="hide">
       <h1 data-i18n="expired_h">This link has expired</h1>
       <p data-i18n="expired">For your security the link only works for a limited time. Reply to the email we sent you, or message us on WhatsApp, and we will send you a new one.</p>
+    </div>
+
+    <div id="usedView" class="hide">
+      <h1 data-i18n="used_h">This link has already been used</h1>
+      <p data-i18n="used">We already have a transfer confirmation for this order, and each link only takes one. If you need to send another one, reply to our email or message us on WhatsApp and we will send you a new link.</p>
     </div>
 
     <div id="paidView" class="hide">
@@ -101,7 +107,9 @@
       help: 'If you have not transferred yet, transfer the amount above first, then send us the confirmation here.',
       ref: 'Transfer reference (optional)', file: 'Photo or PDF of the transfer (up to 5 MB)', send: 'Send confirmation',
       ok_h: 'Thank you, we have it', ok: 'We received your transfer confirmation. We will check it and start making your order. You can close this page.',
-      expired_h: 'This link has expired', expired: 'For your security the link only works for a limited time. Reply to the email we sent you, or message us on WhatsApp, and we will send you a new one.',
+      expired_h: 'This link has expired', expired: 'For your security each link works once and expires 3 hours after we send it. Reply to the email we sent you, or message us on WhatsApp, and we will send you a new one.',
+      used_h: 'This link has already been used', used: 'We already have a transfer confirmation for this order, and each link only takes one. If you need to send another one, reply to our email or message us on WhatsApp and we will send you a new link.',
+      exp_note: 'This link works once, until {t}.',
       paid_h: 'Already confirmed', paid: 'We have already confirmed the payment for this order. There is nothing left to do.',
       wa: 'WhatsApp +20 110 163 2040',
       sending: 'Sending…',
@@ -109,6 +117,7 @@
       e_type: 'Only a photo (JPG or PNG) or a PDF is accepted.', e_upload: 'We could not store that file. Please try again in a moment.',
       e_attach: 'The file arrived but we could not attach it to the order. Please message us on WhatsApp.',
       e_expired: 'This link has expired. Reply to our email and we will send a new one.', e_done: 'We have already confirmed the payment for this order.',
+      e_used: 'This link has already been used. Ask us for a new one.',
       e_notfound: 'This link is not valid. Please use the link in the email we sent you.', e_throttle: 'Too many attempts. Please wait a little and try again.',
       e_net: 'We could not reach the server. Check your connection and try again.', e_generic: 'That did not go through. Please try again.',
       checking: 'Checking this link…', preparing: 'Preparing the photo…', uploading: 'Uploading… ',
@@ -121,7 +130,9 @@
       help: 'إذا لم تكن حوّلت بعد، حوّل المبلغ أعلاه أولاً ثم أرسل لنا التأكيد من هنا.',
       ref: 'رقم عملية التحويل (اختياري)', file: 'صورة أو ملف PDF للتحويل (حتى ٥ ميجابايت)', send: 'إرسال التأكيد',
       ok_h: 'شكراً، وصلنا', ok: 'استلمنا تأكيد التحويل. سنراجعه ونبدأ تصنيع طلبك. يمكنك إغلاق هذه الصفحة.',
-      expired_h: 'انتهت صلاحية هذا الرابط', expired: 'لأمانك، الرابط يعمل لمدة محدودة فقط. ردّ على الرسالة التي أرسلناها لك أو راسلنا على واتساب وسنرسل لك رابطاً جديداً.',
+      expired_h: 'انتهت صلاحية هذا الرابط', expired: 'لأمانك، كل رابط يعمل مرة واحدة وتنتهي صلاحيته بعد ٣ ساعات من إرساله. ردّ على الرسالة التي أرسلناها لك أو راسلنا على واتساب وسنرسل لك رابطاً جديداً.',
+      used_h: 'تم استخدام هذا الرابط بالفعل', used: 'لدينا بالفعل تأكيد تحويل لهذا الطلب، وكل رابط يقبل تأكيداً واحداً فقط. إذا احتجت إرسال تأكيد آخر، ردّ على رسالتنا أو راسلنا على واتساب وسنرسل لك رابطاً جديداً.',
+      exp_note: 'هذا الرابط يعمل مرة واحدة، حتى {t}.',
       paid_h: 'تم التأكيد بالفعل', paid: 'لقد أكدنا استلام المبلغ لهذا الطلب بالفعل، ولا يوجد شيء آخر مطلوب.',
       wa: 'واتساب ‎+20 110 163 2040',
       sending: 'جارٍ الإرسال…',
@@ -129,6 +140,7 @@
       e_type: 'المسموح صورة (JPG أو PNG) أو ملف PDF.', e_upload: 'تعذّر رفع الملف. حاول مرة أخرى بعد قليل.',
       e_attach: 'وصل الملف لكن تعذّر ربطه بالطلب. راسلنا على واتساب.',
       e_expired: 'انتهت صلاحية هذا الرابط. ردّ على رسالتنا وسنرسل لك رابطاً جديداً.', e_done: 'لقد أكدنا استلام المبلغ لهذا الطلب بالفعل.',
+      e_used: 'تم استخدام هذا الرابط بالفعل. اطلب منا رابطاً جديداً.',
       e_notfound: 'هذا الرابط غير صالح. استخدم الرابط الذي أرسلناه لك في البريد.', e_throttle: 'محاولات كثيرة. انتظر قليلاً وحاول مرة أخرى.',
       e_net: 'تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.', e_generic: 'لم يتم الإرسال. حاول مرة أخرى.',
       checking: 'جارٍ التحقق من الرابط…', preparing: 'جارٍ تجهيز الصورة…', uploading: 'جارٍ الإرسال… ',
@@ -144,7 +156,7 @@
     return (lang === 'ar' ? s + ' جنيه' : s + ' EGP');
   }
   function show(id) {
-    ['formView', 'doneView', 'expiredView', 'paidView'].forEach(function (x) {
+    ['formView', 'doneView', 'expiredView', 'paidView', 'usedView'].forEach(function (x) {
       var el = document.getElementById(x);
       if (el) el.classList.toggle('hide', x !== id);
     });
@@ -167,6 +179,11 @@
       document.getElementById('vHandle').textContent = '…';
     }
     if (doneNum) document.getElementById('doneOrder').textContent = doneNum;
+    var expEl = document.getElementById('expNote');
+    if (expEl) {
+      var at = current && current.ok && current.expires_at ? new Date(current.expires_at) : null;
+      expEl.textContent = at && !isNaN(at) ? t().exp_note.replace('{t}', at.toLocaleString(lang === 'ar' ? 'ar-EG' : undefined, { dateStyle: 'medium', timeStyle: 'short' })) : '';
+    }
   }
   function msg(text, kind) {
     var box = document.getElementById('formMsg');
@@ -188,6 +205,7 @@
 
   function stateFor(code) {
     if (code === 'expired') show('expiredView');
+    else if (code === 'used') show('usedView');
     else if (code === 'done') show('paidView');
     else show('expiredView');
   }
@@ -275,6 +293,7 @@
       prog(false);
       var code = (d && d.code) || 'generic';
       if (code === 'expired') { stateFor('expired'); return; }
+      if (code === 'used') { stateFor('used'); return; }
       if (code === 'done') { stateFor('done'); return; }
       msg(t()['e_' + code] || t().e_generic);
     } catch (err) {
