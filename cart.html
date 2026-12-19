@@ -490,19 +490,21 @@ window.TELEGANT_I18N = {
       /* a request that never answers must not leave the button disabled for good: give it 30s */
       const num = await Promise.race([orderReq, new Promise((_, rej) => setTimeout(() => { const e = new Error('tg-timeout'); e.tgTimeout = true; rej(e); }, 30000))]);
       Shop.Cart.clear();
+      /* the thank-you screen comes first: a slow mail server must never leave the customer on a
+         spinning button. The confirmation email goes out behind it. */
+      try { TG.thanks(num, payment === 'instapay_now', proofNote); }
+      catch (e) { alert((ar ? 'تم تسجيل طلبك. رقم الطلب: ' : 'Your order is placed. Order number: ') + num); }
       /* An InstaPay order's confirmation comes from the InstaPay function: it says the transfer details
          arrive by email. If that call fails, the usual confirmation still goes out, so nobody is left
          without one. Every other payment keeps using swift-action exactly as before. */
       const cfBody = { action: 'confirm', order_number: num, email: email || '' };
       if (payment === 'instapay_now'){
-        let sent = false;
-        try { const r = await TG.sb.functions.invoke('instapay-receipt', { body: cfBody }); sent = !r.error; } catch (e) { sent = false; }
-        if (!sent) { try { TG.sb.functions.invoke('swift-action', { body: cfBody }); } catch (e) { } }
+        TG.sb.functions.invoke('instapay-receipt', { body: cfBody })
+          .then(r => { if (r.error) TG.sb.functions.invoke('swift-action', { body: cfBody }); })
+          .catch(() => { TG.sb.functions.invoke('swift-action', { body: cfBody }); });
       } else {
         try { TG.sb.functions.invoke('swift-action', { body: cfBody }); } catch (e) { }
       }
-      try { TG.thanks(num, payment === 'instapay_now', proofNote); }
-      catch (e) { alert((ar ? 'تم تسجيل طلبك. رقم الطلب: ' : 'Your order is placed. Order number: ') + num); }
     } catch (err) {
       btn.disabled = false; btn.classList.remove('is-busy');
       const m = String((err && err.message) || err || '');
