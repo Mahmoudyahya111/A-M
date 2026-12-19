@@ -815,3 +815,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #264 Fixes the error #263 left behind: two leftover references to the old language flag made the Marketing tab show "Could not load Marketing" for about two minutes. They now read the language the same way the rest of the tab does. No other file touched.
   - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #265 The campaign builder, the plan it produces, the idea box and the tools block now speak Arabic when the page is in Arabic: the four steps, the buttons, the money table, the post cards, the film-on-your-phone headings, the caption labels and the helper lines all come out in Egyptian Arabic instead of leaving English in the middle of an Arabic page.
+  - Files: `tg-marketing.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

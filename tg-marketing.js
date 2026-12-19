@@ -428,7 +428,7 @@
       var head = '<p class="bmp"><span>' + esc(b.p_en) + '</span><span class="bmar" dir="rtl">' + esc(b.p_ar) + '</span></p>';
       return sec('bm' + i, b.t_en + ' <small style="opacity:.55">· ' + esc(b.ch) + '</small>', head + items, i === 0);
     }).join('');
-    return sec('bookmkt', 'From the book: selling and marketing', body, false);
+    return sec('bookmkt', L('من الكتاب: البيع والتسويق', 'From the book: selling and marketing'), body, false);
   }
 
   /* ---------- campaign builder: four questions in, a full plan out ----------
@@ -553,30 +553,30 @@
     var s = CB.step;
     var bar = '<div class="cbstep">' + [1, 2, 3, 4].map(function (n) {
       return '<span class="' + (s > n ? 'done' : s === n ? 'now' : '') + '">' + n + '</span>';
-    }).join('') + '<b>' + (s <= 4 ? 'Step ' + s + ' of 4' : 'Your plan') + '</b></div>';
+    }).join('') + '<b>' + (s <= 4 ? L('خطوة ' + s + ' من 4', 'Step ' + s + ' of 4') : L('خطتك', 'Your plan')) + '</b></div>';
     var h = bar;
     if (s === 1) {
-      h += '<h4>1. What are you selling?</h4><p class="help">This decides the photos, the facts in the caption and the claims you are allowed to make. Pick one piece, or the whole collection.</p>' +
-        '<select id="cbp"><option value="">The whole collection</option>' + (window.__mkProds || []).map(function (p) {
+      h += '<h4>' + L('١. بتبيع إيه؟', '1. What are you selling?') + '</h4><p class="help">' + L('ده اللي بيحدد الصور، والحقائق اللي في الكابشن، والوعود اللي مسموح تقولها. اختار قطعة واحدة أو الكولكشن كله.', 'This decides the photos, the facts in the caption and the claims you are allowed to make. Pick one piece, or the whole collection.') + '</p>' +
+        '<select id="cbp"><option value="">' + L('الكولكشن كله', 'The whole collection') + '</option>' + (window.__mkProds || []).map(function (p) {
           return '<option value="' + p.id + '"' + (String(CB.product) === String(p.id) ? ' selected' : '') + '>' + cbEsc(p.name_en || p.name_ar) + (p.price ? ' - ' + Number(p.price) + ' EGP' : '') + '</option>';
         }).join('') + '</select>' +
-        '<div class="rowf"><button class="b p" id="cbn1">Next</button></div>';
+        '<div class="rowf"><button class="b p" id="cbn1">' + L('التالي', 'Next') + '</button></div>';
     } else if (s === 2) {
-      h += '<h4>2. Who is it for?</h4><p class="help">The book says one person, not everyone. Each choice below changes the channel and the hook, and the line under it says why.</p>' +
+      h += '<h4>' + L('٢. لمين؟', '2. Who is it for?') + '</h4><p class="help">' + L('الكتاب بيقول شخص واحد، مش الناس كلها. كل اختيار تحت بيغيّر القناة والافتتاحية، والسطر اللي تحته بيقول ليه.', 'The book says one person, not everyone. Each choice below changes the channel and the hook, and the line under it says why.') + '</p>' +
         CBA.map(function (a) {
           return '<label class="cbopt"><input type="radio" name="cba" value="' + a[0] + '"' + (CB.audience === a[0] ? ' checked' : '') + '> <b>' + cbEsc(a[1]) + '</b><span class="bmar" dir="rtl">' + cbEsc(a[2]) + '</span><small>' + cbEsc(a[3]) + '</small><small class="bmar" dir="rtl">' + cbEsc(a[4]) + '</small></label>';
         }).join('') +
-        '<div class="rowf"><button class="b" id="cbb2">Back</button><button class="b p" id="cbn2">Next</button></div>';
+        '<div class="rowf"><button class="b" id="cbb2">' + L('رجوع', 'Back') + '</button><button class="b p" id="cbn2">' + L('التالي', 'Next') + '</button></div>';
     } else if (s === 3) {
-      h += '<h4>3. What is the total advert budget for this campaign?</h4><p class="help">The number you type is the <b>total for the whole campaign</b>, not a month and not a day. It is only the advert money, not the shirts. The book splits it 70% to people who do not know you, 20% to people who visited or left a cart, 10% to people who already bought, and it warns that below about 100 EGP a day the platform has nothing to learn from.</p>' +
-        '<div class="row"><div><label>Total for the whole campaign (EGP)</label><input id="cbb" type="number" min="0" inputmode="numeric" value="' + (CB.budget || '') + '"></div></div>' +
+      h += '<h4>' + L('٣. إجمالي ميزانية الإعلان للحملة دي كام؟', '3. What is the total advert budget for this campaign?') + '</h4><p class="help">' + L('الرقم اللي تكتبه هو <b>إجمالي الحملة كلها</b>، مش شهر ومش يوم. فلوس إعلانات بس، مش التيشيرتات. الكتاب بيقسمها ٧٠٪ لناس ما تعرفكش، و٢٠٪ لناس زارت أو سابت سلة، و١٠٪ لناس اشترت قبل كده، وبيحذر إن أقل من حوالي ١٠٠ جنيه في اليوم المنصة ما بتتعلمش منها حاجة.', 'The number you type is the <b>total for the whole campaign</b>, not a month and not a day. It is only the advert money, not the shirts. The book splits it 70% to people who do not know you, 20% to people who visited or left a cart, 10% to people who already bought, and it warns that below about 100 EGP a day the platform has nothing to learn from.') + '</p>' +
+        '<div class="row"><div><label>' + L('إجمالي الحملة كلها (ج.م)', 'Total for the whole campaign (EGP)') + '</label><input id="cbb" type="number" min="0" inputmode="numeric" value="' + (CB.budget || '') + '"></div></div>' +
         '<p class="help" id="cbper"></p>' +
-        '<div class="rowf"><button class="b" id="cbb3">Back</button><button class="b p" id="cbn3">Next</button></div>';
+        '<div class="rowf"><button class="b" id="cbb3">' + L('رجوع', 'Back') + '</button><button class="b p" id="cbn3">' + L('التالي', 'Next') + '</button></div>';
     } else if (s === 4) {
-      h += '<h4>4. When?</h4><p class="help">The plan puts one post every two days across these dates, up to twelve. Shorter campaigns work better for a first try.</p>' +
-        '<div class="row"><div><label>From</label>' + TGDate.html({ id: 'cbs', value: CB.start || TGDate.todayIso() }) + '</div><div><label>To</label>' + TGDate.html({ id: 'cbe', value: CB.end || TGDate.todayIso() }) + '</div></div>' +
+      h += '<h4>' + L('٤. إمتى؟', '4. When?') + '</h4><p class="help">' + L('الخطة بتحط بوست كل يومين على التواريخ دي، بحد أقصى اتناشر بوست. الحملات الأقصر بتنجح أكتر في أول تجربة.', 'The plan puts one post every two days across these dates, up to twelve. Shorter campaigns work better for a first try.') + '</p>' +
+        '<div class="row"><div><label>' + L('من', 'From') + '</label>' + TGDate.html({ id: 'cbs', value: CB.start || TGDate.todayIso() }) + '</div><div><label>' + L('لحد', 'To') + '</label>' + TGDate.html({ id: 'cbe', value: CB.end || TGDate.todayIso() }) + '</div></div>' +
         '<p class="help" id="cbperday"></p>' +
-        '<div class="rowf"><button class="b" id="cbb4">Back</button><button class="b p" id="cbbuild">Build the plan</button></div>';
+        '<div class="rowf"><button class="b" id="cbb4">' + L('رجوع', 'Back') + '</button><button class="b p" id="cbbuild">' + L('اعمل الخطة', 'Build the plan') + '</button></div>';
     }
     return h;
   }
@@ -585,19 +585,19 @@
     var h = '<div class="cbstep"><span class="done">1</span><span class="done">2</span><span class="done">3</span><span class="done">4</span><b>Your plan</b></div>';
     h += '<div class="note okb"><b>' + cbEsc(P.product) + '</b> for <b>' + cbEsc(P.audience) + '</b>, ' + P.days + ' days, ' + P.budget + ' EGP of adverts.' +
       '<span class="bmar" dir="rtl">' + cbEsc(P.productAr) + ' لـ ' + cbEsc(P.audienceAr) + '، ' + P.days + ' يوم، و' + P.budget + ' جنيه إعلانات.</span></div>';
-    h += '<h4>The angle</h4><p>' + cbEsc(P.angle) + '</p><p class="bmar" dir="rtl">' + cbEsc(P.angleAr) + '</p><p class="help">Why this audience: ' + cbEsc(P.why) + '</p><p class="help bmar" dir="rtl">' + cbEsc(P.whyAr) + '</p>';
-    h += '<h4>Where the money goes</h4><p><b>' + P.budget + ' EGP in total for the campaign</b>, which is ' + P.perDay + ' EGP a day over ' + P.days + ' days.</p>' +
+    h += '<h4>' + L('الزاوية', 'The angle') + '</h4><p>' + cbEsc(P.angle) + '</p><p class="bmar" dir="rtl">' + cbEsc(P.angleAr) + '</p><p class="help">' + L('ليه الجمهور ده: ', 'Why this audience: ') + cbEsc(P.why) + '</p><p class="help bmar" dir="rtl">' + cbEsc(P.whyAr) + '</p>';
+    h += '<h4>' + L('الفلوس رايحة فين', 'Where the money goes') + '</h4><p><b>' + P.budget + ' ' + L('جنيه إجمالي للحملة', 'EGP in total for the campaign') + '</b>' + L('، يعني ' + P.perDay + ' جنيه في اليوم على ' + P.days + ' يوم.', ', which is ' + P.perDay + ' EGP a day over ' + P.days + ' days.') + '</p>' +
       '<p class="bmar" dir="rtl">' + P.budget + ' جنيه إجمالي للحملة، يعني ' + P.perDay + ' جنيه في اليوم على ' + P.days + ' يوم.</p>' +
-      '<div class="tw"><table class="tbl"><tr><th>Who</th><th>Share</th><th>Amount (EGP, campaign total)</th><th>What it buys</th></tr>' +
+      '<div class="tw"><table class="tbl"><tr><th>' + L('مين', 'Who') + '</th><th>' + L('النسبة', 'Share') + '</th><th>' + L('المبلغ (ج.م من إجمالي الحملة)', 'Amount (EGP, campaign total)') + '</th><th>' + L('بيجيب إيه', 'What it buys') + '</th></tr>' +
       P.split.map(function (r) {
         var amt = Math.round(P.budget * r[1]);
-        var buys = r[1] === 0.7 ? 'New people. Videos and product shots.' : r[1] === 0.2 ? 'People who visited and did not buy. Answer the objection: size, delivery, price.' : 'A new drop announced to people who already trust you.';
-        return '<tr><td>' + r[0] + '</td><td>' + Math.round(r[1] * 100) + '%</td><td>' + amt + ' EGP</td><td>' + buys + '</td></tr>';
+        var buys = r[1] === 0.7 ? L('ناس جديدة. فيديوهات وصور للمنتج.', 'New people. Videos and product shots.') : r[1] === 0.2 ? L('ناس زارت وما اشترتش. رد على الاعتراض: المقاس، التوصيل، السعر.', 'People who visited and did not buy. Answer the objection: size, delivery, price.') : L('نزلة جديدة بتتعلن لناس واثقة فيك أصلاً.', 'A new drop announced to people who already trust you.');
+        return '<tr><td>' + (isAr() ? ({'Cold audience, people who do not know you':'جمهور بارد، ناس ما تعرفكش','Retargeting, visitors and left carts':'ريتارجتنج، زوار وسلات متروكة','People who already bought':'ناس اشترت قبل كده'}[r[0]] || r[0]) : r[0]) + '</td><td>' + Math.round(r[1] * 100) + '%</td><td>' + amt + L(' ج.م', ' EGP') + '</td><td>' + buys + '</td></tr>';
       }).join('') + '</table></div>' +
-      '<p class="help">The book says do not judge a campaign before three days or before it has spent three times the cost of one sale, and the number to watch is what came back for every pound: 3 and above is healthy, about 1.8 to 2.0 is break-even in clothes.</p>';
+      '<p class="help">' + L('الكتاب بيقول ما تحكمش على حملة قبل تلات أيام أو قبل ما تصرف تلاتة أضعاف تكلفة بيعة واحدة، والرقم اللي تتابعه هو اللي رجع مقابل كل جنيه: ٣ وأكتر كويس، وحوالي ١.٨ لـ ٢.٠ يعني تعادل في الملابس.', 'The book says do not judge a campaign before three days or before it has spent three times the cost of one sale, and the number to watch is what came back for every pound: 3 and above is healthy, about 1.8 to 2.0 is break-even in clothes.') + '</p>';
     var withMedia = P.posts.filter(function (x) { return !!x.media; }).length;
-    h += '<h4>The posts</h4>' +
-      '<p class="help">One post every two days. Each one says what to film on your phone, the hook to open with, and the caption in both languages. Attach the finished picture or video to the post and it stays with the campaign.</p>' +
+    h += '<h4>' + L('البوستات', 'The posts') + '</h4>' +
+      '<p class="help">' + L('بوست كل يومين. كل واحد بيقول تصور إيه بالموبايل، والافتتاحية اللي تبدأ بيها، والكابشن بالعربي والإنجليزي. ارفع الصورة أو الفيديو النهائي على البوست ويفضل مع الحملة.', 'One post every two days. Each one says what to film on your phone, the hook to open with, and the caption in both languages. Attach the finished picture or video to the post and it stays with the campaign.') + '</p>' +
       '<div class="note ' + (withMedia === P.posts.length ? 'okb' : '') + '"><b>Creatives: ' + withMedia + ' of ' + P.posts.length + ' attached.</b> ' +
       (withMedia === P.posts.length ? 'Every post has a picture or a video.' : (P.posts.length - withMedia) + ' still waiting: ' + P.posts.filter(function (x) { return !x.media; }).map(function (x) { return x.date; }).join(', ') + '.') +
       '<span class="bmar" dir="rtl">الصور والفيديوهات: ' + withMedia + ' من ' + P.posts.length + ' مرفوعة.' + (withMedia === P.posts.length ? ' كل بوست معاه صورة أو فيديو.' : ' فاضل ' + (P.posts.length - withMedia) + ' لسه مستنيين.') + '</span></div>';
@@ -607,33 +607,33 @@
       var prev = p.media
         ? (isVid ? '<video class="cbmedia" src="' + cbEsc(p.media) + '" controls preload="metadata"></video>'
           : '<img class="cbmedia" alt="" src="' + cbEsc(p.media) + '">')
-        : '<div class="cbempty">No picture or video yet</div>';
+        : '<div class="cbempty">' + L('مفيش صورة أو فيديو لسه', 'No picture or video yet') + '</div>';
       var vers = (p.versions && p.versions.length)
         ? '<details class="cbvers"><summary>' + p.versions.length + ' earlier version' + (p.versions.length > 1 ? 's' : '') + ' kept</summary><ul>' +
           p.versions.map(function (v) { return '<li><a href="' + cbEsc(v.url) + '" target="_blank" rel="noopener">' + cbEsc(v.name || 'file') + '</a> <small>' + cbEsc((v.at || '').slice(0, 16).replace('T', ' ')) + '</small></li>'; }).join('') + '</ul></details>'
         : '';
       return '<div class="cbpost' + (p.media ? ' hasmed' : '') + '"><div class="cbph"><b>' + (i + 1) + '. ' + p.date + '</b> <span class="tag">' + p.channel + '</span> <span class="tag">' + pil[1] + '</span>' +
-        '<span class="cbstat ' + (p.media ? 'ok' : 'wait') + '">' + (p.media ? 'Creative attached' : 'Waiting for a creative') + '</span></div>' +
+        '<span class="cbstat ' + (p.media ? 'ok' : 'wait') + '">' + (p.media ? L('الصورة أو الفيديو مرفوع', 'Creative attached') : L('مستني صورة أو فيديو', 'Waiting for a creative')) + '</span></div>' +
         '<p class="help">' + cbEsc(pil[3]) + '</p>' +
         prev + vers +
-        '<div class="rowf"><label class="b p cbfile">' + (p.media ? 'Replace it' : 'Attach the picture or video') + '<input type="file" accept="image/*,video/*" data-cbfile="' + i + '" hidden></label>' +
-        (p.media ? '<a class="b" href="' + cbEsc(p.media) + '" target="_blank" rel="noopener">Open it</a>' : '') + '</div>' +
-        '<p><b>What to film on your phone:</b></p><ol class="cbshots">' + (p.shotsPhone || []).map(function (x) { return '<li>' + cbEsc(x) + '</li>'; }).join('') + '</ol>' +
-        '<p><b>Open with:</b> ' + cbEsc(p.hook) + '</p>' +
+        '<div class="rowf"><label class="b p cbfile">' + (p.media ? L('استبدله', 'Replace it') : L('ارفع الصورة أو الفيديو', 'Attach the picture or video')) + '<input type="file" accept="image/*,video/*" data-cbfile="' + i + '" hidden></label>' +
+        (p.media ? '<a class="b" href="' + cbEsc(p.media) + '" target="_blank" rel="noopener">' + L('افتحه', 'Open it') + '</a>' : '') + '</div>' +
+        '<p><b>' + L('تصور إيه بالموبايل:', 'What to film on your phone:') + '</b></p><ol class="cbshots">' + (p.shotsPhone || []).map(function (x) { return '<li>' + cbEsc(x) + '</li>'; }).join('') + '</ol>' +
+        '<p><b>' + L('ابدأ بـ:', 'Open with:') + '</b> ' + cbEsc(p.hook) + '</p>' +
         cbToolHint(true) +
         cbIdeaHtml(i) +
-        '<details class="cbmore"><summary>Caption, hashtags and the optional generator prompt</summary>' +
-        '<p><b>Caption (AR):</b></p><div class="cbcap" dir="rtl">' + cbEsc(p.capAr) + '</div>' +
-        '<p><b>Caption (EN):</b></p><div class="cbcap">' + cbEsc(p.capEn) + '</div>' +
+        '<details class="cbmore"><summary>' + L('الكابشن والهاشتاجات والبرومبت الاختياري', 'Caption, hashtags and the optional generator prompt') + '</summary>' +
+        '<p><b>' + L('الكابشن بالعربي:', 'Caption (AR):') + '</b></p><div class="cbcap" dir="rtl">' + cbEsc(p.capAr) + '</div>' +
+        '<p><b>' + L('الكابشن بالإنجليزي:', 'Caption (EN):') + '</b></p><div class="cbcap">' + cbEsc(p.capEn) + '</div>' +
         '<p><b>If you ever use an image or video generator, this is the prompt to paste. You do not need one: a picture or a clip from your phone is enough.</b></p><div class="cbcap cbprompt">' + cbEsc(p.prompt) + '</div>' +
-        '<div class="rowf"><button class="b" data-cbcopy="' + i + '">Copy the prompt</button><button class="b" data-cbcap="' + i + '">Copy the caption</button></div>' +
+        '<div class="rowf"><button class="b" data-cbcopy="' + i + '">' + L('انسخ البرومبت', 'Copy the prompt') + '</button><button class="b" data-cbcap="' + i + '">' + L('انسخ الكابشن', 'Copy the caption') + '</button></div>' +
         '</details></div>';
     }).join('');
     h += '<div class="note"><b>What this page does not do:</b> it does not make the video or the picture. There is no generation service connected to the store, so the prompt above is what you paste into a tool you have an account with, and the file you get back goes on the post with the button above. If you get an account with a generator later, it can be wired in here.' +
       '<span class="bmar" dir="rtl">الصفحة دي مش بتعمل الفيديو ولا الصورة. مفيش خدمة توليد متوصلة بالمتجر، فالبرومبت اللي فوق هو اللي تنسخه في أداة عندك حساب عليها، والملف اللي بيرجع تحطه على البوست بالزرار اللي فوق. ولو عملت حساب في خدمة توليد بعدين، ينفع يتوصل هنا.</span></div>';
-    h += '<div class="rowf"><button class="b p" id="cbsave">Add the posts to the calendar</button><button class="b" id="cbnew">Start again</button></div>';
+    h += '<div class="rowf"><button class="b p" id="cbsave">' + L('ضيف البوستات للتقويم', 'Add the posts to the calendar') + '</button><button class="b" id="cbnew">' + L('ابدأ من جديد', 'Start again') + '</button></div>';
     h += '<div class="rowf" style="margin-top:8px"><button class="b" data-cbexp="pdf|en">PDF English</button><button class="b" data-cbexp="pdf|ar">PDF عربي</button><button class="b" data-cbexp="xlsx|en">Excel English</button><button class="b" data-cbexp="xlsx|ar">Excel عربي</button></div>';
-    h += '<p class="help">The export carries the whole plan with the logo, in either language, so you can work from it away from the screen.</p>';
+    h += '<p class="help">' + L('الملف بياخد الخطة كلها باللوجو، بأي لغة، عشان تشتغل منها بعيد عن الشاشة.', 'The export carries the whole plan with the logo, in either language, so you can work from it away from the screen.') + '</p>';
     return h;
   }
   function cbDraw() {
@@ -643,11 +643,11 @@
     if (per) {
       var b = Number(CB.budget) || 0, d = cbDays();
       per.textContent = !b ? '' : (d > 0
-        ? 'That is ' + Math.round(b / d) + ' EGP a day over ' + d + ' days, taken from the total above.'
-        : 'The daily figure depends on how many days you run it. You will see it on the next step, once the dates are set.');
+        ? L('يعني ' + Math.round(b / d) + ' جنيه في اليوم على ' + d + ' يوم، من الإجمالي اللي فوق.', 'That is ' + Math.round(b / d) + ' EGP a day over ' + d + ' days, taken from the total above.')
+        : L('الرقم اليومي بيتوقف على عدد الأيام. هتشوفه في الخطوة الجاية لما تحدد التواريخ.', 'The daily figure depends on how many days you run it. You will see it on the next step, once the dates are set.'));
     }
     var pd = document.getElementById('cbperday');
-    if (pd) { var b2 = Number(CB.budget) || 0, d2 = cbDays(); pd.textContent = (b2 && d2) ? b2 + ' EGP in total over ' + d2 + ' days is ' + Math.round(b2 / d2) + ' EGP a day.' : ''; }
+    if (pd) { var b2 = Number(CB.budget) || 0, d2 = cbDays(); pd.textContent = (b2 && d2) ? L(b2 + ' جنيه إجمالي على ' + d2 + ' يوم يعني ' + Math.round(b2 / d2) + ' جنيه في اليوم.', b2 + ' EGP in total over ' + d2 + ' days is ' + Math.round(b2 / d2) + ' EGP a day.') : ''; }
   }
   function cbWire() {
     var root = document.getElementById('mkroot'); if (!root || root.dataset.w === '1') return;
@@ -742,16 +742,16 @@
     catch (e) { alert('The export failed: ' + ((e && e.message) || e)); }
   }
   function cbIdeaSection() {
-    var body = '<p class="help">An idea that is not tied to a post yet. Write it in Arabic or English, however rough, and press the button. You get a prompt you can paste into any image or video tool, and the same request as JSON for the tools that take one. The product facts come from the store; the fabric is left to the care label rather than invented. Nothing is sent anywhere from here.</p>' +
+    var body = '<p class="help">' + L('فكرة لسه مش مربوطة ببوست. اكتبها بالعربي أو الإنجليزي، زي ما هي، واضغط الزرار. هتاخد برومبت تنسخه في أي أداة صور أو فيديو، ونفس الطلب بصيغة JSON للأدوات اللي بتاخدها. بيانات المنتج من المتجر، والخامة بتتسيب لكارت العناية بدل ما تتألف. ومفيش أي حاجة بتتبعت من هنا.', 'An idea that is not tied to a post yet. Write it in Arabic or English, however rough, and press the button. You get a prompt you can paste into any image or video tool, and the same request as JSON for the tools that take one. The product facts come from the store; the fabric is left to the care label rather than invented. Nothing is sent anywhere from here.') + '</p>' +
       '<p class="help bmar" dir="rtl">فكرة مش مربوطة ببوست لسه. اكتبها بالعربي أو الإنجليزي، زي ما هي، واضغط الزرار. هتطلع لك برومبت تنسخه في أي أداة صور أو فيديو، ونفس الطلب بصيغة JSON للأدوات اللي بتقبلها. بيانات المنتج جاية من المتجر، والخامة مسيبة لتيكت الغسيل مش متألفة. ومفيش حاجة بتتبعت من هنا لأي مكان.</p>' +
       '<div id="cbideag">' + cbIdeaHtml(null) + '</div>';
-    return sec('idea', 'Idea to prompt', body, false);
+    return sec('idea', L('من الفكرة للبرومبت', 'Idea to prompt'), body, false);
   }
   function cbSection() {
     var body = '<p class="help">Four questions, then a plan you can work from: the angle, the posts with their dates, the hook of each one, the shots to film, the caption in Arabic and English, the hashtags, and where the budget goes. Everything follows the book, and each step says why it is asking.</p>' +
       '<p class="help bmar" dir="rtl">أربع أسئلة، وبعدها خطة تشتغل عليها: الزاوية، والبوستات بتواريخها، والافتتاحية بتاعة كل واحد، واللقطات اللي تصورها، والكابشن بالعربي والإنجليزي، والهاشتاجات، والميزانية رايحة فين. كله ماشي على الكتاب، وكل خطوة بتقول بتسأل ليه.</p>' +
       '<div id="cbo"></div>';
-    return sec('camp', 'Campaign builder: four questions, a full plan', body, true);
+    return sec('camp', L('باني الحملة: أربع أسئلة وخطة كاملة', 'Campaign builder: four questions, a full plan'), body, true);
   }
 
   /* ---------- idea to prompt ----------
@@ -929,8 +929,7 @@
       (parsed.isVid ? (parsed.speech.fits ? 'That fits the ' + parsed.duration + ' second clip.' : 'That is longer than the ' + parsed.duration + ' second clip, so shorten the words or lengthen the clip.') : 'A still picture has no speech, but the lines are kept for the caption or a voiceover.') +
       '<span class="bmar" dir="rtl">\u0627\u0644\u0643\u0644\u0627\u0645 \u0627\u0644\u0645\u0642\u0627\u0644: ' + parsed.speech.words + ' \u0643\u0644\u0645\u0629\u060c \u062d\u0648\u0627\u0644\u064a ' + parsed.speech.seconds + ' \u062b\u0627\u0646\u064a\u0629. ' + (parsed.isVid ? (parsed.speech.fits ? '\u064a\u0638\u0628\u0637 \u0645\u0639 \u0645\u0642\u0637\u0639 ' + parsed.duration + ' \u062b\u0627\u0646\u064a\u0629.' : '\u0623\u0637\u0648\u0644 \u0645\u0646 \u0645\u0642\u0637\u0639 ' + parsed.duration + ' \u062b\u0627\u0646\u064a\u0629\u060c \u0641\u0642\u0635\u0631 \u0627\u0644\u0643\u0644\u0627\u0645 \u0623\u0648 \u0637\u0648\u0651\u0644 \u0627\u0644\u0645\u0642\u0637\u0639.') : '') + '</span></p>' +
       cbToolHint(!!parsed.isVid) +
-      '<p class="help">This is text for whatever tool you use. Admin does not send it anywhere.' +
-      '<span class="bmar" dir="rtl">\u062f\u0647 \u0646\u0635 \u0644\u0644\u0623\u062f\u0627\u0629 \u0627\u0644\u0644\u064a \u0627\u0646\u062a \u0628\u062a\u0633\u062a\u062e\u062f\u0645\u0647\u0627. \u0627\u0644\u0623\u062f\u0645\u0646 \u0645\u0634 \u0628\u064a\u0628\u0639\u062a\u0647 \u0644\u0623\u064a \u062d\u062a\u0629.</span></p>';
+      '<p class="help">' + L('ده نص للأداة اللي تستخدمها. الأدمن مش بيبعته لحتة.', 'This is text for whatever tool you use. Admin does not send it anywhere.') + '</p>';
   }
   var CBTOOLS = [{"k": "video", "name": "Google Flow", "url": "https://labs.google/flow", "what_en": "Turns a written prompt into short video clips.", "what_ar": "يحوّل البرومبت لمقاطع فيديو قصيرة.", "free_en": "Free: 50 credits a day, about five clips of up to eight seconds at 720p. The watermark is invisible in most countries. It can stop during peak hours, around 2 to 5 PM UTC.", "free_ar": "مجاني: 50 كريدت في اليوم، حوالي خمس مقاطع بحد أقصى ثماني ثواني بجودة 720p. العلامة المائية مش موجودة في معظم البلاد. وممكن يتوقف في وقت الذروة، حوالي 2 لـ 5 بعد الظهر بتوقيت UTC.", "lic_en": "Free tier: check the licence line before using a clip in a paid advert.", "lic_ar": "الخطة المجانية: اقرا سطر الترخيص قبل ما تستخدم مقطع في إعلان مدفوع."}, {"k": "photo", "name": "Google Pomelli", "url": "https://labs.google/pomelli", "what_en": "Reads your site and turns a product photo into studio and lifestyle shots.", "what_ar": "يقرا موقعك ويحوّل صورة المنتج لصور ستوديو ولايف ستايل.", "free_en": "Free. No credit card mentioned for the shots it makes.", "free_ar": "مجاني. مفيش كارت مذكورة للصور اللي بيعملها.", "lic_en": "Check its licence line for commercial use before you post a shot as an advert.", "lic_ar": "راجع سطر الترخيص للاستخدام التجاري قبل ما تنشر صورة كإعلان."}, {"k": "photo", "name": "Gemini and ChatGPT", "url": "https://gemini.google.com/", "what_en": "The free plans also make product images from a written request.", "what_ar": "الخطط المجانية بتعمل صور منتج من طلب مكتوب.", "free_en": "Free plans, with limits that are not published.", "free_ar": "خطط مجانية، بحدود مش منشورة.", "lic_en": "Free plans are usually personal use. Read the terms before a paid advert.", "lic_ar": "الخطط المجانية غالبا للاستخدام الشخصي. اقرا الشروط قبل إعلان مدفوع."}, {"k": "photo", "name": "Picturesque AI", "url": "https://picturesque.ai/", "what_en": "Product photos from a picture you already have.", "what_ar": "صور منتج من صورة عندك أصلا.", "free_en": "Free: 15 credits a day, no card needed.", "free_ar": "مجاني: 15 كريدت في اليوم، من غير كارت.", "lic_en": "Free tier, personal use in most cases: check before an advert.", "lic_ar": "خطة مجانية، غالبا للاستخدام الشخصي: راجع قبل الإعلان."}, {"k": "photo", "name": "Claid", "url": "https://claid.ai/", "what_en": "Cleans up product photos and makes studio versions.", "what_ar": "ينظف صور المنتج ويعمل نسخ ستوديو.", "free_en": "Free: 50 credits.", "free_ar": "مجاني: 50 كريدت.", "lic_en": "Check the licence line on the free plan before commercial use.", "lic_ar": "راجع سطر الترخيص في الخطة المجانية قبل الاستخدام التجاري."}, {"k": "photo", "name": "Krea", "url": "https://www.krea.ai/", "what_en": "Pictures and upscaling from a prompt or a photo.", "what_ar": "صور وتكبير من برومبت أو صورة.", "free_en": "Free: 100 units a day, but the commercial licence sits on its paid plan.", "free_ar": "مجاني: 100 وحدة في اليوم، لكن الترخيص التجاري في الخطة المدفوعة.", "lic_en": "Not commercially licensed on the free plan. Treat free output as a draft.", "lic_ar": "مش مرخص تجاريا في الخطة المجانية. اعتبر ناتج المجاني مسودة."}];
 
@@ -948,14 +947,14 @@
         '<td>' + cbEsc(t.free_en) + '<span class="bmar" dir="rtl">' + cbEsc(t.free_ar) + '</span></td>' +
         '<td>' + cbEsc(t.lic_en) + '<span class="bmar" dir="rtl">' + cbEsc(t.lic_ar) + '</span></td></tr>';
     }).join('');
-    var body = '<p class="help">What each app gives you for free, and what its licence actually allows. Nothing here is paid for or connected to the store: you use the app yourself and bring the file back to the post.</p>' +
+    var body = '<p class="help">' + L('كل تطبيق بيديك إيه ببلاش، والترخيص بيسمح بإيه فعلاً. مفيش حاجة هنا مدفوعة أو متوصلة بالمتجر: انت اللي بتستخدم التطبيق وترجع ترفع الملف على البوست.', 'What each app gives you for free, and what its licence actually allows. Nothing here is paid for or connected to the store: you use the app yourself and bring the file back to the post.') + '</p>' +
       '<p class="help bmar" dir="rtl">\u0643\u0644 \u0623\u062f\u0627\u0629 \u0628\u062a\u062f\u064a \u0625\u064a\u0647 \u0645\u062c\u0627\u0646\u0627\u060c \u0648\u062a\u0631\u062e\u064a\u0635\u0647\u0627 \u0628\u064a\u0633\u0645\u062d \u0628\u0625\u064a\u0647 \u0641\u0639\u0644\u0627. \u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0645\u062f\u0641\u0648\u0639\u0629 \u0648\u0644\u0627 \u0645\u0648\u0635\u0648\u0644\u0629 \u0628\u0627\u0644\u0645\u062a\u062c\u0631: \u0627\u0646\u062a \u0628\u062a\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0623\u062f\u0627\u0629 \u0628\u0646\u0641\u0633\u0643 \u0648\u062a\u0631\u062c\u0639 \u0627\u0644\u0645\u0644\u0641 \u0644\u0644\u0628\u0648\u0633\u062a.</p>' +
       '<div class="tw"><table class="tbl"><tr><th>App</th><th>What it does</th><th>What is free</th><th>Licence</th></tr>' + rows + '</table></div>' +
       '<div class="note" style="margin-top:10px"><b>The licence warning, and it is not optional.</b> Most free tiers are for personal use. Using a free-tier picture as a paid advert can breach their terms. If the licence line is not clear to you, treat the output as a draft only and use your own photos for anything you pay to promote.' +
       '<span class="bmar" dir="rtl">\u062a\u062d\u0630\u064a\u0631 \u0627\u0644\u062a\u0631\u062e\u064a\u0635\u060c \u0648\u0645\u0634 \u0627\u062e\u062a\u064a\u0627\u0631\u064a: \u0645\u0639\u0638\u0645 \u0627\u0644\u062e\u0637\u0637 \u0627\u0644\u0645\u062c\u0627\u0646\u064a\u0629 \u0644\u0644\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0627\u0644\u0634\u062e\u0635\u064a. \u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0635\u0648\u0631\u0629 \u0645\u0646 \u062e\u0637\u0629 \u0645\u062c\u0627\u0646\u064a\u0629 \u0641\u064a \u0625\u0639\u0644\u0627\u0646 \u0645\u062f\u0641\u0648\u0639 \u0645\u0645\u0643\u0646 \u064a\u062e\u0627\u0644\u0641 \u0634\u0631\u0648\u0637\u0647\u0645. \u0648\u0644\u0648 \u0633\u0637\u0631 \u0627\u0644\u062a\u0631\u062e\u064a\u0635 \u0645\u0634 \u0648\u0627\u0636\u062d \u0644\u064a\u0643\u060c \u0627\u0639\u062a\u0628\u0631 \u0627\u0644\u0646\u0627\u062a\u062c \u0645\u0633\u0648\u062f\u0629 \u0628\u0633\u060c \u0648\u0627\u0633\u062a\u062e\u062f\u0645 \u0635\u0648\u0631\u0643 \u0627\u0646\u062a \u0641\u064a \u0623\u064a \u062d\u0627\u062c\u0629 \u0628\u062a\u062f\u0641\u0639 \u0639\u0634\u0627\u0646 \u062a\u0639\u0644\u0646\u0647\u0627.</span></div>' +
       '<p class="help" style="margin-top:8px">Checked on 19 December 2026. Sources: <a href="https://www.saastrials.com/guides/free-ai-video-generators" target="_blank" rel="noopener">the free AI video comparison</a> (video facts, checked 16 December 2026) and <a href="https://adtoolbench.com/best/free-ai-product-photo-tools" target="_blank" rel="noopener">the free product photo comparison</a>. Free tiers change, so confirm on the app page before you rely on one.</p>' +
       '<p class="help bmar" dir="rtl">\u0627\u062a\u0631\u0627\u062c\u0639\u062a \u0628\u062a\u0627\u0631\u064a\u062e 19 \u062f\u064a\u0633\u0645\u0628\u0631 2026. \u0627\u0644\u0645\u0635\u0627\u062f\u0631: \u0645\u0642\u0627\u0631\u0646\u0629 \u0623\u062f\u0648\u0627\u062a \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0627\u0644\u0645\u062c\u0627\u0646\u064a\u0629 (\u0628\u062a\u0627\u0631\u064a\u062e 16 \u062f\u064a\u0633\u0645\u0628\u0631 2026) \u0648\u0645\u0642\u0627\u0631\u0646\u0629 \u0623\u062f\u0648\u0627\u062a \u0635\u0648\u0631 \u0627\u0644\u0645\u0646\u062a\u062c. \u0627\u0644\u062e\u0637\u0637 \u0627\u0644\u0645\u062c\u0627\u0646\u064a\u0629 \u0628\u062a\u062a\u063a\u064a\u0631\u060c \u0641\u062a\u0623\u0643\u062f \u0645\u0646 \u0635\u0641\u062d\u0629 \u0627\u0644\u0623\u062f\u0627\u0629 \u0642\u0628\u0644 \u0645\u0627 \u062a\u0639\u062a\u0645\u062f \u0639\u0644\u064a\u0647\u0627.</p>';
-    return sec('aitools', 'Tools to make the pictures and videos', body, false);
+    return sec('aitools', L('أدوات تعمل بيها الصور والفيديوهات', 'Tools to make the pictures and videos'), body, false);
   }
   V.mkt = async function () {
     var prods = (await sb.from('products').select('*').eq('archived', false).order('id')).data || [], plan = (await items('plan'))[0], posts = await items('post'), camps = await items('campaign');
