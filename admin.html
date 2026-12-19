@@ -447,7 +447,7 @@ async function sizePdf(id){
     var uri=await TGPattern.pdfCustomer({m:g.m,size:szSizePick().toUpperCase(),model:'',ref:d.email||'',lang:d.lang||'en',ret:true});
     var b64=String(uri||'').split(',')[1]||'';
     if(!b64)return {error:'The sheet came back empty. Try again.'};
-    return {pdf:b64,name:'telegant-measurements-'+(d.email||'size')+(d.lang==='ar'?'-ar':'')+'.pdf'};
+    return {pdf:b64,name:'telegant-measurements-'+szSizePick().toUpperCase()+(d.lang==='ar'?'-ar':'')+'.pdf'};
   }catch(e){return {error:'The sheet failed: '+(e.message||e)};}
 }
 async function sizeSheet(id){

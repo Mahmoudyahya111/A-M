@@ -96,7 +96,8 @@ window.TGMail = (function () {
     toLine();
     var f = document.getElementById('mForm'); if (f) f.style.display = '';
     var s = document.getElementById('mSubj');
-    if (s && !s.value) s.value = x.order_number ? 'About your order ' + x.order_number : '';
+    /* a subject left over from the last order is replaced, so it can never name the wrong order */
+    if (s && (!s.value || /^About your order TG-/.test(s.value))) s.value = x.order_number ? 'About your order ' + x.order_number : '';
     var m = document.getElementById('mMsg'); if (m) m.textContent = '';
   }
 
