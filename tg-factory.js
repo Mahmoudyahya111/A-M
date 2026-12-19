@@ -224,7 +224,7 @@ window.TGFactory = (function () {
       '#fac .fac-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}' +
       '#fac .fac-scroll table{min-width:600px}' +
       '#fac .fac-chk{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0}' +
-      '#fac .fac-chk label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;font-size:13px;opacity:1;height:auto}' +
+      '#fac .fac-chk label{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;font-size:13px;opacity:1;height:auto}' +
       '#fac .fac-chk input{width:18px;height:18px;margin:0}' +
       '#fac .fac-claim{display:grid;grid-template-columns:1fr auto;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}' +
       '@media(max-width:560px){#fac .fac-krow{grid-template-columns:repeat(2,1fr)}#fac .fac-big{font-size:19px}#fac .fac-form{grid-template-columns:repeat(2,1fr)}}';

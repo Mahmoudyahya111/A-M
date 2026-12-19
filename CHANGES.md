@@ -677,3 +677,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-factory.js` (new), `admin.html`, `CHANGES.md`. Revert: `git revert <sha>` (the tab and its nav entry go; nothing else changes).
 - #199 The factory table scrolls sideways on a phone instead of stacking its headings. At 384 px the eight columns squeezed each heading into a vertical stack of letters; the table now keeps its columns and the row scrolls.
   - Files: `tg-factory.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #200 The golden-sample check boxes sit beside their words in Arabic. In right-to-left the box was pushed to the far left of the card, away from the line it belongs to.
+  - Files: `tg-factory.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
