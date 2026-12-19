@@ -747,3 +747,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #229 The top bar gets out of the way on a phone. The logo, the menu button and the page stay; the email, the staff views, the report language, the links, the theme switch and sign out tuck behind one "more" button and drop down when he taps it. Nothing is removed or changed, it just stops the top of the screen being five rows of controls before the page starts.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #230 Each sidebar group folds. Tapping a group's heading hides its tabs and tapping again brings them back, with a small chevron showing which way it is. The group holding the page he is on always stays open, so he can see where he is, and what he folded is remembered, so a refresh or a return visit keeps his arrangement; landing on a page inside a folded group opens that one.
+  - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

@@ -32,6 +32,10 @@ h3{margin:0 0 10px;font:600 16px Georgia,serif}
 #side nav{display:block;padding:0}
 #side nav .navgrp{display:block;margin:0 0 14px}
 #side nav .navgrp>span{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.5;min-width:0;margin:0 10px 6px}
+#side nav .navgrp>.grph{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 4px;padding:4px 10px;border:0;background:none;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.6;border-radius:6px;cursor:pointer}
+#side nav .navgrp>.grph:hover{background:rgba(184,137,47,.10);opacity:.9}
+#side nav .navgrp>.grph i{font-style:normal;font-size:12px;opacity:.8}
+#side nav .navgrp.folded>button:not(.grph){display:none}
 #side nav button{display:block;width:100%;text-align:start;margin:0 0 2px;padding:9px 10px;border:0;background:transparent;border-radius:8px}
 #side nav button:hover{background:rgba(184,137,47,.12)}
 #side nav button.on{background:rgba(184,137,47,.18);box-shadow:inset 3px 0 0 var(--gold);color:inherit;border:0}
@@ -864,6 +868,8 @@ function tgPreview(title, lines, foot){
 }
 async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!=='Orders')ipStop();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
   if($('#pageTitle'))$('#pageTitle').textContent=n;
+  (function(){var g=document.querySelector('#nav .navgrp button.on');var grp=g&&g.parentNode;
+    if(grp&&grp.classList.contains('folded')){grp.classList.remove('folded');var i=grp.querySelector('.grph i');if(i)i.textContent='\u2304';}})();
   if($('#side'))$('#side').classList.remove('open');
   if($('#scrim'))$('#scrim').classList.remove('on');
   $('#v').innerHTML=(!CANEDIT(n)?`<div class="card" style="border-color:#c9a24b"><b>View only.</b> You can see everything on this page but nothing on it can be saved. Ask the owner if you need to change something here.</div>`:'')+await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptSpecCardRender();ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Messages')TGMail.wire();if(n==='Factory and receiving')TGFactory.wire();if(n==='Access')accessWire();applyViewOnly(n);setTimeout(()=>{if($('#v').dataset.tab===n)applyViewOnly(n);},700);if(typeof tgUrlPush==='function')tgUrlPush(n);}
@@ -1162,9 +1168,22 @@ $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.
     ['System',['Users','Access','Settings','Documents']]];
   const placed={};GROUPS.forEach(g=>g[1].forEach(n=>{placed[n]=1;}));
   const rest=names.filter(n=>!placed[n]);
+  var FOLDED=(function(){try{return JSON.parse(localStorage.getItem('tg_nav_folded')||'[]')||[];}catch(e){return [];}})();
+  function navGrpHtml(label,items){
+    var folded=FOLDED.indexOf(label)>=0;
+    return '<div class="navgrp'+(folded?' folded':'')+'" data-grp="'+label+'"><button type="button" class="grph">'+label+'<i>'+(folded?'\u203a':'\u2304')+'</i></button>'+items.map(n=>'<button>'+n+'</button>').join('')+'</div>';
+  }
   $('#nav').innerHTML=GROUPS.map(g=>{const b=g[1].filter(n=>names.indexOf(n)>=0);
-    return b.length?`<div class="navgrp"><span>${g[0]}</span>${b.map(n=>`<button>${n}</button>`).join('')}</div>`:'';}).join('')+
-    (rest.length?`<div class="navgrp"><span>More</span>${rest.map(n=>`<button>${n}</button>`).join('')}</div>`:'');
+    return b.length?navGrpHtml(g[0],b):'';}).join('')+
+    (rest.length?navGrpHtml('More',rest):'');
+  $('#nav').addEventListener('click',function(e){
+    var h=e.target.closest?e.target.closest('.grph'):null; if(!h)return;
+    var g=h.parentNode,label=g.getAttribute('data-grp');
+    if(g.classList.contains('folded')){g.classList.remove('folded');FOLDED=FOLDED.filter(function(x){return x!==label;});}
+    else{g.classList.add('folded');if(FOLDED.indexOf(label)<0)FOLDED.push(label);}
+    var i=h.querySelector('i'); if(i)i.textContent=g.classList.contains('folded')?'\u203a':'\u2304';
+    try{localStorage.setItem('tg_nav_folded',JSON.stringify(FOLDED));}catch(e2){}
+  });
   $('#nav').onclick=e=>e.target.tagName==='BUTTON'&&show(e.target.textContent);
   if($('#hdrBtn'))$('#hdrBtn').onclick=function(){var t2=$('#hdrTools');if(t2)t2.classList.toggle('open');};
   if($('#menuBtn'))$('#menuBtn').onclick=function(){var s2=$('#side');if(!s2)return;s2.classList.toggle('open');$('#scrim').classList.toggle('on');};
