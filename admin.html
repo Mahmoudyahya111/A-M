@@ -100,7 +100,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="supabase.min.js?v=2.45.4"></script>
 <script src="tg-core.js?v=627c374b"></script>
 <script src="tg-date.js?v=275a"></script>
-<script src="tg-ui.js?v=849733e0"></script><script src="tg-chartfx.js?v=1795561850"></script>
+<script src="tg-ui.js?v=849733e0"></script><script src="tg-mfa.js?v=1"></script><script src="tg-chartfx.js?v=1795561850"></script>
 <script src="tg-colors.js"></script>
 <script src="tg-report.js"></script>
 <script src="tg-ar.js"></script>
@@ -797,14 +797,21 @@ async 'Staff speed'(){return await speedTab();},
      let a page holder make themselves an owner. This page is a list for anyone else. */
   if(!ISOWNER)return `<div class="card"><h3>People</h3><p class="note">You can see who has an account. Adding someone and changing a role are the owner's alone; a password is never chosen here - the person sets their own from an emailed link.</p></div>`+
     tbl(['Email','Name','Role','Status','Joined'],(data||[]).map(u=>[esc(u.email),esc(u.full_name||''),esc(u.role),`<span class="tag">${esc(u.status)}</span>`,new Date(u.created_at).toLocaleDateString()]));
-  return `<div id="adrBox"></div><div class="card"><h3>Add user (manufacturer, delivery, support or another owner)</h3>
+  const mfaCell=u=>u.role==='customer'?'<small>customer accounts sign in with the password only</small>':
+    `<label style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" data-mfa="${u.id}" data-who="${esc(u.full_name||u.email)}"${u.mfa_required?' checked':''}> <b>${u.mfa_required?'On':'Off'}</b></label>`+
+    (u.mfa_required?`<br><button class="b" data-mfareset="${u.id}" data-who="${esc(u.full_name||u.email)}">Reset for a new phone</button>`:'');
+  return `<div id="adrBox"></div><div class="card"><h3>Two-factor sign-in</h3>
+   <p class="note">One switch per account, off by default. When it is on, that person signs in with their password and then a 6-digit code from an authenticator app on their phone. A missing or wrong code gets them no further: the site and the database both refuse until the code is right. Customer accounts never use it.</p>
+   <p class="note"><b>Reset for a new phone</b> is for a lost or replaced phone. It removes the app from that account and signs the person out everywhere; two-factor stays on, and they set up the new phone at their next sign-in. It does not switch two-factor off for anyone else, and it does not touch their password or their role.</p>
+   <p class="note">Your own account: <a href="security.html">set up or check two-factor</a>. If you switch it on for yourself, keep that phone safe - without it this dashboard stays shut, and the way back is the one-line undo in Supabase described in CHANGES.md.</p></div>`+
+   `<div class="card"><h3>Add user (manufacturer, delivery, support or another owner)</h3>
    <p class="note">The person is emailed a link and sets their own password. No password is chosen here and none is ever shown, so nobody but them knows it.</p><div class="row">
    <input id="ue" type="email" placeholder="Email">
    <select id="ur"><option>manufacturer</option><option>delivery</option><option>support</option><option>owner</option></select><button class="b p" id="addU">Add user and email the link</button></div></div>`+
-   tbl(['Email','Name','Role','Status','Joined','Actions'],(data||[]).map(u=>[esc(u.email),
+   tbl(['Email','Name','Role','Status','Joined','Two-factor','Actions'],(data||[]).map(u=>[esc(u.email),
     `<input data-nm="${u.id}" value="${esc(u.full_name||'')}" placeholder="Add name" style="width:150px">`,
     u.id===me.id?esc(u.role):`<select data-role="${u.id}">${R.map(x=>`<option${x===u.role?' selected':''}>${x}</option>`).join('')}</select>`,
-    `<span class="tag">${esc(u.status)}</span>`,new Date(u.created_at).toLocaleDateString(),
+    `<span class="tag">${esc(u.status)}</span>`,new Date(u.created_at).toLocaleDateString(),mfaCell(u),
     (u.id===me.id?'(you) ':'')+(u.id!==me.id&&u.status!=='approved'?`<button class="b" data-ap="${u.id}">Approve</button> `:'')+(u.id!==me.id&&u.status==='pending'?`<button class="b" data-rj="${u.id}">Reject</button> `:'')+
     `<button class="b" data-rs="${esc(u.email)}">Send set-password link</button> <button class="b" data-ad="${u.id}" data-who="${esc(u.full_name||u.email)}">Saved addresses</button>`+(u.id!==me.id?` <button class="b" data-del="${u.id}">Remove</button>`:'')]));},
  async Products(){const[{data},{data:cats},{data:szRows}]=await Promise.all([sb.from('products').select('*').order('id'),sb.from('categories').select('*').order('name_en'),sb.from('product_sizes').select('product_id,size,stock')]);
@@ -1062,6 +1069,14 @@ $('#v').addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.szk!=
   if(e.target.id!=='osrch')return;const q=e.target.value.trim().toLowerCase();const tb=[...document.querySelectorAll('#v table')].pop();if(!tb)return;[...tb.rows].slice(1).forEach(r=>{r.style.display=!q||r.textContent.toLowerCase().includes(q)?'':'none';});});
 $('#v').addEventListener('change',async e=>{const id=e.target.dataset.st;
   if(id){if(e.target.dataset.aw&&!await TG.ask('Payment is not confirmed yet. Move this order anyway?')){show('Orders');return;}const r=await sb.rpc('set_order_status',{p_order:+id,p_status:e.target.value});if(!r.error)sb.functions.invoke('swift-action',{body:{action:'status',order_id:+id}});done(r);}});
+$('#v').addEventListener('change',async e=>{const t=e.target;if(!t.dataset.mfa)return;
+  const on=t.checked,who=t.dataset.who||'this account';
+  const q=on?('Turn two-factor on for '+who+'? From their next sign-in they must set up an authenticator app on their phone and type a 6-digit code after the password. Until they do, they cannot open their work, and any session they have open right now stops seeing data.')
+            :('Turn two-factor off for '+who+'? From now on their password alone opens the account.');
+  if(!await TG.ask(q)){t.checked=!on;return;}
+  const r=await sb.from('profiles').update({mfa_required:on}).eq('id',t.dataset.mfa);
+  if(r.error){t.checked=!on;return alert(r.error.message);}
+  done(null);});
 $('#v').addEventListener('change',async e=>{const t=e.target;if(!t.dataset.role)return;
   if(!await TG.ask('Change this user\'s role to '+t.value+'?')){show('Users');return;}
   done(await sb.from('profiles').update({role:t.value,status:'approved'}).eq('id',t.dataset.role));});
@@ -1197,6 +1212,8 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
     const em1=await fnMsg(r);if(em1)return done({error:{message:em1}});
     alert(r.data&&r.data.link_sent===false?(r.data.warning||'The account was created, but the email was not sent.'):'User added. They have an email with a link to set their own password.');
     return done(null);}
+  if(d.mfareset&&await TG.ask('Reset two-factor for '+(d.who||'this account')+'? This removes the authenticator app from their account and signs them out everywhere. Two-factor stays on, and they set up their new phone at their next sign-in. Their password and role do not change.')){
+    const r=await sb.rpc('owner_reset_mfa',{p_user:d.mfareset});if(r.error)return alert(r.error.message);return done(null);}
   if(d.ap)return done(await sb.from('profiles').update({status:'approved'}).eq('id',d.ap));
   if(d.rj)return done(await sb.from('profiles').update({status:'rejected'}).eq('id',d.rj));
   if(d.del&&await TG.ask('Remove this user permanently?')){const r=await sb.functions.invoke('admin-users',{body:{action:'delete',id:d.del}});
@@ -1282,6 +1299,8 @@ headDraw('Admin');
 $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.html'}};
 (async()=>{me=await TG.profile();
   if(!me||me.status!=='approved'){location.replace('login.html');return;}
+  /* an account with two-factor switched on stays at the first level until the app code is entered */
+  if(me.mfa_required&&me.role!=='customer'&&await TGMFA.level()!=='aal2'){location.replace('login.html?next=admin.html');return;}
   ISOWNER=me.role==='owner';
   /* Which pages this account may open, answered by the database. The tab bar only draws what it
      is told; every table and function behind each page asks the same question itself. */
