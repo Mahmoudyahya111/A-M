@@ -454,6 +454,36 @@ window.TGBookPdf = (function () {
     };
   }
 
+  /* ---------------- tools and rescue (chapters 9 and 16) ---------------- */
+  function tools(lang) {
+    var T = window.TGTools;
+    if (!T || !T.data) throw new Error(L(lang, 'The Tools and rescue tab is not loaded.', 'تاب الأدوات والإنقاذ مش محمّل.'));
+    var d = T.data(lang);
+    var sec = [{
+      title: L(lang, 'What this page is', 'الصفحة دي إيه'),
+      head: [L(lang, 'Note', 'ملاحظة')],
+      rows: [[d.lead]]
+    }];
+    d.secs.forEach(function (s) {
+      sec.push({
+        title: s.h + ' \u00b7 ' + s.src,
+        head: [L(lang, 'Step', 'الخطوة'), L(lang, 'Do next, check, and what goes wrong', 'تعمل إيه بعدها، تراجع إيه، وإيه اللي بيبوظ')],
+        rows: s.items.map(function (it) {
+          var g = [d.next + ': ' + it.nx, d.check + ': ' + it.ck, d.skip + ': ' + it.sk];
+          if (it.wn) g.push(d.when + ': ' + it.wn);
+          var first = it.n + ' \u00b7 ' + it.t + '\n' + it.d + (it.wh ? '\n' + d.where + ': ' + it.wh : '');
+          return [first, g.join('\n')];
+        })
+      });
+    });
+    return {
+      title: d.title,
+      subtitle: head(lang, 'Book chapters 9 and 16', 'فصل 9 و16 من الكتاب'),
+      file: L(lang, 'telegant-tools-en', 'telegant-tools-ar'),
+      sections: sec
+    };
+  }
+
   /* ---------------- run ---------------- */
   var EXTRA = null;
   function extra() {
@@ -468,6 +498,7 @@ window.TGBookPdf = (function () {
       else if (kind === 'factory') specObj = await factory(lang);
       else if (kind === 'grading') specObj = grading(lang, extra());
       else if (kind === 'golden') specObj = await golden(lang, extra().id);
+      else if (kind === 'tools') specObj = tools(lang);
       else if (kind === 'spec') specObj = await spec(lang, extra());
       else throw new Error('Unknown page: ' + kind);
       specObj.lang = lang;

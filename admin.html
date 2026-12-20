@@ -114,7 +114,8 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-materials.js?v=226a"></script>
 <script src="tg-cost.js?v=211a"></script>
 <script src="tg-factory.js?v=275a"></script>
-<script src="tg-bookpdf.js?v=233a"></script>
+<script src="tg-bookpdf.js?v=306a"></script>
+<script src="tg-tools.js?v=306a"></script>
 <script src="tg-docs.js?v=226a"></script>
 <script src="tg-discounts.js?v=235a"></script>
 <script>
@@ -784,6 +785,7 @@ function accessWire(){
 }
 const TABS={
  async 'Factory and receiving'(){return await TGFactory.render();},
+ async 'Tools and rescue'(){const h=window.TGTools.render();setTimeout(()=>window.TGTools.wire(),0);return h;},
  async Documents(){return TGDocs.render();},
  async Size(){return await sizeTab();},
  async Analytics(){const{data}=await sb.from('page_stats').select('*').order('views',{ascending:false});
@@ -1011,6 +1013,7 @@ const TABHELP={
 'Size':['The size chart the shop and the factory both use: chest, length, shoulder, sleeve and neck for each size.','جدول المقاسات اللي المتجر والمصنع بيستخدموه: الصدر والطول والكتف والكم والرقبة لكل مقاس.'],
 'Fabrics':['Fabric and thread: what a metre weighs, how much one piece uses, and what the factory numbers mean in grams and cost per piece.','الخامات والخيوط: المتر وزنه كام، والقطعة بتاخد كام، وأرقام المصنع معناها إيه بالجرام وتكلفة القطعة.'],
 'Cost and price':['What one piece costs you and what you sell it for, with the book floor kept in view: profit stays above 50%.','القطعة بتكلفك كام وتبيعها بكام، وحد الكتاب قدامك: الربح يفضل فوق 50%.'],
+'Tools and rescue':['The book\'s tools for the factory file and for the day the goods arrive wrong: which file to send and at what level, the pre-send checklist with the logo rule and the Pantone codes, the rescue tools for oil spots and needle holes, and the factory tactics from chapter 16. Every step says what to do next, what to check, and what goes wrong if you skip it.','أدوات الكتاب لملف المصنع ولليوم اللي البضاعة توصل فيه غلط: تبعت أنهي ملف وعلى أنهي مستوى، وقائمة المراجعة قبل الإرسال بقاعدة اللوجو وأكواد البانتون، وأدوات إنقاذ البقع وثقوب الإبرة، وتكتيكات المصنع من فصل 16. كل خطوة بتقول تعمل إيه بعدها، وتراجع إيه، وإيه اللي بيبوظ لو فوّتتها.'],
 'Factory and receiving':['One file per factory: what it does, its price, its lead time and what it pays you if it is late. Then the golden sample it signed, and the receiving sheet that measures each delivery against it.','ملف لكل مصنع: بيعمل إيه، وبكام، وبياخد قد إيه، ويدفع لك كام لو اتأخر. وبعده العينة الذهبية اللي وقّعها، وشيت الاستلام اللي بيقيس كل شحنة عليها.'],
 'Analytics':['How the shop is doing: visits, orders, what sells and what does not.','المتجر ماشي إزاي: الزيارات والطلبات، وإيه اللي بيتباع وإيه اللي واقف.'],
 'Marketing':['Posts and campaigns: write them, put them on a calendar, and see what each campaign brought back.','البوستات والحملات: تكتبها، تحطها على تقويم، وتشوف كل حملة رجّعت إيه.'],
@@ -1023,7 +1026,7 @@ const TABHELP={
 'Settings':['The shop settings: name, contact, delivery fees and the rest of what the site reads.','إعدادات المتجر: الاسم والتواصل ومصاريف التوصيل وباقي اللي الموقع بيقراه.'],
 'Documents':['Every document the admin produced: sign-offs, receiving sheets and reports, ready to download again.','كل مستند طلع من الأدمن: التوقيعات وشيتات الاستلام والتقارير، جاهز تنزله تاني.']
 };
-const TABAR={'Orders':'الطلبات','Products':'المنتجات','Categories':'الأقسام','Discounts':'أكواد الخصم','Reviews':'التقييمات','Pages':'الصفحات','Customers':'العملاء','Messages':'الرسائل','Accounting':'الحسابات','ERP':'المخزون والشراء','Fabrics':'الخامات والخيوط','Cost and price':'التكلفة والسعر','Pattern maker':'باني الباترون','Size':'المقاسات','Factory and receiving':'المصانع والاستلام','Analytics':'التحليلات','Marketing':'التسويق','Staff speed':'سرعة الشغل','Service KPIs':'مؤشرات الخدمة','Agents':'حسابات الدليفري والمصنع','Users':'المستخدمون','Access':'الصلاحيات','Settings':'الإعدادات','Documents':'المستندات','Chat':'المحادثات'};
+const TABAR={'Orders':'الطلبات','Products':'المنتجات','Categories':'الأقسام','Discounts':'أكواد الخصم','Reviews':'التقييمات','Pages':'الصفحات','Customers':'العملاء','Messages':'الرسائل','Accounting':'الحسابات','ERP':'المخزون والشراء','Fabrics':'الخامات والخيوط','Cost and price':'التكلفة والسعر','Pattern maker':'باني الباترون','Size':'المقاسات','Factory and receiving':'المصانع والاستلام','Tools and rescue':'أدوات وإنقاذ','Analytics':'التحليلات','Marketing':'التسويق','Staff speed':'سرعة الشغل','Service KPIs':'مؤشرات الخدمة','Agents':'حسابات الدليفري والمصنع','Users':'المستخدمون','Access':'الصلاحيات','Settings':'الإعدادات','Documents':'المستندات','Chat':'المحادثات'};
 function admLang(){try{const l=localStorage.getItem('tg_adm_lang');if(l==='ar'||l==='en')return l}catch(e){}return 'en'}
 function headDraw(n){const ar=admLang()==='ar';const t=$('#pageTitle'),s2=$('#pageSub'),hd=$('#pageHead');if(hd)hd.setAttribute('dir',ar?'rtl':'ltr');
   if(t){t.textContent=(ar&&TABAR[n])?TABAR[n]:n;t.setAttribute('dir',ar?'rtl':'ltr');}
@@ -1344,7 +1347,7 @@ $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.
   const GROUPS=[['Selling',['Orders','Products','Categories','Discounts','Reviews','Pages','Customers','Messages']],
     ['Money',['Accounting','ERP']],
     ['Making',['Pattern maker','Size','Shrinkage lab']],
-    ['Book',['Fabrics','Cost and price','Factory and receiving']],
+    ['Book',['Fabrics','Cost and price','Factory and receiving','Tools and rescue']],
     ['Growth',['Analytics','Marketing','Staff speed','Service KPIs','Agents','Chat']],
     ['System',['Users','Access','Settings','Documents']]];
   const placed={};GROUPS.forEach(g=>g[1].forEach(n=>{placed[n]=1;}));
