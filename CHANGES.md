@@ -890,3 +890,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #299 The setup screen's QR code was a broken image on the live page. Supabase hands the code back as an SVG data URI that carries its own double quotes, and pasting that into an HTML attribute ended the attribute early, so the picture never loaded and the phone showed a broken-image box (the key underneath was fine, so a person could still set up by typing it). The image element is now built and given its source directly, never inside an HTML string. No layout or colour change: the same 180 px white tile in the same place.
   - Files: `tg-mfa.js`, `CHANGES.md`. Revert: `git revert <sha>` (the broken image comes back).
+- #300 The two-factor script is loaded with a new cache tag (`?v=2`), so a phone that already had the page open picks up the QR fix instead of the copy of the script it cached earlier.
+  - Files: `login.html`, `security.html`, `staff.html`, `chat-admin.html`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
