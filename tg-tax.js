@@ -133,6 +133,7 @@ window.TGTax = (function () {
     inv_col_no: ['VAT that is a cost', 'ضريبة تصبح تكلفة'],
     inv_entries: ['Entries', 'القيود'],
     inv_no_name: ['No supplier named', 'بلا اسم مورد'],
+    inv_no_title: ['The suppliers who gave no invoice, and what the VAT inside their price cost you', 'الموردون الذين لم يعطوا فاتورة، وما كلّفته ضريبة القيمة المضافة داخل سعرهم'],
     inv_legacy_head: ['Reclaimed on your earlier setting', 'محسوب على إعدادك السابق'],
     inv_more: ['Showing the latest 40 entries. The totals above count every entry in the fiscal year.', 'المعروض آخر 40 قيداً. والإجماليات أعلاه تحسب كل قيود السنة المالية.'],
     inv_legacy: ['Your earlier setting says every supplier gave you an invoice, and no entry has been marked yet, so that answer is still used.', 'إعدادك السابق يقول إن كل الموردين أعطوك فاتورة، ولم يُعلَّم أي قيد بعد، فيُستخدم ذلك الجواب.'],
@@ -580,7 +581,8 @@ window.TGTax = (function () {
       });
       body.push(['<b>' + t('inv_total') + '</b>', '<b>' + String(a.noRows.length) + '</b>',
         '<b>' + money(a.noAmt) + '</b>', '<b>' + money(a.vatSettled) + '</b>']);
-      out += tbl([t('th_supplier'), t('inv_entries'), t('amount'), t('inv_col_no')], body);
+      out += '<p style="font-size:13px;font-weight:700;margin:14px 0 6px">' + t('inv_no_title') + '</p>' +
+        tbl([t('th_supplier'), t('inv_entries'), t('amount'), t('inv_col_no')], body);
     }
 
     var shown = all.slice(0, 40), list = '';
