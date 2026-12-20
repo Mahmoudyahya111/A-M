@@ -18,6 +18,7 @@ window.TGReg = (function () {
     now: ['Applies to you now', 'ينطبق عليك الآن'], later: ['When you register the company or grow', 'عند تسجيل الشركة أو التوسع'],
     no: ['Not applicable, with the reason', 'لا ينطبق، مع السبب'], check: ['Not settled, check before acting', 'غير محسوم، تحقق قبل الإقدام'],
     num: ['Number', 'الرقم'], date: ['Date', 'التاريخ'], save: ['Save', 'حفظ'], saved: ['Saved', 'تم الحفظ'],
+    st_app: ['Application (filing)', 'التقديم'], st_reg: ['Registration', 'التسجيل'],
     src: ['Source', 'المصدر'], st_now: ['Now', 'الآن'], st_later: ['Later', 'لاحقاً'], st_no: ['Not for you', 'لا ينطبق'], st_check: ['Check', 'تحقق']
   };
   function lang() { try { return localStorage.getItem('tg_tax_lang') === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; } }
@@ -63,9 +64,13 @@ window.TGReg = (function () {
       en: ['Industrial register', 'Industrial Development Authority.', 'The register a factory holds for its premises and its production lines.', 'Not for you: it belongs to the factory that makes the goods, not to the brand that sells them.'],
       ar: ['السجل الصناعي', 'هيئة التنمية الصناعية.', 'السجل الذي تحمله المنشأة الصناعية عن مقرها وخطوط إنتاجها.', 'لا ينطبق عليك: هو للمصنع الذي يصنع البضاعة، لا للعلامة التي تبيعها.'],
       src: 'Industrial Development Authority', url: 'https://www.ida.gov.eg/' },
-    { k: 'tm', st: 'later',
-      en: ['Trademark registration', 'The Trademarks Office at the Internal Trade Development Authority, under the Intellectual Property Law 82 of 2002.', 'TELEGANT as a mark you own, which is what lets you stop another shop using the name. It is not a tax registration, and it changes nothing on an invoice.', 'Worth doing as the brand grows. It has no deadline and no penalty for waiting.'],
-      ar: ['تسجيل العلامة التجارية', 'مكتب العلامات التجارية بجهاز تنمية التجارة الداخلية، بقانون حماية الملكية الفكرية 82 لسنة 2002.', 'TELEGANT كعلامة تملكها، وهو ما يمنع متجراً آخر من استخدام الاسم. وليس تسجيلاً ضريبياً ولا يغيّر شيئاً في الفاتورة.', 'يستحق أن يُعمل مع نمو العلامة. لا موعد نهائياً له ولا غرامة على التأخير.'],
+    { k: 'tm', st: 'later', two: true,
+      en: ['Trademark registration (TELEGANT)', 'The Trademarks Office at the Internal Trade Development Authority, under the Intellectual Property Law 82 of 2002. A mark is registered in classes, and clothing is class 25.',
+        'Register the word TELEGANT and the logo: they can be filed together as one mark or as two separate marks. What it gives you is the exclusive right to the mark in the classes you register, which is what lets you stop another shop using your name, or a sign close enough to confuse a customer. This is the one line on this page that protects the brand rather than satisfying an authority, and it changes nothing on an invoice. Egypt registers first-to-file: the date you file is what counts, not how long you have been trading.',
+        'Worth doing now rather than later, and it does not wait for the company: you can file in your own name today and move the mark to the company afterwards. The term is 10 years from filing, renewable without limit. No fee figure and no processing time are printed here, because neither was taken from an official Egyptian source.'],
+      ar: ['تسجيل العلامة التجارية (TELEGANT)', 'مكتب العلامات التجارية بجهاز تنمية التجارة الداخلية، بقانون حماية الملكية الفكرية 82 لسنة 2002. والعلامة تُسجل في فئات، وفئة الملابس هي 25.',
+        'سجّل كلمة TELEGANT والشعار: يمكن تقديمهما معاً كعلامة واحدة أو كعلامتين منفصلتين. وما يمنحه لك هو الحق الاستئثاري في العلامة داخل الفئات التي تسجلها، وهو ما يمنع متجراً آخر من استخدام اسمك أو علامة قريبة تخلط على العميل. وهذا هو السطر الوحيد في هذه الصفحة الذي يحمي العلامة بدل أن يرضي جهة، ولا يغيّر شيئاً في الفاتورة. ومصر تسجل بأسبقية التقديم: تاريخ تقديمك هو المعوّل، لا مدة تداولك للاسم.',
+        'يستحق أن يُعمل الآن لا لاحقاً، وهو لا ينتظر الشركة: يمكنك التقديم باسمك اليوم ونقل العلامة إلى الشركة بعد ذلك. والمدة عشر سنوات من التقديم وتتجدد بلا حد. ولا تُطبع هنا قيمة رسوم ولا مدة إجراء، لأن أياً منهما لم يُؤخذ من مصدر مصري رسمي.'],
       src: 'Law 82/2002, trademarks', url: 'https://itda.gov.eg/' },
     { k: 'pdpl', st: 'check',
       en: ['Personal data (Law 151 of 2020)', 'Personal Data Protection Center.', 'The law governs the customer data you hold: names, phones, addresses, order history. The Centre keeps a register of data protection officers and publishes what a data user must do.', 'Whether a shop your size must register with the Centre, and what it must file, is not settled here. The law is in force and the Centre exists; treat it as a question for a professional rather than a step you can skip.'],
@@ -90,16 +95,25 @@ window.TGReg = (function () {
       '<div style="font-size:13px;margin:4px 0">' + esc(v[2]) + '</div>' +
       '<div style="font-size:12px;opacity:.85;margin:4px 0 6px"><b>' + (r.st === 'now' ? t('now') : r.st === 'later' ? t('later') : r.st === 'no' ? t('no') : t('check')) + ':</b> ' + esc(v[3]) + '</div>' +
       '<div style="font-size:11px;opacity:.7;margin-bottom:8px"><a href="' + esc(r.url) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor">' + esc(r.src) + '</a></div>' +
-      /* one column: label directly above its own box, both boxes the same width and inside the card */
+      /* one column: label directly above its own box, both boxes the same width and inside the card.
+         A row with two stages (the trademark) gets the same pair twice, each under its own heading. */
       '<div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px">' +
-      '<label style="display:block;min-width:0;font-size:12px;opacity:.8">' + t('num') +
-      '<input id="reg_' + r.k + '_no" type="text" value="' + esc(rec.no || '') + '" dir="ltr" ' +
-      'style="display:block;width:100%;box-sizing:border-box;min-width:0;margin-top:2px"></label>' +
-      '<label style="display:block;min-width:0;font-size:12px;opacity:.8">' + t('date') +
-      '<input id="reg_' + r.k + '_date" type="date" value="' + esc(rec.date || '') + '" ' +
-      'style="display:block;width:100%;box-sizing:border-box;min-width:0;margin-top:2px"></label>' +
+      (r.two ? pair(r, 'app', 'st_app') + pair(r, 'reg', 'st_reg') : pair(r, '', '')) +
       '<div><button class="b" data-reg="save:' + r.k + '">' + t('save') + '</button></div></div>' +
       '</div>';
+  }
+
+  /* one stage of the boxes: number then date, each label directly above its own box */
+  function pair(r, stage, label) {
+    var rec = regs()[r.k] || {}, sfx = stage ? '_' + stage : '';
+    var head = stage ? '<div style="font-size:12px;font-weight:600;margin-top:2px">' + t(label) + '</div>' : '';
+    return head +
+      '<label style="display:block;min-width:0;font-size:12px;opacity:.8">' + t('num') +
+      '<input id="reg_' + r.k + sfx + '_no" type="text" value="' + esc((stage ? rec[stage + '_no'] : rec.no) || '') + '" dir="ltr" ' +
+      'style="display:block;width:100%;box-sizing:border-box;min-width:0;margin-top:2px"></label>' +
+      '<label style="display:block;min-width:0;font-size:12px;opacity:.8">' + t('date') +
+      '<input id="reg_' + r.k + sfx + '_date" type="date" value="' + esc((stage ? rec[stage + '_date'] : rec.date) || '') + '" ' +
+      'style="display:block;width:100%;box-sizing:border-box;min-width:0;margin-top:2px"></label>';
   }
 
   function render() {
@@ -112,10 +126,20 @@ window.TGReg = (function () {
   async function save(k) {
     var no = (document.getElementById('reg_' + k + '_no') || {}).value || '';
     var date = (document.getElementById('reg_' + k + '_date') || {}).value || '';
+    var appNo = document.getElementById('reg_' + k + '_app_no'), appDate = document.getElementById('reg_' + k + '_app_date');
+    var regNo = document.getElementById('reg_' + k + '_reg_no'), regDate = document.getElementById('reg_' + k + '_reg_date');
     var c = {}, x;
     for (x in cfg()) c[x] = cfg()[x];
     var rr = {}; for (x in regs()) rr[x] = regs()[x];
-    rr[k] = { no: String(no).trim(), date: String(date).trim() };
+    if (appNo || regNo) {
+      /* the trademark: filing and registration are two different events, kept apart */
+      rr[k] = {
+        app_no: String((appNo || {}).value || '').trim(), app_date: String((appDate || {}).value || '').trim(),
+        reg_no: String((regNo || {}).value || '').trim(), reg_date: String((regDate || {}).value || '').trim()
+      };
+    } else {
+      rr[k] = { no: String(no).trim(), date: String(date).trim() };
+    }
     c.regs = rr;
     var r = await db().from('site_settings').upsert({ key: 'tax_cfg', value: c });
     if (r.error) { alert(r.error.message); return; }
