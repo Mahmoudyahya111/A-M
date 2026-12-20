@@ -116,7 +116,7 @@ window.TGTools = (function () {
           ck: ['Book: the comments go in the file, so the next sample is made from the correction and not from memory.',
             'الكتاب: التعليقات بتدخل الملف، عشان العينة اللي بعدها تتعمل من التعديل مش من الذاكرة.'],
           sk: ['Not from the book: a correction said on the phone is the correction the factory remembers differently.',
-            'مش من الكتاب: تعديل اتقال في التليفون هو التعديل اللي المصنع هيفتكره غيرك.']
+            'مش من الكتاب: تعديل في التليفون، المصنع هيفتكره بشكل تاني.']
         },
         {
           n: '3', t: ['V2', 'النسخة 2'],
@@ -360,14 +360,51 @@ window.TGTools = (function () {
   });
 
 
+
+  SECS.push({
+    id: 'forgot',
+    h: ['Three things the book says even experts forget', 'تلات حاجات الكتاب بيقول حتى الخبراء بينسوها'],
+    lead: ['Chapter 9 lists three things the file must decide and most files leave out. Each one is cheap to write now and expensive to discover after the first wash.',
+      'فصل 9 بيعدّد تلات حاجات الملف لازم يقررها وأغلب الملفات بتسيبها. كل واحدة رخيصة تكتبها دلوقتي وغالية تكتشفها بعد أول غسلة.'],
+    src: ['chapter 9, the mistakes experts overlook (page 47)', 'فصل 9، أخطاء يغفل عنها حتى الخبراء (صفحة 47)'],
+    items: [
+      {
+        n: '1', t: ['The grain line', 'اتجاه النسيج'],
+        d: ['If the grain direction is not marked for cutting, the piece can twist after washing. The file carries an arrow showing the lengthwise grain.',
+          'لو اتجاه النسيج مش متحدد في القص، القطعة ممكن تتلوي بعد الغسيل. الملف بيشيل سهم بيوضح اتجاه النسيج الطولي.'],
+        nx: ['Book: an arrow on the drawing showing the lengthwise grain.', 'الكتاب: سهم على الرسمة يوضح اتجاه النسيج الطولي.'],
+        ck: ['Not from the book: the arrow runs the same way on the front and the back, and the sleeve arrow is not turned across it.',
+          'مش من الكتاب: السهم ماشي في نفس الاتجاه في الأمام والخلف، وسهم الكم مش مقلوب عليه.'],
+        sk: ['Book: the piece twists after washing.', 'الكتاب: القطعة تتلوي بعد الغسيل.']
+      },
+      {
+        n: '2', t: ['The interlining', 'الحشو (الفازلين)'],
+        d: ['In shirts the inner interlining is what gives the collar its stand. The book: write its weight and its type, or the factory uses the cheapest one and the collar wilts after a single wash.',
+          'في القمصان الحشو الداخلي هو اللي بيدي الياقة وقفتها. الكتاب: اكتب وزنه ونوعه، وإلا المصنع بيستخدم أرخص نوع والياقة تذبل بعد غسلة واحدة.'],
+        nx: ['Book: the interlining\'s weight and type go in the file.', 'الكتاب: وزن الحشو ونوعه في الملف.'],
+        ck: ['Not from the book: look at the collar on the golden sample after the wash test, not before it.',
+          'مش من الكتاب: بص على الياقة في العينة الذهبية بعد اختبار الغسيل، مش قبله.'],
+        sk: ['Book: the factory uses the cheapest type and the collar wilts after one wash.', 'الكتاب: المصنع يستخدم أرخص نوع والياقة تذبل بعد غسلة.']
+      },
+      {
+        n: '3', t: ['The overlock thread colour', 'لون خيط الأوفرلوك'],
+        d: ['The thread that cleans the inside seam. The book: decide whether it matches the fabric or is a contrast colour for the inside, or the factory uses whatever it has.',
+          'الخيط اللي بينظّف الدرزة من جوه. الكتاب: قرر هو بنفس لون القماش ولا لون مخالف للداخل، وإلا المصنع يستخدم اللي عنده.'],
+        nx: ['Book: name the colour in the file.', 'الكتاب: سمّي اللون في الملف.'],
+        ck: ['Not from the book: look inside the sample, not only at the outside.', 'مش من الكتاب: بص جوّه العينة، مش على البره بس.'],
+        sk: ['Book: the factory uses the thread it has in stock.', 'الكتاب: المصنع يستخدم الخيط الموجود عنده.']
+      }
+    ]
+  });
   /* the order the page reads in, whatever order the blocks were added in the file */
-  var ORDER = ['ladder', 'life', 'checklist', 'rescue', 'tactics'];
+  var ORDER = ['ladder', 'life', 'checklist', 'forgot', 'rescue', 'tactics'];
   SECS.sort(function (a, b) { return ORDER.indexOf(a.id) - ORDER.indexOf(b.id); });
   /* short labels for the jump row: the full headings are too long for a phone */
   var JUMP = {
     ladder: ['The three levels', 'المستويات الثلاثة'],
     life: ['Four versions', 'أربع نسخ'],
     checklist: ['The checklist', 'قائمة المراجعة'],
+    forgot: ['Three forgotten things', 'تلات حاجات منسية'],
     rescue: ['Rescue tools', 'أدوات الإنقاذ'],
     tactics: ['Factory tactics', 'تكتيكات المصنع']
   };
