@@ -87,6 +87,8 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 .mform input,.mform select,.mform textarea{display:block;width:100%;min-width:0;box-sizing:border-box;margin:6px 0 0;font-size:16px}
 .mform textarea{resize:vertical;min-height:120px;line-height:1.5}
 .mform>button{display:block;width:100%;margin:0;padding:10px 12px}
+.mform>button:disabled,.mform>button[disabled]{opacity:.45;cursor:not-allowed;background:none;border-color:var(--line);color:var(--ink)}
+.mform>button[hidden]{display:none}
 .mform>.note{display:block;margin:0;font-size:12.5px;line-height:1.5}
 .mform>div{min-width:0}
 </style></head><body>
@@ -592,18 +594,30 @@ async function sizePdfRow(r){
   }catch(e){return {error:'The sheet failed: '+(e.message||e)};}
 }
 function szSendInfoFill(){
-  var p=document.getElementById('szSendPick'),box=document.getElementById('szSendInfo'),b=document.getElementById('szSendGo');
-  if(!p||!box)return;
+  var p=document.getElementById('szSendPick'),box=document.getElementById('szSendInfo'),go=document.getElementById('szSendGo'),dl=document.getElementById('szSendDl');
+  if(!p||!box||!go)return;
   var r=SZROWS[p.value]||null;
   if(!r){box.innerHTML='';return;}
   var m=r.measures||{},miss=SZKEYS.filter(function(k){return !(m[k[0]]>0);});
   var sz=String(r.size||r.suggested_size||'').toUpperCase()||'-';
-  box.innerHTML='<p style="margin:0">To <b dir="ltr">'+esc(r.email)+'</b> · '+(r.lang==='ar'?'Arabic':'English')+' · sheet size '+sz+
-    (r.sent_at?'<br><small>Last sent '+szWhen(r.sent_at)+'</small>':'')+'</p>'+
-    (miss.length
-      ? '<p class="note" style="margin:6px 0 0">This request has no measurements saved yet. Open it, fill the ten and save, then send. Missing: '+miss.map(function(k){return k[1];}).join(', ')+'.</p>'
-      : '<p class="note" style="margin:6px 0 0">You will see the exact email before it goes, with the sheet attached. Nothing is sent by itself.</p>');
-  if(b)b.disabled=!!miss.length;
+  var head='<p style="margin:0">To <b dir="ltr">'+esc(r.email)+'</b> · '+(r.lang==='ar'?'Arabic':'English')+' · sheet size '+sz+
+    (r.sent_at?'<br><small>Last sent '+szWhen(r.sent_at)+'</small>':'')+'</p>';
+  if(miss.length){
+    /* the button says what it will do, and does it: it used to be a dead press with no answer */
+    box.innerHTML=head+(r.sent_at
+      ? '<p class="note" style="margin:6px 0 0">This sheet went on '+szWhen(r.sent_at)+', but the numbers behind it were not saved: the send used to skip the save. Open the request, fill the ten and save, and you can send it again.</p>'
+      : '<p class="note" style="margin:6px 0 0">This request has no measurements yet. Open it, fill the ten and save, then come back here to send. Missing: '+miss.map(function(k){return k[1];}).join(', ')+'.</p>');
+    go.textContent='Open it and fill the ten';
+    go.disabled=false;
+    go.onclick=function(){sizeOpen(r.id);};
+    if(dl)dl.hidden=true;
+  }else{
+    box.innerHTML=head+'<p class="note" style="margin:6px 0 0">You will see the exact email before it goes, with the sheet attached. Nothing is sent by itself.</p>';
+    go.textContent='Preview and send';
+    go.disabled=false;
+    go.onclick=function(){sizeSendRow(r);};
+    if(dl){dl.hidden=false;dl.onclick=function(){sizeDownloadRow(r);};}
+  }
 }
 async function sizeSendRow(r){
   var msg=document.getElementById('szSendMsg2');
@@ -618,8 +632,6 @@ async function sizeSendRow(r){
 function sizeWire(){
   var p=document.getElementById('szSendPick');if(!p)return;
   p.onchange=szSendInfoFill;szSendInfoFill();
-  var b=document.getElementById('szSendGo');if(b)b.onclick=function(){var r=SZROWS[p.value];if(r)sizeSendRow(r);};
-  var d=document.getElementById('szSendDl');if(d)d.onclick=function(){var r=SZROWS[p.value];if(r)sizeDownloadRow(r);};
 }
 /* the same sheet, saved to the phone: a request that was sent can be looked at again at any time */
 async function sizeDownloadRow(r){
