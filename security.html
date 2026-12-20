@@ -33,7 +33,7 @@ p{margin:0 0 10px;font-size:13px;line-height:1.6}
 <script src="supabase.min.js?v=2.45.4"></script>
 <script src="tg-core.js?v=627c374b"></script>
 <script src="tg-ui.js?v=849733e0"></script>
-<script src="tg-mfa.js?v=3"></script>
+<script src="tg-mfa.js?v=4"></script>
 <script>
 const $=s=>document.querySelector(s);
 const D={
@@ -79,7 +79,7 @@ function paint(){
   });
   TGMFA.level().then(lv=>{if(lv!=='aal2'){$('#card').insertAdjacentHTML('afterbegin','<p style="color:#c0392b">'+T('must')+'</p>');TGMFA.start({el:$('#mfa'),onDone:()=>paint()});}});
 }
-$('#lg').onclick=()=>{localStorage.setItem('telegant-lang',lang()==='ar'?'en':'ar');paint();};
+$('#lg').onclick=()=>{localStorage.setItem('telegant-lang',lang()==='ar'?'en':'ar');if($('#mfa')&&!$('#mfa').classList.contains('h'))return location.reload();paint();};
 $('#back').onclick=()=>{location.href=!me?'index.html':me.role==='owner'?'admin.html':me.role==='support'?'chat-admin.html':'staff.html';};
 (async()=>{
   me=await TG.profile();

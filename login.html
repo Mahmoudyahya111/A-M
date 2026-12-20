@@ -41,7 +41,7 @@ small{display:block;opacity:.75;margin:-4px 0 12px;font-size:12px}.h{display:non
   <button class="lnk" id="lg"></button><button class="lnk" id="th" data-k="theme"></button>
 </div>
 <script src="supabase.min.js?v=2.45.4"></script>
-<script src="tg-core.js?v=627c374b"></script><script src="tg-ui.js?v=849733e0"></script><script src="tg-mfa.js?v=3"></script>
+<script src="tg-core.js?v=627c374b"></script><script src="tg-ui.js?v=849733e0"></script><script src="tg-mfa.js?v=4"></script>
 <script>
 const $=s=>document.querySelector(s);
 const D={en:{t_in:'Sign in',t_up:'Create account',c_customer:'Customer',c_manufacturer:'Manufacturer',c_delivery:'Delivery',c_support:'Support',c_owner:'Owner',p_name:'Full name',p_email:'Email',p_pw:'Password',show:'Show',hide:'Hide',
@@ -71,7 +71,7 @@ function view(m){mode=m;$('#nm').classList.toggle('h',m!=='up');$('#em').classLi
   $('#pw').autocomplete=m==='in'?'current-password':'new-password';document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));msg('');paint();}
 $('#tabs').onclick=e=>e.target.dataset.m&&view(e.target.dataset.m);
 $('#eye').onclick=()=>{const p=$('#pw');p.type=p.type==='password'?'text':'password';paint();};
-$('#lg').onclick=()=>{localStorage.setItem('telegant-lang',lang()==='ar'?'en':'ar');paint();};
+$('#lg').onclick=()=>{localStorage.setItem('telegant-lang',lang()==='ar'?'en':'ar');/* the two-factor card is drawn in one language when it opens, so switch it by reloading, never by leaving half of it in the old language */if($('#mfa')&&!$('#mfa').classList.contains('h'))return location.reload();paint();};
 $('#th').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;localStorage.setItem('telegant-theme',n);localStorage.tg_theme=n};
 $('#bk').onclick=()=>location.href=NEXT;
 $('#fg').onclick=async()=>{const e=$('#em').value.trim();if(!e)return msg('m_mail',1);const r=await TG.resetPassword(e);r.error?msg('',1,r.error.message):msg('m_sent');};
