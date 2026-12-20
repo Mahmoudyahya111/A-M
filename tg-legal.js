@@ -1,0 +1,84 @@
+/* TELEGANT - the registration numbers in the footer.
+   One source: the boxes the owner fills in Admin > Money > Tax > Settings. Saving them writes
+   site_settings 'seller_legal' (readable by visitors, which is why it is its own key and not the
+   tax settings themselves). This prints the commercial register, the tax registration and the VAT
+   registration number in the footer, and prints NOTHING when a box is empty: no label, no dash,
+   no blank line. A visitor with no numbers entered sees exactly the footer that was there before.
+
+   Load after tg-core.js. It adds one line inside the existing .footer-bottom row, in that row's
+   own colour and size, and it follows the language button. */
+(function () {
+  var KEY = 'seller_legal';
+  var LBL = {
+    en: { crn: 'Commercial register', trn: 'Tax registration', vat: 'VAT registration' },
+    ar: { crn: 'سجل تجاري', trn: 'تسجيل ضريبي', vat: 'تسجيل القيمة المضافة' }
+  };
+  var DATA = null;
+
+  function lang() {
+    var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    if (l.indexOf('ar') === 0) return 'ar';
+    try { if (localStorage.getItem('telegant-lang') === 'ar') return 'ar'; } catch (e) {}
+    return 'en';
+  }
+  function clean(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+
+  /* the three lines, in the order they are printed, only the ones that have a number */
+  function parts(d) {
+    var l = LBL[lang()], out = [];
+    if (clean(d.crn)) out.push(l.crn + ' ' + clean(d.crn));
+    if (clean(d.trn)) out.push(l.trn + ' ' + clean(d.trn));
+    if (clean(d.vat_no)) out.push(l.vat + ' ' + clean(d.vat_no));
+    return out;
+  }
+
+  function paint() {
+    var foot = document.querySelector('.footer-bottom');
+    if (!foot) return;
+    var old = foot.querySelector('.footer-legal');
+    if (old) old.parentNode.removeChild(old);
+    if (!DATA) return;
+    var p = parts(DATA);
+    if (!p.length) return;
+    var el = document.createElement('div');
+    el.className = 'footer-legal';
+    el.textContent = p.join(' · ');
+    foot.appendChild(el);
+  }
+
+  function css() {
+    if (document.getElementById('tgLegalCss')) return;
+    var st = document.createElement('style');
+    st.id = 'tgLegalCss';
+    /* the footer's own colour and size, on its own line inside the existing bottom row */
+    st.textContent = '.footer-legal{flex-basis:100%;text-align:center;color:var(--text-faint);font-size:.8rem;line-height:1.6;margin-top:2px}'
+      + '[dir="rtl"] .footer-legal{direction:rtl}';
+    document.head.appendChild(st);
+  }
+
+  function start() {
+    css();
+    paint();
+    /* the language button flips <html lang> and re-translates the page; this line follows it */
+    var last = document.documentElement.getAttribute('lang');
+    new MutationObserver(function () {
+      var now = document.documentElement.getAttribute('lang');
+      if (now === last) return;
+      last = now;
+      paint();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
+
+  function load() {
+    var TG = window.TG;
+    if (!TG || !TG.sb) return;
+    TG.sb.from('site_settings').select('value').eq('key', KEY).maybeSingle().then(function (r) {
+      if (r && r.data && r.data.value && typeof r.data.value === 'object') DATA = r.data.value;
+      paint();
+    }).catch(function () { /* no numbers, no line: the footer stays exactly as it is */ });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { start(); load(); });
+  } else { start(); load(); }
+})();
