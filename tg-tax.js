@@ -129,6 +129,11 @@ window.TGTax = (function () {
     invflag_yes: ['Invoice on file', 'الفاتورة موجودة'],
     invflag_none: ['No invoice from this supplier', 'لا فاتورة من هذا المورد'],
     invflag_open: ['Not marked yet', 'لم يُعلَّم بعد'],
+    /* the paper behind the claim (#335) */
+    inv_nodoc: ['Invoice on file, no document attached', 'الفاتورة موجودة والمستند غير مرفوع'],
+    inv_nodoc_note: ['These entries say the supplier\'s invoice is on file, but no document is uploaded to them. Open Accounting, on the entry\'s own line, and attach the PDF or a photo of the paper, so the claim and the paper cannot drift apart. The VAT on them is still counted as reclaimable above, because you marked them that way.', 'هذه القيود تقول إن فاتورة المورد موجودة، لكن لا مستند مرفوع بها. افتح المحاسبة وعلى سطر القيد نفسه أرفق الـPDF أو صورة للورقة، حتى لا ينفصل الكلام عن الورق. وضريبتها ما زالت محسوبة قابلة للخصم بالأعلى لأنك علّمتها كذلك.'],
+    doc_yes: ['document attached', 'المستند مرفوع'],
+    doc_no: ['no document attached', 'المستند غير مرفوع'],
     inv_col: ['VAT back', 'الضريبة المرتجعة'],
     inv_col_no: ['VAT that is a cost', 'ضريبة تصبح تكلفة'],
     inv_entries: ['Entries', 'القيود'],
@@ -277,12 +282,16 @@ window.TGTax = (function () {
     S.err = null;
     try {
       var r = await Promise.all([all('orders'), all('ledger'),
-        db().from('site_settings').select('*').in('key', [CK, IK, SHEET])]);
+        db().from('site_settings').select('*').in('key', [CK, IK, SHEET]),
+        /* the invoice document behind each entry (#335). Read here, not per row, so the VAT card can
+           say which entries claim an invoice with no paper behind it. A non-owner gets nothing back,
+           and then the document state is simply not shown. */
+        all('ledger_docs').catch(function () { return []; })]);
       var st = {};
       (r[2] && r[2].data || []).forEach(function (row) { st[row.key] = row.value; });
       S.cfg = st[CK] || null;
       S.inv = (st[IK] && typeof st[IK] === 'object') ? st[IK] : {};
-      S.raw = { orders: r[0] || [], ledger: r[1] || [], sheet: st[SHEET] || null };
+      S.raw = { orders: r[0] || [], ledger: r[1] || [], sheet: st[SHEET] || null, docs: r[3] || [] };
       S.a = analyse(S.raw);
     } catch (e) {
       S.raw = null; S.a = null; S.err = (e && e.message) || String(e);
@@ -383,6 +392,12 @@ window.TGTax = (function () {
     var invRows = ledger.filter(function (l) { return invState(l) === 'have'; });
     var noRows = ledger.filter(function (l) { return invState(l) === 'none'; });
     var openRows = ledger.filter(function (l) { return invState(l) === null; });
+    /* which entries have their document uploaded (#335). An entry can say "invoice on file" while no
+       paper sits behind it; that gap is counted here so the card can say it out loud. */
+    var docOf = {};
+    (raw.docs || []).forEach(function (d) { if (d && d.ledger_id != null) docOf[String(d.ledger_id)] = d; });
+    var haveNoDoc = invRows.filter(function (l) { return !docOf[String(l.id)]; });
+    var haveNoDocAmt = sumOf(haveNoDoc);
     var invAmt = sumOf(invRows), noAmt = sumOf(noRows), openAmt = sumOf(openRows);
     var purchInv = sumOf(only(invRows, 'purchase'));
     var purchNo = sumOf(only(noRows, 'purchase'));
@@ -433,6 +448,7 @@ window.TGTax = (function () {
       band: band, simp: simp, cit: cit, sole: sole, income: income,
       vatOut: vatOut, vatEx: vatEx, vatIn: vatIn, vatNet: vatNet, sales12: sales12,
       ledger: ledger, invRows: invRows, noRows: noRows, openRows: openRows, invAmt: invAmt,
+      docOf: docOf, haveNoDoc: haveNoDoc, haveNoDocAmt: haveNoDocAmt,
       noAmt: noAmt, openAmt: openAmt, purchInv: purchInv, purchNo: purchNo, purchOpen: purchOpen,
       expInv: expInv, legacyInv: legacyInv, vatSettled: vatSettled, vatOpen: vatOpen,
       vatInvWorth: vatInvWorth, vatLost: vatLost,
@@ -551,6 +567,8 @@ window.TGTax = (function () {
      cost, then every entry with the state it carries. */
   function invCard(a) {
     var c = a.c;
+    /* the document state is shown only to the account that can open the documents (the owner) */
+    var isOwner = window.__tgIsOwner === true;
     var all = (a.ledger || []).slice().sort(function (x, y) { return String(y.entry_date).localeCompare(String(x.entry_date)); });
     if (!all.length) return '';
     var reclaim = c.vat ? a.vatIn : a.vatInvWorth;
@@ -559,13 +577,17 @@ window.TGTax = (function () {
       if (a.noAmt > 0) rows.push([t('inv_settled'), money(a.vatSettled)]);
       if (a.openAmt > 0) rows.push([t('inv_open'), money(a.vatOpen)]);
     }
+    if (isOwner && a.haveNoDoc && a.haveNoDoc.length) {
+      rows.push([t('inv_nodoc'), '<b style="color:#c0392b">' + String(a.haveNoDoc.length) + ' · ' + money(a.haveNoDocAmt) + '</b>']);
+    }
     var head = '<table style="min-width:0">' + rows.map(function (r) {
       return '<tr><td style="border:0">' + r[0] + '</td><td style="border:0;text-align:end">' + r[1] + '</td></tr>';
     }).join('') + '</table>';
     var out = card(h3(t('inv_card')) + head + note(t('inv_card_note')) +
       (a.legacyInv ? note(t('inv_legacy')) : '') +
       (a.noAmt > 0 ? note(t('inv_settled_note')) : '') +
-      (a.openAmt > 0 ? note(t('inv_open_note')) : ''));
+      (a.openAmt > 0 ? note(t('inv_open_note')) : '') +
+      (isOwner && a.haveNoDoc && a.haveNoDoc.length ? note(t('inv_nodoc_note')) : ''));
 
     /* the suppliers who gave no tax invoice, and the VAT inside what he paid each one */
     if (a.noRows.length) {
@@ -594,6 +616,12 @@ window.TGTax = (function () {
           var cell = st === 'have' ? '<b style="color:#27ae60">' + t('invflag_yes') + '</b>'
             : st === 'none' ? '<b style="color:#c9a24b">' + t('invflag_none') + '</b>'
             : '<span style="opacity:.6">' + t('invflag_open') + '</span>';
+          /* the paper, said beside the claim: attached, or missing and named as missing */
+          if (isOwner && st === 'have') {
+            cell += a.docOf[String(l.id)]
+              ? '<br><small style="color:#27ae60">' + t('doc_yes') + '</small>'
+              : '<br><small style="color:#c0392b">' + t('doc_no') + '</small>';
+          }
           return [esc(l.entry_date), esc(l.supplier || l.description || '') + trn, money(num(l.amount)), cell]
             .concat(a.legacyInv ? [] : [st === 'have' ? money(num(l.amount) * R.VAT / (1 + R.VAT)) : money(0)]);
         }));

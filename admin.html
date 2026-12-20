@@ -117,7 +117,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-bookpdf.js?v=306a"></script>
 <script src="tg-tools.js?v=309a"></script>
 <script src="tg-docs.js?v=226a"></script>
-<script src="tg-tax.js?v=12"></script>
+<script src="tg-tax.js?v=13"></script>
 <script src="tg-reg.js?v=5"></script>
 <script src="tg-kyb.js?v=5"></script>
 <script src="tg-invdoc.js?v=1"></script>
@@ -888,7 +888,7 @@ async 'Staff speed'(){return await speedTab();},
    tbl(['Date','Type','Category','Supplier','Description','Amount','Tax invoice'].concat(ISOWNER?['Invoice document']:[]).concat(['']),led.map(r=>[esc(r.entry_date),esc(r.kind),esc(r.category),esc(r.supplier),esc(r.description),fm(r.amount),invCell(r)].concat(ISOWNER?[window.TGInvDoc.cell(r.id,docsBy[r.id],invSt(r))]:[]).concat([`<button class="b" data-ld="${r.id}">Delete</button>`])))
    +(ISOWNER?`<div class="card"><p style="font-size:12px;opacity:.75;margin:0">${arA?'كل قيد يستطيع أن يحمل فاتورة المورد نفسها: PDF، أو صورة للورقة تُحفظ PDF بحجمها الكامل. الملف خاص لا يفتحه إلا حسابك، ويُفتح من القيد ويُحذف معه.':'Each entry can carry the supplier\'s invoice itself: a PDF, or a photo of the paper, which is stored as a PDF at its full size. The file is private to your owner account, opens from the entry, and is deleted with it. The Tax tab tells you when an entry says the invoice is on file and no document is attached.'}</p></div>`:'');},
  async ERP(){const h=await window.TGERP.render();setTimeout(()=>window.TGERP.wire(),0);return h;},
- async Tax(){const h=await window.TGTax.render();setTimeout(()=>window.TGTax.wire(),0);return h;},
+ async Tax(){/* the Tax tab says "no document attached" only for the account that can open the documents */window.__tgIsOwner=ISOWNER;const h=await window.TGTax.render();setTimeout(()=>window.TGTax.wire(),0);return h;},
  async Fabrics(){const h=await window.TGMaterials.render();setTimeout(()=>window.TGMaterials.wire(),0);return h;},
  async 'Cost and price'(){const h=await window.TGCost.render();setTimeout(()=>window.TGCost.wire(),0);return h;},
  async Categories(){const[{data},{data:prods}]=await Promise.all([sb.from('categories').select('*').order('name_en'),sb.from('products').select('id,name_en,category_id').order('id')]);
