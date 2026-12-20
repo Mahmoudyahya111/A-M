@@ -19,7 +19,8 @@ window.TGReg = (function () {
     no: ['Not applicable, with the reason', 'لا ينطبق، مع السبب'], check: ['Not settled, check before acting', 'غير محسوم، تحقق قبل الإقدام'],
     num: ['Number', 'الرقم'], date: ['Date', 'التاريخ'], save: ['Save', 'حفظ'], saved: ['Saved', 'تم الحفظ'],
     st_app: ['Application (filing)', 'التقديم'], st_reg: ['Registration', 'التسجيل'],
-    src: ['Source', 'المصدر'], st_now: ['Now', 'الآن'], st_later: ['Later', 'لاحقاً'], st_no: ['Not for you', 'لا ينطبق'], st_check: ['Check', 'تحقق']
+    src: ['Source', 'المصدر'], st_now: ['Now', 'الآن'], st_later: ['Later', 'لاحقاً'], st_no: ['Not for you', 'لا ينطبق'], st_check: ['Check', 'تحقق'],
+    st_brand: ['Worth doing now', 'يستحق الآن'], why_now: ['Why now, not later', 'لماذا الآن لا لاحقاً'],
   };
   function lang() { try { return localStorage.getItem('tg_tax_lang') === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; } }
   function t(k) { var v = L[k]; if (!v) return k; return lang() === 'ar' ? v[1] : v[0]; }
@@ -64,7 +65,7 @@ window.TGReg = (function () {
       en: ['Industrial register', 'Industrial Development Authority.', 'The register a factory holds for its premises and its production lines.', 'Not for you: it belongs to the factory that makes the goods, not to the brand that sells them.'],
       ar: ['السجل الصناعي', 'هيئة التنمية الصناعية.', 'السجل الذي تحمله المنشأة الصناعية عن مقرها وخطوط إنتاجها.', 'لا ينطبق عليك: هو للمصنع الذي يصنع البضاعة، لا للعلامة التي تبيعها.'],
       src: 'Industrial Development Authority', url: 'https://www.ida.gov.eg/' },
-    { k: 'tm', st: 'later', two: true,
+    { k: 'tm', st: 'brand', two: true,
       en: ['Trademark registration (TELEGANT)', 'The Trademarks Office at the Internal Trade Development Authority, under the Intellectual Property Law 82 of 2002. A mark is registered in classes, and clothing is class 25.',
         'Register the word TELEGANT and the logo: they can be filed together as one mark or as two separate marks. What it gives you is the exclusive right to the mark in the classes you register, which is what lets you stop another shop using your name, or a sign close enough to confuse a customer. This is the one line on this page that protects the brand rather than satisfying an authority, and it changes nothing on an invoice. Egypt registers first-to-file: the date you file is what counts, not how long you have been trading.',
         'Worth doing now rather than later, and it does not wait for the company: you can file in your own name today and move the mark to the company afterwards. The term is 10 years from filing, renewable without limit. No fee figure and no processing time are printed here, because neither was taken from an official Egyptian source.'],
@@ -82,8 +83,8 @@ window.TGReg = (function () {
   function regs() { var c = cfg(); return (c.regs && typeof c.regs === 'object') ? c.regs : {}; }
 
   function chip(st) {
-    var col = st === 'now' ? '#27ae60' : st === 'later' ? '#c9a24b' : st === 'no' ? '#8a8a8a' : '#c0392b';
-    var lab = st === 'now' ? t('st_now') : st === 'later' ? t('st_later') : st === 'no' ? t('st_no') : t('st_check');
+    var col = st === 'now' ? '#27ae60' : st === 'later' ? '#c9a24b' : st === 'no' ? '#8a8a8a' : st === 'brand' ? '#27ae60' : '#c0392b';
+    var lab = st === 'now' ? t('st_now') : st === 'later' ? t('st_later') : st === 'no' ? t('st_no') : st === 'brand' ? t('st_brand') : t('st_check');
     return '<span style="display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;border:1px solid ' + col + ';color:' + col + '">' + lab + '</span>';
   }
 
@@ -93,7 +94,7 @@ window.TGReg = (function () {
       '<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b style="font-size:14px">' + esc(v[0]) + '</b>' + chip(r.st) + '</div>' +
       '<div style="font-size:12px;opacity:.8;margin:6px 0 2px"><b>' + t('issuer') + ':</b> ' + esc(v[1]) + '</div>' +
       '<div style="font-size:13px;margin:4px 0">' + esc(v[2]) + '</div>' +
-      '<div style="font-size:12px;opacity:.85;margin:4px 0 6px"><b>' + (r.st === 'now' ? t('now') : r.st === 'later' ? t('later') : r.st === 'no' ? t('no') : t('check')) + ':</b> ' + esc(v[3]) + '</div>' +
+      '<div style="font-size:12px;opacity:.85;margin:4px 0 6px"><b>' + (r.st === 'now' ? t('now') : r.st === 'later' ? t('later') : r.st === 'no' ? t('no') : r.st === 'brand' ? t('why_now') : t('check')) + ':</b> ' + esc(v[3]) + '</div>' +
       '<div style="font-size:11px;opacity:.7;margin-bottom:8px"><a href="' + esc(r.url) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor">' + esc(r.src) + '</a></div>' +
       /* one column: label directly above its own box, both boxes the same width and inside the card.
          A row with two stages (the trademark) gets the same pair twice, each under its own heading. */
