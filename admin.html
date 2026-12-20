@@ -874,10 +874,8 @@ async 'Staff speed'(){return await speedTab();},
   const noDel=B.n===0,arA=admLang()==='ar';
   /* the three states on the row itself: on file with their number, none from this supplier, not marked */
   const invCell=r=>{const st=invSt(r);
-    return (st==='have'?`<b style="color:#27ae60">${arA?'الفاتورة موجودة':'Invoice on file'}</b>`
-      :st==='none'?`<b style="color:#c9a24b">${arA?'المورد لم يعطِ فاتورة':'No invoice from this supplier'}</b>`
-      :`<span style="opacity:.6">${arA?'لم يُعلَّم بعد':'Not marked yet'}</span>`)
-      +(st==='have'&&r.supplier_trn?`<br><bdi dir="ltr" style="font-size:11px;opacity:.75">${esc(r.supplier_trn)}</bdi>`:'');};
+    return `<select data-lis="${r.id}" style="width:auto;max-width:190px"><option value=""${st?'':' selected'}>${arA?'لم يُعلَّم بعد':'Not marked yet'}</option><option value="have"${st==='have'?' selected':''}>${arA?'الفاتورة موجودة':'Invoice on file'}</option><option value="none"${st==='none'?' selected':''}>${arA?'المورد لم يعطِ فاتورة':'No invoice from this supplier'}</option></select>`
+      +`<input data-ltrn="${r.id}" value="${esc(r.supplier_trn||'')}" placeholder="${arA?'رقم تسجيل المورد':'Supplier tax reg. no.'}" style="width:150px;margin-top:4px${st==='have'?'':';display:none'}">`;};
   const emptyCard=noDel?`<div class="card" style="border-color:#c9a24b"><h3>${arA?'مفيش طلبات مُسلَّمة في الفترة دي':'No orders were delivered in this period'}</h3><p dir="${arA?'rtl':'ltr'}"><small>${arA?`من ${dm(DR.f)} إلى ${dm(DR.t)} مفيش ولا طلب اتسلّم، فخانات الفلوس تحت فاضية بالقصد بدل ما توريك صفر يبان كأن المتجر باع ومكسبش حاجة. الباقي حقيقي: المخزون والمستردات واللي اتصرف ظاهرين بأرقامهم. غيّر التاريخين واضغط Show.`:`Between ${dm(DR.f)} and ${dm(DR.t)} nothing was delivered, so the money cards below say so in words instead of showing zero, which would read as the store selling nothing and keeping nothing. Everything that is true without sales still shows its real number: stock, refunds, money spent and orders still in progress. Change the two dates and press Show.`}</small></p></div>`:'';
   return rangeBar('Accounting')+`<div class="row" style="gap:8px;margin-bottom:12px">${rb('biz','Business report')}${rb('stmt','Statement')}<button class="b" data-xl="sales">Raw orders (.xlsx)</button><button class="b" data-xl="ledger">Raw purchases (.xlsx)</button></div>`+emptyCard+bizHtml(B,P)+
    `<div class="card"><h3>Add purchase / expense / income</h3><div class="row">${TGDate.html({id:'ld',value:TGDate.todayIso()})}<select id="lk"><option value="purchase">Purchase (material)</option><option value="expense">Expense</option><option value="other_income">Other income</option></select>
@@ -1121,6 +1119,16 @@ $('#v').addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.szk!=
   if(e.target.id!=='osrch')return;const q=e.target.value.trim().toLowerCase();const tb=[...document.querySelectorAll('#v table')].pop();if(!tb)return;[...tb.rows].slice(1).forEach(r=>{r.style.display=!q||r.textContent.toLowerCase().includes(q)?'':'none';});});
 $('#v').addEventListener('change',async e=>{const id=e.target.dataset.st;
   if(id){if(e.target.dataset.aw&&!await TG.ask('Payment is not confirmed yet. Move this order anyway?')){show('Orders');return;}const r=await sb.rpc('set_order_status',{p_order:+id,p_status:e.target.value});if(!r.error)sb.functions.invoke('swift-action',{body:{action:'status',order_id:+id}});done(r);}});
+/* the supplier invoice state and number, set on the entry's own row in Accounting */
+$('#v').addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset.lis){const st=t.value||null;
+    const r=await sb.from('ledger').update({invoice_state:st,tax_invoice:st==='have'?true:null}).eq('id',+t.dataset.lis);
+    if(r.error)return alert(r.error.message);
+    const trn=document.querySelector('#v [data-ltrn="'+t.dataset.lis+'"]');
+    if(trn)trn.style.display=st==='have'?'':'none';
+    return;}
+  if(t.dataset.ltrn){const r=await sb.from('ledger').update({supplier_trn:(t.value||'').trim()||null}).eq('id',+t.dataset.ltrn);
+    if(r.error)return alert(r.error.message);}});
 $('#v').addEventListener('change',async e=>{const t=e.target;if(!t.dataset.mfa)return;
   const on=t.checked,who=t.dataset.who||'this account';
   const q=on?('Turn two-factor on for '+who+'? From their next sign-in they must set up an authenticator app on their phone and type a 6-digit code after the password. Until they do, they cannot open their work, and any session they have open right now stops seeing data.')
