@@ -36,11 +36,12 @@ small{display:block;opacity:.75;margin:-4px 0 12px;font-size:12px}.h{display:non
   <input id="em" type="email" data-p="p_email" autocomplete="email">
   <div class="pwrap"><input id="pw" type="password" data-p="p_pw" autocomplete="current-password"><button type="button" id="eye"></button></div>
   <button class="go" id="go"></button><p class="msg" id="msg"></p>
+  <div id="mfa" class="h"></div>
   <button class="lnk" id="fg" data-k="forgot"></button><button class="lnk" id="bk" data-k="back"></button>
   <button class="lnk" id="lg"></button><button class="lnk" id="th" data-k="theme"></button>
 </div>
 <script src="supabase.min.js?v=2.45.4"></script>
-<script src="tg-core.js?v=627c374b"></script><script src="tg-ui.js?v=849733e0"></script>
+<script src="tg-core.js?v=627c374b"></script><script src="tg-ui.js?v=849733e0"></script><script src="tg-mfa.js?v=1"></script>
 <script>
 const $=s=>document.querySelector(s);
 const D={en:{t_in:'Sign in',t_up:'Create account',c_customer:'Customer',c_manufacturer:'Manufacturer',c_delivery:'Delivery',c_support:'Support',c_owner:'Owner',p_name:'Full name',p_email:'Email',p_pw:'Password',show:'Show',hide:'Hide',
@@ -81,18 +82,35 @@ $('#go').onclick=async()=>{const e=$('#em').value.trim().toLowerCase(),p=$('#pw'
     /* Signup makes a customer and nothing else: no role is chosen here and none is sent. Staff roles are given in admin > Users. */
     const r=await TG.signUp(e,p,$('#nm').value.trim());if(r.error)return msg('',1,r.error.message);return msg('m_confirm');}
   const r=await TG.signIn(e,p);if(r.error)return msg('',1,r.error.message);
-  try{if(window.tgAurora)await tgAurora.flash(500)}catch(e){}route();};
-async function route(){const p=await TG.profile();
+  try{if(window.tgAurora)await tgAurora.flash(500)}catch(e){}afterPassword();};
+async function route(prof){const p=prof||await TG.profile();
   if(!p){await TG.signOut();return msg('m_nf',1);}
   if(p.status!=='approved'){await TG.signOut();return msg(p.status==='pending'?'m_pend':'m_rej',1);}
   if(p.role==='customer')sessionStorage.tg_welcome2=p.full_name||p.email.split('@')[0];
   TG.sb.rpc('claim_my_orders').then(function(){});   // link any guest orders made with this email
   location.href=p.role==='owner'?'admin.html':(p.role==='manufacturer'||p.role==='delivery')?'staff.html':p.role==='support'?'chat-admin.html':NEXT;}
 TG.sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')view('reset');});
-function panel(p){['#ttl','#tabs','#nm','#em','.pwrap','#go','#msg','#fg','#bk'].forEach(s=>$(s).classList.add('h'));
+/* After the password: an account whose two-factor switch is on has to show the app code before
+   anything opens. No code, a wrong code, or closing the page leaves the session at the first
+   level, which the database refuses to read or change anything with. */
+function hideForm(){['#tabs','#nm','#em','.pwrap','#go','#msg','#fg','#bk'].forEach(s=>{const e=$(s);if(e)e.classList.add('h')});}
+async function afterPassword(){
+  const p=await TG.profile();
+  if(!p){await TG.signOut();return msg('m_nf',1);}
+  if(p.status!=='approved'){await TG.signOut();return msg(p.status==='pending'?'m_pend':'m_rej',1);}
+  if(p.mfa_required&&p.role!=='customer'&&await TGMFA.level()!=='aal2'){
+    hideForm();
+    return TGMFA.start({el:$('#mfa'),onDone:()=>route(p),onAbort:async()=>{await TG.signOut();location.reload();}});
+  }
+  route(p);
+}
+function panel(p){['#ttl','#tabs','#chips','#nm','#em','.pwrap','#note','#go','#msg','#fg','#bk'].forEach(s=>$(s).classList.add('h'));
   let d=document.getElementById('sp');if(!d){d=document.createElement('div');d.id='sp';d.style.textAlign='center';$('.box').insertBefore(d,$('#lg'));}
   d.innerHTML='<h1></h1><p id="who"></p><p id="lk"></p><button class="lnk" id="so"></button>';d.querySelector('h1').textContent=T('signed');$('#who').textContent=p.email+' ('+p.role+')';
   const L=[];if(p.role==='owner')L.push(['admin.html',T('admin')]);if(p.role==='support')L.push(['chat-admin.html',T('chat')]);if(p.role==='manufacturer'||p.role==='delivery')L.push(['staff.html',T('staff')]);if(p.role==='customer')L.push(['my-orders.html',T('orders')],['shop.html',T('shop')]);
   $('#lk').innerHTML=L.map(x=>'<a href="'+x[0]+'">'+x[1]+'</a>').join(' &nbsp; ');$('#so').textContent=T('so');$('#so').onclick=async()=>{await TG.signOut();location.reload()};}
-(async()=>{view('in');if(location.hash.includes('type=recovery'))return;const p=await TG.profile();if(p&&p.status==='approved'){signed=p;panel(p);}})();
+(async()=>{view('in');if(location.hash.includes('type=recovery'))return;const p=await TG.profile();
+  if(p&&p.status==='approved'){
+    if(p.mfa_required&&p.role!=='customer'&&await TGMFA.level()!=='aal2'){hideForm();return TGMFA.start({el:$('#mfa'),onDone:()=>route(p),onAbort:async()=>{await TG.signOut();location.reload();}});}
+    signed=p;panel(p);}})();
 </script><script src="tg-aurora.js?v=7"></script></body></html>
