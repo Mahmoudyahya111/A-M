@@ -35,7 +35,8 @@ window.TGTax = (function () {
 
   /* the sources, shown under every figure and listed in full in the Sources tab */
   var LAWS = {
-    vatRate:  { ref: 'VAT Law 67/2016, art 3', url: 'https://www.eta.gov.eg/sites/default/files/2024-02/Law-english-no.67-2016.pdf.pdf' },
+    vatRate:  { ref: 'VAT Law 67/2016, art 3 (as replaced by Law 149/2026)', url: 'https://portal.eta.gov.eg/sites/default/files/2026-08/law.no_.149.of_.2026.pdf' },
+    vat2026:  { ref: 'Law 149/2026, arts 3 and 28 bis (5% on production machinery, one-year suspension)', url: 'https://portal.eta.gov.eg/sites/default/files/2026-08/law.no_.149.of_.2026.pdf' },
     vatReg:   { ref: 'VAT Law 67/2016, art 16', url: 'https://www.eta.gov.eg/sites/default/files/2024-02/Law-english-no.67-2016.pdf.pdf' },
     vatProc:  { ref: 'Unified Procedures Law 206/2020, art 25', url: 'https://www.eta.gov.eg/sites/default/files/2024-02/Law-english-no.67-2016.pdf.pdf' },
     cit:      { ref: 'Income Tax Law 91/2005, art 49', url: 'https://a-tla.org/sites/default/files/2026-04/Egypt%20-%20Law%20No.%2091-2005%20Income%20Tax%20Law%20ENGLISH.pdf' },
@@ -625,7 +626,7 @@ window.TGTax = (function () {
 
   /* ---------------- sources ---------------- */
   function secSrc() {
-    var order = ['vatRate', 'vatReg', 'cit', 'pay', 'simp', 'simpEx', 'simpWht', 'simpFil', 'simpLock', 'simpCond', 'ret', 'inv', 'invData', 'einv', 'penLate', 'penInv', 'penCap', 'evasion', 'si', 'prof', 'invLaw', 'amnesty', 'devFee', 'period', 'wht', 'vatDue', 'faq'];
+    var order = ['vatRate', 'vat2026', 'vatReg', 'cit', 'pay', 'simp', 'simpEx', 'simpWht', 'simpFil', 'simpLock', 'simpCond', 'ret', 'inv', 'invData', 'einv', 'penLate', 'penInv', 'penCap', 'evasion', 'si', 'prof', 'invLaw', 'amnesty', 'devFee', 'period', 'wht', 'vatDue', 'faq'];
     var rows = order.map(function (k) {
       var L = LAWS[k];
       return ['<b>' + esc(L.ref) + '</b>', '<a href="' + esc(L.url) + '" target="_blank" rel="noopener" style="font-size:12px;word-break:break-all">' + esc(L.url) + '</a>'];
