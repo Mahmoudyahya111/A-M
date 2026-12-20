@@ -30,6 +30,7 @@ window.TGERP = (function () {
       category: 'Category', description: 'Description', amount: 'Amount', price: 'Price', cost: 'Unit cost',
       margin: 'Margin', share: 'Share', status: 'Status', days: 'days', today: 'today',
       k_revenue: 'Revenue (delivered, 30 days)', k_units: 'Units sold (30 days)', k_aov: 'Average order value',
+      none30: 'No orders were delivered in the last 30 days, so the 30-day sales figures here are zero because nothing sold in that window, not because they failed to load.',
       k_open: 'Orders in progress', k_collect: 'Cash to collect', k_stockval: 'Stock value at cost',
       k_stockunits: 'Units in stock', k_gm: 'Gross margin, real (90 days)',
       attention: 'Needs attention', a_late: 'Orders past their delivery date',
@@ -77,6 +78,7 @@ window.TGERP = (function () {
       category: 'الفئة', description: 'الوصف', amount: 'المبلغ', price: 'السعر', cost: 'تكلفة الوحدة',
       margin: 'الهامش', share: 'الحصة', status: 'الحالة', days: 'يوم', today: 'اليوم',
       k_revenue: 'الإيرادات (مُسلَّمة، 30 يوماً)', k_units: 'الوحدات المباعة (30 يوماً)', k_aov: 'متوسط قيمة الطلب',
+      none30: 'مفيش طلبات اتسلّمت في آخر 30 يوم، فأرقام البيع لآخر 30 يوم صفر لأن مفيش بيع في الفترة دي، مش لأن الأرقام ما وصلتش.',
       k_open: 'طلبات قيد التنفيذ', k_collect: 'نقد للتحصيل', k_stockval: 'قيمة المخزون بالتكلفة',
       k_stockunits: 'وحدات بالمخزون', k_gm: 'هامش الربح الإجمالي الفعلي (90 يوماً)',
       attention: 'يحتاج انتباهك', a_late: 'طلبات تجاوزت تاريخ التسليم',
@@ -356,7 +358,7 @@ window.TGERP = (function () {
 
     var top = a.rows.slice().filter(function (r) { return r.u30 > 0; }).sort(function (x, y) { return y.u30 - x.u30; }).slice(0, 6);
 
-    return krow(
+    return (a.del30 ? '' : note(t('none30'))) + krow(
       kpi(t('k_revenue'), money(a.rev30), a.del30 + ' ' + t('orders').toLowerCase()),
       kpi(t('k_units'), fm(a.u30)),
       kpi(t('k_aov'), money(a.aov30)),
