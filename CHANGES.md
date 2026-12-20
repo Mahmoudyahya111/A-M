@@ -857,3 +857,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `CHANGES.md` only (settings changed in Supabase: Authentication > URL Configuration and Authentication > Providers > Email). Revert: put the allowed-URL list back to `https://mahmoudyahya111.github.io/A-M/` alone and the minimum password length back to 6.
 - #283 The staff invite mail no longer starts with a stray "=20" above DEFINED BY ELEGANCE. The plain-text half of the mail is made by stripping tags from the HTML, which kept the indentation, so a line holding only spaces reached the message as a literal "=20"; the order mail had the same fault and it was fixed there as #67. No line in this mail's templates begins with spaces now. The mail says exactly what it said before.
   - Files: `supabase/functions/admin-users/index.ts`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #284 The staff invite mail's second line no longer arrives with two spaces in front of it: the same leftover indentation, on the line that carries the title. Nothing else in the mail changed.
+  - Files: `supabase/functions/admin-users/index.ts`, `CHANGES.md`. Revert: `git revert <sha>`.
