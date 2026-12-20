@@ -32,11 +32,9 @@ small{display:block;opacity:.75;margin:-4px 0 12px;font-size:12px}.h{display:non
   <a href="index.html" aria-label="TELEGANT home"><img src="MEBG-GOLDEN.png" alt="TELEGANT"></a>
   <h1 id="ttl"></h1>
   <div class="tabs" id="tabs"><button data-m="in" class="on" data-k="t_in"></button><button data-m="up" data-k="t_up"></button></div>
-  <div class="chips h" id="chips"><button data-r="customer" class="on" data-k="c_customer"></button><button data-r="manufacturer" data-k="c_manufacturer"></button><button data-r="delivery" data-k="c_delivery"></button><button data-r="support" data-k="c_support"></button><button data-r="owner" data-k="c_owner"></button></div>
   <input id="nm" class="h" data-p="p_name" autocomplete="name">
   <input id="em" type="email" data-p="p_email" autocomplete="email">
   <div class="pwrap"><input id="pw" type="password" data-p="p_pw" autocomplete="current-password"><button type="button" id="eye"></button></div>
-  <small id="note" class="h"></small>
   <button class="go" id="go"></button><p class="msg" id="msg"></p>
   <button class="lnk" id="fg" data-k="forgot"></button><button class="lnk" id="bk" data-k="back"></button>
   <button class="lnk" id="lg"></button><button class="lnk" id="th" data-k="theme"></button>
@@ -62,17 +60,15 @@ const D={en:{t_in:'Sign in',t_up:'Create account',c_customer:'Customer',c_manufa
 const lang=()=>(window.TG_storedLang?TG_storedLang():(localStorage.getItem('telegant-lang')==='ar'?'ar':'en')),T=k=>D[lang()][k];
 const NEXT=(()=>{try{const n=new URLSearchParams(location.search).get('next')||document.referrer;const u=new URL(n,location.href);
   if(u.origin===location.origin&&!/\/(login|account|admin|staff|chat-admin)\.html$/.test(u.pathname))return u.href}catch(e){}return 'index.html'})();
-let mode='in',role='customer',signed=null,lastMsg=null;
+let mode='in',signed=null,lastMsg=null;
 const msg=(k,bad,raw)=>{lastMsg=[k,bad,raw];const x=raw?(T('err')[raw]||raw):(k?T(k):'');$('#msg').textContent=x;$('#msg').style.color=bad?'#c0392b':'inherit'};
 function paint(){const ar=lang()==='ar';document.documentElement.lang=lang();document.documentElement.dir=ar?'rtl':'ltr';
   document.querySelectorAll('[data-k]').forEach(e=>e.textContent=T(e.dataset.k));document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=T(e.dataset.p));
   $('#ttl').textContent=T('ttl_'+mode);$('#go').textContent=T('go_'+mode);$('#eye').textContent=T($('#pw').type==='password'?'show':'hide');$('#lg').textContent=ar?'English':'العربية';
-  $('#note').textContent=mode==='up'&&role!=='customer'?T('n_'+role):'';$('#note').classList.toggle('h',!(mode==='up'&&role!=='customer'));
   if(lastMsg)msg(...lastMsg);if(signed)panel(signed);}
-function view(m){mode=m;$('#chips').classList.toggle('h',m!=='up');$('#nm').classList.toggle('h',m!=='up');$('#em').classList.toggle('h',m==='reset');$('#tabs').classList.toggle('h',m==='reset');$('#fg').classList.toggle('h',m==='reset');
+function view(m){mode=m;$('#nm').classList.toggle('h',m!=='up');$('#em').classList.toggle('h',m==='reset');$('#tabs').classList.toggle('h',m==='reset');$('#fg').classList.toggle('h',m==='reset');
   $('#pw').autocomplete=m==='in'?'current-password':'new-password';document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));msg('');paint();}
 $('#tabs').onclick=e=>e.target.dataset.m&&view(e.target.dataset.m);
-$('#chips').onclick=e=>{if(!e.target.dataset.r)return;role=e.target.dataset.r;document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b===e.target));paint();};
 $('#eye').onclick=()=>{const p=$('#pw');p.type=p.type==='password'?'text':'password';paint();};
 $('#lg').onclick=()=>{localStorage.setItem('telegant-lang',lang()==='ar'?'en':'ar');paint();};
 $('#th').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;localStorage.setItem('telegant-theme',n);localStorage.tg_theme=n};
@@ -81,8 +77,9 @@ $('#fg').onclick=async()=>{const e=$('#em').value.trim();if(!e)return msg('m_mai
 $('#go').onclick=async()=>{const e=$('#em').value.trim().toLowerCase(),p=$('#pw').value;msg('');
   if(mode==='reset'){if(p.length<8)return msg('m_pw8',1);const r=await TG.sb.auth.updateUser({password:p});if(r.error)return msg('',1,r.error.message);msg('m_saved');return route();}
   if(!e||!p)return msg('m_fill',1);
-  if(mode==='up'){if(p.length<8)return msg('m_pw8',1);if(role==='owner'&&e!==TG.OWNER)return msg('m_own',1);
-    const r=await TG.signUp(e,p,$('#nm').value.trim(),role);if(r.error)return msg('',1,r.error.message);return msg(['manufacturer','delivery','support'].includes(role)?'m_wait':'m_confirm');}
+  if(mode==='up'){if(p.length<8)return msg('m_pw8',1);
+    /* Signup makes a customer and nothing else: no role is chosen here and none is sent. Staff roles are given in admin > Users. */
+    const r=await TG.signUp(e,p,$('#nm').value.trim());if(r.error)return msg('',1,r.error.message);return msg('m_confirm');}
   const r=await TG.signIn(e,p);if(r.error)return msg('',1,r.error.message);
   try{if(window.tgAurora)await tgAurora.flash(500)}catch(e){}route();};
 async function route(){const p=await TG.profile();
@@ -92,7 +89,7 @@ async function route(){const p=await TG.profile();
   TG.sb.rpc('claim_my_orders').then(function(){});   // link any guest orders made with this email
   location.href=p.role==='owner'?'admin.html':(p.role==='manufacturer'||p.role==='delivery')?'staff.html':p.role==='support'?'chat-admin.html':NEXT;}
 TG.sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')view('reset');});
-function panel(p){['#ttl','#tabs','#chips','#nm','#em','.pwrap','#note','#go','#msg','#fg','#bk'].forEach(s=>$(s).classList.add('h'));
+function panel(p){['#ttl','#tabs','#nm','#em','.pwrap','#go','#msg','#fg','#bk'].forEach(s=>$(s).classList.add('h'));
   let d=document.getElementById('sp');if(!d){d=document.createElement('div');d.id='sp';d.style.textAlign='center';$('.box').insertBefore(d,$('#lg'));}
   d.innerHTML='<h1></h1><p id="who"></p><p id="lk"></p><button class="lnk" id="so"></button>';d.querySelector('h1').textContent=T('signed');$('#who').textContent=p.email+' ('+p.role+')';
   const L=[];if(p.role==='owner')L.push(['admin.html',T('admin')]);if(p.role==='support')L.push(['chat-admin.html',T('chat')]);if(p.role==='manufacturer'||p.role==='delivery')L.push(['staff.html',T('staff')]);if(p.role==='customer')L.push(['my-orders.html',T('orders')],['shop.html',T('shop')]);
