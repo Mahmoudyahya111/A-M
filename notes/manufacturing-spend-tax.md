@@ -1,6 +1,6 @@
 # Manufacturer and fabric spend in the tax working - design notes
 
-Not built. This is the groundwork for the run that does it.
+Built in #328. Kept as the record of what was decided and what was left out.
 
 ## What exists today
 - `ledger`: id, entry_date, kind ('purchase' | 'expense'), category, description, supplier, amount,
@@ -43,3 +43,21 @@ Not built. This is the groundwork for the run that does it.
   arts 22-23 as amended by Law 149/2026 - read the text, do not assume).
 - Whether the Executive Regulations (MoF Decree 639/2026) changed anything about input tax on
   purchases from unregistered suppliers.
+
+## What was built (#328), and what the text actually says
+- `ledger.tax_invoice boolean` and `ledger.supplier_trn text`, both nullable, marked on the entry form in
+  Accounting. `sql/ledger-supplier-invoice.sql`, undo beside it.
+- VAT: reclaim = 14/114 of the entries marked, per entry and in total; the entries not marked are shown with
+  what they would have given back, so the missing invoice is a number rather than a scolding.
+- Income tax: purchases split into with-invoice and without, in the same working.
+- `tax_cfg.suppliers_invoice` still applies while no entry carries a flag; the Settings tab explains that the
+  flag moved to the entry.
+- Law read before writing the words: art 22 of Law 67/2016 allows the deduction within the limits the
+  Executive Regulations set, and refuses it for (a) tax already included in the cost, (b) exempted goods and
+  services, (c) cases registered under the simplified supplier system (art 17 para 1). Law 149/2026 amended
+  arts 3, 5, 28 bis and 30, so art 22 itself is unamended and was cited as it stands.
+- The old art 12 of the law (invoice must carry the seller's registration number) was repealed by Law
+  206/2020, and ER arts 13-16 by MoF Decree 286/2021, so the page does not cite them: it says what the
+  invoice must carry in plain words and cites art 22 for the deduction itself.
+- Not done, deliberately: a third state for "invoice from a supplier on the simplified system". It is one
+  sentence on the page instead of another field, because he has no such supplier yet.

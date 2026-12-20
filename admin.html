@@ -117,7 +117,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-bookpdf.js?v=306a"></script>
 <script src="tg-tools.js?v=309a"></script>
 <script src="tg-docs.js?v=226a"></script>
-<script src="tg-tax.js?v=9"></script>
+<script src="tg-tax.js?v=10"></script>
 <script src="tg-reg.js?v=5"></script>
 <script src="tg-kyb.js?v=3"></script>
 <script src="tg-discounts.js?v=235a"></script>
@@ -870,8 +870,10 @@ async 'Staff speed'(){return await speedTab();},
   const emptyCard=noDel?`<div class="card" style="border-color:#c9a24b"><h3>${arA?'مفيش طلبات مُسلَّمة في الفترة دي':'No orders were delivered in this period'}</h3><p dir="${arA?'rtl':'ltr'}"><small>${arA?`من ${dm(DR.f)} إلى ${dm(DR.t)} مفيش ولا طلب اتسلّم، فخانات الفلوس تحت فاضية بالقصد بدل ما توريك صفر يبان كأن المتجر باع ومكسبش حاجة. الباقي حقيقي: المخزون والمستردات واللي اتصرف ظاهرين بأرقامهم. غيّر التاريخين واضغط Show.`:`Between ${dm(DR.f)} and ${dm(DR.t)} nothing was delivered, so the money cards below say so in words instead of showing zero, which would read as the store selling nothing and keeping nothing. Everything that is true without sales still shows its real number: stock, refunds, money spent and orders still in progress. Change the two dates and press Show.`}</small></p></div>`:'';
   return rangeBar('Accounting')+`<div class="row" style="gap:8px;margin-bottom:12px">${rb('biz','Business report')}${rb('stmt','Statement')}<button class="b" data-xl="sales">Raw orders (.xlsx)</button><button class="b" data-xl="ledger">Raw purchases (.xlsx)</button></div>`+emptyCard+bizHtml(B,P)+
    `<div class="card"><h3>Add purchase / expense / income</h3><div class="row">${TGDate.html({id:'ld',value:TGDate.todayIso()})}<select id="lk"><option value="purchase">Purchase (material)</option><option value="expense">Expense</option><option value="other_income">Other income</option></select>
-   <input id="lc" placeholder="Category"><input id="ls" placeholder="Supplier"><input id="lx" placeholder="Description"><input id="la" type="number" min="0" placeholder="Amount EGP"><button class="b p" id="addL">Add</button></div></div>`+stm+
-   tbl(['Date','Type','Category','Supplier','Description','Amount',''],led.map(r=>[esc(r.entry_date),esc(r.kind),esc(r.category),esc(r.supplier),esc(r.description),fm(r.amount),`<button class="b" data-ld="${r.id}">Delete</button>`]));},
+   <input id="lc" placeholder="Category"><input id="ls" placeholder="Supplier"><input id="lx" placeholder="Description"><input id="la" type="number" min="0" placeholder="Amount EGP"><button class="b p" id="addL">Add</button></div>
+   <div class="row" style="margin-top:6px;align-items:center"><label style="display:flex;align-items:center;gap:6px;font-size:13px"><input id="lti" type="checkbox" style="width:auto"> ${arA?'معها فاتورة ضريبية من المورد':'Came with the supplier\'s tax invoice'}</label>
+   <input id="ltrn" placeholder="${arA?'رقم تسجيل المورد الضريبي':'Supplier tax reg. no.'}"><small style="font-size:11px;opacity:.7">${arA?'الضريبة داخل الشراء تُخصم فقط لو معك الفاتورة وتحمل رقم تسجيل المورد.':'The VAT inside a purchase is only reclaimable when the invoice carries the supplier\'s registration number.'}</small></div></div>`+stm+
+   tbl(['Date','Type','Category','Supplier','Description','Amount','Tax invoice',''],led.map(r=>[esc(r.entry_date),esc(r.kind),esc(r.category),esc(r.supplier),esc(r.description),fm(r.amount),r.tax_invoice?('✓'+(r.supplier_trn?` <bdi dir="ltr" style="font-size:11px;opacity:.75">${esc(r.supplier_trn)}</bdi>`:'')):'',`<button class="b" data-ld="${r.id}">Delete</button>`]));},
  async ERP(){const h=await window.TGERP.render();setTimeout(()=>window.TGERP.wire(),0);return h;},
  async Tax(){const h=await window.TGTax.render();setTimeout(()=>window.TGTax.wire(),0);return h;},
  async Fabrics(){const h=await window.TGMaterials.render();setTimeout(()=>window.TGMaterials.wire(),0);return h;},
@@ -1240,11 +1242,11 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
     XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(items),'Order details');
     XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(ls.map(l=>({Date:l.entry_date,Type:l.kind,Category:l.category,Supplier:l.supplier,Description:l.description,Amount:l.amount}))),'Purchases & expenses');
     XLSX.writeFile(wb,'telegant-statement-'+new Date().toISOString().slice(0,10)+'.xlsx');return;}
-  if(t.id==='addL')return done(await sb.from('ledger').insert({entry_date:$('#ld').value,kind:$('#lk').value,category:$('#lc').value||null,supplier:$('#ls').value||null,description:$('#lx').value||null,amount:+$('#la').value||0}));
+  if(t.id==='addL')return done(await sb.from('ledger').insert({entry_date:$('#ld').value,kind:$('#lk').value,category:$('#lc').value||null,supplier:$('#ls').value||null,description:$('#lx').value||null,amount:+$('#la').value||0,tax_invoice:$('#lti').checked?true:null,supplier_trn:($('#ltrn').value||'').trim()||null}));
   if(d.ld&&await TG.ask('Delete this entry?'))return done(await sb.from('ledger').delete().eq('id',d.ld));
   if(d.xl){try{await TGXLSX();}catch(e){return alert(e.message);}let data;
     if(d.xl==='sales')data=(await all('orders',q=>q.is('deleted_at',null))).map(o=>({Order:o.order_number,Placed:o.created_at,Delivered:o.delivered_at||'',Customer:o.customer_name,Phone:o.phone,Email:o.email,Address:o.address,Items:itemParts(o.items).join('; '),Subtotal:o.subtotal,Express:o.express?'Yes':'No','Delivery fee':o.delivery_fee,Total:o.total,'Payment method':PM[o.payment_method]||o.payment_method,'Payment status':o.payment_status,Status:o.status}));
-    else if(d.xl==='ledger')data=(await all('ledger')).map(r=>({Date:r.entry_date,Type:r.kind,Category:r.category,Supplier:r.supplier,Description:r.description,Amount:r.amount}));
+    else if(d.xl==='ledger')data=(await all('ledger')).map(r=>({Date:r.entry_date,Type:r.kind,Category:r.category,Supplier:r.supplier,Description:r.description,Amount:r.amount,'Tax invoice':r.tax_invoice?'yes':'','Supplier tax reg. no.':r.supplier_trn||''}));
     else data=((await sb.from('accounting_monthly').select('*').order('m')).data||[]).map(r=>({Month:String(r.m).slice(0,7),Revenue:r.revenue,Costs:r.costs,Profit:r.revenue-r.costs}));
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),d.xl);XLSX.writeFile(wb,'telegant-'+d.xl+'-'+new Date().toISOString().slice(0,10)+'.xlsx');return;}
   if(t.id==='addU'){const r=await sb.functions.invoke('admin-users',{body:{action:'create',email:$('#ue').value.trim(),role:$('#ur').value}});
