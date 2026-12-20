@@ -952,3 +952,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #330 The shortened document name on the KYB card now carries the whole name in its title attribute. #323 put the shortened name there, so hovering or long-pressing showed the same cut text and the full name was nowhere. One attribute; nothing else about the list changed.
   - Files: `tg-kyb.js`, `admin.html` (version tag), `CHANGES.md`. Revert: `git revert <sha>`.
+- #331 The KYB document name keeps its extension on a phone. #323 shortened the name in JavaScript and then let the browser clip the result again, so at 390px the clip ate the ".pdf" it had just preserved. The name is now split at its last dot: the part before it is the only part that shrinks, the extension is pinned after it, and the whole name stays in the title. Long press or hover anywhere on the name gives the full file name.
+  - Files: `tg-kyb.js`, `admin.html` (version tag), `CHANGES.md`. Revert: `git revert <sha>`.

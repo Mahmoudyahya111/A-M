@@ -47,12 +47,17 @@ window.TGKyb = (function () {
       }
       if (!files.length) { el.textContent = t('none'); return; }
       el.innerHTML = files.map(function (f) {
-        /* one line, never broken mid-word: the middle is shortened and the extension kept */
+        /* One line, never broken mid-word, and the extension always readable: the name is split at
+           its last dot, the part before it is the only part allowed to shrink (CSS ellipsis), and the
+           extension is pinned after it, so a narrow phone shortens the middle and keeps ".pdf".
+           The whole name sits in the title, for a long press or a hover. */
         var full = f.name.replace(/-\d{13}(\.[^.]+)$/, '$1');
         var dot = full.lastIndexOf('.'), ext = dot > 0 ? full.slice(dot) : '', base = dot > 0 ? full.slice(0, dot) : full;
-        var shown = full.length > 30 ? base.slice(0, Math.max(10, 28 - ext.length)) + '…' + ext : full;
         return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:7px 0">' +
-          '<span style="flex:1;min-width:0">' + '<span title="' + esc(full) + '" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%">' + esc(shown) + '</span>' +
+          '<span style="flex:1;min-width:0" title="' + esc(full) + '">' +
+          '<span style="display:flex;min-width:0;align-items:baseline">' +
+          '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">' + esc(base) + '</span>' +
+          (ext ? '<span style="white-space:nowrap;flex:none">' + esc(ext) + '</span>' : '') + '</span>' +
           '<small style="opacity:.65">' + kb(f.size) + '</small></span>' +
           '<span style="white-space:nowrap"><button class="b" data-kyb="open" data-path="' + esc(f.name) + '">' + t('open') + '</button> ' +
           '<button class="b" data-kyb="del" data-path="' + esc(f.name) + '">' + t('del') + '</button></span></div>';
