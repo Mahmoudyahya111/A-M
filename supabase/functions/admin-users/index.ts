@@ -31,10 +31,10 @@ async function mail(to: string, subject: string, html: string) {
 }
 
 const shell = (title: string, inner: string) => `<div style="background:#f4efe3;padding:24px 0;font-family:Arial,Helvetica,sans-serif;color:#2a2114">
- <div style="max-width:640px;margin:auto;background:#ffffff;border-radius:10px;overflow:hidden">
-  <div style="background:#111;padding:24px;text-align:center"><img src="${LOGO}" alt="TELEGANT" height="64" style="height:64px"><div style="color:#c9a24b;letter-spacing:4px;font-size:11px;margin-top:8px">DEFINED BY ELEGANCE</div></div>
+<div style="max-width:640px;margin:auto;background:#ffffff;border-radius:10px;overflow:hidden">
+<div style="background:#111;padding:24px;text-align:center"><img src="${LOGO}" alt="TELEGANT" height="64" style="height:64px"><div style="color:#c9a24b;letter-spacing:4px;font-size:11px;margin-top:8px">DEFINED BY ELEGANCE</div></div>
   <div style="padding:28px"><h2 style="margin:0 0 16px;font-weight:600">${title}</h2>${inner}</div>
-  <div style="background:#111;color:#bbb;padding:14px;text-align:center;font-size:12px">TELEGANT · mahmoudyahya66@gmail.com · +20 110 163 2040</div></div></div>`;
+<div style="background:#111;color:#bbb;padding:14px;text-align:center;font-size:12px">TELEGANT · mahmoudyahya66@gmail.com · +20 110 163 2040</div></div></div>`;
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -67,11 +67,11 @@ Deno.serve(async (req) => {
       }
       try {
         await mail(email, 'Set your TELEGANT password', shell('Set your password', `
-          <p>An account was created for you at TELEGANT as <b>${b.role}</b>.</p>
-          <p>Choose your own password with the button below. Nobody else sees it, including the store owner.</p>
-          <p style="margin:22px 0"><a href="${link.data.properties.action_link}" style="background:#c9a24b;color:#111;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold">Set my password</a></p>
-          <p style="font-size:13px;color:#666">If the button does not work, copy this address into your browser:<br><span style="word-break:break-all">${link.data.properties.action_link}</span></p>
-          <p style="font-size:13px;color:#666">If you were not expecting this, ignore this email and tell us.</p>`));
+<p>An account was created for you at TELEGANT as <b>${b.role}</b>.</p>
+<p>Choose your own password with the button below. Nobody else sees it, including the store owner.</p>
+<p style="margin:22px 0"><a href="${link.data.properties.action_link}" style="background:#c9a24b;color:#111;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold">Set my password</a></p>
+<p style="font-size:13px;color:#666">If the button does not work, copy this address into your browser:<br><span style="word-break:break-all">${link.data.properties.action_link}</span></p>
+<p style="font-size:13px;color:#666">If you were not expecting this, ignore this email and tell us.</p>`));
       } catch (e) {
         return reply({ ok: true, link_sent: false, warning: 'The account was created, but the email could not be sent. Use "Send set-password link" on their row to try again.' });
       }
