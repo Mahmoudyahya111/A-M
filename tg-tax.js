@@ -710,7 +710,9 @@ window.TGTax = (function () {
       note(t('cfg_legal_note')) +
       '<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:4px"><b style="font-size:13px">' + t('cfg_preview') + '</b>' + prev + note(t('cfg_preview_hint')) + '</div>';
 
-    return card(h) + card(legal);
+    var kyb = '';
+    try { if (window.TGKyb) kyb = window.TGKyb.card(); } catch (e) { kyb = ''; }
+    return card(h) + card(legal) + kyb;
   }
 
   /* ---------------- the invoice PDF ---------------- */
