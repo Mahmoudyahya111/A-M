@@ -43,14 +43,17 @@
     if (old) old.parentNode.removeChild(old);
     if (!DATA) return;
     var p = parts(DATA);
-    if (!p.length) return;
+    var addr = clean(DATA.addr);
+    if (!p.length && !addr) return;
     var el = document.createElement('div');
     el.className = 'footer-legal';
     /* one span per item, so a phone wraps between the numbers and never inside one; the number is
-       isolated and left to right, so it reads the same in Arabic and in English */
-    el.innerHTML = p.map(function (x) {
+       isolated and left to right, so it reads the same in Arabic and in English. The address, when he
+       has one, sits on its own line under the numbers, in the same type. */
+    el.innerHTML = (p.length ? '<span style="display:block">' + p.map(function (x) {
       return '<span style="display:inline-block;white-space:nowrap">' + esc(x[0]) + ' <span dir="ltr" style="unicode-bidi:isolate">' + esc(x[1]) + '</span></span>';
-    }).join(' <span aria-hidden="true">·</span> ');
+    }).join(' <span aria-hidden="true">·</span> ') + '</span>' : '')
+      + (addr ? '<span dir="auto" style="display:block">' + esc(addr) + '</span>' : '');
     foot.appendChild(el);
   }
 

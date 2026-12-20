@@ -260,7 +260,7 @@ window.TGTax = (function () {
   /* The website footer is read by signed-out visitors, and tax_cfg is not readable by them (it carries
      the payroll), so the numbers that print in public live in their own key, written in the same save. */
   async function saveLegal(c) {
-    var v = { seller: c.seller || '', crn: c.crn || '', trn: c.trn || '', vat_no: c.vat_no || '', at: new Date().toISOString() };
+    var v = { seller: c.seller || '', crn: c.crn || '', trn: c.trn || '', vat_no: c.vat_no || '', addr: c.addr || '', at: new Date().toISOString() };
     var r = await db().from('site_settings').upsert({ key: 'seller_legal', value: v });
     if (r.error) alert((lang() === 'ar' ? 'تم الحفظ، لكن نسخة تذييل الموقع لم تُكتب: ' : 'Saved, but the website footer copy could not be written: ') + r.error.message);
   }
