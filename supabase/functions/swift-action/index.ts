@@ -96,11 +96,23 @@ const PM = {
   instapay_delivery: 'InstaPay (pay at delivery)'
 };
 // branded wrapper with the logo
+// The registration numbers the owner fills in Admin > Money > Tax > Settings (site_settings 'tax_cfg').
+// They print under the footer of every mail this function sends, and an empty box prints nothing at all:
+// no label, no dash. With every box empty the footer is exactly the line it has always been.
+let LEGAL = { crn: '', trn: '', vat_no: '' };
+const legalTxt = (s)=>String(s == null ? '' : s).replace(/[\r\n<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+const legalLine = ()=>{
+  const p = [];
+  if (LEGAL.crn) p.push('Commercial register ' + esc(LEGAL.crn));
+  if (LEGAL.trn) p.push('Tax registration ' + esc(LEGAL.trn));
+  if (LEGAL.vat_no) p.push('VAT registration ' + esc(LEGAL.vat_no));
+  return p.length ? `<div style="margin-top:6px;font-size:11px;line-height:1.6">${p.join(' · ')}</div>` : '';
+};
 const shell = (title, inner)=>`<div style="background:#f4efe3;padding:24px 0;font-family:Arial,Helvetica,sans-serif;color:#2a2114">
  <div style="max-width:640px;margin:auto;background:#ffffff;border-radius:10px;overflow:hidden">
   <div style="background:#111;padding:24px;text-align:center"><img src="${LOGO}" alt="TELEGANT" height="64" style="height:64px"><div style="color:#c9a24b;letter-spacing:4px;font-size:11px;margin-top:8px">DEFINED BY ELEGANCE</div></div>
   <div style="padding:28px"><h2 style="margin:0 0 16px;font-weight:600">${title}</h2>${inner}</div>
-  <div style="background:#111;color:#bbb;padding:14px;text-align:center;font-size:12px">TELEGANT · mahmoudyahya66@gmail.com · +20 110 163 2040</div></div></div>`;
+  <div style="background:#111;color:#bbb;padding:14px;text-align:center;font-size:12px">TELEGANT · mahmoudyahya66@gmail.com · +20 110 163 2040${legalLine()}</div></div></div>`;
 const itemRows = (items)=>(Array.isArray(items) ? items : []).map((x)=>{
     const d = x.sizeDetail || {}, size = x.size === 'Custom' || d.label === 'Custom' ? `Custom (chest ${d.chest}, length ${d.length}, shoulder ${d.shoulder} cm)` : x.size || '';
     const q = Number(x.qty || 1), p = Number(x.price || 0);
@@ -145,6 +157,12 @@ Deno.serve(async (req)=>{
     {
       const { data: cf } = await db.from('order_mail_cfg').select('*').eq('id', 1).maybeSingle();
       if (cf) CFG = cf;
+    }
+    // the registration numbers: one source, the same boxes the Tax tab saves and the invoices print
+    {
+      const { data: ts } = await db.from('site_settings').select('value').eq('key', 'tax_cfg').maybeSingle();
+      const v = (ts && ts.value && typeof ts.value === 'object') ? ts.value : {};
+      LEGAL = { crn: legalTxt(v.crn), trn: legalTxt(v.trn), vat_no: legalTxt(v.vat_no) };
     }
     if (!user && !guestConfirm) throw new Error('Not signed in');
     const { data: me } = user ? await db.from('profiles').select('role,status').eq('id', user.id).single() : {
