@@ -360,6 +360,18 @@ window.TGTools = (function () {
   });
 
 
+  /* the order the page reads in, whatever order the blocks were added in the file */
+  var ORDER = ['ladder', 'life', 'checklist', 'rescue', 'tactics'];
+  SECS.sort(function (a, b) { return ORDER.indexOf(a.id) - ORDER.indexOf(b.id); });
+  /* short labels for the jump row: the full headings are too long for a phone */
+  var JUMP = {
+    ladder: ['The three levels', 'المستويات الثلاثة'],
+    life: ['Four versions', 'أربع نسخ'],
+    checklist: ['The checklist', 'قائمة المراجعة'],
+    rescue: ['Rescue tools', 'أدوات الإنقاذ'],
+    tactics: ['Factory tactics', 'تكتيكات المصنع']
+  };
+
   function css() {
     if (document.getElementById('tlbCss')) return;
     var st = document.createElement('style'); st.id = 'tlbCss';
@@ -402,7 +414,7 @@ window.TGTools = (function () {
       '<p class="tlb-lead">' + esc(u('lead')) + '</p>';
     if (window.TGBookPdf) h += TGBookPdf.buttons('tools', lang(), 0, L(['The whole page as a PDF or Excel', 'الصفحة كلها PDF أو إكسل']));
     h += '<div class="row tlb-jump"><span class="tlb-k" style="padding-top:8px">' + esc(u('jump')) + ':</span>' +
-      SECS.map(function (s) { return '<button class="b" data-tlbjump="' + esc(s.id) + '">' + esc(L(s.h)) + '</button>'; }).join('') + '</div>';
+      SECS.map(function (s) { return '<button class="b" data-tlbjump="' + esc(s.id) + '">' + esc(L(JUMP[s.id] || s.h)) + '</button>'; }).join('') + '</div>';
     SECS.forEach(function (s) {
       h += '<div class="card" id="tlb-sec-' + esc(s.id) + '"><h3>' + esc(L(s.h)) + '</h3>' +
         '<p class="tlb-lead">' + esc(L(s.lead)) + '</p>' +
