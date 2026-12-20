@@ -950,3 +950,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `sql/ledger-supplier-invoice.sql` (+ undo), `admin.html` (form, list column, raw export, version tag), `tg-tax.js`, `CHANGES.md`, `notes/manufacturing-spend-tax.md`. Revert: `git revert <sha>` then run `sql/ledger-supplier-invoice-undo.sql`.
 - #329 The invoice flag and the supplier number sit above the Add button in the Accounting form, so the entry is filled in the order it is read, and the Add button is inside the same block as the rest of the entry. Wording only; nothing about what is saved changed.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #330 The shortened document name on the KYB card now carries the whole name in its title attribute. #323 put the shortened name there, so hovering or long-pressing showed the same cut text and the full name was nowhere. One attribute; nothing else about the list changed.
+  - Files: `tg-kyb.js`, `admin.html` (version tag), `CHANGES.md`. Revert: `git revert <sha>`.
