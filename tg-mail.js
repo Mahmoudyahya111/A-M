@@ -64,6 +64,7 @@ window.TGMail = (function () {
       '<div style="flex:1;min-width:200px"><small>To</small><div><b dir="ltr">' + esc(SEL.email) + '</b></div>' +
       (SEL.name ? '<div><small>' + esc(SEL.name) + '</small></div>' : '') +
       (SEL.order_number ? '<div><small>About order <b dir="ltr">' + esc(SEL.order_number) + '</b></small></div>' : '') +
+      (SEL.typed ? '<div><small>Typed address, not tied to an order' + (SEL.known_order ? ' · customer\'s last order <b dir="ltr">' + esc(SEL.known_order) + '</b>' : '') + '</small></div>' : '') +
       (SEL.size_request_id ? '<div><small>About a size request</small></div>' : '') +
       '</div><button class="b" id="mClear">Change</button></div><div id="mHist"></div></div>';
     var c = document.getElementById('mClear'); if (c) c.onclick = function () { SEL = null; toLine(); };
@@ -88,6 +89,26 @@ window.TGMail = (function () {
         (x.email ? '<button class="b" data-pick="' + x.i + '">Use this</button>' : '<small>No address on this one</small>') + '</div>';
     }).join('') + '</div>';
     el.querySelectorAll('[data-pick]').forEach(function (b) { b.onclick = function () { pick(rows[+b.dataset.pick]); }; });
+  }
+
+  /* an address he types himself: no order behind it, so nothing about an order goes in the email.
+     If the address belongs to a customer, the record still shows who it was. */
+  async function useFree() {
+    var msg = document.getElementById('mMsg');
+    var say = function (t) { if (msg) msg.textContent = t; };
+    var to = String(document.getElementById('mFreeTo').value || '').trim();
+    var nm = String(document.getElementById('mFreeName').value || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(to)) { say('That is not an email address.'); return; }
+    var known = '';
+    var r = await sb.from('orders').select('id,order_number,customer_name').ilike('email', to).order('created_at', { ascending: false }).limit(1);
+    var o = (r.data || [])[0];
+    if (o && o.customer_name) known = o.customer_name;
+    SEL = { email: to, name: nm || known || '', order_id: null, order_number: null, size_request_id: null, typed: true, known_order: o ? o.order_number : '' };
+    document.getElementById('mqRes').innerHTML = '';
+    toLine();
+    var f = document.getElementById('mForm'); if (f) f.style.display = '';
+    var s = document.getElementById('mSubj'); if (s && !s.value) s.value = '';
+    say(o ? 'This address belongs to ' + (known || 'a customer') + ' (last order ' + o.order_number + ').' : '');
   }
 
   function pick(x) {
@@ -148,7 +169,7 @@ window.TGMail = (function () {
       var go = await preview({ to: p.to, subject: p.subject, html: p.html, attachment: ATT ? ATT.name + ' (' + kb(ATT.size * 3 / 4) + ')' : null });
       if (!go) { say('Nothing was sent.'); return; }
       say('Sending…');
-      var s = await call({ action: 'compose', to: SEL.email, order_id: SEL.order_id || null, size_request_id: SEL.size_request_id || null, subject: subject, body: body, lang: LANG, attachment: ATT ? { name: ATT.name, type: ATT.type, data: ATT.data } : null });
+      var s = await call({ action: 'compose', to: SEL.email, customer_name: SEL.name || '', order_id: SEL.order_id || null, size_request_id: SEL.size_request_id || null, subject: subject, body: body, lang: LANG, attachment: ATT ? { name: ATT.name, type: ATT.type, data: ATT.data } : null });
       if (!s.ok) { say(s.error); return; }
       say('Sent to ' + s.to + ' at ' + when(s.at) + '.');
       document.getElementById('mBody').value = '';
@@ -188,7 +209,11 @@ window.TGMail = (function () {
   function tab() {
     return '<div class="card"><h3>Write to a customer</h3>' +
       '<p class="note" style="margin-top:0">Pick the customer or the order, write the message, add a file if you need one. You see the exact email before it goes, and nothing is sent by itself.</p>' +
-      '<div class="row"><input id="mq" placeholder="Name, email, phone or order number" style="min-width:260px"><button class="b p" id="mqGo">Find</button></div>' +
+      '<div class="row" style="gap:10px;align-items:flex-end"><label style="flex:1;min-width:200px">To any address<br><input id="mFreeTo" type="email" dir="ltr" placeholder="name@mail.com" style="width:100%;min-width:0"></label>' +
+      '<label style="flex:1;min-width:140px">Their name (optional)<br><input id="mFreeName" placeholder="Name" style="width:100%;min-width:0"></label>' +
+      '<button class="b p" id="mFreeGo">Use this address</button></div>' +
+      '<p class="note" style="margin:8px 0 12px">Or find a customer or an order below, to write about it.</p>' +
+      '<div class="row"><input id="mq" placeholder="Name, email, phone or order number" style="min-width:260px"><button class="b" id="mqGo">Find</button></div>' +
       '<div id="mqRes"></div><div id="mTo"></div>' +
       '<div id="mForm" style="display:none">' +
       '<p style="margin:6px 0"><label>Subject <input id="mSubj" maxlength="150" style="min-width:300px"></label> ' +
@@ -202,6 +227,7 @@ window.TGMail = (function () {
   function wire() {
     toLine();
     var go = document.getElementById('mqGo'); if (go) go.onclick = find;
+    var fg = document.getElementById('mFreeGo'); if (fg) fg.onclick = useFree;
     var q = document.getElementById('mq'); if (q) q.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); find(); } };
     var l = document.getElementById('mLang');
     if (l) l.onchange = function () { LANG = l.value; var b = document.getElementById('mBody'); if (b) { b.dir = LANG === 'ar' ? 'rtl' : 'ltr'; } };

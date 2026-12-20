@@ -256,7 +256,7 @@ Deno.serve(async (req) => {
       const now = new Date().toISOString();
       await db.from('customer_messages').insert({
         email: to,
-        customer_name: order ? String(order.customer_name || '') || null : null,
+        customer_name: order ? String(order.customer_name || '') || null : (String(b.customer_name || '').trim().slice(0, 120) || null),
         order_id: order ? Number(order.id) : null,
         order_number: order ? String(order.order_number) : null,
         size_request_id: b.size_request_id ? String(b.size_request_id) : null,
