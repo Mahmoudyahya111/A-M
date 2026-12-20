@@ -871,3 +871,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `admin.html`, `tg-erp.js`, `CHANGES.md`. Revert: `git revert <sha>`.
 - #290 The cancellation card on Accounting says what its own percentage is made of. It showed the rate for orders placed in the period (for October: 21.7%) beside a count of orders cancelled during the period (2), two different sets, so the pair looked wrong. The small line now reads "5 of 23 orders placed in this period were cancelled", the same two numbers the percentage comes from, in every period including an empty one.
   - Files: `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #291 The typed address and name on the Messages card are cleared once the message is sent, so the next message cannot carry the last person's name onto a different address in the record.
+  - Files: `tg-mail.js`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.

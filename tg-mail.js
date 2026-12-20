@@ -173,6 +173,10 @@ window.TGMail = (function () {
       if (!s.ok) { say(s.error); return; }
       say('Sent to ' + s.to + ' at ' + when(s.at) + '.');
       document.getElementById('mBody').value = '';
+      /* the address and the name are cleared too, so the next message cannot carry the last
+         customer's name onto a different address */
+      var ft = document.getElementById('mFreeTo'), fn = document.getElementById('mFreeName');
+      if (ft) ft.value = ''; if (fn) fn.value = '';
       document.getElementById('mFile').value = '';
       ATT = null; document.getElementById('mFileName').textContent = '';
       await log();
