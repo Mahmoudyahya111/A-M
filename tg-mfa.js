@@ -125,7 +125,14 @@
       if (r.error) throw r.error;
       factorId = r.data.id;
       var qr = body.querySelector('#mfaQr');
-      qr.innerHTML = '<img alt="' + esc(T('t_scan')) + '" style="width:180px;height:180px;background:#fff;padding:8px;border-radius:8px" src="' + r.data.totp.qr_code + '">';
+      /* the code comes back as an SVG data URI that carries its own double quotes, so it is set on
+         the element, never pasted into an HTML attribute (that broke the image on the live page) */
+      qr.innerHTML = '';
+      var im = document.createElement('img');
+      im.alt = T('t_scan');
+      im.style.cssText = 'width:180px;height:180px;background:#fff;padding:8px;border-radius:8px';
+      im.src = r.data.totp.qr_code;
+      qr.appendChild(im);
       body.querySelector('#mfaKey').textContent = r.data.totp.secret;
       body.querySelector('#mfaCopy').onclick = function () {
         var k = r.data.totp.secret;
