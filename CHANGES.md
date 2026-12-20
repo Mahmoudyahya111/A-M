@@ -938,3 +938,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-kyb.js`, `admin.html` (version tag), `CHANGES.md`. Revert: `git revert <sha>`.
 - #323 The document name in the KYB list stays on one line: a long name is shortened in the middle with the extension kept, and the full name is on the element's title so a long press shows it. English and Arabic the same.
   - Files: `tg-kyb.js`, `admin.html` (version tag), `CHANGES.md`. Revert: `git revert <sha>`.
+- #324 The number and date boxes on the registration cards are one column: the label sits directly above its own box, both boxes are the same width, both are inside the card, and Save sits under them. The number box used to run off the left edge of the card because the admin's input styling gave it a width wider than the space it had. Fixed with an explicit one-column grid and a full-width box on both fields, so it holds on a phone in English and in Arabic.
+  - Files: `tg-reg.js`, `admin.html` (version tag), `CHANGES.md`. Revert: `git revert <sha>`.

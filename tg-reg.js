@@ -90,10 +90,15 @@ window.TGReg = (function () {
       '<div style="font-size:13px;margin:4px 0">' + esc(v[2]) + '</div>' +
       '<div style="font-size:12px;opacity:.85;margin:4px 0 6px"><b>' + (r.st === 'now' ? t('now') : r.st === 'later' ? t('later') : r.st === 'no' ? t('no') : t('check')) + ':</b> ' + esc(v[3]) + '</div>' +
       '<div style="font-size:11px;opacity:.7;margin-bottom:8px"><a href="' + esc(r.url) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor">' + esc(r.src) + '</a></div>' +
-      '<div class="row" style="align-items:flex-end">' +
-      '<label style="flex:1;min-width:120px">' + t('num') + '<br><input id="reg_' + r.k + '_no" type="text" value="' + esc(rec.no || '') + '" dir="ltr"></label>' +
-      '<label style="min-width:130px">' + t('date') + '<br><input id="reg_' + r.k + '_date" type="date" value="' + esc(rec.date || '') + '"></label>' +
-      '<button class="b" data-reg="save:' + r.k + '">' + t('save') + '</button></div>' +
+      /* one column: label directly above its own box, both boxes the same width and inside the card */
+      '<div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px">' +
+      '<label style="display:block;min-width:0;font-size:12px;opacity:.8">' + t('num') +
+      '<input id="reg_' + r.k + '_no" type="text" value="' + esc(rec.no || '') + '" dir="ltr" ' +
+      'style="display:block;width:100%;box-sizing:border-box;min-width:0;margin-top:2px"></label>' +
+      '<label style="display:block;min-width:0;font-size:12px;opacity:.8">' + t('date') +
+      '<input id="reg_' + r.k + '_date" type="date" value="' + esc(rec.date || '') + '" ' +
+      'style="display:block;width:100%;box-sizing:border-box;min-width:0;margin-top:2px"></label>' +
+      '<div><button class="b" data-reg="save:' + r.k + '">' + t('save') + '</button></div></div>' +
       '</div>';
   }
 
