@@ -301,8 +301,8 @@ async function ptAuto(){const st=$('#ptStatus');try{const ph=await ptPhoto(1400)
   catch(e){st.textContent='';alert((e.message||e)+' You can still use "Measure on the photo by hand".');}}
 /* --- the spec sheet card, in English and Arabic: the same words, the book's own numbers --- */
 function ptAr(){try{return localStorage.getItem('tg_pt_ar')==='ar';}catch(e){return false;}}
-function ptShCfg(){try{var c=JSON.parse(localStorage.getItem('tg_pt_spec')||'{}')||{};return {sh:c.sh==='2'?'2':'1',mode:c.mode==='round'?'round':'exact',pct:(c.pct===0||c.pct)?c.pct:5};}catch(e){return {sh:'1',mode:'exact',pct:5};}}
-function ptSpecSave(){var c={sh:($('#ptShStep')||{}).value||'1',mode:($('#ptShMode')||{}).value||'exact',pct:+(($('#ptShrinkPct')||{}).value||5)};try{localStorage.setItem('tg_pt_spec',JSON.stringify(c));}catch(e){}}
+function ptShCfg(){try{var c=JSON.parse(localStorage.getItem('tg_pt_spec')||'{}')||{};return {sh:c.sh==='1'?'1':'2',mode:c.mode==='round'?'round':'exact',pct:(c.pct===0||c.pct)?c.pct:5};}catch(e){return {sh:'2',mode:'exact',pct:5};}}
+function ptSpecSave(){var c={sh:($('#ptShStep')||{}).value||'2',mode:($('#ptShMode')||{}).value||'exact',pct:+(($('#ptShrinkPct')||{}).value||5)};try{localStorage.setItem('tg_pt_spec',JSON.stringify(c));}catch(e){}}
 /* what the spec sheet PDF needs: the ten measurements as they stand on screen, or nothing when they are not all filled */
 window.TGBookPdfExtra=function(){try{var m={},ok=0;PTK.forEach(function(k){var e=$('#pt_'+k);var v=e?parseFloat(e.value):0;if(v>0){m[k]=v;ok++;}});
   var cfg=ptShCfg();
@@ -317,12 +317,12 @@ function ptSpecCardRender(){var box=$('#ptSpecCard');if(!box)return;ptFabList();
   var ar=ptAr(),c=ptShCfg();
   var T=ar?{h:'ورقة المواصفات اللي المصنع بيوقّع عليها (الكتاب، فصل 9)',
       s:'جدول واحد المصنع بيشتغل عليه وبيوقّعه: الخمس نقاط اللي ورقة الكتاب نفسها بتستخدمها، وكل مقاس متدرّج من المقاس اللي قسته، وجنب كل نقطة السماحية. تحته ملاحظات القَصّة المصرية من الكتاب، والمكانين اللي الكتاب بيدي فيهم إجابتين مكتوبين بالرقمين عشان انت اللي تختار.',
-      shL:'خطوة الكتف',sh1:'1 سم - نص فصل 9',sh2:'2 سم - جدول المثال في نفس الفصل',
+      shL:'خطوة الكتف',sh1:'1 سم - نص فصل 9',sh2:'2 سم - جدول المثال في فصل 9 (الافتراضي)',
       mdL:'بدل الانكماش',md1:'بالظبط - فصل 15 (70 سم تبقى 73.5 عند 5%)',md2:'لأعلى - فصل 8 (70 سم تبقى 74)',
       pcL:'الانكماش في الطول (%)',b1:'اعمل ورقة المواصفات',b2:'انسخها للمصنع',sw:'English'}
     :{h:'Spec sheet the factory signs (book, chapter 9)',
       s:"One table the factory works to and signs: the five points the book's own sheet uses, every size graded from the size you measured, with the tolerance beside each point. The book's Egyptian fit notes are under it, and the two places the book gives two different answers are shown with both numbers so you pick, not me.",
-      shL:'Shoulder step',sh1:"1 cm - chapter 9's text",sh2:"2 cm - chapter 9's own example table",
+      shL:'Shoulder step',sh1:"1 cm - chapter 9's text",sh2:"2 cm - chapter 9's own example table (default)",
       mdL:'Shrinkage allowance',md1:'Exact - chapter 15 (70 cm becomes 73.5 at 5%)',md2:'Rounded up - chapter 8 (70 cm becomes 74)',
       pcL:'Shrinkage in length (%)',b1:'Build the spec sheet',b2:'Copy it for the factory',sw:'العربية'};
   box.innerHTML='<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:6px"><h3 style="margin:0">'+T.h+'</h3><button class="b" data-pt="ptarlang" title="Language of this card">'+T.sw+'</button></div><small>'+T.s+'</small>'+
@@ -342,11 +342,11 @@ function ptSpec(){
   G.rows.forEach(r=>{ h+='<tr><td>'+esc(r.en)+'<br><small>'+esc(r.ar)+'</small></td><td>\u00b1'+r.tol.toFixed(1)+'</td>'+r.vals.map(v=>'<td>'+v+'</td>').join('')+'</tr>'; });
   h+='</table>';
   if(ar){
-    h+='<p class="note">\u2605 المقاس اللي قسته، وكل عمود تاني متدرّج منه. <b>الكتاب، فصل 9:</b> الصدر نصفه 2 سم لكل مقاس (الفصل بيسمح 4 أو 5 سم على المحيط الكامل)، والطول 2 سم و1 سم بعد XL، والكتف '+sh+' سم، والكم 1 سم، وفتحة الرقبة 0.5 سم. أي قطعة بره السماحية تبقى عيب.</p>';
+    h+='<p class="note">\u2605 المقاس اللي قسته، وكل عمود تاني متدرّج منه. <b>الكتاب، فصل 9:</b> الصدر نصفه 2 سم لكل مقاس (الفصل بيسمح 4 أو 5 سم على المحيط الكامل)، والطول 2 سم و1 سم بعد XL، والكتف '+sh+' سم ('+(sh==='2'?'زي جدول المثال اللي في نفس الفصل، والنص بيقول 1 سم':'زي نص الفصل، وجدول المثال في نفس الفصل بيقول 2 سم')+')، والكم 1 سم، وفتحة الرقبة 0.5 سم. أي قطعة بره السماحية تبقى عيب.</p>';
     h+='<p class="note"><b>القَصّة المصرية، فصل 9:</b> سيب الجسم واسع من تحت الإبط وماتضيّقش الوسط إلا في الموديل الضيّق؛ وماتطوّلش القميص لحد ما يغطي القعدة؛ ومن 2XL لفوق زوّد 2 سم في الوسط بس (الكتاب بيسميها تفريع المقاسات) بدل ما تكبّر الكتف.</p>';
     h+='<p class="note"><b>مش من الكتاب:</b> السماحية والخيط الطولي والعُقد اللي على الـ PDF عُرف قياسي في الباترون. الكتاب مبيذكرهمش؛ موجودين لأن المصنع محتاجهم.</p>';
   } else {
-    h+='<p class="note">\u2605 the size you measured; every other column is graded from it. <b>Book, chapter 9:</b> chest half 2 cm a size (the chapter allows 4 or 5 cm on the full circle), body length 2 cm and 1 cm after XL, shoulder '+sh+' cm, sleeve 1 cm, neck opening 0.5 cm. Any piece outside the tolerance is a defect.</p>';
+    h+='<p class="note">\u2605 the size you measured; every other column is graded from it. <b>Book, chapter 9:</b> chest half 2 cm a size (the chapter allows 4 or 5 cm on the full circle), body length 2 cm and 1 cm after XL, shoulder '+sh+' cm ('+(sh==='2'?"chapter 9's own example table; its text says 1 cm":"chapter 9's text; its own example table steps 2 cm")+'), sleeve 1 cm, neck opening 0.5 cm. Any piece outside the tolerance is a defect.</p>';
     h+='<p class="note"><b>Egyptian fit, chapter 9:</b> keep the body boxy from the armpit down and do not taper the waist except on a slim model; do not over-lengthen the shirt so it covers the seat; from 2XL up add 2 cm at the waist only (the book calls it split grading) instead of scaling the shoulders.</p>';
     h+='<p class="note"><b>Not from the book:</b> the seam allowance, the grain line and the notches on the PDF are standard pattern practice. The book never mentions them; they are there because a factory needs them.</p>';
   }
@@ -354,8 +354,8 @@ function ptSpec(){
   const pct=+(($('#ptShrinkPct')||{}).value||0), mode=(($('#ptShMode')||{}).value||'exact');
   const raw=+m.length*(1+pct/100), cut = mode==='round' ? Math.ceil(raw) : Math.round(raw*10)/10;
   $('#ptShNote').innerHTML = ar
-    ? '<b>الكتاب بيدي إجابتين هنا.</b> فصل 15 بيحسب البدل بالظبط: قميص '+m.length+' سم عند '+pct+'% يبقى '+(Math.round(+m.length*(1+pct/100)*10)/10)+' سم. فصل 8 بيقرّبه لأعلى: نفس القميص يبقى '+Math.ceil(raw)+' سم. انت اخترت <b>'+cut+' سم</b> للقص. والفصلين كمان مختلفين في الكتف: النص بيقول 1 سم لكل مقاس، وجدول المثال عنده 2 سم.'
-    : '<b>The book gives two answers here.</b> Chapter 15 works the allowance exactly: a '+m.length+' cm shirt at '+pct+'% becomes '+ (Math.round(+m.length*(1+pct/100)*10)/10) +' cm. Chapter 8 rounds it up: the same shirt becomes '+Math.ceil(raw)+' cm. You picked <b>'+cut+' cm</b> to cut. Its two chapters also disagree on the shoulder: the text says 1 cm a size, its own example table steps 2 cm.';
+    ? '<b>الكتاب بيدي إجابتين هنا.</b> فصل 15 بيحسب البدل بالظبط: قميص '+m.length+' سم عند '+pct+'% يبقى '+(Math.round(+m.length*(1+pct/100)*10)/10)+' سم. فصل 8 بيقرّبه لأعلى: نفس القميص يبقى '+Math.ceil(raw)+' سم. انت اخترت <b>'+cut+' سم</b> للقص. وفي فصل 9 نفسه حاجتين مختلفين في الكتف: النص بيقول 1 سم لكل مقاس، وجدول المثال اللي في نفس الفصل بيدّي 2 سم. انت على <b>'+sh+' سم</b> دلوقتي، وتقدر تغيّرها من فوق.'
+    : '<b>The book gives two answers here.</b> Chapter 15 works the allowance exactly: a '+m.length+' cm shirt at '+pct+'% becomes '+ (Math.round(+m.length*(1+pct/100)*10)/10) +' cm. Chapter 8 rounds it up: the same shirt becomes '+Math.ceil(raw)+' cm. You picked <b>'+cut+' cm</b> to cut. Its own chapter 9 disagrees with itself on the shoulder: the text says 1 cm a size, the example table in the same chapter steps 2 cm. You are on <b>'+sh+' cm</b>, and the picker above changes it.';
   window._ptSpecText = [[ar?'نقطة القياس':'Point of measure',ar?'السماحية':'Tolerance'].concat(lab).join('\t')].concat(G.rows.map(r=>[r.en,'+/-'+r.tol.toFixed(1)].concat(r.vals).join('\t'))).join('\n');
 }
 async function ptSpecCopy(){ try{ if(!window._ptSpecText) ptSpec(); await navigator.clipboard.writeText(window._ptSpecText); $('#ptStatus').textContent='Spec sheet copied - paste it into the factory\'s sheet.'; }catch(e){ alert(window._ptSpecText||'Build it first.'); } }
