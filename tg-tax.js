@@ -70,7 +70,8 @@ window.TGTax = (function () {
   var D = {
     sub_summary: ['Summary', 'الملخص'], sub_income: ['Income tax', 'ضريبة الدخل'], sub_vat: ['VAT', 'القيمة المضافة'],
     sub_first: ['First year', 'السنة الأولى'], sub_cal: ['Deadlines', 'المواعيد'], sub_inv: ['Invoices', 'الفواتير'],
-    sub_na: ['Not applicable', 'لا ينطبق'], sub_src: ['Sources', 'المصادر'], sub_cfg: ['Settings', 'الإعدادات'],
+    sub_na: ['Not applicable', 'لا ينطبق'], sub_reg: ['Registrations', 'التسجيلات'], sub_src: ['Sources', 'المصادر'], sub_cfg: ['Settings', 'الإعدادات'],
+    reg_err: ['The registrations list did not load. Reload the page; the rest of the tab is unaffected.', 'لم تُحمَّل قائمة التسجيلات. أعد تحميل الصفحة؛ بقية الصفحة تعمل.'],
     loading: ['Loading the numbers from your store...', 'جارٍ تحميل الأرقام من متجرك...'],
     err_title: ['Could not read the store data', 'تعذر قراءة بيانات المتجر'],
     err_note: ['This tab reads orders, the ledger and the settings. If it keeps failing, the database may be paused.', 'هذه الصفحة تقرأ الطلبات والدفاتر والإعدادات. لو استمر الخطأ فقد تكون قاعدة البيانات متوقفة.'],
@@ -219,6 +220,7 @@ window.TGTax = (function () {
     for (k in DEF) c[k] = DEF[k];
     var v = (S.cfg && typeof S.cfg === 'object') ? S.cfg : {};
     for (k in v) if (v[k] !== undefined && v[k] !== null && v[k] !== '') c[k] = v[k];
+    window.__tgTaxCfg = c;   /* the registrations sub-tab saves its numbers into the same object */
     return c;
   }
 
@@ -771,7 +773,7 @@ window.TGTax = (function () {
 
   /* ---------------- the tab ---------------- */
   var SUBS = [['summary', 'sub_summary'], ['income', 'sub_income'], ['vat', 'sub_vat'], ['first', 'sub_first'],
-    ['cal', 'sub_cal'], ['inv', 'sub_inv'], ['na', 'sub_na'], ['src', 'sub_src'], ['cfg', 'sub_cfg']];
+    ['cal', 'sub_cal'], ['inv', 'sub_inv'], ['na', 'sub_na'], ['reg', 'sub_reg'], ['src', 'sub_src'], ['cfg', 'sub_cfg']];
 
   function body() {
     if (S.err) return card(h3(t('err_title')) + '<p style="color:#c0392b">' + esc(S.err) + '</p><p style="font-size:12px;opacity:.75">' + t('err_note') + '</p>' + '<button class="b p" data-tax="retry">' + t('retry') + '</button>');
@@ -783,6 +785,10 @@ window.TGTax = (function () {
     if (S.sub === 'cal') return secCal(a);
     if (S.sub === 'inv') return secInv(a);
     if (S.sub === 'na') return secNa(a);
+    if (S.sub === 'reg') {
+      try { if (window.TGReg) return window.TGReg.render(); } catch (e) { }
+      return card('<p style="font-size:13px">' + t('reg_err') + '</p>');
+    }
     if (S.sub === 'src') return secSrc();
     if (S.sub === 'cfg') return secCfg(a);
     return secSummary(a);
