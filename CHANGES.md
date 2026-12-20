@@ -920,3 +920,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `supabase/functions/swift-action/index.ts` (deployed as v25), `CHANGES.md`. Revert: `git revert <sha>` and redeploy the function.
 - #314 The footer line does not split a number across two lines on a phone. The three items are separate spans that wrap between the numbers, never inside one, so a registration number always reads whole. Same line, same colour, same size.
   - Files: `tg-legal.js`, the eleven pages (version tag), `CHANGES.md`. Revert: `git revert <sha>`.
+- #315 The registration numbers read the same in Arabic as in English. A number written 100-200-300 inside Arabic text was being re-ordered right to left and shown as 300-200-100, in the footer and in the Tax tab's own preview of the seller block. Each number is now isolated and set left to right, so it reads whole and in order in both languages, on the website and on the tab.
+  - Files: `tg-legal.js`, `tg-tax.js`, the eleven pages and `admin.html` (version tags), `CHANGES.md`. Revert: `git revert <sha>`.

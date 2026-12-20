@@ -460,7 +460,7 @@ window.TGTax = (function () {
     var c = a.c, left = Math.max(R.VAT_MIN - a.sales12, 0), used = Math.min(a.sales12 / R.VAT_MIN, 1);
     var bar = '<div style="height:10px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;margin:8px 0 4px"><div style="height:100%;width:' + (used * 100).toFixed(1) + '%;background:var(--gold)"></div></div>';
     var status = c.vat
-      ? '<b style="color:#27ae60">' + t('vat_reg') + '</b>' + (c.trn ? ' · ' + esc(c.trn) : '')
+      ? '<b style="color:#27ae60">' + t('vat_reg') + '</b>' + (c.trn ? ' · <bdi dir="ltr">' + esc(c.trn) + '</bdi>' : '')
       : '<b style="color:#c0392b">' + t('vat_not') + '</b>';
     var head = card(h3(t('vat_title')) + '<div style="font-size:14px;margin-bottom:6px">' + status + '</div>' +
       '<div style="font-size:12px;opacity:.8">' + t('vat_progress') + ': <b>' + money(a.sales12) + '</b> ' + t('of') + ' ' + money(R.VAT_MIN) + '</div>' + bar +
@@ -674,7 +674,7 @@ window.TGTax = (function () {
     var rows = sellerRows(c, ar);
     var prev = rows.length > 1
       ? '<table style="min-width:0;margin-top:6px">' + rows.map(function (r) {
-          return '<tr><td style="border:0;padding:4px 8px 4px 0;font-size:12px;opacity:.75;width:40%">' + esc(r[0]) + '</td><td style="border:0;padding:4px 0;font-size:13px">' + esc(r[1]) + '</td></tr>';
+          return '<tr><td style="border:0;padding:4px 8px 4px 0;font-size:12px;opacity:.75;width:40%">' + esc(r[0]) + '</td><td style="border:0;padding:4px 0;font-size:13px"><bdi>' + esc(r[1]) + '</bdi></td></tr>';
         }).join('') + '</table>'
       : '<p style="font-size:12px;opacity:.8;margin:6px 0 0">' + t('cfg_preview_none') + '</p>';
 

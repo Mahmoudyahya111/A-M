@@ -23,12 +23,14 @@
   }
   function clean(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
 
-  /* the three lines, in the order they are printed, only the ones that have a number */
+  /* the three items, in the order they are printed, only the ones that have a number. The label and
+     the number stay apart so the number can be isolated: inside Arabic text a number like 100-200-300
+     is otherwise re-ordered right to left and reads backwards. */
   function parts(d) {
     var l = LBL[lang()], out = [];
-    if (clean(d.crn)) out.push(l.crn + ' ' + clean(d.crn));
-    if (clean(d.trn)) out.push(l.trn + ' ' + clean(d.trn));
-    if (clean(d.vat_no)) out.push(l.vat + ' ' + clean(d.vat_no));
+    if (clean(d.crn)) out.push([l.crn, clean(d.crn)]);
+    if (clean(d.trn)) out.push([l.trn, clean(d.trn)]);
+    if (clean(d.vat_no)) out.push([l.vat, clean(d.vat_no)]);
     return out;
   }
 
@@ -44,9 +46,10 @@
     if (!p.length) return;
     var el = document.createElement('div');
     el.className = 'footer-legal';
-    /* one span per item, so a phone wraps between the numbers and never inside one */
+    /* one span per item, so a phone wraps between the numbers and never inside one; the number is
+       isolated and left to right, so it reads the same in Arabic and in English */
     el.innerHTML = p.map(function (x) {
-      return '<span style="display:inline-block;white-space:nowrap">' + esc(x) + '</span>';
+      return '<span style="display:inline-block;white-space:nowrap">' + esc(x[0]) + ' <span dir="ltr" style="unicode-bidi:isolate">' + esc(x[1]) + '</span></span>';
     }).join(' <span aria-hidden="true">·</span> ');
     foot.appendChild(el);
   }
