@@ -32,6 +32,8 @@
     return out;
   }
 
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
   function paint() {
     var foot = document.querySelector('.footer-bottom');
     if (!foot) return;
@@ -42,7 +44,10 @@
     if (!p.length) return;
     var el = document.createElement('div');
     el.className = 'footer-legal';
-    el.textContent = p.join(' · ');
+    /* one span per item, so a phone wraps between the numbers and never inside one */
+    el.innerHTML = p.map(function (x) {
+      return '<span style="display:inline-block;white-space:nowrap">' + esc(x) + '</span>';
+    }).join(' <span aria-hidden="true">·</span> ');
     foot.appendChild(el);
   }
 
