@@ -119,20 +119,28 @@ window.TGTax = (function () {
     vat_input_none: ['Nothing reclaimable: your suppliers give you no tax invoices, so the 14% on your sales is the whole cost. A tax invoice from the factory or the fabric shop is what turns that into a deduction.', 'لا شيء قابل للخصم: موردوك لا يعطونك فواتير ضريبية، فـ14% على مبيعاتك هي التكلفة كاملة. الفاتورة الضريبية من المصنع أو محل القماش هي ما يحوّل ذلك إلى خصم.'],
     vat_input_yes: ['You told the tab your suppliers issue tax invoices, so their VAT is reclaimed.', 'أدخلت أن مورديك يصدرون فواتير ضريبية، فتُخصم ضريبتهم.'],
     inv_card: ['Purchases and costs, and the invoice behind each one', 'المشتريات والتكاليف، والفاتورة خلف كل واحد'],
-    inv_card_note: ['The VAT inside a price is yours to reclaim only when that purchase came with the supplier\'s tax invoice carrying their registration number (art 22). Mark each entry in Accounting when the invoice arrives; this page then does the arithmetic. An entry you have not marked yet is listed here as having no invoice, which is what to chase, not a verdict that none exists. One more exclusion: a supplier on the simplified registration system gives you no deduction even with their invoice (art 22, referring to art 17 para 1).', 'الضريبة داخل السعر تستطيع خصمها فقط إذا كان مع ذلك الشراء فاتورة ضريبية من المورد تحمل رقم تسجيله (مادة 22). علّم كل قيد في المحاسبة عند وصول الفاتورة؛ وهذه الصفحة تعمل الحساب. والقيد الذي لم تعلّمه يظهر هنا بأنه بلا فاتورة، وهذا ما تسعى وراءه، لا حكم بأنها غير موجودة. واستثناء آخر: المورد المسجل بالنظام المبسَّط لا يمنحك خصماً ولو بفاتورته (مادة 22 بالإحالة إلى المادة 17 فقرة 1).'],
+    inv_card_note: ['The VAT inside a price is yours to reclaim only when that purchase came with the supplier\'s tax invoice carrying their registration number (art 22). Each entry in Accounting says which of three things is true: the invoice is on file, this supplier gave none, or it is not marked yet. The last one is the list to chase; the middle one is settled and costs you nothing more to look at. One more exclusion: a supplier on the simplified registration system gives you no deduction even with their invoice (art 22, referring to art 17 para 1).', 'الضريبة داخل السعر تستطيع خصمها فقط إذا كان مع ذلك الشراء فاتورة ضريبية من المورد تحمل رقم تسجيله (مادة 22). وكل قيد في المحاسبة يقول أي الثلاثة: الفاتورة موجودة، أو هذا المورد لم يعطِ فاتورة، أو لم يُعلَّم بعد. والأخير هو ما تسعى وراءه؛ والثاني محسوم ولا يكلّفك شيئاً بعد ذلك. واستثناء آخر: المورد المسجل بالنظام المبسَّط لا يمنحك خصماً ولو بفاتورته (مادة 22 بالإحالة إلى المادة 17 فقرة 1).'],
     inv_reclaim: ['Reclaimable from these entries', 'القابل للخصم من هذه القيود'],
     inv_would: ['If you were registered, these entries would give you back', 'لو كنت مسجلاً، هذه القيود كانت سترجع لك'],
-    inv_lost: ['VAT you cannot reclaim because there is no invoice', 'ضريبة لا تستطيع خصمها لعدم وجود فاتورة'],
-    inv_lost_note: ['The same money spent with a supplier tax invoice would give that back. Without one it gives nothing: the VAT stays inside your cost. That is the whole reason to ask the manufacturer and the fabric supplier for the invoice.', 'نفس المبلغ لو كان بفاتورة ضريبية من المورد لرجع لك. وبدونها لا يرجع شيء: الضريبة تبقى داخل تكلفتك. وهذا هو السبب كله لطلب الفاتورة من المصنع ومورّد القماش.'],
-    invflag_yes: ['Invoice on file', 'الفاتورة موجودة'], invflag_no: ['No invoice on file', 'لا فاتورة'],
+    inv_settled: ['VAT you cannot reclaim: the supplier gave no invoice', 'ضريبة لا تستطيع خصمها: المورد لم يعطِ فاتورة'],
+    inv_settled_note: ['These entries are settled. You recorded that the supplier gives no tax invoice, so the VAT inside what you paid is part of your cost and nothing comes back for it. Nothing here is waiting on you.', 'هذه القيود محسومة. سجّلت أن المورد لا يعطي فاتورة ضريبية، فالضريبة داخل ما دفعته جزء من تكلفتك ولا يرجع منها شيء. ولا شيء فيها ينتظر منك.'],
+    inv_open: ['VAT still to chase: entries not marked yet', 'ضريبة لا تزال مطلوبة: قيود لم تُعلَّم بعد'],
+    inv_open_note: ['These entries have no answer yet. Mark each one in Accounting - invoice on file, or no invoice from this supplier - and this line goes away: either the VAT comes back or it is settled as a cost.', 'هذه القيود بلا جواب بعد. علّم كل واحد في المحاسبة - الفاتورة موجودة، أو المورد لم يعطِ فاتورة - ويختفي هذا السطر: إما ترجع الضريبة أو تُحسم كتكلفة.'],
+    invflag_yes: ['Invoice on file', 'الفاتورة موجودة'],
+    invflag_none: ['No invoice from this supplier', 'لا فاتورة من هذا المورد'],
+    invflag_open: ['Not marked yet', 'لم يُعلَّم بعد'],
     inv_col: ['VAT back', 'الضريبة المرتجعة'],
+    inv_col_no: ['VAT that is a cost', 'ضريبة تصبح تكلفة'],
+    inv_entries: ['Entries', 'القيود'],
+    inv_no_name: ['No supplier named', 'بلا اسم مورد'],
     inv_legacy_head: ['Reclaimed on your earlier setting', 'محسوب على إعدادك السابق'],
     inv_more: ['Showing the latest 40 entries. The totals above count every entry in the fiscal year.', 'المعروض آخر 40 قيداً. والإجماليات أعلاه تحسب كل قيود السنة المالية.'],
     inv_legacy: ['Your earlier setting says every supplier gave you an invoice, and no entry has been marked yet, so that answer is still used.', 'إعدادك السابق يقول إن كل الموردين أعطوك فاتورة، ولم يُعلَّم أي قيد بعد، فيُستخدم ذلك الجواب.'],
     inc_inv: ['of which with a supplier tax invoice', 'منها بفاتورة ضريبية من المورد'],
-    inc_noinv: ['of which with no invoice', 'منها بدون فاتورة'],
+    inc_noinv: ['of which no invoice from the supplier', 'منها بلا فاتورة من المورد'],
+    inc_open: ['of which not marked yet', 'منها لم يُعلَّم بعد'],
     inc_inv_note: ['Manufacturer and fabric money sits in these lines: a purchase is what you paid for stock, and only the cost of the shirts you sold is an expense this year. The invoice flag changes no income-tax figure; it decides how much VAT you can reclaim.', 'فلوس المصنع والقماش في هذه السطور: الشراء هو ما دفعته للبضاعة، والمصروف هذه السنة تكلفة ما بعته فقط. وعلامة الفاتورة لا تغيّر رقماً في ضريبة الدخل؛ هي تحدد كم ضريبة قيمة مضافة تستطيع خصمها.'],
-    cfg_suppliers_line: ['Every purchase and cost now says on its own entry whether it came with the supplier\'s tax invoice, and carries their registration number. That is set in Accounting when you record the money, so the Tax tab reads it instead of asking once for every supplier.', 'كل شراء وتكلفة تقول الآن في قيدها هل معها فاتورة ضريبية من المورد، وتحمل رقم تسجيله. يُعلَّم ذلك في المحاسبة عند تسجيل المبلغ، فتقرأه صفحة الضرائب بدل أن تسأل مرة واحدة عن كل الموردين.'],
+    cfg_suppliers_line: ['Every purchase and cost says on its own entry which of three things is true: the supplier\'s tax invoice is on file and carries their registration number, this supplier gave no tax invoice so the VAT is a cost, or it is not marked yet. That is set in Accounting, on the entry when you record the money or on the entry\'s own line later, so the Tax tab reads it instead of asking once for every supplier.', 'كل شراء وتكلفة تقول في قيدها أي الثلاثة: فاتورة المورد الضريبية موجودة وتحمل رقم تسجيله، أو هذا المورد لم يعطِ فاتورة فالضريبة تكلفة، أو لم يُعلَّم بعد. يُعلَّم ذلك في المحاسبة، على القيد عند تسجيل المبلغ أو على سطره بعد ذلك، فتقرأه صفحة الضرائب بدل أن تسأل مرة واحدة عن كل الموردين.'],
     vat_freq: ['Filing', 'التقديم'], vat_freq_month: ['Every month, return and payment in the following month', 'كل شهر، الإقرار والسداد في الشهر التالي'],
     vat_freq_q: ['Every three months under Law 6/2025, return and payment in the month after the quarter (art 12)', 'كل ثلاثة أشهر بقانون 6/2025، الإقرار والسداد في الشهر التالي للربع (مادة 12)'],
     first_title: ['Your first operating year', 'سنة التشغيل الأولى'],
@@ -228,6 +236,15 @@ window.TGTax = (function () {
   function kpi(label, value, sub) { return '<div class="card" style="margin:0"><h3 style="font-size:13px;opacity:.7;margin:0 0 4px">' + label + '</h3><div style="font-size:20px;font-weight:700">' + value + '</div>' + (sub ? '<div style="font-size:11px;opacity:.65;margin-top:3px">' + sub + '</div>' : '') + '</div>'; }
   function krow() { var a = [].slice.call(arguments); return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px">' + a.join('') + '</div>'; }
   function num2(x) { return Math.round(x * 100) / 100; }
+  /* The three states of one ledger entry's supplier invoice, read in one place. 'have' means the
+     supplier's tax invoice is on file and their number sits in supplier_trn; 'none' means this
+     supplier gave no tax invoice, so the VAT inside the price is a cost and is settled; null means
+     nobody has said yet, which is what still has to be chased. An entry marked before #332 carries
+     only tax_invoice = true and reads as 'have'. */
+  function invState(l) {
+    if (l.invoice_state === 'have' || l.invoice_state === 'none') return l.invoice_state;
+    return l.tax_invoice === true ? 'have' : null;
+  }
 
   /* ---------------- settings ---------------- */
   var DEF = { entity: 'company', regime: 'simplified', vat: false, trn: '', branch: '', seller: 'TELEGANT', addr: '', crn: '', vat_no: '',
@@ -356,14 +373,27 @@ window.TGTax = (function () {
        reclaimable when that purchase came with the supplier's tax invoice carrying their
        registration number (art 22), and art 22 also refuses the deduction for a supplier on the
        simplified registration system (art 17 para 1). */
-    var invRows = ledger.filter(function (l) { return l.tax_invoice === true; });
-    var invAmt = invRows.reduce(function (s, l) { return s + num(l.amount); }, 0);
-    var purchInv = invRows.filter(function (l) { return l.kind === 'purchase'; }).reduce(function (s, l) { return s + num(l.amount); }, 0);
+    /* Three states, not two: an entry with an invoice on file, an entry whose supplier gave none
+       (settled, the VAT is a cost), and an entry nobody has marked yet (still to chase). Before
+       #332 every entry that was not 'on file' read the same, which mixed a supplier who refused
+       with paperwork that is still in a drawer. */
+    var sumOf = function (rows) { return rows.reduce(function (s, l) { return s + num(l.amount); }, 0); };
+    var only = function (rows, kind) { return rows.filter(function (l) { return l.kind === kind; }); };
+    var invRows = ledger.filter(function (l) { return invState(l) === 'have'; });
+    var noRows = ledger.filter(function (l) { return invState(l) === 'none'; });
+    var openRows = ledger.filter(function (l) { return invState(l) === null; });
+    var invAmt = sumOf(invRows), noAmt = sumOf(noRows), openAmt = sumOf(openRows);
+    var purchInv = sumOf(only(invRows, 'purchase'));
+    var purchNo = sumOf(only(noRows, 'purchase'));
+    var purchOpen = sumOf(only(openRows, 'purchase'));
     var expInv = invAmt - purchInv;
-    /* the old single answer is kept readable: it still applies while nothing has been marked */
-    var legacyInv = invRows.length === 0 && c.suppliers_invoice === true;
+    /* the old single answer is kept readable: it still applies while no entry is marked at all */
+    var legacyInv = invRows.length === 0 && noRows.length === 0 && c.suppliers_invoice === true;
     var invBase = legacyInv ? purchases : invAmt;
     var vatInvWorth = invBase * R.VAT / (1 + R.VAT);
+    /* the VAT inside what he paid the suppliers who gave no invoice, and inside what is not marked */
+    var vatSettled = noAmt * R.VAT / (1 + R.VAT);
+    var vatOpen = openAmt * R.VAT / (1 + R.VAT);
 
     var vatOut = 0, vatEx = sales, vatIn = 0, vatNet = 0, vatLost = 0;
     if (c.vat) {
@@ -401,7 +431,9 @@ window.TGTax = (function () {
       purchases: purchases, expenses: expenses, uc: uc, cogs: cogs, cogsAuto: cogsAuto, cogsSet: cogsSet, profit: profit,
       band: band, simp: simp, cit: cit, sole: sole, income: income,
       vatOut: vatOut, vatEx: vatEx, vatIn: vatIn, vatNet: vatNet, sales12: sales12,
-      ledger: ledger, invRows: invRows, invAmt: invAmt, purchInv: purchInv, expInv: expInv, legacyInv: legacyInv,
+      ledger: ledger, invRows: invRows, noRows: noRows, openRows: openRows, invAmt: invAmt,
+      noAmt: noAmt, openAmt: openAmt, purchInv: purchInv, purchNo: purchNo, purchOpen: purchOpen,
+      expInv: expInv, legacyInv: legacyInv, vatSettled: vatSettled, vatOpen: vatOpen,
       vatInvWorth: vatInvWorth, vatLost: vatLost,
       emp: emp, pay: pay, grossY: grossY, eeIns: eeIns, erIns: erIns, payTax: payTax, insMonth: insMonth,
       wht: wht, total: total, invList: invList, today: iso(new Date()) };
@@ -486,9 +518,17 @@ window.TGTax = (function () {
     if (a.purchases > 0) {
       var pi = -1, wi;
       for (wi = 0; wi < work.length; wi++) if (work[wi][0] === t('purchases_book')) pi = wi;
-      if (pi >= 0) work.splice(pi + 1, 0,
-        ['&nbsp;&nbsp;' + t('inc_inv'), money(a.purchInv), ''],
-        ['&nbsp;&nbsp;' + t('inc_noinv'), money(a.purchases - a.purchInv), '']);
+      if (pi >= 0) {
+        var split = [];
+        if (a.legacyInv) split.push(['&nbsp;&nbsp;' + t('inc_inv'), money(a.purchases), '']);
+        else {
+          if (a.purchInv > 0) split.push(['&nbsp;&nbsp;' + t('inc_inv'), money(a.purchInv), '']);
+          if (a.purchNo > 0) split.push(['&nbsp;&nbsp;' + t('inc_noinv'), money(a.purchNo), '']);
+          if (a.purchOpen > 0) split.push(['&nbsp;&nbsp;' + t('inc_open'), money(a.purchOpen), '']);
+        }
+        if (!split.length) split.push(['&nbsp;&nbsp;' + t('inc_noinv'), money(a.purchases), '']);
+        work.splice.apply(work, [pi + 1, 0].concat(split));
+      }
     }
     var best = Math.min.apply(null, [a.simp == null ? Infinity : a.simp, a.cit, a.sole]);
     var rows = [
@@ -505,30 +545,59 @@ window.TGTax = (function () {
   }
 
   /* What each purchase and cost says about its own supplier invoice, and what the missing ones cost. */
+  /* What each purchase and cost says about its own supplier invoice, and what the ones with no
+     invoice cost him: the summary, then the suppliers who gave none with the VAT that is now a
+     cost, then every entry with the state it carries. */
   function invCard(a) {
     var c = a.c;
     var all = (a.ledger || []).slice().sort(function (x, y) { return String(y.entry_date).localeCompare(String(x.entry_date)); });
     if (!all.length) return '';
     var reclaim = c.vat ? a.vatIn : a.vatInvWorth;
     var rows = [[c.vat ? (a.legacyInv ? t('inv_legacy_head') : t('inv_reclaim')) : t('inv_would'), '<b>' + money(reclaim) + '</b>']];
-    if (c.vat && !a.legacyInv) rows.push([t('inv_lost'), money(a.vatLost)]);
+    if (!a.legacyInv) {
+      if (a.noAmt > 0) rows.push([t('inv_settled'), money(a.vatSettled)]);
+      if (a.openAmt > 0) rows.push([t('inv_open'), money(a.vatOpen)]);
+    }
     var head = '<table style="min-width:0">' + rows.map(function (r) {
       return '<tr><td style="border:0">' + r[0] + '</td><td style="border:0;text-align:end">' + r[1] + '</td></tr>';
     }).join('') + '</table>';
+    var out = card(h3(t('inv_card')) + head + note(t('inv_card_note')) +
+      (a.legacyInv ? note(t('inv_legacy')) : '') +
+      (a.noAmt > 0 ? note(t('inv_settled_note')) : '') +
+      (a.openAmt > 0 ? note(t('inv_open_note')) : ''));
+
+    /* the suppliers who gave no tax invoice, and the VAT inside what he paid each one */
+    if (a.noRows.length) {
+      var by = {}, order = [];
+      a.noRows.forEach(function (l) {
+        var k = String(l.supplier || l.description || l.category || '').trim() || t('inv_no_name');
+        if (!by[k]) { by[k] = { amt: 0, n: 0 }; order.push(k); }
+        by[k].amt += num(l.amount); by[k].n += 1;
+      });
+      order.sort(function (x, y) { return by[y].amt - by[x].amt; });
+      var body = order.map(function (k) {
+        return [esc(k), String(by[k].n), money(by[k].amt), money(by[k].amt * R.VAT / (1 + R.VAT))];
+      });
+      body.push(['<b>' + t('inv_total') + '</b>', '<b>' + String(a.noRows.length) + '</b>',
+        '<b>' + money(a.noAmt) + '</b>', '<b>' + money(a.vatSettled) + '</b>']);
+      out += tbl([t('th_supplier'), t('inv_entries'), t('amount'), t('inv_col_no')], body);
+    }
+
     var shown = all.slice(0, 40), list = '';
     if (shown.length) {
       list = tbl([t('inv_date'), t('th_supplier'), t('amount'), t('th_inv')].concat(a.legacyInv ? [] : [t('inv_col')]),
         shown.map(function (l) {
+          var st = invState(l);
           var trn = l.supplier_trn ? '<br><bdi dir="ltr" style="font-size:11px;opacity:.7">' + esc(l.supplier_trn) + '</bdi>' : '';
-          var yes = l.tax_invoice === true;
-          return [esc(l.entry_date), esc(l.supplier || l.description || '') + trn, money(num(l.amount)),
-            yes ? '<b style="color:#27ae60">' + t('invflag_yes') + '</b>' : '<b style="color:#c0392b">' + t('invflag_no') + '</b>']
-            .concat(a.legacyInv ? [] : [yes ? money(num(l.amount) * R.VAT / (1 + R.VAT)) : money(0)]);
+          var cell = st === 'have' ? '<b style="color:#27ae60">' + t('invflag_yes') + '</b>'
+            : st === 'none' ? '<b style="color:#c9a24b">' + t('invflag_none') + '</b>'
+            : '<span style="opacity:.6">' + t('invflag_open') + '</span>';
+          return [esc(l.entry_date), esc(l.supplier || l.description || '') + trn, money(num(l.amount)), cell]
+            .concat(a.legacyInv ? [] : [st === 'have' ? money(num(l.amount) * R.VAT / (1 + R.VAT)) : money(0)]);
         }));
       if (all.length > shown.length) list += '<p style="font-size:12px;opacity:.75;margin:6px 0 0">' + t('inv_more') + '</p>';
     }
-    return card(h3(t('inv_card')) + head + note(t('inv_card_note')) + (a.legacyInv ? note(t('inv_legacy')) : '') +
-      (a.vatLost > 0 ? note(t('inv_lost_note')) : '') + list + note(srcCell('vatIn')));
+    return out + list + note(srcCell('vatIn'));
   }
 
   function secVat(a) {
@@ -546,7 +615,7 @@ window.TGTax = (function () {
       return head + card(h3(t('vat_if')) +
         '<table style="min-width:0"><tr><td style="border:0">' + t('vat_absorb') + '</td><td style="border:0;text-align:end"><b>' + money(absorb) + '</b></td></tr>' +
         '<tr><td style="border:0">' + t('vat_add') + '</td><td style="border:0;text-align:end"><b>' + money(a.sales * R.VAT) + '</b></td></tr></table>' +
-        note(a.invRows.length ? t('vat_input_marked') : t('vat_input_none')) + note(srcCell('vatRate')) + invCard(a));
+        note(a.invRows.length ? t('vat_input_marked') : t('vat_input_none')) + note(srcCell('vatRate'))) + invCard(a);
     }
     var rows = [
       [t('vat_excl'), money(a.vatEx)],
@@ -557,7 +626,7 @@ window.TGTax = (function () {
     ];
     return head + card('<table style="min-width:0">' + rows.map(function (r) {
       return '<tr><td style="border:0">' + r[0] + '</td><td style="border:0;text-align:end">' + r[1] + '</td></tr>';
-    }).join('') + '</table>' + note(a.legacyInv ? t('vat_input_yes') : (a.invRows.length ? t('vat_input_marked') : t('vat_input_none'))) + note(srcCell('vatRate') + ' · ' + srcCell('simpFil')) + invCard(a));
+    }).join('') + '</table>' + note(a.legacyInv ? t('vat_input_yes') : (a.invRows.length ? t('vat_input_marked') : t('vat_input_none'))) + note(srcCell('vatRate') + ' · ' + srcCell('simpFil'))) + invCard(a);
   }
 
   /* ---------------- the first year, claim by claim ---------------- */

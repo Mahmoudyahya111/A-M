@@ -61,3 +61,15 @@ Built in #328. Kept as the record of what was decided and what was left out.
   invoice must carry in plain words and cites art 22 for the deduction itself.
 - Not done, deliberately: a third state for "invoice from a supplier on the simplified system". It is one
   sentence on the page instead of another field, because he has no such supplier yet.
+
+## Three states (#332)
+He asked for the no-invoice case to be something he records on purpose, per supplier and with the amount,
+so the VAT on it is settled as a cost instead of sitting in a chase list. So `ledger.invoice_state`:
+`'have'` (the invoice is on file, `supplier_trn` carries their number), `'none'` (this supplier gave no tax
+invoice: the VAT inside the price is a cost), and empty (not marked yet, still to chase). `tax_invoice`
+from #328 is kept and still written for `'have'`; readers use `invoice_state` first and fall back to the
+old flag, so nothing marked before this reads as unmarked.
+
+The Tax tab separates the three: reclaimable, not reclaimable because the supplier gave none, and still to
+chase, then lists the suppliers who gave none with the VAT each one cost him and a total. The income tax
+purchases line splits the same way. The entry's own row in Accounting shows which of the three it is.
