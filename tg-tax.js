@@ -179,9 +179,14 @@ window.TGTax = (function () {
   function card(html) { return '<div class="card">' + html + '</div>'; }
   function note(html) { return '<p style="font-size:12px;opacity:.78;margin:8px 0 14px">' + html + '</p>'; }
   function h3(x) { return '<h3 style="margin:0 0 8px">' + x + '</h3>'; }
+  /* every cell carries its column name, so a phone can stack the row into a block instead of
+     squeezing five columns into 390 px */
   function tbl(head, rows) {
-    return '<div class="card"><table><tr>' + head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' +
-      (rows.length ? rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + head.length + '">' + t('none') + '</td></tr>') + '</table></div>';
+    var h = head.map(function (x, i) { return '<th data-col="' + i + '">' + x + '</th>'; }).join('');
+    return '<div class="card"><table class="tx tight"><tr>' + h + '</tr>' +
+      (rows.length ? rows.map(function (r) {
+        return '<tr>' + r.map(function (c, i) { return '<td data-l="' + esc(String(head[i] == null ? '' : head[i]).replace(/<[^>]+>/g, '')) + '">' + c + '</td>'; }).join('') + '</tr>';
+      }).join('') : '<tr><td colspan="' + head.length + '">' + t('none') + '</td></tr>') + '</table></div>';
   }
   function kpi(label, value, sub) { return '<div class="card" style="margin:0"><h3 style="font-size:13px;opacity:.7;margin:0 0 4px">' + label + '</h3><div style="font-size:20px;font-weight:700">' + value + '</div>' + (sub ? '<div style="font-size:11px;opacity:.65;margin-top:3px">' + sub + '</div>' : '') + '</div>'; }
   function krow() { var a = [].slice.call(arguments); return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px">' + a.join('') + '</div>'; }
@@ -667,7 +672,7 @@ window.TGTax = (function () {
 
     var B = [];
     B.push({ t: 'title', text: vatForm ? (ar ? 'فاتورة ضريبية' : 'TAX INVOICE') : (ar ? 'فاتورة بيع' : 'SALES INVOICE') });
-    B.push({ t: 'sub', text: (vatForm ? (ar ? 'TAX INVOICE' : 'فاتورة ضريبية') : (ar ? 'SALES INVOICE' : 'فاتورة بيع')) + ' · ' + (c.seller || 'TELEGANT') });
+    B.push({ t: 'sub', text: (c.seller || 'TELEGANT') + ' · ' + (vatForm ? (ar ? 'ضريبة القيمة المضافة' : 'VAT at ' + pct(R.VAT, 0)) : (ar ? 'غير مسجل في ضريبة القيمة المضافة' : 'not registered for VAT')) });
     B.push({ t: 'kv', rows: [[t('inv_no'), rec.no], [t('inv_date'), dmy(order.delivered_at || order.created_at)], [t('inv_order'), String(order.order_number || order.id)]] });
     B.push({ t: 'h', text: ar ? 'البائع' : 'Seller' });
     B.push({ t: 'kv', rows: [
@@ -693,11 +698,12 @@ window.TGTax = (function () {
       tot.push([(ar ? 'ضريبة القيمة المضافة' : 'VAT') + ' ' + pct(R.VAT, 0), fm2(vatAmt) + ' ' + cur()]);
     }
     tot.push([ar ? 'الإجمالي المستحق' : 'Total due', fm2(gross) + ' ' + cur()]);
-    B.push({ t: 'table', head: [], rows: tot, widths: [130, 48], size: 9.5 });
+    B.push({ t: 'table', head: [ar ? 'الإجمالي' : 'Totals', ar ? 'المبلغ' : 'Amount'], rows: tot, widths: [130, 48], size: 9.5 });
     B.push({ t: 'kv', rows: [[ar ? 'طريقة الدفع' : 'Payment method', payName(order.payment_method)]] });
-    if (!vatForm) B.push({ t: 'note', text: ar ? 'البائع غير مسجل في ضريبة القيمة المضافة، ولا تُفرض ضريبة على هذه الفاتورة. البيانات المطلوبة بالمادة 37 من قانون الإجراءات الضريبية الموحد (206 لسنة 2020).' : 'The seller is not registered for VAT, so no VAT is charged on this invoice. Fields as required by Article 37 of the Unified Tax Procedures Law 206 of 2020.' });
-    else B.push({ t: 'note', text: ar ? 'ضريبة القيمة المضافة 14% طبقاً لقانون 67 لسنة 2016 مادة 3. هذه نسخة ورقية من الفاتورة؛ ويجب إصدار الفاتورة الإلكترونية من منظومة المصلحة بعد التسجيل.' : 'VAT at 14% under VAT Law 67/2016, art 3. This is the printed copy; the electronic invoice must be issued through the Authority\'s system once you are registered.' });
-    B.push({ t: 'note', text: ar ? 'نسخة أصلية للمشتري ونسخة للبائع. تُحفظ خمس سنوات.' : 'Original for the buyer, a copy for the seller. Keep both for five years.' });
+    B.push({ t: 'note', text: (vatForm
+      ? (ar ? 'ضريبة القيمة المضافة طبقاً لقانون 67 لسنة 2016 مادة 3. هذه نسخة ورقية؛ ويجب إصدار الفاتورة الإلكترونية من منظومة المصلحة بعد التسجيل. ' : 'VAT under VAT Law 67/2016, art 3. This is the printed copy; the electronic invoice must be issued through the Authority\'s system once you are registered. ')
+      : (ar ? 'البائع غير مسجل في ضريبة القيمة المضافة، ولا تُفرض ضريبة على هذه الفاتورة. البيانات المطلوبة بالمادة 37 من قانون الإجراءات الضريبية الموحد 206 لسنة 2020. ' : 'The seller is not registered for VAT, so no VAT is charged on this invoice. Fields as required by Article 37 of the Unified Tax Procedures Law 206 of 2020. '))
+      + (ar ? 'نسخة أصلية للمشتري ونسخة للبائع، تُحفظ خمس سنوات.' : 'Original for the buyer, a copy for the seller; keep both for five years.') });
 
     var doc = await window.TGDocs.build({ lang: ar ? 'ar' : 'en', blocks: B, title: 'TELEGANT ' + (vatForm ? 'tax invoice' : 'sale invoice'), fileLabel: 'TELEGANT' });
     doc.save('TELEGANT-' + (vatForm ? 'tax-invoice-' : 'invoice-') + rec.no + '-' + (order.order_number || order.id) + '.pdf');
@@ -760,7 +766,16 @@ window.TGTax = (function () {
       '#tax[dir=rtl] table th,#tax[dir=rtl] table td{text-align:right}' +
       '#tax[dir=rtl] table th:first-child,#tax[dir=rtl] table td:first-child{text-align:right}' +
       '#tax a{color:inherit}' +
-      '@media(max-width:640px){#tax th,#tax td{padding:6px 4px;font-size:12px}#tax .tax-tabs button{padding:6px 9px;font-size:12px}}';
+      '#tax .card{overflow-x:auto}#tax table.tx{min-width:0}' +
+      '@media(max-width:640px){' +
+      '#tax th,#tax td{padding:6px 4px;font-size:12px}#tax .tax-tabs button{padding:6px 9px;font-size:12px}' +
+      '#tax table.tx,#tax table.tx tbody,#tax table.tx tr,#tax table.tx td{display:block;width:auto}' +
+      '#tax table.tx tr:first-child{display:none}' +
+      '#tax table.tx tr{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px}' +
+      '#tax table.tx td{border:0;padding:2px 0;text-align:start!important}' +
+      '#tax table.tx td:before{content:attr(data-l);display:block;font-size:10px;letter-spacing:.04em;text-transform:uppercase;opacity:.55;margin-bottom:1px}' +
+      '#tax table.tx td:empty{display:none}' +
+      '}';
     document.head.appendChild(st);
   }
 
