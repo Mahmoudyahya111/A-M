@@ -43,7 +43,9 @@
     if (old) old.parentNode.removeChild(old);
     if (!DATA) return;
     var p = parts(DATA);
-    var addr = clean(DATA.addr);
+    /* the address carries an Arabic and an English value; the footer takes the one for its language,
+       and falls back to the other rather than printing a gap */
+    var addr = clean(lang() === 'ar' ? (DATA.addr_ar || DATA.addr) : (DATA.addr || DATA.addr_ar));
     if (!p.length && !addr) return;
     var el = document.createElement('div');
     el.className = 'footer-legal';
