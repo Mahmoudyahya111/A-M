@@ -146,8 +146,25 @@ window.TGTax = (function () {
     cfg_emp: ['People on the payroll', 'عدد الموظفين'], cfg_payroll: ['Total monthly salaries (EGP)', 'إجمالي المرتبات الشهرية (جنيه)'],
     cfg_mode: ['How you treat VAT in your prices', 'كيف تعامل الضريبة في أسعارك'],
     cfg_suppliers: ['Do your suppliers give you tax invoices?', 'موردوك يعطونك فواتير ضريبية؟'],
-    cfg_trn: ['Your tax registration number', 'رقم تسجيلك الضريبي'], cfg_addr: ['Your address on invoices', 'عنوانك على الفواتير'],
+    cfg_trn: ['Tax registration number', 'رقم التسجيل الضريبي'], cfg_addr: ['Address on invoices', 'العنوان على الفواتير'],
     cfg_branch: ['Branch name on invoices', 'اسم الفرع على الفواتير'], cfg_seller: ['Seller name on invoices', 'اسم البائع على الفواتير'],
+    cfg_crn: ['Commercial register number', 'رقم السجل التجاري'],
+    cfg_vatno: ['VAT registration number', 'رقم التسجيل في ضريبة القيمة المضافة'],
+    cfg_crn_h: ['The number on your commercial register extract: the certificate the Commercial Registry office gives you when the company is registered.', 'الرقم الموجود في مستخرج السجل التجاري، وهي الشهادة التي يعطيها مكتب السجل التجاري عند تسجيل الشركة.'],
+    cfg_trn_h: ['The number on your tax card from the Tax Authority, nine digits usually written 000-000-000. It goes on every invoice.', 'الرقم الموجود في البطاقة الضريبية من مصلحة الضرائب، تسعة أرقام تُكتب عادة 000-000-000. يوضع على كل فاتورة.'],
+    cfg_vatno_h: ['The number on your VAT registration certificate. Often the same nine digits as the tax card; if the certificate shows a different one, copy the certificate.', 'الرقم الموجود في شهادة التسجيل في ضريبة القيمة المضافة. غالباً نفس التسعة أرقام الموجودة في البطاقة الضريبية؛ ولو كانت الشهادة تحمل رقماً مختلفاً فاكتب رقم الشهادة.'],
+    cfg_addr_h: ['Exactly as it is written on the register or the tax card.', 'كما هو مكتوب في السجل التجاري أو البطاقة الضريبية.'],
+    cfg_branch_h: ['The branch the register gives this shop, when it has more than one.', 'الفرع المسجل لهذا المتجر، إن كان له أكثر من فرع.'],
+    cfg_legal: ['Registration numbers and address', 'أرقام التسجيل والعنوان'],
+    cfg_legal_note: ['Fill a box when you have the number, leave it empty until then. An empty box prints nothing at all, so an invoice never leaves with a blank line. These same numbers print on both invoice forms, on the order confirmation, and in the footer of the website.', 'املأ الخانة عندما يتوفر الرقم، واتركها فارغة حتى ذلك الحين. الخانة الفارغة لا تطبع شيئاً، فلا تخرج فاتورة بسطر فارغ. وهذه الأرقام نفسها تُطبع على نموذجي الفاتورة، وعلى تأكيد الطلب، وفي تذييل الموقع.'],
+    cfg_preview: ['What the seller block prints today', 'ما يُطبع الآن في خانة البائع'],
+    cfg_preview_none: ['Nothing yet. With every box empty the invoice carries your name only: no blank lines, no placeholders.', 'لا شيء بعد. بكل الخانات فارغة تحمل الفاتورة اسمك فقط: بلا أسطر فارغة ولا علامات مكان.'],
+    cfg_preview_hint: ['This is the exact block that prints above the items on every invoice.', 'هذه هي الخانة نفسها التي تُطبع أعلى الأصناف في كل فاتورة.'],
+    cfg_vat_warn: ['You marked the store VAT registered but no VAT number is entered: the tax invoice will print without one.', 'حدّدت أن المتجر مسجل في ضريبة القيمة المضافة لكن رقم التسجيل غير مكتوب: ستُطبع الفاتورة الضريبية بلا رقم.'],
+    cfg_vat_off: ['The store is not marked VAT registered, so a VAT number, if you enter one later, prints on the tax invoice form only.', 'المتجر غير مسجل في ضريبة القيمة المضافة، فرقم التسجيل، إن كتبته لاحقاً، يُطبع على نموذج الفاتورة الضريبية فقط.'],
+    lbl_name: ['Name', 'الاسم'], lbl_addr: ['Address', 'العنوان'], lbl_branch: ['Branch', 'الفرع'],
+    lbl_crn: ['Commercial register no.', 'رقم السجل التجاري'], lbl_trn: ['Tax registration no.', 'رقم التسجيل الضريبي'],
+    lbl_vatno: ['VAT registration no.', 'رقم التسجيل في ضريبة القيمة المضافة'],
     cfg_invform: ['Invoice form to issue', 'النموذج الذي تصدره'],
     cfg_note: ['Nothing here is sent anywhere. It is stored with your store settings so the tab opens the same way on your phone.', 'لا شيء هنا يُرسل لأي جهة. يُحفظ مع إعدادات متجرك حتى تفتح الصفحة كما هي على هاتفك.'],
     acc_title: ['What this tab does not do', 'ما لا تفعله هذه الصفحة'],
@@ -193,7 +210,7 @@ window.TGTax = (function () {
   function num2(x) { return Math.round(x * 100) / 100; }
 
   /* ---------------- settings ---------------- */
-  var DEF = { entity: 'company', regime: 'simplified', vat: false, trn: '', branch: '', seller: 'TELEGANT', addr: '',
+  var DEF = { entity: 'company', regime: 'simplified', vat: false, trn: '', branch: '', seller: 'TELEGANT', addr: '', crn: '', vat_no: '',
     fy: (new Date().getFullYear()) + '-01-01', start: '', employees: 0, payroll: 0, mode: 'add', suppliers_invoice: false,
     inv_form: 'simple', cogs: null };
   function cfg() {
@@ -237,7 +254,15 @@ window.TGTax = (function () {
     var r = await db().from('site_settings').upsert({ key: CK, value: c });
     if (r.error) { alert(r.error.message); return false; }
     S.cfg = c; S.a = analyse(S.raw);
+    await saveLegal(c);
     return true;
+  }
+  /* The website footer is read by signed-out visitors, and tax_cfg is not readable by them (it carries
+     the payroll), so the numbers that print in public live in their own key, written in the same save. */
+  async function saveLegal(c) {
+    var v = { seller: c.seller || '', crn: c.crn || '', trn: c.trn || '', vat_no: c.vat_no || '', at: new Date().toISOString() };
+    var r = await db().from('site_settings').upsert({ key: 'seller_legal', value: v });
+    if (r.error) alert((lang() === 'ar' ? 'تم الحفظ، لكن نسخة تذييل الموقع لم تُكتب: ' : 'Saved, but the website footer copy could not be written: ') + r.error.message);
   }
 
   /* cost of one shirt from the Cost and price tab: fabric + 5% waste + making + trims + inbound */
@@ -608,6 +633,20 @@ window.TGTax = (function () {
     return card(h3(t('src_title')) + note(t('src_note')) + tbl(['', ''], rows).replace(/^<div class="card">|<\/div>$/g, ''));
   }
 
+  /* the seller block: one list of the lines that print, used by the invoice PDF and by the preview
+     in Settings, so the page shows exactly what the document carries. An empty box adds no line at all. */
+  function sellerRows(c, ar) {
+    var rows = [];
+    function add(k, v) { v = String(v == null ? '' : v).trim(); if (v) rows.push([t(k), v]); }
+    add('lbl_name', c.seller || 'TELEGANT');
+    add('lbl_addr', c.addr);
+    add('lbl_branch', c.branch);
+    add('lbl_crn', c.crn);
+    add('lbl_trn', c.trn);
+    add('lbl_vatno', c.vat_no);
+    return rows;
+  }
+
   /* ---------------- settings ---------------- */
   function secCfg(a) {
     var c = a.c, ar = lang() === 'ar';
@@ -617,6 +656,7 @@ window.TGTax = (function () {
     function inp(id, val, type, ph) {
       return '<input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(val == null ? '' : val) + '" placeholder="' + esc(ph || '') + '">';
     }
+    function hint(k) { return '<small style="display:block;font-size:11px;opacity:.62;margin-top:3px;line-height:1.45">' + t(k) + '</small>'; }
     var h = h3(t('cfg_title')) +
       '<div class="row"><label>' + t('cfg_entity') + '<br>' + sel('taxEntity', c.entity, [['company', t('cfg_company')], ['sole', t('cfg_sole')]]) + '</label>' +
       '<label>' + t('cfg_regime') + '<br>' + sel('taxRegime', c.regime, [['simplified', t('cfg_simp')], ['standard', t('cfg_std')]]) + '</label>' +
@@ -627,13 +667,33 @@ window.TGTax = (function () {
       '<label>' + t('cfg_payroll') + '<br>' + inp('taxPayroll', c.payroll, 'number') + '</label></div>' +
       '<div class="row"><label>' + t('cfg_mode') + '<br>' + sel('taxMode', c.mode, [['add', t('vat_add')], ['absorb', t('vat_absorb')]]) + '</label>' +
       '<label>' + t('cfg_suppliers') + '<br>' + sel('taxSuppliers', c.suppliers_invoice ? '1' : '0', [['0', t('no')], ['1', t('yes')]]) + '</label>' +
-      '<label>' + t('cfg_invform') + '<br>' + sel('taxForm', c.inv_form, [['simple', t('inv_form_simple')], ['vat', t('inv_form_vat')]]) + '</label></div>' +
-      '<div class="row"><label>' + t('cfg_trn') + '<br>' + inp('taxTrn', c.trn, 'text', '000-000-000') + '</label>' +
-      '<label>' + t('cfg_seller') + '<br>' + inp('taxSeller', c.seller, 'text', 'TELEGANT') + '</label>' +
-      '<label>' + t('cfg_branch') + '<br>' + inp('taxBranch', c.branch, 'text', ar ? 'الفرع الرئيسي' : 'Main') + '</label></div>' +
-      '<div class="row"><label style="flex:1">' + t('cfg_addr') + '<br>' + inp('taxAddr', c.addr, 'text', ar ? 'المحافظة، الشارع، رقم العقار' : 'Governorate, street, building') + '</label></div>' +
+      '<label>' + t('cfg_invform') + '<br>' + sel('taxForm', c.inv_form, [['simple', t('inv_form_simple')], ['vat', t('inv_form_vat')]]) + '</label>' +
+      '<label>' + t('cfg_seller') + '<br>' + inp('taxSeller', c.seller, 'text', 'TELEGANT') + '</label></div>' +
       '<div class="row"><button class="b p" data-tax="savecfg">' + t('save') + '</button></div>' + note(t('cfg_note'));
-    return card(h);
+
+    var rows = sellerRows(c, ar);
+    var prev = rows.length > 1
+      ? '<table style="min-width:0;margin-top:6px">' + rows.map(function (r) {
+          return '<tr><td style="border:0;padding:4px 8px 4px 0;font-size:12px;opacity:.75;width:40%">' + esc(r[0]) + '</td><td style="border:0;padding:4px 0;font-size:13px">' + esc(r[1]) + '</td></tr>';
+        }).join('') + '</table>'
+      : '<p style="font-size:12px;opacity:.8;margin:6px 0 0">' + t('cfg_preview_none') + '</p>';
+
+    var vatWarn = c.vat && !String(c.vat_no || '').trim()
+      ? '<p style="font-size:12px;margin:6px 0 0;color:#c0392b">' + t('cfg_vat_warn') + '</p>'
+      : (!c.vat ? '<p style="font-size:12px;margin:6px 0 0;opacity:.75">' + t('cfg_vat_off') + '</p>' : '');
+
+    var legal = h3(t('cfg_legal')) +
+      '<div class="row"><label>' + t('cfg_crn') + '<br>' + inp('taxCrn', c.crn, 'text', '123456') + hint('cfg_crn_h') + '</label>' +
+      '<label>' + t('cfg_trn') + '<br>' + inp('taxTrn', c.trn, 'text', '000-000-000') + hint('cfg_trn_h') + '</label></div>' +
+      '<div class="row"><label>' + t('cfg_vatno') + '<br>' + inp('taxVatNo', c.vat_no, 'text', '000-000-000') + hint('cfg_vatno_h') + '</label></div>' +
+      '<div class="row"><label style="flex:1">' + t('cfg_addr') + '<br>' + inp('taxAddr', c.addr, 'text', ar ? 'المحافظة، الشارع، رقم العقار' : 'Governorate, street, building') + hint('cfg_addr_h') + '</label>' +
+      '<label>' + t('cfg_branch') + '<br>' + inp('taxBranch', c.branch, 'text', ar ? 'الفرع الرئيسي' : 'Main') + hint('cfg_branch_h') + '</label></div>' +
+      vatWarn +
+      '<div class="row" style="margin-top:10px"><button class="b p" data-tax="savecfg">' + t('save') + '</button></div>' +
+      note(t('cfg_legal_note')) +
+      '<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:4px"><b style="font-size:13px">' + t('cfg_preview') + '</b>' + prev + note(t('cfg_preview_hint')) + '</div>';
+
+    return card(h) + card(legal);
   }
 
   /* ---------------- the invoice PDF ---------------- */
@@ -675,12 +735,7 @@ window.TGTax = (function () {
     B.push({ t: 'sub', text: (c.seller || 'TELEGANT') + ' · ' + (vatForm ? (ar ? 'ضريبة القيمة المضافة' : 'VAT at ' + pct(R.VAT, 0)) : (ar ? 'غير مسجل في ضريبة القيمة المضافة' : 'not registered for VAT')) });
     B.push({ t: 'kv', rows: [[t('inv_no'), rec.no], [t('inv_date'), dmy(order.delivered_at || order.created_at)], [t('inv_order'), String(order.order_number || order.id)]] });
     B.push({ t: 'h', text: ar ? 'البائع' : 'Seller' });
-    B.push({ t: 'kv', rows: [
-      [ar ? 'الاسم' : 'Name', c.seller || 'TELEGANT'],
-      [ar ? 'العنوان' : 'Address', c.addr || '-'],
-      [ar ? 'الفرع' : 'Branch', c.branch || '-'],
-      [ar ? 'رقم التسجيل الضريبي' : 'Tax registration no.', c.trn || (ar ? 'غير مسجل بعد' : 'Not registered yet')]
-    ] });
+    B.push({ t: 'kv', rows: sellerRows(c, ar) });
     B.push({ t: 'h', text: ar ? 'المشتري' : 'Buyer' });
     var buyer = [[ar ? 'الاسم' : 'Name', order.customer_name || '-']];
     if (order.phone) buyer.push([ar ? 'الهاتف' : 'Phone', String(order.phone)]);
@@ -821,7 +876,8 @@ window.TGTax = (function () {
       entity: g('taxEntity') || 'company', regime: g('taxRegime') || 'simplified', vat: g('taxVat') === '1',
       fy: g('taxFy') || DEF.fy, start: g('taxStart') || '', employees: Math.max(0, Math.round(num(g('taxEmp')))),
       payroll: Math.max(0, num(g('taxPayroll'))), mode: g('taxMode') || 'add', suppliers_invoice: g('taxSuppliers') === '1',
-      inv_form: g('taxForm') || 'simple', trn: g('taxTrn') || '', addr: g('taxAddr') || '', branch: g('taxBranch') || '', seller: g('taxSeller') || 'TELEGANT'
+      inv_form: g('taxForm') || 'simple', trn: g('taxTrn') || '', addr: g('taxAddr') || '', branch: g('taxBranch') || '', seller: g('taxSeller') || 'TELEGANT',
+      crn: g('taxCrn') || '', vat_no: g('taxVatNo') || ''
     };
   }
 
