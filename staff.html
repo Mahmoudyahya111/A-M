@@ -8,7 +8,7 @@ var l=localStorage.getItem('telegant-lang')==='ar'?'ar':'en';document.documentEl
 window.TELEGANT_I18N = {
   en: {
     title_orders:"Orders", title_manu:"Manufacturing", title_del:"Deliveries",
-    signout:"Sign out", refresh:"Refresh", refreshing:"Refreshing…", theme:"Light or dark", lang:"Switch language",
+    security:"Security", signout:"Sign out", refresh:"Refresh", refreshing:"Refreshing…", theme:"Light or dark", lang:"Switch language",
     status:"Status", now:"Now", deliver_by:"Deliver by", items_none:"No item details",
     orders_1:"1 order", orders_2:"2 orders", orders_n:"{n} orders",
     empty_t:"No orders right now.", empty_s:"New orders appear here on their own. You can also tap Refresh.",
@@ -40,7 +40,7 @@ window.TELEGANT_I18N = {
   },
   ar: {
     title_orders:"الطلبات", title_manu:"التصنيع", title_del:"التوصيل",
-    signout:"خروج", refresh:"تحديث", refreshing:"جارٍ التحديث…", theme:"الوضع الليلي أو النهاري", lang:"تغيير اللغة",
+    security:"الأمان", signout:"خروج", refresh:"تحديث", refreshing:"جارٍ التحديث…", theme:"الوضع الليلي أو النهاري", lang:"تغيير اللغة",
     status:"الحالة", now:"الآن", deliver_by:"التسليم قبل", items_none:"لا تفاصيل للمنتجات",
     orders_1:"طلب واحد", orders_2:"طلبان", orders_n:"{n} طلبات",
     empty_t:"لا توجد طلبات الآن.", empty_s:"الطلبات الجديدة تظهر هنا تلقائياً. يمكنك أيضاً الضغط على تحديث.",
@@ -138,6 +138,7 @@ html[data-tg-theme=light] #toast{background:#fffaf0;color:#2a2114}
 <header>
   <div class="brand"><img src="MEBG-GOLDEN.png" alt="TELEGANT"><b id="ttl" data-i18n="title_orders">Orders</b></div>
   <div class="ctrls">
+    <a class="b" id="sec" href="security.html" data-i18n="security" style="text-decoration:none;color:inherit">Security</a>
     <button class="b" id="lang" aria-label="Switch language">AR</button>
     <button class="b icon" id="th" aria-label="Light or dark" title="Light or dark">&#9789;</button>
     <button class="b" id="out" data-i18n="signout">Sign out</button>
@@ -150,7 +151,7 @@ html[data-tg-theme=light] #toast{background:#fffaf0;color:#2a2114}
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="supabase.min.js?v=2.45.4"></script>
-<script src="tg-core.js?v=627c374b"></script><script src="tg-ui.js?v=849733e0"></script>
+<script src="tg-core.js?v=627c374b"></script><script src="tg-ui.js?v=849733e0"></script><script src="tg-mfa.js?v=1"></script>
 <script>
 const $=s=>document.querySelector(s),sb=TG.sb;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -319,6 +320,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 applyLang((()=>{try{return localStorage.getItem(LK)==='ar'?'ar':'en';}catch(e){return 'en';}})());
 (async()=>{me=await TG.profile();
   if(!me||me.status!=='approved'){location.replace('login.html');return;}
+  if(me.mfa_required&&me.role!=='customer'&&await TGMFA.level()!=='aal2'){location.replace('login.html');return;}
   if(me.role==='owner'){
     const v=new URLSearchParams(location.search).get('view');
     if(v!=='delivery'&&v!=='manufacturer'){location.replace('admin.html');return;}

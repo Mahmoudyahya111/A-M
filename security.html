@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Sign-in security | TELEGANT</title>
+<script>try{var t=localStorage.getItem('telegant-theme')||localStorage.tg_theme||'dark';document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="tg-theme.css">
+<style>
+:root{--ink:#2a2114;--card:rgba(255,252,244,.88);--line:rgba(160,120,40,.35);--gold:#b8892f;--btn:#2a2114;--btnt:#f6efe0}
+html[data-tg-theme=dark]{--ink:#f1e9d6;--card:rgba(24,19,12,.88);--line:rgba(232,207,134,.28);--gold:#e8cf86;--btn:#e8cf86;--btnt:#16110a}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:15px/1.5 system-ui,sans-serif;color:var(--ink);padding:20px;box-sizing:border-box}
+.box{box-sizing:border-box;width:100%;max-width:440px;background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:26px}
+.box>img{display:block;margin:0 auto 6px}h1{font:600 22px Georgia,serif;text-align:center;margin:4px 0 14px}
+h3{margin:0 0 6px;font:600 16px Georgia,serif}
+p{margin:0 0 10px;font-size:13px;line-height:1.6}
+.mut{opacity:.8;font-size:12.5px}
+.go{width:100%;padding:11px;border:0;border-radius:8px;background:var(--btn);color:var(--btnt);font:inherit;font-weight:600;cursor:pointer}
+.lnk{background:none;border:0;color:var(--gold);cursor:pointer;font:inherit;font-size:13px;display:block;margin:12px auto 0}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;border:1px solid var(--line);font-size:12px}
+.tag.on{border-color:var(--gold);color:var(--gold)}
+.h{display:none}
+:where(button,input,a):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+</style>
+<link rel="manifest" href="manifest.json">
+</head><body>
+<div class="box">
+  <a href="index.html" aria-label="TELEGANT home"><img src="MEBG-GOLDEN.png" alt="TELEGANT" style="height:44px"></a>
+  <h1 id="ttl"></h1>
+  <p class="mut" id="who" style="text-align:center"></p>
+  <div id="card"></div>
+  <button class="lnk" id="back"></button>
+  <button class="lnk" id="lg"></button>
+</div>
+<script src="supabase.min.js?v=2.45.4"></script>
+<script src="tg-core.js?v=627c374b"></script>
+<script src="tg-ui.js?v=849733e0"></script>
+<script src="tg-mfa.js?v=1"></script>
+<script>
+const $=s=>document.querySelector(s);
+const D={
+ en:{ttl:'Sign-in security',who:'',back:'Back to my screen',lg:'العربية',
+  on_t:'Two-factor sign-in is on',on_d:'Signing in asks for the 6-digit code from your authenticator app as well as your password. Keep the phone with the app; without it you cannot sign in.',
+  on_dev:'App on file',on_since:'Added',
+  on_reset:'If you lose or replace the phone, ask the owner to reset it from Admin > Users. The reset clears the app from your account and signs you out everywhere, then you set up the new phone at your next sign-in. Two-factor stays on.',
+  off_t:'Two-factor sign-in is off',off_d:'Right now your password alone opens this account. Turning two-factor on means a code from an authenticator app on your phone is needed too, so a stolen password is not enough on its own.',
+  off_b:'Turn on two-factor',
+  off_note:'The owner can also switch it on for you from Admin > Users; you will then be asked to set up the app at your next sign-in.',
+  only_owner:'Only the owner can switch two-factor off for an account. If you need it off, ask the owner.',
+  cust:'Two-factor sign-in is for admin and staff accounts. Customer accounts sign in with the password only.',
+  on_b:'Two-factor is on for this account.',
+  must:'Enter your code to open this page.'},
+ ar:{ttl:'أمان تسجيل الدخول',who:'',back:'رجوع إلى شاشتي',lg:'English',
+  on_t:'التحقق بخطوتين شغّال',on_d:'تسجيل الدخول يسأل عن كود من 6 أرقام من تطبيق المصادقة مع كلمة المرور. خلّي الهاتف اللي عليه التطبيق معاك؛ من غيره مش هتقدر تدخل.',
+  on_dev:'التطبيق المسجّل',on_since:'أُضيف في',
+  on_reset:'لو ضاع الهاتف أو غيّرته، اطلب من المالك إعادة تعيينه من لوحة التحكم ← المستخدمون. إعادة التعيين تشيل التطبيق من حسابك وتسجّل خروجك من كل الأجهزة، وبعدها تسجّل تطبيق الهاتف الجديد عند أول دخول. التحقق بخطوتين يفضل شغّال.',
+  off_t:'التحقق بخطوتين متوقّف',off_d:'حالياً كلمة المرور لوحدها تفتح هذا الحساب. لو شغّلت التحقق بخطوتين، هيبقى مطلوب كمان كود من تطبيق المصادقة على هاتفك، فكلمة المرور المسروقة لوحدها مش كفاية.',
+  off_b:'تشغيل التحقق بخطوتين',
+  off_note:'المالك يقدر كمان يشغّله لك من لوحة التحكم ← المستخدمون؛ وقتها هيُطلب منك إعداد التطبيق عند أول دخول.',
+  only_owner:'المالك فقط يقدر يوقّف التحقق بخطوتين لأي حساب. لو محتاجه يتوقّف، كلّم المالك.',
+  cust:'التحقق بخطوتين مخصص لحسابات الإدارة والموظفين. حسابات العملاء تدخل بكلمة المرور فقط.',
+  on_b:'التحقق بخطوتين شغّال على هذا الحساب.',
+  must:'أدخل الكود لفتح هذه الصفحة.'}};
+const lang=()=>(localStorage.getItem('telegant-lang')==='ar'?'ar':'en'),T=k=>D[lang()][k];
+let me=null;
+function paint(){
+  const ar=lang()==='ar';document.documentElement.lang=lang();document.documentElement.dir=ar?'rtl':'ltr';
+  $('#ttl').textContent=T('ttl');$('#back').textContent=T('back');$('#lg').textContent=T('lg');
+  $('#who').textContent=me?me.email+' · '+me.role:'';
+  if(me&&me.role==='customer'){$('#card').innerHTML='<p>'+T('cust')+'</p>';return;}
+  const isOn=!!(me&&me.mfa_required);
+  if(!isOn){
+    $('#card').innerHTML='<h3>'+T('off_t')+'</h3><p>'+T('off_d')+'</p><button class="go" id="onb">'+T('off_b')+'</button><p class="mut" style="margin-top:12px">'+T('off_note')+'</p><div id="mfa" class="h" style="margin-top:6px"></div>';
+    $('#onb').onclick=function(){this.classList.add('h');TGMFA.start({el:$('#mfa'),onDone:async()=>{me=await TG.profile();paint();}});};
+    return;
+  }
+  $('#card').innerHTML='<h3>'+T('on_t')+' <span class="tag on">ON</span></h3><p>'+T('on_d')+'</p><p id="devs" class="mut"></p><p class="mut">'+T('on_reset')+'</p><p class="mut">'+T('only_owner')+'</p><div id="mfa" class="h"></div>';
+  TGMFA.factors().then(fs=>{
+    const v=fs.filter(f=>f.status==='verified');
+    $('#devs').textContent=v.length?(T('on_dev')+': '+v.map(f=>f.friendly_name||'TELEGANT').join(', ')+' · '+T('on_since')+' '+new Date(v[0].created_at).toLocaleDateString(lang()==='ar'?'ar-EG-u-nu-latn':'en-GB')):'';
+  });
+  TGMFA.level().then(lv=>{if(lv!=='aal2'){$('#card').insertAdjacentHTML('afterbegin','<p style="color:#c0392b">'+T('must')+'</p>');TGMFA.start({el:$('#mfa'),onDone:()=>paint()});}});
+}
+$('#lg').onclick=()=>{localStorage.setItem('telegant-lang',lang()==='ar'?'en':'ar');paint();};
+$('#back').onclick=()=>{location.href=!me?'index.html':me.role==='owner'?'admin.html':me.role==='support'?'chat-admin.html':'staff.html';};
+(async()=>{
+  me=await TG.profile();
+  if(!me||me.status!=='approved'){location.replace('login.html');return;}
+  if(me.mfa_required&&me.role!=='customer'&&await TGMFA.level()!=='aal2'){location.replace('login.html?next=security.html');return;}
+  paint();
+})();
+</script></body></html>

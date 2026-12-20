@@ -37,12 +37,12 @@ main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px 18px;max
 <span class="pres"><span id="pd">●</span><select id="ps"><option value="available">Available</option><option value="break">On break</option><option value="offline">Offline</option></select></span>
 <input type="text" id="al" maxlength="30" placeholder="Name customers see" style="width:170px" title="This is the only name customers see. Your email is never shown.">
 <button class="b" id="tg" style="display:none"></button><button class="b" id="xl" style="display:none">Export</button><a class="b" id="ad" href="admin.html" style="display:none;text-decoration:none;color:var(--ink)">Dashboards</a>
-<button class="b" id="th">Light / dark</button><button class="b" id="out">Sign out</button></header>
+<a class="b" href="security.html" style="text-decoration:none;color:inherit">Security / الأمان</a><button class="b" id="th">Light / dark</button><button class="b" id="out">Sign out</button></header>
 <main><div class="pane"><div class="tabs" id="tabs"></div><input type="text" class="sr" id="sq" placeholder="Search chat number or customer"><div id="list"></div></div>
 <div class="pane" id="conv"><div class="empty">Select a chat to start</div></div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="supabase.min.js?v=2.45.4"></script>
-<script src="tg-core.js?v=627c374b"></script><script src="tg-ui.js?v=849733e0"></script>
+<script src="tg-core.js?v=627c374b"></script><script src="tg-ui.js?v=849733e0"></script><script src="tg-mfa.js?v=1"></script>
 <script>
 const sb=TG.sb,$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -97,6 +97,7 @@ $('#out').onclick=async()=>{try{await sb.rpc('agent_logout')}catch(e){}try{await
 (async()=>{me=await TG.profile();
   var chatTab=false; if(me&&me.status==='approved'&&!['owner','support'].includes(me.role)){try{var ct=await sb.rpc('admin_tab_allowed',{p_tab:'Chat'});chatTab=!!(ct&&ct.data===true);}catch(e){}}
   if(!me||me.status!=='approved'||(!['owner','support'].includes(me.role)&&!chatTab)){location.replace('login.html?next=chat-admin.html');return;}
+  if(me.mfa_required&&me.role!=='customer'&&await TGMFA.level()!=='aal2'){location.replace('login.html?next=chat-admin.html');return;}
   await sb.rpc('agent_login');staff=(await sb.rpc('staff_list')).data||[];$('#al').value=me.chat_alias||'';
   if(me.role==='owner'){$('#tg').style.display=$('#xl').style.display=$('#ad').style.display='';setChatBtn();}
   await loadPres();list();setInterval(list,4000);
