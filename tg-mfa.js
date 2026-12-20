@@ -121,8 +121,15 @@
       /* an abandoned attempt leaves an unverified factor behind; clear those so the list stays honest */
       var old = (await factors()).filter(function (f) { return f.status !== 'verified'; });
       for (var i = 0; i < old.length; i++) { try { await sb().auth.mfa.unenroll({ factorId: old[i].id }); } catch (e) { } }
-      var r = await sb().auth.mfa.enroll({ factorType: 'totp', friendlyName: 'TELEGANT ' + (lang() === 'ar' ? 'هاتف' : 'phone') });
-      if (r.error) throw r.error;
+      /* An abandoned attempt can leave a factor behind under the same name, and the auth service
+         refuses a second one with that name. Three tries with a numbered name always get through. */
+      var base = 'TELEGANT ' + (lang() === 'ar' ? 'هاتف' : 'phone'), r = null;
+      for (var a = 1; a <= 3; a++) {
+        r = await sb().auth.mfa.enroll({ factorType: 'totp', friendlyName: a === 1 ? base : base + ' ' + a });
+        if (!r.error) break;
+        if (!/already exists/i.test(r.error.message || '')) throw r.error;
+      }
+      if (!r || r.error) throw r.error;
       factorId = r.data.id;
       var qr = body.querySelector('#mfaQr');
       /* the code comes back as an SVG data URI that carries its own double quotes, so it is set on

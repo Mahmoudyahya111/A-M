@@ -892,3 +892,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-mfa.js`, `CHANGES.md`. Revert: `git revert <sha>` (the broken image comes back).
 - #300 The two-factor script is loaded with a new cache tag (`?v=2`), so a phone that already had the page open picks up the QR fix instead of the copy of the script it cached earlier.
   - Files: `login.html`, `security.html`, `staff.html`, `chat-admin.html`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
+- #301 A phone that is left half set up no longer blocks the next attempt. If someone scans the code and closes the page, the auth service keeps an unfinished factor under the name "TELEGANT phone" and refuses a second one with that name, so their next sign-in could not show a code to scan at all (seen on the live page while testing). The screen now clears unfinished factors first, and if one still holds the name it enrolls under "TELEGANT phone 2" or 3, so the person always gets a working code. Nothing else changed.
+  - Files: `tg-mfa.js`, `login.html`, `security.html`, `staff.html`, `chat-admin.html`, `admin.html`, `CHANGES.md`. Revert: `git revert <sha>`.
