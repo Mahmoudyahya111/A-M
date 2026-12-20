@@ -105,7 +105,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-report.js"></script>
 <script src="tg-ar.js"></script>
 <script src="tg-sizes.js?v=295e986d"></script>
-<script src="tg-mail.js?v=207"></script>
+<script src="tg-mail.js?v=208"></script>
 <script src="tg-pattern.js?v=209a"></script>
 <script src="tg-marketing.js?v=268a"></script>
 <script src="tg-erp.js?v=289a"></script>
@@ -619,14 +619,29 @@ function sizeWire(){
   var p=document.getElementById('szSendPick');if(!p)return;
   p.onchange=szSendInfoFill;szSendInfoFill();
   var b=document.getElementById('szSendGo');if(b)b.onclick=function(){var r=SZROWS[p.value];if(r)sizeSendRow(r);};
+  var d=document.getElementById('szSendDl');if(d)d.onclick=function(){var r=SZROWS[p.value];if(r)sizeDownloadRow(r);};
+}
+/* the same sheet, saved to the phone: a request that was sent can be looked at again at any time */
+async function sizeDownloadRow(r){
+  var msg=document.getElementById('szSendMsg2');
+  var p=await sizePdfRow(r);
+  if(p.error){if(msg)msg.textContent=p.error;return;}
+  var a=document.createElement('a');a.href='data:application/pdf;base64,'+p.pdf;a.download=p.name;document.body.appendChild(a);a.click();a.remove();
+  if(msg)msg.textContent='Sheet downloaded.';
 }
 /* One press, after he has seen the exact email: the preview is built by the function that sends it. */
 async function sizeSend(id){
   var msg=document.getElementById('szSendMsg');
+  var g=szGather();
+  if(!g.ok){if(msg)msg.textContent='Fill the ten measurements first: '+g.bad.join(', ');return;}
+  /* the numbers are saved before the sheet goes, so the request keeps what was actually sent:
+     before this, sending without pressing Save left the request with a sheet and no measurements */
+  var up=await sb.from('pattern_measures').update({measures:g.m,size:szSizePick()}).eq('id',id);
+  if(up.error){if(msg)msg.textContent='The measurements could not be saved, so nothing was sent: '+up.error.message;return;}
   var p=await sizePdf(id);
   if(p.error){if(msg)msg.textContent=p.error;return;}
   if(msg)msg.textContent='Building the email…';
-  var r=await TGMail.sendSheet({id:id,pdf:p.pdf,filename:p.name});
+  var r=await TGMail.sendSheet({id:id,pdf:p.pdf,filename:p.name,size:szSizePick().toUpperCase(),measures:g.m});
   if(r&&r.ok){await show('Size');var m2=document.getElementById('szSendMsg');if(m2)m2.textContent='Sent to '+r.to+' at '+r.at+'.';}
   else if(r&&r.cancelled){if(msg)msg.textContent='Nothing was sent.';}
   else if(msg)msg.textContent=(r&&r.error)||'The email did not go.';
@@ -668,6 +683,7 @@ async function sizeTab(){
         '<label>Which request<select id="szSendPick">'+rows.map(function(r){return '<option value="'+r.id+'">'+esc(r.email)+' · '+szWhen(r.created_at)+' · '+szStatusLabel(r.status)+'</option>';}).join('')+'</select></label>'+
         '<div id="szSendInfo"></div>'+
         '<button class="b p" id="szSendGo">Preview and send</button>'+
+        '<button class="b" id="szSendDl">Download the sheet</button>'+
         '<div class="note" id="szSendMsg2"></div>'+
         '</div>'
       : '<p style="margin:0">No size requests yet, so there is nothing to send. A request appears here when someone uses the size helper on the size guide.</p>')+'</div>';

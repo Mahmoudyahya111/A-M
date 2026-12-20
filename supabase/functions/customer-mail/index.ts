@@ -209,7 +209,15 @@ Deno.serve(async (req) => {
         status_by_email: by,
         sent_at: now,
         sent_to: to,
-        pdf: { name: filename, bytes, sent_at: now }
+        /* the numbers that were on the sheet, kept with it: a later edit to the request must not
+           rewrite the record of what the customer actually received */
+        pdf: {
+          name: filename,
+          bytes,
+          sent_at: now,
+          size: String(b.size || r.size || '').toUpperCase() || null,
+          measures: (b.measures && typeof b.measures === 'object') ? b.measures : (r.measures || null)
+        }
       }).eq('id', r.id);
       return reply({ ok: true, to, at: now });
     }

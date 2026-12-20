@@ -52,7 +52,7 @@ window.TGMail = (function () {
     if (!p.ok) return p;
     var go = await preview({ to: p.to, subject: p.subject, html: p.html, attachment: o.filename });
     if (!go) return { cancelled: true };
-    var s = await call({ action: 'size', id: o.id, pdf: o.pdf, filename: o.filename });
+    var s = await call({ action: 'size', id: o.id, pdf: o.pdf, filename: o.filename, size: o.size || '', measures: o.measures || null });
     return s.ok ? { ok: true, to: s.to, at: when(s.at) } : s;
   }
 
