@@ -936,3 +936,5 @@ Not changed on purpose: login.html (no real bug found), account.html (old redire
   - Files: `tg-kyb.js` (new), `tg-tax.js` (calls the card inside a try), `admin.html` (script tag, version tag), `sql/kyb-docs.sql` (new - bucket and its two owner-only rules, applied to the live database), `supabase/functions/kyb-docs/index.ts` (new, deployed v1), `CHANGES.md`. Revert: `git revert <sha>`, then delete the function and run the undo lines in `sql/kyb-docs.sql`.
 - #322 The KYB card opens a document the way a link does, so the file appears instead of a blank tab, and the list shows the document's own name without the timestamp the store adds to keep two files of the same name apart.
   - Files: `tg-kyb.js`, `admin.html` (version tag), `CHANGES.md`. Revert: `git revert <sha>`.
+- #323 The document name in the KYB list stays on one line: a long name is shortened in the middle with the extension kept, and the full name is on the element's title so a long press shows it. English and Arabic the same.
+  - Files: `tg-kyb.js`, `admin.html` (version tag), `CHANGES.md`. Revert: `git revert <sha>`.

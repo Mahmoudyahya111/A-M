@@ -47,8 +47,13 @@ window.TGKyb = (function () {
       }
       if (!files.length) { el.textContent = t('none'); return; }
       el.innerHTML = files.map(function (f) {
+        /* one line, never broken mid-word: the middle is shortened and the extension kept */
+        var full = f.name.replace(/-\d{13}(\.[^.]+)$/, '$1');
+        var dot = full.lastIndexOf('.'), ext = dot > 0 ? full.slice(dot) : '', base = dot > 0 ? full.slice(0, dot) : full;
+        var shown = full.length > 30 ? base.slice(0, Math.max(10, 28 - ext.length)) + '…' + ext : full;
         return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:7px 0">' +
-          '<span style="word-break:break-word">' + esc(f.name.replace(/-\d{13}(\.[^.]+)$/, '$1')) + '<br><small style="opacity:.65">' + kb(f.size) + '</small></span>' +
+          '<span style="flex:1;min-width:0">' + '<span title="' + esc(shown) + '" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%">' + esc(shown) + '</span>' +
+          '<small style="opacity:.65">' + kb(f.size) + '</small></span>' +
           '<span style="white-space:nowrap"><button class="b" data-kyb="open" data-path="' + esc(f.name) + '">' + t('open') + '</button> ' +
           '<button class="b" data-kyb="del" data-path="' + esc(f.name) + '">' + t('del') + '</button></span></div>';
       }).join('');
