@@ -17,6 +17,7 @@ window.TGInvDoc = (function () {
     attach: ['Attach invoice', 'إرفاق الفاتورة'],
     pick: ['Choose a file', 'اختر ملفاً'],
     open: ['Open', 'فتح'],
+    rep: ['Replace', 'استبدال'],
     del: ['Remove', 'إزالة'],
     gap: ['Invoice on file, no document attached', 'الفاتورة موجودة والمستند غير مرفوع'],
     yes: ['Document attached', 'المستند مرفوع'],
@@ -68,6 +69,7 @@ window.TGInvDoc = (function () {
       body = '<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + nameHtml(doc.name) +
         '<small style="opacity:.6">' + kb(doc.size) + '</small>' +
         '<span style="white-space:nowrap"><button class="b" data-invdoc="open" data-doc="' + esc(doc.id) + '">' + t('open') + '</button> ' +
+        '<button class="b" data-invdoc="rep" data-entry="' + esc(entryId) + '">' + t('rep') + '</button> ' +
         '<button class="b" data-invdoc="del" data-doc="' + esc(doc.id) + '" data-entry="' + esc(entryId) + '">' + t('del') + '</button></span></span>';
     } else {
       body = '<button class="b" data-invdoc="pick" data-entry="' + esc(entryId) + '">' + t('attach') + '</button>' +
@@ -143,6 +145,7 @@ window.TGInvDoc = (function () {
     if (!el) return;
     var v = el.getAttribute('data-invdoc');
     if (v === 'pick') { e.preventDefault(); reveal(el.getAttribute('data-entry')); return; }
+    if (v === 'rep') { e.preventDefault(); reveal(el.getAttribute('data-entry')); return; }
     if (v === 'open') { e.preventDefault(); open(el.getAttribute('data-doc')); return; }
     if (v === 'del') { e.preventDefault(); remove(el.getAttribute('data-doc')); }
   });
