@@ -208,19 +208,29 @@ window.TGMail = (function () {
 
   function tab() {
     return '<div class="card"><h3>Write to a customer</h3>' +
-      '<p class="note" style="margin-top:0">Pick the customer or the order, write the message, add a file if you need one. You see the exact email before it goes, and nothing is sent by itself.</p>' +
-      '<div class="row" style="gap:10px;align-items:flex-end"><label style="flex:1;min-width:200px">To any address<br><input id="mFreeTo" type="email" dir="ltr" placeholder="name@mail.com" style="width:100%;min-width:0"></label>' +
-      '<label style="flex:1;min-width:140px">Their name (optional)<br><input id="mFreeName" placeholder="Name" style="width:100%;min-width:0"></label>' +
-      '<button class="b p" id="mFreeGo">Use this address</button></div>' +
-      '<p class="note" style="margin:8px 0 12px">Or find a customer or an order below, to write about it.</p>' +
-      '<div class="row"><input id="mq" placeholder="Name, email, phone or order number" style="min-width:260px"><button class="b" id="mqGo">Find</button></div>' +
+      '<p class="note" style="margin-top:0">Write to any address, or find a customer or an order below to write about it. You see the exact email before it goes, and nothing is sent by itself.</p>' +
+      '<div class="mform">' +
+        '<label>To any address<input id="mFreeTo" type="email" dir="ltr" placeholder="name@mail.com"></label>' +
+        '<label>Their name (optional)<input id="mFreeName" placeholder="Name"></label>' +
+        '<button class="b p" id="mFreeGo">Use this address</button>' +
+      '</div>' +
+      '<p class="note" style="margin:16px 0 6px">Or find a customer or an order, to write about it.</p>' +
+      '<div class="mform">' +
+        '<label>Find a customer or an order<input id="mq" placeholder="Name, email, phone or order number"></label>' +
+        '<button class="b" id="mqGo">Find</button>' +
+      '</div>' +
       '<div id="mqRes"></div><div id="mTo"></div>' +
       '<div id="mForm" style="display:none">' +
-      '<p style="margin:6px 0"><label>Subject <input id="mSubj" maxlength="150" style="min-width:300px"></label> ' +
-      '<label>Language <select id="mLang"><option value="en">English</option><option value="ar">العربية</option></select></label></p>' +
-      '<textarea id="mBody" rows="8" dir="ltr" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink)" placeholder="What you want to tell them."></textarea>' +
-      '<p style="margin:10px 0"><label>Attach a file (optional, about 4 MB at most) <input type="file" id="mFile"></label> <span id="mFileName" class="note"></span></p>' +
-      '<p style="margin:6px 0"><button class="b p" id="mSend">Send the email</button> <span id="mMsg" class="note"></span></p></div></div>' +
+        '<div class="mform">' +
+          '<label>Subject<input id="mSubj" maxlength="150"></label>' +
+          '<label>Language<select id="mLang"><option value="en">English</option><option value="ar">العربية</option></select></label>' +
+          '<label>Message<textarea id="mBody" rows="8" dir="ltr" placeholder="What you want to tell them."></textarea></label>' +
+          '<label>Attach a file (optional, about 4 MB at most)<input type="file" id="mFile"></label>' +
+          '<div class="note" id="mFileName"></div>' +
+          '<button class="b p" id="mSend">Send the email</button>' +
+          '<div class="note" id="mMsg"></div>' +
+        '</div>' +
+      '</div></div>' +
       '<h3 style="margin:18px 0 6px">Sent to customers</h3><div id="mLog">Loading…</div>';
   }
 

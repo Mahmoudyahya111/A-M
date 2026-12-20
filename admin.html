@@ -78,6 +78,17 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
   main#main{height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 }
 @media(max-width:560px){table.tight{min-width:0;font-size:11.5px}table.tight th,table.tight td{padding:6px 3px}table.tight th{font-size:11px}table.tight td small{font-size:10.5px}}
+/* One column of fields, used by the Messages and Size cards: every field the same width and the same
+   edge, its label directly above it, its button under it and never beside it, equal gaps. The 16px
+   field text is what stops a phone zooming in when a field is focused, so nothing jumps under the
+   keyboard. Works the same when the card is flipped for Arabic. */
+.mform{display:grid;grid-template-columns:1fr;gap:14px;margin:0;align-items:start;justify-items:stretch}
+.mform>label{display:block;min-width:0;font-size:12.5px;line-height:1.5;opacity:.85}
+.mform input,.mform select,.mform textarea{display:block;width:100%;min-width:0;box-sizing:border-box;margin:6px 0 0;font-size:16px}
+.mform textarea{resize:vertical;min-height:120px;line-height:1.5}
+.mform>button{display:block;width:100%;margin:0;padding:10px 12px}
+.mform>.note{display:block;margin:0;font-size:12.5px;line-height:1.5}
+.mform>div{min-width:0}
 </style></head><body>
 <header><img src="MEBG-GOLDEN.png" alt="TELEGANT" style="height:44px"><b>Admin</b>
 <button id="menuBtn" class="b" aria-label="Menu" title="Menu">&#9776;</button><span id="who"></span><div id="hdrTools"><select id="staffGo" class="b" style="max-width:170px" title="Open the staff screen as the driver or the manufacturer sees it"><option value="">Staff views…</option><option value="staff.html?view=delivery">Staff: Delivery view</option><option value="staff.html?view=manufacturer">Staff: Manufacturing view</option></select><select id="repLang" class="b" title="Language of every PDF and Excel download"><option value="en">Reports: English</option><option value="ar">Reports: العربية</option></select><a class="b" href="index.html" id="backSite" style="text-decoration:none;color:var(--ink)">&larr; Back to website</a><a class="b" href="chat-admin.html" style="text-decoration:none;color:var(--ink)">Chat console</a><select id="admLang" class="b" title="Language of the admin pages"><option value="en">English</option><option value="ar">العربية</option></select><button class="b" id="th">Light / dark</button><button class="b" id="out">Sign out</button></div><button id="hdrBtn" class="b" aria-label="More" title="More">&#8943;</button></header>
@@ -94,7 +105,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-report.js"></script>
 <script src="tg-ar.js"></script>
 <script src="tg-sizes.js?v=295e986d"></script>
-<script src="tg-mail.js?v=205"></script>
+<script src="tg-mail.js?v=206"></script>
 <script src="tg-pattern.js?v=209a"></script>
 <script src="tg-marketing.js?v=268a"></script>
 <script src="tg-erp.js?v=235a"></script>
@@ -649,9 +660,12 @@ async function sizeTab(){
        every request was already answered */
     var sendCard='<h3 style="margin:18px 0 6px">Send a sheet to a customer</h3><div class="card">'+(rows.length
       ? '<p class="note" style="margin-top:0">Pick the request, then send. Answered requests are in this list too, so a customer who lost the sheet can be sent it again.</p>'+
-        '<p style="margin:0 0 8px"><select id="szSendPick" style="max-width:100%;min-width:70%">'+rows.map(function(r){return '<option value="'+r.id+'">'+esc(r.email)+' · '+szWhen(r.created_at)+' · '+szStatusLabel(r.status)+'</option>';}).join('')+'</select></p>'+
+        '<div class="mform">'+
+        '<label>Which request<select id="szSendPick">'+rows.map(function(r){return '<option value="'+r.id+'">'+esc(r.email)+' · '+szWhen(r.created_at)+' · '+szStatusLabel(r.status)+'</option>';}).join('')+'</select></label>'+
         '<div id="szSendInfo"></div>'+
-        '<p style="margin:8px 0 0"><button class="b p" id="szSendGo">Preview and send</button> <span id="szSendMsg2" class="note"></span></p>'
+        '<button class="b p" id="szSendGo">Preview and send</button>'+
+        '<div class="note" id="szSendMsg2"></div>'+
+        '</div>'
       : '<p style="margin:0">No size requests yet, so there is nothing to send. A request appears here when someone uses the size helper on the size guide.</p>')+'</div>';
     rows.forEach(function(r){SZROWS[r.id]=r;});
     if(!rows.length)return head+sendCard;

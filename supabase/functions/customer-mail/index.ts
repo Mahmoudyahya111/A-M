@@ -42,14 +42,16 @@ const shell = (title: string, inner: string, ar: boolean) => `<div dir="${ar ? '
 
 type Att = { filename: string; content: string; contentType: string } | null;
 
-async function send(to: string, subject: string, html: string, att: Att) {
+/* The plain-text half is the words themselves, never derived from the HTML: stripping tags leaves a
+   space at the end of every line the writer typed, and the mail server encodes that space as "=20". */
+async function send(to: string, subject: string, html: string, text: string, att: Att) {
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const { data: cf } = await db.from('order_mail_cfg').select('*').eq('id', 1).maybeSingle();
   const cfg = cf || { provider: 'gmail', from_name: 'TELEGANT', from_email: '' };
   const name = String(cfg.from_name || 'TELEGANT').replace(/[<>"\r\n]/g, '').slice(0, 60) || 'TELEGANT';
 
   if (cfg.provider === 'resend' && Deno.env.get('RESEND_API_KEY') && cfg.from_email) {
-    const body: Record<string, unknown> = { from: `${name} <${cfg.from_email}>`, to: [to], subject, html };
+    const body: Record<string, unknown> = { from: `${name} <${cfg.from_email}>`, to: [to], subject, html, text };
     if (att) body.attachments = [{ filename: att.filename, content: att.content }];
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -73,7 +75,7 @@ async function send(to: string, subject: string, html: string, att: Att) {
       from: `${name} <${user}>`,
       to,
       subject,
-      content: 'auto',
+      content: text,
       html,
       ...(att
         ? { attachments: [{ filename: att.filename, content: att.content, contentType: att.contentType, encoding: 'base64' as const }] }
@@ -178,7 +180,7 @@ Deno.serve(async (req) => {
 
       let failed = '';
       try {
-        await send(to, mail.subject, mail.html, { filename, content: pdf, contentType: 'application/pdf' });
+        await send(to, mail.subject, mail.html, mail.text + '\n\n' + filename + '\n\nTELEGANT · mahmoudyahya66@gmail.com · +20 110 163 2040', { filename, content: pdf, contentType: 'application/pdf' });
       } catch (e) {
         failed = (e as Error).message || 'The mail server refused the message.';
       }
@@ -232,6 +234,9 @@ Deno.serve(async (req) => {
       }
 
       const mail = composeMail(subject, text, ar, order);
+      const plain = text +
+        (order ? '\n\n' + (ar ? 'بخصوص الطلب ' : 'About order ') + String(order.order_number) + '\n' + SITE + 'my-orders.html' : '') +
+        '\n\nTELEGANT · mahmoudyahya66@gmail.com · +20 110 163 2040';
       if (b.action === 'preview') return reply({ ok: true, to, subject: mail.subject, html: mail.html });
 
       let att: Att = null;
@@ -249,7 +254,7 @@ Deno.serve(async (req) => {
 
       let failed = '';
       try {
-        await send(to, mail.subject, mail.html, att);
+        await send(to, mail.subject, mail.html, plain, att);
       } catch (e) {
         failed = (e as Error).message || 'The mail server refused the message.';
       }
