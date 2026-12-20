@@ -48,7 +48,7 @@ window.TGKyb = (function () {
       if (!files.length) { el.textContent = t('none'); return; }
       el.innerHTML = files.map(function (f) {
         return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:7px 0">' +
-          '<span style="word-break:break-all">' + esc(f.name) + '<br><small style="opacity:.65">' + kb(f.size) + '</small></span>' +
+          '<span style="word-break:break-word">' + esc(f.name.replace(/-\d{13}(\.[^.]+)$/, '$1')) + '<br><small style="opacity:.65">' + kb(f.size) + '</small></span>' +
           '<span style="white-space:nowrap"><button class="b" data-kyb="open" data-path="' + esc(f.name) + '">' + t('open') + '</button> ' +
           '<button class="b" data-kyb="del" data-path="' + esc(f.name) + '">' + t('del') + '</button></span></div>';
       }).join('');
@@ -79,7 +79,12 @@ window.TGKyb = (function () {
     if (v === 'open') {
       e.preventDefault();
       call({ action: 'link', path: el.getAttribute('data-path') }).then(function (d) {
-        if (d && d.url) window.open(d.url, '_blank', 'noopener'); else alert((d && d.error) || '');
+        /* a real link click, so the browser treats it as the owner opening the file and not a popup */
+        if (d && d.url) {
+          var a = document.createElement('a');
+          a.href = d.url; a.target = '_blank'; a.rel = 'noopener';
+          document.body.appendChild(a); a.click(); a.remove();
+        } else alert((d && d.error) || '');
       });
       return;
     }
