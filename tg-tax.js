@@ -741,7 +741,10 @@ window.TGTax = (function () {
     if (order.phone) buyer.push([ar ? 'الهاتف' : 'Phone', String(order.phone)]);
     if (order.address) buyer.push([ar ? 'العنوان' : 'Address', String(order.address)]);
     if (order.email) buyer.push([ar ? 'البريد' : 'Email', String(order.email)]);
-    buyer.push([ar ? 'رقم التسجيل / الرقم القومي' : 'Tax registration / National ID', total >= 150000 ? '-' : (ar ? 'غير مطلوب تحت 150 ألف جنيه' : 'not required below 150,000 EGP')]);
+    /* the rule itself, printed the same on every invoice, instead of a claim about this buyer or a dash:
+       ETA, 21 May 2024 - the buyer's national ID (or passport for a foreigner) is required once the
+       invoice passes 150,000 EGP. Under that, name and address are enough. */
+    buyer.push([ar ? 'الرقم القومي للمشتري' : 'Buyer national ID', ar ? 'مطلوب فوق 150 ألف جنيه' : 'Required over 150,000 EGP']);
     B.push({ t: 'kv', rows: buyer });
     B.push({ t: 'table', head: head, rows: rows, widths: [96, 18, 34, 34], size: 9 });
     var tot = [];
