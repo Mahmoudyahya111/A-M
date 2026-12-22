@@ -1,0 +1,401 @@
+/* TELEGANT - the Payroll tab in admin.html.
+   He adds the people himself and sets what each is paid; nothing here is seeded and no default
+   pay exists. A run is made for one month, shows one line per active person, and refuses to be
+   approved while any line is missing a rate or a count. Approving it posts the wage cost into the
+   same journal as the rest of the books (sql/books-core.sql), so payroll and accounting are the
+   same numbers. An approved run is frozen; a correction is a reversal plus a new run.
+
+   Data comes from sql/payroll.sql:
+     pay_people        read and written here (owner only)
+     pay_runs / pay_lines   read here, written only through the functions below
+     pay_prepare(period)     makes or refreshes a draft run for a month
+     pay_set_line(line,count,advance,other,note)
+     pay_approve(run)        posts wages, insurance, net owed, payroll tax owed
+     pay_mark_paid(run,date) posts the payment against the pot each person is paid from
+     pay_reverse(run,reason)
+
+   Loaded after tg-books.js; admin.html calls TGPayroll.render() and TGPayroll.wire(). */
+window.TGPayroll = (function () {
+  'use strict';
+
+  var L = {
+    title: ['Payroll', 'المرتبات'],
+    lead: ['Add the people you pay, say what each one gets and how, then run a month. Nothing is assumed: a person with no rate, or a month with no count, is held back with the reason instead of being paid a guess. Approving a month posts the wage cost into the books, and a payslip can be printed for any past month exactly as it was issued.',
+           'أضف من تدفع لهم، وحدّد لكل واحد أجره وطريقة دفعه، ثم نفّذ شهراً. لا شيء مفترض: من ليس له أجر، أو شهر بلا عدد، يتوقف بسببه بدل أن يُدفع بالتخمين. اعتماد الشهر يسجّل تكلفة المرتبات في الدفاتر، ويمكن طباعة قسيمة راتب لأي شهر سابق كما صدرت بالضبط.'],
+    tab_people: ['People', 'الأشخاص'], tab_run: ['This month', 'هذا الشهر'], tab_past: ['Past months', 'الشهور السابقة'],
+    add_person: ['Add a person', 'أضف شخصاً'], name_en: ['Name (English)', 'الاسم (إنجليزي)'], name_ar: ['Name (Arabic)', 'الاسم (عربي)'],
+    basis: ['Paid', 'طريقة الدفع'], rate: ['Rate (EGP)', 'القيمة (جنيه)'], method: ['Paid by', 'يُدفع بـ'],
+    start: ['From', 'من'], end: ['To', 'إلى'], active: ['Active', 'نشط'],
+    m_monthly: ['A monthly salary', 'راتب شهري'], m_per_piece: ['Per piece', 'بالقطعة'], m_per_delivery: ['Per delivery', 'بالتوصيل'], m_per_day: ['Per day', 'باليوم'],
+    p_cash: ['Cash', 'نقداً'], p_instapay: ['InstaPay', 'إنستاباي'], p_bank: ['Bank', 'بنك'], p_wallet: ['Wallet', 'محفظة'],
+    insured: ['Registered for social insurance', 'مسجّل في التأمينات'], si_wage: ['Insured wage (EGP)', 'الأجر التأميني (جنيه)'],
+    taxed: ['Registered for payroll tax', 'مسجّل في ضريبة المرتبات'],
+    save: ['Save', 'حفظ'], saved: ['Saved', 'تم الحفظ'], cancel: ['Cancel', 'إلغاء'], edit: ['Edit', 'تعديل'], archive: ['Archive', 'أرشفة'],
+    no_people: ['Nobody is on the payroll yet. Add the first person above.', 'لا أحد على المرتبات بعد. أضف أول شخص بالأعلى.'],
+    month: ['Month', 'الشهر'], build: ['Build this month', 'جهّز هذا الشهر'], rebuild: ['Rebuild', 'إعادة التجهيز'],
+    person: ['Person', 'الشخص'], count: ['Count', 'العدد'], gross: ['Gross', 'الإجمالي'], deductions: ['Deductions', 'الخصومات'],
+    net: ['Net', 'الصافي'], si_ee: ['Insurance (worker)', 'تأمينات (العامل)'], si_er: ['Insurance (company)', 'تأمينات (الشركة)'],
+    ptax: ['Payroll tax', 'ضريبة المرتبات'], advance: ['Advance', 'سلفة'], other: ['Other deduction', 'خصم آخر'],
+    note: ['Reason for the deduction', 'سبب الخصم'], save_line: ['Save', 'حفظ'],
+    approve: ['Approve and post to the books', 'اعتماد وتسجيل في الدفاتر'], pay: ['Mark as paid', 'تسجيل الصرف'],
+    payslip: ['Payslip', 'قسيمة راتب'], summary: ['Payroll sheet', 'كشف المرتبات'], reverse: ['Reverse', 'عكس القيد'],
+    status_draft: ['Draft', 'مسودة'], status_approved: ['Approved and in the books', 'معتمد ومسجّل'], status_paid: ['Paid', 'مصروف'], status_reversed: ['Reversed', 'معكوس'],
+    no_runs: ['No months run yet.', 'لا شهور منفذة بعد.'],
+    incomplete: ['Cannot approve yet', 'لا يمكن الاعتماد بعد'],
+    empty_run: ['This month has nobody in it. Add a person first.', 'هذا الشهر بلا أشخاص. أضف شخصاً أولاً.'],
+    confirm_approve: ['Approve this month? It posts the wage cost into the books and the run is frozen afterwards.', 'اعتماد هذا الشهر؟ سيُسجّل في الدفاتر ويُقفل بعد ذلك.'],
+    confirm_pay: ['Mark this month as paid? The net pay is cleared against the pot each person is paid from.', 'تسجيل صرف هذا الشهر؟ سيُخصم الصافي من الخزنة التي يُدفع منها كل شخص.'],
+    confirm_reverse: ['Reverse this month? The journal entries are reversed and the month can be run again.', 'عكس هذا الشهر؟ ستُعكس القيود ويمكن تنفيذ الشهر مرة أخرى.'],
+    loading: ['Loading...', 'جارٍ التحميل...'], err: ['Payroll is not set up yet. Run sql/payroll.sql (after sql/books-core.sql) in the Supabase SQL editor.', 'المرتبات غير مجهّزة. شغّل sql/payroll.sql بعد sql/books-core.sql في محرر SQL.'],
+    suggest: ['from the store', 'من المتجر'], total: ['Total', 'الإجمالي'],
+    period_lbl: ['Payslip for', 'قسيمة راتب عن'], paid_on: ['Paid on', 'تاريخ الصرف']
+  };
+  var S = { tab: 'people', period: null, lang: 'en', editing: null, run: null };
+
+  function lang() { try { return localStorage.getItem('tg_pay_lang') === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; } }
+  function t(k) { var v = L[k]; if (!v) return k; return lang() === 'ar' ? v[1] : v[0]; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function num(v) { var x = Number(v); return isFinite(x) ? x : 0; }
+  function fm(v, d) { var x = num(v); return x.toLocaleString('en-US', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }); }
+  function sb() { return window.TG && window.TG.sb; }
+  function thisMonth() { var d = new Date(); return d.toISOString().slice(0, 7); }
+  function tbl(head, rows) {
+    if (!rows || !rows.length) return '';
+    return '<div style="overflow-x:auto"><table class="tb"><thead><tr>' +
+      head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') +
+      '</tbody></table></div>';
+  }
+  function card(inner) { return '<div class="card" style="margin-bottom:12px">' + inner + '</div>'; }
+  function sub(inner) { return '<p style="font-size:12px;opacity:.72;margin:0 0 10px">' + inner + '</p>'; }
+  function basisName(b) { return t('m_' + b); }
+  function methodName(m) { return m ? t('p_' + m) : t('p_cash'); }
+
+  /* ---------------------------------------------------------------- render */
+  function render() {
+    S.period = S.period || thisMonth();
+    return '<div id="tgPayRoot" dir="' + (lang() === 'ar' ? 'rtl' : 'ltr') + '">' + bodyHtml() + '</div>';
+  }
+  function bodyHtml() {
+    var ar = lang() === 'ar';
+    return '<div class="row" style="align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">' +
+        '<h2 style="margin:0">' + t('title') + '</h2>' +
+        '<button class="b" data-pay="lang">' + (ar ? 'English' : 'العربية') + '</button></div>' +
+      sub(t('lead')) +
+      '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">' +
+        ['people', 'run', 'past'].map(function (k) {
+          return '<button class="b' + (S.tab === k ? ' p' : '') + '" data-pay="tab:' + k + '">' + t('tab_' + k) + '</button>';
+        }).join('') +
+      '</div><div id="payBody">' + t('loading') + '</div>';
+  }
+  function wire() { paint(); }
+  document.addEventListener('click', onClick);
+
+  function onClick(e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-pay]') : null;
+    if (!el) return;
+    var v = el.getAttribute('data-pay');
+    e.preventDefault();
+    if (v === 'lang') {
+      try { localStorage.setItem('tg_pay_lang', lang() === 'ar' ? 'en' : 'ar'); } catch (e2) {}
+      var root = document.getElementById('tgPayRoot');
+      if (root) { root.innerHTML = bodyHtml(); paint(); }
+      return;
+    }
+    if (v.indexOf('tab:') === 0) { S.tab = v.slice(4); paint(); return; }
+    if (v === 'new') { S.editing = {}; paint(); return; }
+    if (v === 'cancel') { S.editing = null; paint(); return; }
+    if (v === 'saveperson') { savePerson(el.getAttribute('data-id')); return; }
+    if (v === 'edit') { editPerson(el.getAttribute('data-id')); return; }
+    if (v === 'archive') { archivePerson(el.getAttribute('data-id')); return; }
+    if (v === 'build') { buildMonth(); return; }
+    if (v === 'saveline') { saveLine(el.getAttribute('data-l')); return; }
+    if (v === 'approve') { approve(); return; }
+    if (v === 'pay') { markPaid(); return; }
+    if (v === 'reverse') { reverseRun(el.getAttribute('data-r')); return; }
+    if (v === 'payslip') { payslip(+el.getAttribute('data-r'), +el.getAttribute('data-l')); return; }
+    if (v === 'sheet') { sheet(+el.getAttribute('data-r')); return; }
+    if (v === 'openrun') { S.tab = 'run'; S.period = el.getAttribute('data-p'); paint(); return; }
+  }
+
+  function paint() {
+    var box = document.getElementById('payBody');
+    if (!box) return;
+    if (S.tab === 'people') return paintPeople(box);
+    if (S.tab === 'run') return paintRun(box);
+    return paintPast(box);
+  }
+
+  /* ---------------------------------------------------------------- people */
+  function paintPeople(box) {
+    box.innerHTML = t('loading');
+    sb().from('pay_people').select('*').order('active', { ascending: false }).order('name_en').then(function (r) {
+      if (r.error) { box.innerHTML = card(esc(t('err')) + '<br><small>' + esc(r.error.message) + '</small>'); return; }
+      var people = r.data || [];
+      var h = '';
+      if (S.editing) {
+        var p = S.editing || {};
+        h += card('<h3>' + (p.id ? t('edit') : t('add_person')) + '</h3>' +
+          '<div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">' +
+          '<label style="font-size:12px">' + t('name_en') + '<br><input id="ppEn" value="' + esc(p.name_en || '') + '" style="min-width:160px"></label>' +
+          '<label style="font-size:12px">' + t('name_ar') + '<br><input id="ppAr" value="' + esc(p.name_ar || '') + '" style="min-width:160px"></label>' +
+          '<label style="font-size:12px">' + t('basis') + '<br><select id="ppBasis">' +
+            ['monthly', 'per_piece', 'per_delivery', 'per_day'].map(function (b) {
+              return '<option value="' + b + '"' + (p.pay_basis === b ? ' selected' : '') + '>' + basisName(b) + '</option>';
+            }).join('') + '</select></label>' +
+          '<label style="font-size:12px">' + t('rate') + '<br><input id="ppRate" type="number" min="0" step="0.01" value="' + (p.rate == null ? '' : p.rate) + '" style="width:110px"></label>' +
+          '<label style="font-size:12px">' + t('method') + '<br><select id="ppMethod">' +
+            ['cash', 'instapay', 'bank', 'wallet'].map(function (m) {
+              return '<option value="' + m + '"' + ((p.pay_method || 'cash') === m ? ' selected' : '') + '>' + methodName(m) + '</option>';
+            }).join('') + '</select></label>' +
+          '<label style="font-size:12px">' + t('start') + '<br><input id="ppStart" type="date" value="' + esc(p.start_date || '') + '"></label>' +
+          '<label style="font-size:12px">' + t('end') + '<br><input id="ppEnd" type="date" value="' + esc(p.end_date || '') + '"></label>' +
+          '</div>' +
+          '<div class="row" style="gap:12px;align-items:flex-end;margin-top:8px;flex-wrap:wrap">' +
+          '<label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="ppIns"' + (p.si_insured ? ' checked' : '') + '> ' + t('insured') + '</label>' +
+          '<label style="font-size:12px">' + t('si_wage') + '<br><input id="ppSiWage" type="number" min="0" step="0.01" value="' + (p.si_wage == null ? '' : p.si_wage) + '" style="width:120px"></label>' +
+          '<label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="ppTax"' + (p.tax_registered ? ' checked' : '') + '> ' + t('taxed') + '</label>' +
+          '</div>' +
+          sub(lang() === 'ar' ? 'التأمينات وضريبة المرتبات تُحسب فقط عند تعليم الشخص. وبدون ذلك يكون الإجمالي هو الصافي.'
+                              : 'Insurance and payroll tax are worked out only when you tick them here. Without them the gross is the net.') +
+          '<div class="row" style="gap:8px;margin-top:8px"><button class="b p" data-pay="saveperson" data-id="' + (p.id || '') + '">' + t('save') + '</button>' +
+          '<button class="b" data-pay="cancel">' + t('cancel') + '</button></div>');
+      } else {
+        h += card('<button class="b p" data-pay="new">' + t('add_person') + '</button>');
+      }
+      if (!people.length && !S.editing) h += card(sub(t('no_people')));
+      else if (people.length) {
+        h += card(tbl([t('person'), t('basis'), t('rate'), t('method'), t('start'), '', ''], people.map(function (p) {
+          var nm = (lang() === 'ar' ? (p.name_ar || p.name_en) : p.name_en) || '';
+          return [esc(nm) + (p.active ? '' : ' <span class="tag">' + t('archive') + '</span>'),
+                  basisName(p.pay_basis), p.rate == null ? '<span style="color:#e74c3c">—</span>' : fm(p.rate),
+                  methodName(p.pay_method), esc(p.start_date || ''),
+                  '<button class="b" data-pay="edit" data-id="' + p.id + '">' + t('edit') + '</button>',
+                  p.active ? '<button class="b" data-pay="archive" data-id="' + p.id + '">' + t('archive') + '</button>' : ''];
+        })));
+      }
+      box.innerHTML = h;
+    });
+  }
+  function editPerson(id) {
+    sb().from('pay_people').select('*').eq('id', +id).maybeSingle().then(function (r) {
+      S.editing = r.data || {}; paint();
+    });
+  }
+  function savePerson(id) {
+    var g = function (x) { var e = document.getElementById(x); return e ? e.value : ''; };
+    var row = {
+      name_en: g('ppEn').trim(), name_ar: g('ppAr').trim() || null, pay_basis: g('ppBasis'),
+      rate: g('ppRate') === '' ? null : num(g('ppRate')), pay_method: g('ppMethod'),
+      start_date: g('ppStart') || null, end_date: g('ppEnd') || null,
+      si_insured: !!(document.getElementById('ppIns') || {}).checked,
+      si_wage: g('ppSiWage') === '' ? null : num(g('ppSiWage')),
+      tax_registered: !!(document.getElementById('ppTax') || {}).checked
+    };
+    if (!row.name_en) { alert(t('name_en')); return; }
+    var q = id ? sb().from('pay_people').update(row).eq('id', +id) : sb().from('pay_people').insert(row);
+    q.then(function (r) {
+      if (r.error) return alert(r.error.message);
+      S.editing = null; paint();
+    });
+  }
+  function archivePerson(id) {
+    sb().from('pay_people').update({ active: false, end_date: new Date().toISOString().slice(0, 10) }).eq('id', +id).then(function (r) {
+      if (r.error) return alert(r.error.message);
+      paint();
+    });
+  }
+
+  /* ---------------------------------------------------------------- this month */
+  function paintRun(box) {
+    box.innerHTML = t('loading');
+    sb().from('pay_runs').select('*').eq('period', S.period).in('status', ['draft', 'approved', 'paid']).maybeSingle().then(function (r) {
+      var run = r.data;
+      if (!run) {
+        box.innerHTML = card('<div class="row" style="align-items:flex-end;gap:8px">' +
+          '<label style="font-size:12px">' + t('month') + '<br><input id="payPeriod" type="month" value="' + esc(S.period) + '"></label>' +
+          '<button class="b p" data-pay="build">' + t('build') + '</button></div>' +
+          sub(lang() === 'ar' ? 'لا يوجد شهر مجهّز لهذا الشهر بعد.' : 'No run has been made for this month yet.'));
+        return;
+      }
+      S.run = run;
+      sb().from('pay_lines').select('*').eq('run_id', run.id).order('name_en').then(function (lr) {
+        if (lr.error) { box.innerHTML = card(esc(t('err')) + '<br><small>' + esc(lr.error.message) + '</small>'); return; }
+        var lines = lr.data || [];
+        var draft = run.status === 'draft';
+        var bad = lines.filter(function (l) { return l.incomplete; });
+        var h = card('<div class="row" style="align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+          '<div><b>' + esc(run.period) + '</b> · ' + t('status_' + run.status) +
+          (run.paid_on ? ' · ' + t('paid_on') + ' ' + esc(run.paid_on) : '') + '</div>' +
+          '<div class="row" style="gap:6px">' +
+          (draft ? '<button class="b" data-pay="build">' + t('rebuild') + '</button>' : '') +
+          (run.status === 'draft' && lines.length && !bad.length ? '<button class="b p" data-pay="approve">' + t('approve') + '</button>' : '') +
+          (run.status === 'approved' ? '<button class="b p" data-pay="pay">' + t('pay') + '</button>' : '') +
+          (run.status !== 'reversed' ? '<button class="b" data-pay="sheet" data-r="' + run.id + '">' + t('summary') + '</button>' : '') +
+          (run.status === 'approved' || run.status === 'paid' ? '<button class="b" data-pay="reverse" data-r="' + run.id + '">' + t('reverse') + '</button>' : '') +
+          '</div></div>' +
+          (bad.length ? '<div class="card" style="border-color:#c9a24b;margin-top:10px"><b>' + t('incomplete') + '</b><br>' +
+            bad.map(function (l) { return esc(l.name_en) + ': ' + esc(l.incomplete); }).join('<br>') + '</div>' : ''));
+
+        if (!lines.length) { box.innerHTML = h + card(sub(t('empty_run'))); return; }
+
+        var rows = lines.map(function (l) {
+          var nm = (lang() === 'ar' ? (l.name_ar || l.name_en) : l.name_en);
+          var counted = l.basis !== 'monthly';
+          return [esc(nm) + '<br><small style="opacity:.65">' + basisName(l.basis) + ' · ' + fm(l.rate) + '</small>',
+            counted
+              ? (draft ? '<input class="plCount" data-l="' + l.id + '" type="number" min="0" step="1" value="' + (l.count == null ? '' : l.count) + '" style="width:80px">' : (l.count == null ? '—' : fm(l.count, 0)))
+              : '—',
+            fm(l.gross), fm(l.si_employee), fm(l.payroll_tax),
+            draft ? '<input class="plAdv" data-l="' + l.id + '" type="number" min="0" step="0.01" value="' + num(l.advance) + '" style="width:90px">' : fm(l.advance),
+            draft ? '<input class="plOth" data-l="' + l.id + '" type="number" min="0" step="0.01" value="' + num(l.other_deduction) + '" style="width:90px">' : fm(l.other_deduction),
+            '<b>' + fm(l.net) + '</b>',
+            draft ? '<button class="b" data-pay="saveline" data-l="' + l.id + '">' + t('save') + '</button>'
+                  : '<button class="b" data-pay="payslip" data-r="' + run.id + '" data-l="' + l.id + '">' + t('payslip') + '</button>'];
+        });
+        rows.push(['<b>' + t('total') + '</b>', '', '<b>' + fm(run.gross) + '</b>', fm(run.si_employee), fm(run.payroll_tax),
+                   fm(run.advances), fm(run.other_deductions), '<b>' + fm(run.net) + '</b>', '']);
+        box.innerHTML = h + card(tbl([t('person'), t('count'), t('gross'), t('si_ee'), t('ptax'), t('advance'), t('other'), t('net'), ''], rows));
+      });
+    });
+  }
+  function buildMonth() {
+    var el = document.getElementById('payPeriod');
+    if (el && el.value) S.period = el.value;
+    sb().rpc('pay_prepare', { p_period: S.period }).then(function (r) {
+      if (r.error) return alert(r.error.message);
+      paint();
+    });
+  }
+  function saveLine(id) {
+    var c = document.querySelector('.plCount[data-l="' + id + '"]');
+    var a = document.querySelector('.plAdv[data-l="' + id + '"]');
+    var o = document.querySelector('.plOth[data-l="' + id + '"]');
+    sb().rpc('pay_set_line', {
+      p_line: +id,
+      p_count: c && c.value !== '' ? num(c.value) : null,
+      p_advance: a ? num(a.value) : 0,
+      p_other: o ? num(o.value) : 0,
+      p_note: null
+    }).then(function (r) {
+      if (r.error) return alert(r.error.message);
+      paint();
+    });
+  }
+  function approve() {
+    if (!confirm(t('confirm_approve'))) return;
+    sb().rpc('pay_approve', { p_run: S.run.id }).then(function (r) {
+      if (r.error) return alert(r.error.message);
+      paint();
+    });
+  }
+  function markPaid() {
+    if (!confirm(t('confirm_pay'))) return;
+    var d = new Date().toISOString().slice(0, 10);
+    sb().rpc('pay_mark_paid', { p_run: S.run.id, p_on: d }).then(function (r) {
+      if (r.error) return alert(r.error.message);
+      paint();
+    });
+  }
+  function reverseRun(id) {
+    if (!confirm(t('confirm_reverse'))) return;
+    sb().rpc('pay_reverse', { p_run: +id, p_reason: null }).then(function (r) {
+      if (r.error) return alert(r.error.message);
+      paint();
+    });
+  }
+
+  /* ---------------------------------------------------------------- past months */
+  function paintPast(box) {
+    box.innerHTML = t('loading');
+    sb().from('pay_runs').select('*').order('period', { ascending: false }).limit(48).then(function (r) {
+      if (r.error) { box.innerHTML = card(esc(t('err')) + '<br><small>' + esc(r.error.message) + '</small>'); return; }
+      var runs = r.data || [];
+      if (!runs.length) { box.innerHTML = card(sub(t('no_runs'))); return; }
+      box.innerHTML = card(tbl([t('month'), t('status'), t('gross'), t('net'), ''], runs.map(function (x) {
+        return ['<a href="#" data-pay="openrun" data-p="' + esc(x.period) + '">' + esc(x.period) + '</a>',
+                t('status_' + x.status), fm(x.gross), fm(x.net),
+                (x.status === 'approved' || x.status === 'paid' || x.status === 'reversed')
+                  ? '<button class="b" data-pay="sheet" data-r="' + x.id + '">' + t('summary') + '</button>' : ''];
+      })));
+    });
+  }
+
+  /* ---------------------------------------------------------------- documents */
+  function runData(runId) {
+    return Promise.all([
+      sb().from('pay_runs').select('*').eq('id', runId).maybeSingle(),
+      sb().from('pay_lines').select('*').eq('run_id', runId).order('name_en')
+    ]).then(function (res) { return { run: res[0].data, lines: res[1].data || [] }; });
+  }
+  function ar() { return lang() === 'ar'; }
+  function payslip(runId, lineId) {
+    runData(runId).then(function (d) {
+      var l = (d.lines || []).filter(function (x) { return x.id === lineId; })[0];
+      if (!l || !d.run) return;
+      var nm = (ar() ? (l.name_ar || l.name_en) : l.name_en);
+      var spec = {
+        file: 'telegant-payslip-' + nm.replace(/\s+/g, '-') + '-' + d.run.period,
+        lang: ar() ? 'ar' : 'en',
+        title: ar() ? 'قسيمة راتب' : 'Payslip',
+        subtitle: nm + ' · ' + d.run.period,
+        kpis: [[ar() ? 'الإجمالي' : 'Gross', fm(l.gross) + ' EGP'],
+               [ar() ? 'الخصومات' : 'Deductions', fm(num(l.si_employee) + num(l.payroll_tax) + num(l.advance) + num(l.other_deduction)) + ' EGP'],
+               [ar() ? 'الصافي' : 'Net pay', fm(l.net) + ' EGP']],
+        sections: [{
+          title: ar() ? 'التفصيل' : 'Detail',
+          head: [ar() ? 'البند' : 'Item', ar() ? 'المبلغ' : 'Amount'],
+          fmt: ['text', 'money'],
+          rows: [
+            [basisName(l.basis) + (l.count != null ? ' · ' + fm(l.count, 0) : ''), num(l.gross)],
+            [ar() ? 'أجر الأساس' : 'Rate', num(l.rate)],
+            [t('si_ee'), num(l.si_employee)],
+            [t('ptax'), num(l.payroll_tax)],
+            [t('advance'), num(l.advance)],
+            [t('other'), num(l.other_deduction)],
+            [ar() ? 'الصافي' : 'Net pay', num(l.net)]
+          ],
+          widths: [60, 40]
+        }, {
+          title: ar() ? 'على حساب الشركة' : 'The company also pays',
+          head: [ar() ? 'البند' : 'Item', ar() ? 'المبلغ' : 'Amount'],
+          fmt: ['text', 'money'],
+          rows: [[t('si_er'), num(l.si_employer)]],
+          widths: [60, 40]
+        }]
+      };
+      window.TGReport.pdf(spec);
+    });
+  }
+  function sheet(runId) {
+    runData(runId).then(function (d) {
+      if (!d.run) return;
+      var rows = d.lines.map(function (l) {
+        var nm = (ar() ? (l.name_ar || l.name_en) : l.name_en);
+        return [nm, basisName(l.basis), l.count == null ? '' : num(l.count), num(l.rate), num(l.gross),
+                num(l.si_employee), num(l.payroll_tax), num(l.advance), num(l.other_deduction), num(l.net)];
+      });
+      rows.push([ar() ? 'الإجمالي' : 'Total', '', '', '', num(d.run.gross), num(d.run.si_employee),
+                 num(d.run.payroll_tax), num(d.run.advances), num(d.run.other_deductions), num(d.run.net)]);
+      window.TGReport.pdf({
+        file: 'telegant-payroll-' + d.run.period,
+        lang: ar() ? 'ar' : 'en',
+        landscape: true,
+        title: ar() ? 'كشف المرتبات' : 'Payroll sheet',
+        subtitle: d.run.period + ' · ' + t('status_' + d.run.status) + (d.run.paid_on ? ' · ' + t('paid_on') + ' ' + d.run.paid_on : ''),
+        kpis: [[ar() ? 'الإجمالي' : 'Gross', fm(d.run.gross) + ' EGP'],
+               [ar() ? 'الصافي' : 'Net', fm(d.run.net) + ' EGP'],
+               [t('si_er'), fm(d.run.si_employer) + ' EGP']],
+        sections: [{
+          title: ar() ? 'المرتبات' : 'Payroll',
+          head: [t('person'), t('basis'), t('count'), t('rate'), t('gross'), t('si_ee'), t('ptax'), t('advance'), t('other'), t('net')],
+          fmt: ['text', 'text', 'int', 'money', 'money', 'money', 'money', 'money', 'money', 'money'],
+          rows: rows,
+          widths: [22, 14, 8, 10, 11, 9, 9, 9, 9, 11]
+        }]
+      });
+    });
+  }
+
+  return { render: render, wire: wire };
+})();
