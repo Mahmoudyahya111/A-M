@@ -1,0 +1,474 @@
+/* TELEGANT - the Books tab in admin.html.
+   Everything money is read from one journal (sql/books-core.sql). This file draws the books and
+   talks to the posting functions; it never does arithmetic of its own that the database could
+   disagree with. Every figure on every screen here comes from a function in the database:
+
+     book_pending()                  what is waiting to post, and what could not post cleanly
+     book_post_pending()             posts the ledger entries, delivered orders and refunds
+     book_trial_balance(from,to)     every account, debit, credit, balance
+     book_pnl(from,to)               income, cost of goods sold, wages, expenses, net profit
+     book_balance_sheet(at)          what he owns against what he owes, with the difference named
+     book_gl(account,from,to)        one account, line by line, with a running balance
+     book_vat(from,to)               output, input and net VAT
+     book_post_manual(date,memo,lines)  a manual entry, refused unless it balances
+     book_post_transfer(date,from,to,amount,memo)
+     book_close_period(period) / book_reopen_period(period)
+
+   Loaded after tg-report.js; admin.html calls TGBooks.render() for the tab and TGBooks.wire()
+   after inserting it. */
+window.TGBooks = (function () {
+  'use strict';
+
+  var L = {
+    title: ['Books', 'الدفاتر'],
+    lead: ['Every figure here comes from one journal. A purchase, a delivered order, a refund and a payroll run each post once, and nothing is counted twice. The database refuses an entry that does not balance, so what you see here is what the books say.',
+           'كل رقم هنا من دفتر واحد. كل مشترى وكل طلب مُسلَّم وكل استرداد وكل مرتبات تُسجَّل مرة واحدة، ولا شيء يُحسب مرتين. قاعدة البيانات ترفض أي قيد غير متوازن، فالذي تراه هنا هو ما تقوله الدفاتر.'],
+    tab_status: ['Waiting to post', 'بانتظار التسجيل'],
+    tab_tb: ['Trial balance', 'ميزان المراجعة'],
+    tab_pnl: ['Profit and loss', 'الأرباح والخسائر'],
+    tab_bs: ['Balance sheet', 'الميزانية'],
+    tab_gl: ['Account', 'الحساب'],
+    tab_vat: ['VAT', 'القيمة المضافة'],
+    tab_manual: ['Manual entry', 'قيد يدوي'],
+    tab_periods: ['Months', 'الشهور'],
+    from: ['From', 'من'], to: ['To', 'to'], show: ['Show', 'اعرض'],
+    post_all: ['Post everything waiting', 'سجّل كل ما ينتظر'],
+    nothing_waiting: ['Nothing is waiting. Everything the store recorded is in the books.', 'لا شيء ينتظر. كل ما سجّله المتجر في الدفاتر.'],
+    waiting_ledger: ['Purchases and expenses not in the books yet', 'مشتريات ومصاريف لم تُسجَّل بعد'],
+    waiting_orders: ['Delivered orders not in the books yet', 'طلبات مُسلَّمة لم تُسجَّل بعد'],
+    waiting_refunds: ['Refunds not in the books yet', 'مبالغ مرتجعة لم تُسجَّل بعد'],
+    issues: ['What could not post cleanly', 'ما لم يُسجَّل بشكل سليم'],
+    no_issues: ['Nothing is held back.', 'لا شيء موقوف.'],
+    posted: ['Posted', 'تم التسجيل'],
+    account: ['Account', 'الحساب'], debit: ['Debit', 'مدين'], credit: ['Credit', 'دائن'], balance: ['Balance', 'الرصيد'],
+    type: ['Type', 'النوع'], date: ['Date', 'التاريخ'], memo: ['Description', 'البيان'], amount: ['Amount', 'المبلغ'],
+    income: ['Income', 'الإيرادات'], cogs: ['Cost of goods sold', 'تكلفة المبيعات'], gross: ['Gross profit', 'الربح الإجمالي'],
+    wages: ['Wages', 'الرواتب'], si_er: ['Employer insurance', 'حصة التأمينات'], expenses: ['Expenses', 'المصاريف'],
+    net: ['Net profit', 'صافي الربح'], assets: ['Assets', 'الأصول'], liabilities: ['Liabilities', 'الالتزامات'],
+    equity: ['Equity', 'حقوق الملكية'], profit_to_date: ['Profit to date', 'أرباح حتى التاريخ'],
+    total: ['Total', 'الإجمالي'], difference: ['Difference', 'الفرق'],
+    balances: ['The books balance.', 'الدفاتر متوازنة.'],
+    out_vat: ['VAT on sales', 'ضريبة المبيعات'], in_vat: ['VAT on purchases', 'ضريبة المشتريات'], net_vat: ['VAT to pay', 'الضريبة المستحقة'],
+    vat_off: ['VAT is switched off in Settings, so purchases carry no VAT in the books. Turn it on the day the store is registered.',
+              'القيمة المضافة مغلقة في الإعدادات، فالمشتريات بلا ضريبة في الدفاتر. شغّلها يوم التسجيل.'],
+    add_line: ['Add a line', 'أضف سطراً'], save_entry: ['Save entry', 'حفظ القيد'],
+    entry_memo: ['What is this entry for?', 'هذا القيد لأي شيء؟'],
+    unbalanced: ['This entry does not balance. Debit and credit must be equal.', 'هذا القيد غير متوازن. المدين والدائن يجب أن يتساويا.'],
+    transfer: ['Move money between pots', 'تحويل بين الخزائن'], transfer_go: ['Transfer', 'تحويل'],
+    pot_from: ['From', 'من'], pot_to: ['To', 'إلى'],
+    period: ['Month', 'الشهر'], status: ['Status', 'الحالة'], close: ['Close', 'إغلاق'], reopen: ['Reopen', 'إعادة فتح'],
+    open: ['Open', 'مفتوح'], closed: ['Closed', 'مغلق'],
+    settings: ['Settings', 'الإعدادات'],
+    vat_on: ['The store is registered for VAT', 'المتجر مسجّل للقيمة المضافة'],
+    vat_rate: ['VAT rate %', 'نسبة الضريبة %'],
+    save: ['Save', 'حفظ'], saved: ['Saved', 'تم الحفظ'],
+    loading: ['Loading...', 'جارٍ التحميل...'],
+    err: ['Could not load the books. If the books have not been set up yet, the SQL in sql/books-core.sql has to be run first.', 'تعذّر تحميل الدفاتر. إذا لم تُجهَّز الدفاتر بعد، يجب تشغيل SQL الموجود في sql/books-core.sql أولاً.'],
+    confirm_post: ['Post everything waiting into the books now?', 'تسجيل كل ما ينتظر في الدفاتر الآن؟'],
+    confirm_close: ['Close this month? Nothing dated inside it can be changed afterwards without reopening it.', 'إغلاق هذا الشهر؟ لا يمكن تغيير أي شيء داخله بعد ذلك دون إعادة فتحه.'],
+    no_rows: ['Nothing here for this period.', 'لا شيء في هذه الفترة.'],
+    csv: ['Download the journal (.csv)', 'نزّل الدفتر (.csv)'],
+    all_accounts: ['All accounts', 'كل الحسابات'],
+    entry_saved: ['Entry saved.', 'تم حفظ القيد.']
+  };
+  var S = { tab: 'status', from: null, to: null, glAccount: null, lang: 'en', data: null };
+
+  function lang() { try { return localStorage.getItem('tg_books_lang') === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; } }
+  function t(k) { var v = L[k]; if (!v) return k; return lang() === 'ar' ? v[1] : v[0]; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function num(v) { var x = Number(v); return isFinite(x) ? x : 0; }
+  function fm(v, d) { var x = num(v); return x.toLocaleString('en-US', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }); }
+  function eg(v) { return fm(v) + ' EGP'; }
+  function sb() { return window.TG && window.TG.sb; }
+  function iso(d) { return d ? String(d).slice(0, 10) : ''; }
+  function today() { var d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+  function monthStart() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().slice(0, 10); }
+  function name(a) { return lang() === 'ar' ? (a.name_ar || a.name_en) : (a.name_en || a.name_ar); }
+
+  function tbl(head, rows, cls) {
+    if (!rows || !rows.length) return '<p style="font-size:13px;opacity:.7">' + t('no_rows') + '</p>';
+    return '<div style="overflow-x:auto"><table class="tb' + (cls ? ' ' + cls : '') + '"><thead><tr>' +
+      head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') +
+      '</tbody></table></div>';
+  }
+  function card(inner) { return '<div class="card" style="margin-bottom:12px">' + inner + '</div>'; }
+  function sub(inner) { return '<p style="font-size:12px;opacity:.72;margin:0 0 10px">' + inner + '</p>'; }
+
+  /* ---------------------------------------------------------------- render */
+  function render() {
+    return '<div id="tgBooksRoot" dir="' + (lang() === 'ar' ? 'rtl' : 'ltr') + '">' + bodyHtml() + '</div>';
+  }
+
+  function bodyHtml() {
+    var ar = lang() === 'ar';
+    S.from = S.from || monthStart(); S.to = S.to || today();
+    return '<div class="row" style="align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">' +
+        '<h2 style="margin:0">' + t('title') + '</h2>' +
+        '<button class="b" data-bk="lang">' + (ar ? 'English' : 'العربية') + '</button></div>' +
+      sub(t('lead')) +
+      '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">' +
+        ['status', 'tb', 'pnl', 'bs', 'gl', 'vat', 'manual', 'periods'].map(function (k) {
+          return '<button class="b' + (S.tab === k ? ' p' : '') + '" data-bk="tab:' + k + '">' + t('tab_' + k) + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="row" style="gap:8px;align-items:flex-end;margin-bottom:12px">' +
+        '<label style="font-size:12px">' + t('from') + '<br><input type="date" id="bkFrom" value="' + esc(S.from) + '"></label>' +
+        '<label style="font-size:12px">' + t('to') + '<br><input type="date" id="bkTo" value="' + esc(S.to) + '"></label>' +
+        '<button class="b" data-bk="range">' + t('show') + '</button>' +
+      '</div>' +
+      '<div id="bkBody">' + t('loading') + '</div>';
+  }
+
+  /* Attached once, at load: the tab can be opened and closed any number of times and a
+     listener added per open would fire the same press twice. */
+  document.addEventListener('click', onClick);
+
+  function wire() { paint(); }
+
+  function onClick(e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-bk]') : null;
+    if (!el) return;
+    var v = el.getAttribute('data-bk');
+    e.preventDefault();
+    if (v === 'lang') {
+      try { localStorage.setItem('tg_books_lang', lang() === 'ar' ? 'en' : 'ar'); } catch (e2) {}
+      var root = document.getElementById('tgBooksRoot');
+      if (root) { root.innerHTML = bodyHtml(); paint(); }
+      return;
+    }
+    if (v === 'savecfg') { saveCfg(); return; }
+    if (v.indexOf('tab:') === 0) { S.tab = v.slice(4); S.data = null; paint(); return; }
+    if (v === 'range') {
+      var f = document.getElementById('bkFrom'), to = document.getElementById('bkTo');
+      if (f) S.from = f.value || S.from;
+      if (to) S.to = to.value || S.to;
+      S.data = null; paint(); return;
+    }
+    if (v === 'post') {
+      if (!confirm(t('confirm_post'))) return;
+      sb().rpc('book_post_pending').then(function (r) {
+        if (r.error) return alert(r.error.message);
+        alert(t('posted') + ': ' + JSON.stringify(r.data));
+        S.data = null; paint();
+      });
+      return;
+    }
+    if (v === 'close') { closePeriod(el.getAttribute('data-p')); return; }
+    if (v === 'reopen') { reopenPeriod(el.getAttribute('data-p')); return; }
+    if (v === 'gl') { S.glAccount = el.getAttribute('data-a'); S.tab = 'gl'; paint(); return; }
+    if (v === 'addline') { addLine(); return; }
+    if (v === 'saveentry') { saveEntry(); return; }
+    if (v === 'transfer') { doTransfer(); return; }
+    if (v === 'csv') { downloadJournal(); return; }
+  }
+  function saveCfg() {
+    var on = document.getElementById('bkVat'), rate = document.getElementById('bkVatRate');
+    var cfg = { vat: !!(on && on.checked), vat_rate: num(rate && rate.value) || 14, start: null };
+    sb().from('site_settings').select('value').eq('key', 'books_cfg').maybeSingle().then(function (r) {
+      var old = (r.data && r.data.value) || {};
+      if (old.start) cfg.start = old.start;
+      return sb().from('site_settings').upsert({ key: 'books_cfg', value: cfg }, { onConflict: 'key' });
+    }).then(function (r) {
+      if (r && r.error) return alert(r.error.message);
+      alert(t('saved')); paint();
+    });
+  }
+
+  function paint() {
+    var box = document.getElementById('bkBody');
+    if (!box) return;
+    if (S.tab === 'status') return paintStatus(box);
+    if (S.tab === 'tb') return paintTB(box);
+    if (S.tab === 'pnl') return paintPnl(box);
+    if (S.tab === 'bs') return paintBs(box);
+    if (S.tab === 'gl') return paintGl(box);
+    if (S.tab === 'vat') return paintVat(box);
+    if (S.tab === 'manual') return paintManual(box);
+    if (S.tab === 'periods') return paintPeriods(box);
+  }
+
+  /* ---------------------------------------------------------------- status */
+  function paintStatus(box) {
+    box.innerHTML = t('loading');
+    sb().rpc('book_pending').then(function (r) {
+      if (r.error) { box.innerHTML = '<div class="card">' + esc(r.error.message || t('err')) + '</div>'; return; }
+      var d = r.data || {}, n = (d.ledger || []).length + (d.orders || []).length + (d.refunds || []).length;
+      var h = '';
+      h += card('<div class="row" style="align-items:center;justify-content:space-between;gap:8px">' +
+        '<div><b>' + (n ? n + ' ' + (lang() === 'ar' ? 'بند بانتظار التسجيل' : (n === 1 ? 'item waiting to post' : 'items waiting to post')) : t('nothing_waiting')) + '</b></div>' +
+        (n ? '<button class="b p" data-bk="post">' + t('post_all') + '</button>' : '') + '</div>');
+
+      if ((d.ledger || []).length) h += card('<h3>' + t('waiting_ledger') + '</h3>' +
+        tbl([t('date'), t('type'), t('memo'), t('amount')], d.ledger.map(function (x) {
+          return [esc(iso(x.date)), esc(x.kind), esc(x.category || ''), fm(x.amount)];
+        })));
+      if ((d.orders || []).length) h += card('<h3>' + t('waiting_orders') + '</h3>' +
+        tbl([t('date'), 'Order', t('amount')], d.orders.map(function (x) {
+          return [esc(iso(x.date)), esc(x.number), fm(x.total)];
+        })));
+      if ((d.refunds || []).length) h += card('<h3>' + t('waiting_refunds') + '</h3>' +
+        tbl(['Order', t('amount')], d.refunds.map(function (x) {
+          return [esc(x.number), fm(x.amount)];
+        })));
+
+      var iss = d.issues || [];
+      h += card('<h3>' + t('issues') + '</h3>' + (iss.length
+        ? tbl(['', t('memo'), t('amount')], iss.map(function (i) {
+            return ['<span class="tag">' + esc(i.kind) + '</span>', esc(i.detail || ''), i.amount == null ? '' : fm(i.amount)];
+          }))
+        : sub(t('no_issues'))));
+      box.innerHTML = h;
+    }).catch(function (e) { box.innerHTML = '<div class="card">' + esc(e.message || t('err')) + '</div>'; });
+  }
+
+  /* ---------------------------------------------------------------- trial balance */
+  function paintTB(box) {
+    box.innerHTML = t('loading');
+    sb().rpc('book_trial_balance', { p_from: S.from, p_to: S.to }).then(function (r) {
+      if (r.error) { box.innerHTML = '<div class="card">' + esc(r.error.message || t('err')) + '</div>'; return; }
+      var rows = (r.data || []).filter(function (a) { return num(a.debit) || num(a.credit) || num(a.balance); });
+      var td = rows.reduce(function (s, a) { return s + num(a.debit); }, 0);
+      var tc = rows.reduce(function (s, a) { return s + num(a.credit); }, 0);
+      box.innerHTML = card('<h3>' + t('tab_tb') + ' · ' + esc(S.from) + ' → ' + esc(S.to) + '</h3>' +
+        tbl([t('account'), t('debit'), t('credit'), t('balance')],
+          rows.map(function (a) {
+            return ['<a href="#" data-bk="gl" data-a="' + a.id + '">' + esc(a.code + ' · ' + name(a)) + '</a>',
+                    num(a.debit) ? fm(a.debit) : '', num(a.credit) ? fm(a.credit) : '', fm(a.balance)];
+          }).concat([['<b>' + t('total') + '</b>', '<b>' + fm(td) + '</b>', '<b>' + fm(tc) + '</b>', '<b>' + fm(td - tc) + '</b>']])) +
+        (Math.abs(td - tc) < 0.005 ? sub(t('balances')) : sub('<b>' + t('difference') + ': ' + fm(td - tc) + '</b>')));
+    }).catch(function (e) { box.innerHTML = '<div class="card">' + esc(e.message || t('err')) + '</div>'; });
+  }
+
+  /* ---------------------------------------------------------------- profit and loss */
+  function paintPnl(box) {
+    box.innerHTML = t('loading');
+    sb().rpc('book_pnl', { p_from: S.from, p_to: S.to }).then(function (r) {
+      if (r.error) { box.innerHTML = '<div class="card">' + esc(r.error.message || t('err')) + '</div>'; return; }
+      var d = r.data || {};
+      var line = function (label, v, bold) {
+        return '<tr' + (bold ? ' style="font-weight:700"' : '') + '><td>' + esc(label) + '</td><td style="text-align:right">' + fm(v) + '</td></tr>';
+      };
+      var rows = '';
+      (d.income || []).forEach(function (x) { rows += line(name(x), x.amount); });
+      rows += line(t('income'), d.revenue, true);
+      rows += line(t('cogs'), -num(d.cogs));
+      rows += line(t('gross'), d.gross_profit, true);
+      rows += line(t('wages'), -num(d.wages));
+      rows += line(t('si_er'), -num(d.employer_si));
+      (d.expenses || []).forEach(function (x) { rows += line(name(x), -num(x.amount)); });
+      rows += line(t('expenses'), -num(d.expenses_total), true);
+      rows += line(t('net'), d.net_profit, true);
+      box.innerHTML = card('<h3>' + t('tab_pnl') + ' · ' + esc(S.from) + ' → ' + esc(S.to) + '</h3>' +
+        '<div style="overflow-x:auto"><table class="tb"><tbody>' + rows + '</tbody></table></div>');
+    }).catch(function (e) { box.innerHTML = '<div class="card">' + esc(e.message || t('err')) + '</div>'; });
+  }
+
+  /* ---------------------------------------------------------------- balance sheet */
+  function paintBs(box) {
+    box.innerHTML = t('loading');
+    sb().rpc('book_balance_sheet', { p_at: S.to }).then(function (r) {
+      if (r.error) { box.innerHTML = '<div class="card">' + esc(r.error.message || t('err')) + '</div>'; return; }
+      var d = r.data || {};
+      var sec = function (title, list, total) {
+        var rows = (list || []).filter(function (x) { return num(x.amount); })
+          .map(function (x) { return '<tr><td>' + esc(x.code + ' · ' + name(x)) + '</td><td style="text-align:right">' + fm(x.amount) + '</td></tr>'; }).join('');
+        return '<h3 style="margin:12px 0 4px">' + esc(title) + '</h3><div style="overflow-x:auto"><table class="tb"><tbody>' + rows +
+          '<tr style="font-weight:700"><td>' + t('total') + '</td><td style="text-align:right">' + fm(total) + '</td></tr></tbody></table></div>';
+      };
+      var eqTotal = num(d.equity_total);
+      box.innerHTML = card('<h3>' + t('tab_bs') + ' · ' + esc(S.to) + '</h3>' +
+        sec(t('assets'), d.assets, d.assets_total) +
+        sec(t('liabilities'), d.liabilities, d.liabilities_total) +
+        sec(t('equity'), (d.equity || []).concat([{ code: '', name_en: t('profit_to_date'), name_ar: t('profit_to_date'), amount: d.profit_to_date }]), eqTotal) +
+        (Math.abs(num(d.difference)) < 0.005 ? sub(t('balances'))
+          : sub('<b>' + t('difference') + ': ' + fm(d.difference) + '</b>')));
+    }).catch(function (e) { box.innerHTML = '<div class="card">' + esc(e.message || t('err')) + '</div>'; });
+  }
+
+  /* ---------------------------------------------------------------- one account */
+  function paintGl(box) {
+    box.innerHTML = t('loading');
+    sb().from('book_accounts').select('id,code,name_en,name_ar').eq('active', true).order('code').then(function (r) {
+      var accs = r.data || [];
+      var sel = S.glAccount || (accs[0] && accs[0].id);
+      var opts = accs.map(function (a) {
+        return '<option value="' + a.id + '"' + (String(a.id) === String(sel) ? ' selected' : '') + '>' + esc(a.code + ' · ' + name(a)) + '</option>';
+      }).join('');
+      sb().rpc('book_gl', { p_account: +sel, p_from: S.from, p_to: S.to }).then(function (g) {
+        if (g.error) { box.innerHTML = '<div class="card">' + esc(g.error.message) + '</div>'; return; }
+        var rows = (g.data || []).map(function (x) {
+          return [esc(iso(x.entry_date)), esc(x.source), esc(x.memo || ''), esc(x.partner || ''),
+                  num(x.debit) ? fm(x.debit) : '', num(x.credit) ? fm(x.credit) : '', fm(x.running)];
+        });
+        box.innerHTML = card('<div class="row" style="align-items:flex-end;gap:8px"><label style="font-size:12px">' + t('account') +
+          '<br><select id="bkGlSel" style="min-width:220px">' + opts + '</select></label></div>' +
+          tbl([t('date'), 'Source', t('memo'), '', t('debit'), t('credit'), t('balance')], rows));
+        var s = document.getElementById('bkGlSel');
+        if (s) s.addEventListener('change', function () { S.glAccount = s.value; paint(); });
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------------- VAT */
+  function paintVat(box) {
+    box.innerHTML = t('loading');
+    Promise.all([sb().rpc('book_vat', { p_from: S.from, p_to: S.to }), sb().from('site_settings').select('value').eq('key', 'books_cfg').maybeSingle()])
+      .then(function (res) {
+        var d = (res[0] && res[0].data) || {}, cfg = (res[1] && res[1].data && res[1].data.value) || {};
+        box.innerHTML = card('<h3>' + t('tab_vat') + '</h3>' +
+          tbl([t('memo'), t('amount')], [
+            [t('out_vat'), fm(d.output)], [t('in_vat'), fm(d.input)], ['<b>' + t('net_vat') + '</b>', '<b>' + fm(d.net) + '</b>']]) +
+          (cfg.vat ? '' : sub(t('vat_off'))));
+      });
+  }
+
+  /* ---------------------------------------------------------------- manual entry */
+  function lineRow() {
+    return '<div class="row bk-line" style="gap:6px;align-items:flex-end;margin-bottom:6px">' +
+      '<label style="font-size:12px;flex:2">' + t('account') + '<br><select class="bkAcc"></select></label>' +
+      '<label style="font-size:12px;width:110px">' + t('debit') + '<br><input class="bkD" type="number" min="0" step="0.01" style="width:100%"></label>' +
+      '<label style="font-size:12px;width:110px">' + t('credit') + '<br><input class="bkC" type="number" min="0" step="0.01" style="width:100%"></label>' +
+      '<label style="font-size:12px;flex:2">' + t('memo') + '<br><input class="bkM" style="width:100%"></label>' +
+      '</div>';
+  }
+  function fillAccounts() {
+    sb().from('book_accounts').select('id,code,name_en,name_ar').eq('active', true).order('code').then(function (r) {
+      var opts = (r.data || []).map(function (a) { return '<option value="' + a.code + '">' + esc(a.code + ' · ' + name(a)) + '</option>'; }).join('');
+      Array.prototype.forEach.call(document.querySelectorAll('.bkAcc'), function (s) { s.innerHTML = opts; });
+    });
+  }
+  function paintManual(box) {
+    box.innerHTML = card('<h3>' + t('tab_manual') + '</h3>' +
+      sub(lang() === 'ar' ? 'لأي شيء لم يسجّله المتجر: مصاريف بنكية، سلفة، رأس مال. القيد يُحفظ فقط إذا تساوى المدين والدائن.'
+                           : 'For anything the store did not capture: a bank charge, an advance, capital paid in. It saves only if debit and credit are equal.') +
+      '<div class="row" style="gap:8px;align-items:flex-end;margin-bottom:8px">' +
+        '<label style="font-size:12px">' + t('date') + '<br><input type="date" id="bkMd" value="' + today() + '"></label>' +
+        '<label style="font-size:12px;flex:1">' + t('entry_memo') + '<br><input id="bkMm" style="width:100%"></label></div>' +
+      '<div id="bkLines">' + lineRow() + lineRow() + '</div>' +
+      '<div class="row" style="gap:8px"><button class="b" data-bk="addline">' + t('add_line') + '</button>' +
+      '<button class="b p" data-bk="saveentry">' + t('save_entry') + '</button></div>') +
+      card('<h3>' + t('transfer') + '</h3>' +
+        '<div class="row" style="gap:8px;align-items:flex-end">' +
+        '<label style="font-size:12px">' + t('date') + '<br><input type="date" id="bkTd" value="' + today() + '"></label>' +
+        '<label style="font-size:12px">' + t('pot_from') + '<br><select id="bkTf"></select></label>' +
+        '<label style="font-size:12px">' + t('pot_to') + '<br><select id="bkTt"></select></label>' +
+        '<label style="font-size:12px">' + t('amount') + '<br><input id="bkTa" type="number" min="0" step="0.01"></label>' +
+        '<button class="b p" data-bk="transfer">' + t('transfer_go') + '</button></div>');
+    fillAccounts();
+    sb().from('book_accounts').select('id,code,name_en,name_ar').eq('pot', true).order('code').then(function (r) {
+      var opts = (r.data || []).map(function (a) { return '<option value="' + a.code + '">' + esc(a.code + ' · ' + name(a)) + '</option>'; }).join('');
+      var f = document.getElementById('bkTf'), to = document.getElementById('bkTt');
+      if (f) f.innerHTML = opts;
+      if (to) to.innerHTML = opts;
+    });
+  }
+  function addLine() {
+    var box = document.getElementById('bkLines');
+    if (!box) return;
+    var d = document.createElement('div');
+    d.innerHTML = lineRow();
+    box.appendChild(d.firstChild);
+    fillAccounts();
+  }
+  function saveEntry() {
+    var d = document.getElementById('bkMd'), m = document.getElementById('bkMm');
+    var lines = [], td = 0, tc = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.bk-line'), function (r) {
+      var acc = r.querySelector('.bkAcc'), dv = r.querySelector('.bkD'), cv = r.querySelector('.bkC'), mm = r.querySelector('.bkM');
+      var de = num(dv && dv.value), cr = num(cv && cv.value);
+      if (!de && !cr) return;
+      td += de; tc += cr;
+      lines.push({ account: acc && acc.value, debit: de, credit: cr, memo: mm && mm.value });
+    });
+    if (lines.length < 2 || Math.abs(td - tc) > 0.005) { alert(t('unbalanced') + ' ' + fm(td) + ' / ' + fm(tc)); return; }
+    sb().rpc('book_post_manual', { p_date: (d && d.value) || today(), p_memo: (m && m.value) || '', p_lines: lines })
+      .then(function (r) {
+        if (r.error) return alert(r.error.message);
+        alert(t('entry_saved')); S.data = null; paint();
+      });
+  }
+  function doTransfer() {
+    var d = document.getElementById('bkTd'), f = document.getElementById('bkTf'), to = document.getElementById('bkTt'), a = document.getElementById('bkTa');
+    if (!a || !num(a.value)) return;
+    sb().rpc('book_post_transfer', { p_date: (d && d.value) || today(), p_from: f.value, p_to: to.value, p_amount: num(a.value), p_memo: null })
+      .then(function (r) { if (r.error) return alert(r.error.message); alert(t('entry_saved')); paint(); });
+  }
+
+  /* ---------------------------------------------------------------- months */
+  function paintPeriods(box) {
+    box.innerHTML = t('loading');
+    Promise.all([sb().from('book_periods').select('*').order('period', { ascending: false }).limit(36),
+                 sb().from('site_settings').select('value').eq('key', 'books_cfg').maybeSingle()]).then(function (res) {
+      var rows = (res[0] && res[0].data) || [], cfg = (res[1] && res[1].data && res[1].data.value) || {};
+      var list = rows.map(function (p) {
+        return [esc(p.period), p.status === 'closed' ? t('closed') : t('open'),
+          p.status === 'closed'
+            ? '<button class="b" data-bk="reopen" data-p="' + esc(p.period) + '">' + t('reopen') + '</button>'
+            : '<button class="b" data-bk="close" data-p="' + esc(p.period) + '">' + t('close') + '</button>'];
+      });
+      var next = new Date(); next.setMonth(next.getMonth() + 1);
+      var thisMonth = new Date().toISOString().slice(0, 7);
+      if (!rows.some(function (p) { return p.period === thisMonth; })) {
+        list.unshift([esc(thisMonth), t('open'), '<button class="b" data-bk="close" data-p="' + esc(thisMonth) + '">' + t('close') + '</button>']);
+      }
+      box.innerHTML = card('<h3>' + t('tab_periods') + '</h3>' +
+        tbl([t('period'), t('status'), ''], list)) +
+        card('<h3>' + t('settings') + '</h3>' +
+          '<div class="row" style="gap:10px;align-items:flex-end">' +
+          '<label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="bkVat"' + (cfg.vat ? ' checked' : '') + '> ' + t('vat_on') + '</label>' +
+          '<label style="font-size:12px">' + t('vat_rate') + '<br><input id="bkVatRate" type="number" step="0.01" value="' + num(cfg.vat_rate || 14) + '" style="width:90px"></label>' +
+          '<button class="b p" data-bk="savecfg">' + t('save') + '</button></div>' +
+          sub(lang() === 'ar' ? 'الضريبة تُحسب على المشتريات التي عليها فاتورة مورد فقط، وفقط عندما يكون المتجر مسجّلاً.'
+                              : 'VAT is applied to purchases that carry a supplier invoice, and only when the store is registered.')) +
+        card('<button class="b" data-bk="csv">' + t('csv') + '</button>');
+    });
+  }
+  function closePeriod(p) {
+    if (!p) return;
+    if (!confirm(t('confirm_close'))) return;
+    sb().rpc('book_close_period', { p_period: p }).then(function (r) {
+      if (r.error) return alert(r.error.message);
+      paint();
+    });
+  }
+  function reopenPeriod(p) {
+    sb().rpc('book_reopen_period', { p_period: p }).then(function (r) {
+      if (r.error) return alert(r.error.message);
+      paint();
+    });
+  }
+
+  /* ---------------------------------------------------------------- journal export */
+  function downloadJournal() {
+    sb().from('book_journal').select('id,entry_date,source,memo,book_lines(debit,credit,account_id,book_accounts(code,name_en))')
+      .gte('entry_date', S.from).lte('entry_date', S.to).eq('void', false).order('entry_date').then(function (r) {
+        if (r.error) return alert(r.error.message);
+        var rows = [['Date', 'Journal', 'Source', 'Memo', 'Account', 'Debit', 'Credit']];
+        (r.data || []).forEach(function (j) {
+          (j.book_lines || []).forEach(function (l) {
+            rows.push([iso(j.entry_date), j.id, j.source, j.memo || '', (l.book_accounts && (l.book_accounts.code + ' ' + l.book_accounts.name_en)) || '', num(l.debit) || '', num(l.credit) || '']);
+          });
+        });
+        var csv = rows.map(function (row) {
+          return row.map(function (c) { var s = String(c == null ? '' : c); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',');
+        }).join('\n');
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'telegant-journal-' + S.from + '-' + S.to + '.csv';
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      });
+  }
+
+  /* ---------------------------------------------------------------- what other tabs ask */
+  /* The Business report and the Statement call this to prove they agree with the books. */
+  function agree(from, to) {
+    return sb().rpc('book_pnl', { p_from: from, p_to: to }).then(function (r) {
+      if (r.error) return null;
+      return { net: num(r.data && r.data.net_profit), revenue: num(r.data && r.data.revenue) };
+    }).catch(function () { return null; });
+  }
+
+  return { render: render, wire: wire, agree: agree };
+})();

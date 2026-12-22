@@ -111,6 +111,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-pattern.js?v=209a"></script>
 <script src="tg-marketing.js?v=268a"></script>
 <script src="tg-erp.js?v=289a"></script>
+<script src="tg-books.js?v=1"></script>
 <script src="tg-materials.js?v=226a"></script>
 <script src="tg-cost.js?v=211a"></script>
 <script src="tg-factory.js?v=275a"></script>
@@ -895,6 +896,7 @@ async 'Staff speed'(){return await speedTab();},
    tbl(['Date','Type','Category','Supplier','Description','Amount','Tax invoice'].concat(ISOWNER?['Invoice document']:[]).concat(['']),led.map(r=>[esc(r.entry_date),esc(r.kind),esc(r.category),esc(r.supplier),esc(r.description),fm(r.amount),invCell(r)].concat(ISOWNER?[window.TGInvDoc.cell(r.id,docsBy[r.id],invSt(r))]:[]).concat([`<button class="b" data-ld="${r.id}">Delete</button>`])))
    +(ISOWNER?`<div class="card"><p style="font-size:12px;opacity:.75;margin:0">${arA?'كل قيد يستطيع أن يحمل فاتورة المورد نفسها: PDF، أو صورة للورقة تُحفظ PDF بحجمها الكامل. الملف خاص لا يفتحه إلا حسابك، ويُفتح من القيد ويُحذف معه.':'Each entry can carry the supplier\'s invoice itself: a PDF, or a photo of the paper, which is stored as a PDF at its full size. The file is private to your owner account, opens from the entry, and is deleted with it. The Tax tab tells you when an entry says the invoice is on file and no document is attached.'}</p></div>`:'');},
  async ERP(){const h=await window.TGERP.render();setTimeout(()=>window.TGERP.wire(),0);return h;},
+ async Books(){/* owner only: every function behind the books asks is_owner() itself */if(!ISOWNER)return '<div class="card">The books are the owner\'s page.</div>';const h=window.TGBooks.render();setTimeout(()=>window.TGBooks.wire(),0);return h;},
  async Tax(){/* the Tax tab says "no document attached" only for the account that can open the documents */window.__tgIsOwner=ISOWNER;const h=await window.TGTax.render();setTimeout(()=>window.TGTax.wire(),0);return h;},
  async Fabrics(){const h=await window.TGMaterials.render();setTimeout(()=>window.TGMaterials.wire(),0);return h;},
  async 'Cost and price'(){const h=await window.TGCost.render();setTimeout(()=>window.TGCost.wire(),0);return h;},
@@ -1382,7 +1384,7 @@ $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.
   /* the tab bar, grouped so it stays short as tools are added. A tab that is not named here still
      shows, under "More", so nothing can disappear by being left out of a list. */
   const GROUPS=[['Selling',['Orders','Products','Categories','Discounts','Reviews','Pages','Customers','Messages']],
-    ['Money',['Accounting','ERP','Tax']],
+    ['Money',['Accounting','Books','ERP','Tax']],
     ['Making',['Pattern maker','Size','Shrinkage lab']],
     ['Book',['Fabrics','Cost and price','Factory and receiving','Tools and rescue']],
     ['Growth',['Analytics','Marketing','Staff speed','Service KPIs','Agents','Chat']],
