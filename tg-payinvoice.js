@@ -199,7 +199,13 @@ window.TGPayInvoice = (function () {
       (ar ? 'body{font-family:"Segoe UI",Tahoma,Arial,sans-serif}.title h1{letter-spacing:0}' : '');
   }
 
-  function open(runId, lineId, lang) {
+  /* The same document the Invoice button opens, handed back as text instead of a new tab: the
+     payroll email embeds it, so the email and the printed invoice are built from one place. */
+  function buildFor(runId, lineId, lang) {
+    return htmlFor(runId, lineId, lang).then(function (o) { return o.html; });
+  }
+
+  function htmlFor(runId, lineId, lang) {
     var sb = window.TG && window.TG.sb;
     return Promise.all([
       sb.from('pay_runs').select('*').eq('id', runId).maybeSingle(),
@@ -228,15 +234,21 @@ window.TGPayInvoice = (function () {
         methodLabel: l.paid_method || p.pay_method, methodKey: l.paid_method || p.pay_method,
         basisLabel: ({ monthly: 'Monthly salary', per_piece: 'Piece work', per_delivery: 'Deliveries', per_day: 'Day rate' })[l.basis] || l.basis
       });
-      /* A blob page rather than document.write: writing into a fresh tab after an async fetch
-         leaves it blank in some browsers, and a blank page is worse than no page. */
-      var url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-      var w = window.open(url, '_blank');
-      if (!w) throw new Error('Allow pop-ups to open the invoice');
-      return html;
+      return { html: html, run: run, line: l, person: p };
       });
     });
   }
 
-  return { build: build, open: open, inWords: inWords, css: css };
+  function open(runId, lineId, lang) {
+    return htmlFor(runId, lineId, lang).then(function (o) {
+      /* A blob page rather than document.write: writing into a fresh tab after an async fetch
+         leaves it blank in some browsers, and a blank page is worse than no page. */
+      var url = URL.createObjectURL(new Blob([o.html], { type: 'text/html' }));
+      var w = window.open(url, '_blank');
+      if (!w) throw new Error('Allow pop-ups to open the invoice');
+      return o.html;
+    });
+  }
+
+  return { build: build, open: open, buildFor: buildFor, inWords: inWords, css: css };
 })();

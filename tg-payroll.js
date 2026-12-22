@@ -59,6 +59,15 @@ window.TGPayroll = (function () {
                       'اختر طريقة دفع هذا الشخص. بدونها لا تصدر القسيمة ولا يُعتمد الشهر.'],
     upto: ['up to', 'حتى'],
     inv_ready: ['Invoice - download or print', 'فاتورة - تنزيل أو طباعة'],
+    email_lbl: ['Email', 'البريد الإلكتروني'],
+    subject: ['Subject', 'الموضوع'],
+    email_ph: ['Where his payslip email goes', 'إلى أين يذهب بريد قسيمة الراتب'],
+    email_btn: ['Email the payslip', 'أرسل القسيمة بالبريد'],
+    email_none: ['No email saved for this person. Add one in People, then the payslip can be emailed.', 'لا يوجد بريد محفوظ لهذا الشخص. أضفه في الأشخاص، وبعدها يمكن إرسال القسيمة.'],
+    email_head: ['The email that will go to', 'البريد الذي سيُرسل إلى'],
+    email_send: ['Open in my mail app', 'افتح في بريدي'],
+    email_dl: ['Download the payslip', 'تنزيل القسيمة'],
+    email_note: ['Nothing is sent from here. Your mail app opens with the message ready and the payslip downloads beside it; you attach it and press send.', 'لا شيء يُرسل من هنا. بريدك يفتح والرسالة جاهزة والقسيمة تُنزَّل بجانبها؛ ترفقها وتضغط إرسال.'],
     inv_wait: ['Invoice available once this month is approved', 'الفاتورة تظهر بعد اعتماد هذا الشهر'],
     draft_note: ['This month is still a draft. Approve it with the button above and each person\'s invoice becomes available to download or print.',
                  'هذا الشهر مسودة. اعتمده بالزر بالأعلى، وبعدها تصبح فاتورة كل شخص جاهزة للتنزيل أو الطباعة.'],
@@ -217,6 +226,7 @@ window.TGPayroll = (function () {
     if (v === 'pay') { markPaid(); return; }
     if (v === 'reverse') { reverseRun(el.getAttribute('data-r')); return; }
     if (v === 'payslip') { payslip(+el.getAttribute('data-r'), +el.getAttribute('data-l')); return; }
+    if (v === 'emailpayslip') { emailPayslip(+el.getAttribute('data-r'), +el.getAttribute('data-l')); return; }
     if (v === 'sheet') { sheet(+el.getAttribute('data-r')); return; }
     if (v === 'openrun') { S.tab = 'run'; S.period = el.getAttribute('data-p'); paint(); return; }
     if (v === 'clear') { clearTest(); return; }
@@ -258,6 +268,7 @@ window.TGPayroll = (function () {
           '<div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">' +
           '<label style="font-size:12px">' + t('name_en') + '<br><input id="ppEn" value="' + esc(p.name_en || '') + '" style="min-width:160px"></label>' +
           '<label style="font-size:12px">' + t('name_ar') + '<br><input id="ppAr" value="' + esc(p.name_ar || '') + '" style="min-width:160px"></label>' +
+          '<label style="font-size:12px">' + t('email_lbl') + '<br><input id="ppMail" type="email" placeholder="' + t('email_ph') + '" value="' + esc(p.email || '') + '" style="min-width:200px"></label>' +
           '<label style="font-size:12px">' + t('basis') + '<br><select id="ppBasis">' +
             ['monthly', 'per_piece', 'per_delivery', 'per_day'].map(function (b) {
               return '<option value="' + b + '"' + (p.pay_basis === b ? ' selected' : '') + '>' + basisName(b) + '</option>';
@@ -340,7 +351,8 @@ window.TGPayroll = (function () {
       si_insured: !!(document.getElementById('ppIns') || {}).checked,
       si_wage: g('ppSiWage') === '' ? null : num(g('ppSiWage')),
       tax_registered: !!(document.getElementById('ppTax') || {}).checked,
-      job_role: (g('ppRole') || '').trim() || null
+      job_role: (g('ppRole') || '').trim() || null,
+      email: (g('ppMail') || '').trim() || null
     };
     if (!row.name_en) { alert(t('name_en')); return; }
     if (!row.pay_method) { alert(t('method_required')); return; }
@@ -428,7 +440,8 @@ window.TGPayroll = (function () {
             '<b>' + fm(l.net) + '</b>',
             draft ? '<button class="b" data-pay="saveline" data-l="' + l.id + '">' + t('save') + '</button>' +
                     '<br><small style="opacity:.7;font-size:11px">' + t('inv_wait') + '</small>'
-                  : '<button class="b" data-pay="payslip" data-r="' + run.id + '" data-l="' + l.id + '">&#8681; ' + t('inv_ready') + '</button>'];
+                  : '<button class="b" data-pay="payslip" data-r="' + run.id + '" data-l="' + l.id + '">&#8681; ' + t('inv_ready') + '</button>' +
+                    '<br><button class="b" data-pay="emailpayslip" data-r="' + run.id + '" data-l="' + l.id + '">&#9993; ' + t('email_btn') + '</button>'];
         });
         rows.push(['<b>' + t('total') + '</b>', '', '<b>' + fm(run.gross) + '</b>', fm(run.si_employee), fm(run.payroll_tax),
                    fm(run.advances), fm(run.other_deductions), '<b>' + fm(run.net) + '</b>', '']);
@@ -620,6 +633,72 @@ window.TGPayroll = (function () {
       window.TGReport.pdf(spec);
     });
   }
+  /* ---------------------------------------------------------------- the payslip email */
+  /* The email is the invoice, so there is one document and not two. It is never sent from here:
+     the preview shows exactly what will go, the payslip downloads beside it, and his own mail app
+     opens with the message ready. Sending stays his act, like the rest of payroll. */
+  function emailPayslip(runId, lineId) {
+    if (!window.TGPayInvoice || !window.TGPayInvoice.buildFor) { alert('The invoice file is not loaded'); return; }
+    sb().from('pay_people').select('*').then(function (pr) {
+      var people = pr.data || [];
+      window.TGPayInvoice.buildFor(runId, lineId, lang()).then(function (html) {
+        var run = (S.run && S.run.id === runId) ? S.run : null;
+        var line = null, person = null;
+        return sb().from('pay_runs').select('*').eq('id', runId).maybeSingle().then(function (rr) {
+          run = rr.data || run;
+          return sb().from('pay_lines').select('*').eq('id', lineId).maybeSingle();
+        }).then(function (lr) {
+          line = lr.data;
+          person = people.filter(function (x) { return x.id === (line && line.person_id); })[0] || {};
+          var nm = ar() ? (person.name_ar || person.name_en || '') : (person.name_en || '');
+          var period = run ? run.period : '';
+          var subject = ar() ? ('قسيمة راتب ' + period + ' - TELEGANT') : ('Your payslip for ' + period + ' - TELEGANT');
+          var to = (person.email || '').trim();
+          var body = ar()
+            ? ('أهلاً ' + nm + ',\n\nمعك قسيمة راتب شهر ' + period + '. الصافي ' + fm(line && line.net) + ' جنيه.\n\nشكراً،\nTELEGANT')
+            : ('Hello ' + nm + ',\n\nYour payslip for ' + period + ' is attached. Net pay ' + fm(line && line.net) + ' EGP.\n\nThank you,\nTELEGANT');
+          previewEmail({ to: to, subject: subject, body: body, html: html, name: nm, period: period });
+        });
+      }).catch(function (e) { alert(e && e.message ? e.message : 'Could not build the payslip'); });
+    });
+  }
+
+  function previewEmail(o) {
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(8,6,3,.72);padding:12px';
+    d.innerHTML =
+      '<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;width:min(760px,96vw);max-height:94vh;display:flex;flex-direction:column;overflow:hidden">' +
+        '<div style="padding:12px 16px;border-bottom:1px solid var(--line)">' +
+          '<div style="font:600 15px Georgia,serif;margin-bottom:6px">' + t('email_head') + ' <span dir="ltr" class="to"></span></div>' +
+          '<div style="font-size:12.5px;line-height:1.6"><b>' + t('subject') + ':</b> <span class="sbj"></span></div>' +
+        '</div>' +
+        '<iframe style="flex:1;width:100%;min-height:320px;border:0;background:#f4efe3" sandbox></iframe>' +
+        '<div style="padding:10px 16px;border-top:1px solid var(--line);font-size:11.5px;opacity:.72;line-height:1.4">' + t('email_note') + '</div>' +
+        '<div style="padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">' +
+          '<button class="b" data-c>' + t('cancel') + '</button>' +
+          '<button class="b" data-dl>' + t('email_dl') + '</button>' +
+          '<button class="b p" data-go>' + t('email_send') + '</button>' +
+        '</div></div>';
+    d.querySelector('.to').textContent = o.to || ('(' + t('email_none') + ')');
+    d.querySelector('.sbj').textContent = o.subject;
+    d.querySelector('iframe').srcdoc = o.html;
+    var close = function () { d.remove(); };
+    d.querySelector('[data-c]').onclick = close;
+    d.onclick = function (e) { if (e.target === d) close(); };
+    d.querySelector('[data-dl]').onclick = function () {
+      var f = 'telegant-payslip-' + String(o.name || 'person').replace(/\s+/g, '-') + '-' + o.period + '.html';
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([o.html], { type: 'text/html' }));
+      a.download = f; document.body.appendChild(a); a.click(); a.remove();
+    };
+    d.querySelector('[data-go]').onclick = function () {
+      if (!o.to) { alert(t('email_none')); return; }
+      var href = 'mailto:' + encodeURIComponent(o.to) + '?subject=' + encodeURIComponent(o.subject) + '&body=' + encodeURIComponent(o.body);
+      window.location.href = href;
+    };
+    document.body.appendChild(d);
+  }
+
   function sheet(runId) {
     runData(runId).then(function (d) {
       if (!d.run) return;

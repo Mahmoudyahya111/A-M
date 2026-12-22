@@ -114,8 +114,8 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-explain.js?v=10"></script>
 <script src="tg-explain-text.js?v=5"></script>
 <script src="tg-books.js?v=19"></script>
-<script src="tg-payinvoice.js?v=3"></script>
-<script src="tg-payroll.js?v=20"></script>
+<script src="tg-payinvoice.js?v=4"></script>
+<script src="tg-payroll.js?v=21"></script>
 <script src="tg-materials.js?v=226a"></script>
 <script src="tg-cost.js?v=211a"></script>
 <script src="tg-factory.js?v=275a"></script>
@@ -847,6 +847,12 @@ async 'Staff speed'(){return await speedTab();},
  async Discounts(){const h=await window.TGDISC.render();setTimeout(()=>window.TGDISC.wire(),0);return h;},
  async Access(){return await accessTab();},
  async Users(){const{data}=await sb.from('profiles').select('*').order('created_at',{ascending:false});
+  /* The people he pays are listed here too, so a name in the payroll is never a stranger in the
+     one page about who is who. They are not accounts: no password, no login, no page in this
+     admin. Adding one to the payroll only lists him; a login stays a separate act. */
+  let payList=[];try{const q=await sb.from('pay_people').select('id,name_en,name_ar,email,job_role,active,profile_id');payList=q.data||[];}catch(e){}
+  const payCard=()=>{const rows=payList.filter(x=>!x.profile_id);return `<div class="card"><h3>On the payroll, with no login</h3><p class="note">These people are paid but have no account: no password, no login, and no page in this admin. They are listed so a name you pay is never a stranger here. Giving one of them a login is a separate act - add them above with the same email, and they set their own password from the link.</p>`+(rows.length?tbl(['Name','Email','Job','On the payroll'],rows.map(x=>[esc(x.name_en)+(x.name_ar?`<br><small>${esc(x.name_ar)}</small>`:''),x.email?`<span dir="ltr">${esc(x.email)}</span>`:'<span style="color:#e74c3c">no email saved</span>',esc(x.job_role||''),`<span class="tag">${x.active?'paid':'archived'}</span>`])):'<p class="note">Nobody is on the payroll yet. Add people in Payroll, then they appear here.</p>')+`</div>`;};
+
   /* Adding people, changing a role and setting a password stay with the owner: a role change would
      let a page holder make themselves an owner. This page is a list for anyone else. */
   if(!ISOWNER)return `<div class="card"><h3>People</h3><p class="note">You can see who has an account. Adding someone and changing a role are the owner's alone; a password is never chosen here - the person sets their own from an emailed link.</p></div>`+
@@ -870,7 +876,7 @@ async 'Staff speed'(){return await speedTab();},
     u.id===me.id?esc(u.role):`<select data-role="${u.id}">${R.map(x=>`<option${x===u.role?' selected':''}>${x}</option>`).join('')}</select>`,
     `<span class="tag">${esc(u.status)}</span>`,new Date(u.created_at).toLocaleDateString(),mfaCell(u),
     (u.id===me.id?'(you) ':'')+(u.id!==me.id&&u.status!=='approved'?`<button class="b" data-ap="${u.id}">Approve</button> `:'')+(u.id!==me.id&&u.status==='pending'?`<button class="b" data-rj="${u.id}">Reject</button> `:'')+
-    `<button class="b" data-rs="${esc(u.email)}">Send set-password link</button> <button class="b" data-ad="${u.id}" data-who="${esc(u.full_name||u.email)}">Saved addresses</button>`+(u.id!==me.id?` <button class="b" data-del="${u.id}">Remove</button>`:'')]));},
+    `<button class="b" data-rs="${esc(u.email)}">Send set-password link</button> <button class="b" data-ad="${u.id}" data-who="${esc(u.full_name||u.email)}">Saved addresses</button>`+(u.id!==me.id?` <button class="b" data-del="${u.id}">Remove</button>`:'')]))+payCard();},
  async Products(){const[{data},{data:cats},{data:szRows}]=await Promise.all([sb.from('products').select('*').order('id'),sb.from('categories').select('*').order('name_en'),sb.from('product_sizes').select('product_id,size,stock')]);
   const SZM={};(szRows||[]).forEach(x=>{(SZM[x.product_id]=SZM[x.product_id]||{})[x.size]=Number(x.stock)||0;});
   /* stock is per size: six numbers, and the total under them follows what is typed */
