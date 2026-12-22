@@ -625,7 +625,6 @@ window.TGBooks = (function () {
         return '<div class="bk-role">' +
           '<div class="bk-role-what">' + esc(ar ? (r.note_ar || r.note_en) : r.note_en) + '</div>' +
           '<select class="roleSel" data-role="' + esc(r.role) + '" style="width:100%">' + opts(r.code) + '</select>' +
-          '<div class="bk-role-now">' + esc(ar ? 'الآن' : 'now') + ': ' + esc(r.code + ' · ' + (ar ? (r.name_ar || r.name_en) : r.name_en)) + '</div>' +
           '</div>';
       }).join('');
       var types = ['asset','liability','income','expense','equity'].map(function (x) {
