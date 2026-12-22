@@ -89,10 +89,16 @@ begin
   select count(*) into n_runs from pay_runs;
   select count(*) into n_lines from pay_lines;
   select count(*) into n_journals from book_journal where source in ('payroll','payroll_paid');
-  delete from pay_lines;
-  delete from pay_runs;
-  delete from book_journal where source in ('payroll','payroll_paid');
-  delete from pay_people;
+  /* Owners are never removed, by the query itself rather than by anything on the page: a person
+     whose staff login belongs to an owner account stays, and so do their lines. */
+  delete from pay_lines where person_id not in (
+    select pp.id from pay_people pp join profiles pr on pr.id = pp.profile_id
+    where pr.role = 'owner');
+  delete from pay_runs where not exists (select 1 from pay_lines l where l.run_id = pay_runs.id);
+  delete from book_journal where source in ('payroll','payroll_paid')
+    and source_id not in (select id::text from pay_runs);
+  delete from pay_people pp where not exists (
+    select 1 from profiles pr where pr.id = pp.profile_id and pr.role = 'owner');
   return jsonb_build_object('people', n_people, 'runs', n_runs, 'lines', n_lines, 'journals', n_journals,
     'journal_total_after', (select count(*) from book_journal));
 end $$;
