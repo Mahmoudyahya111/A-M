@@ -32,7 +32,12 @@ window.TGBooks = (function () {
     tab_gl: ['Account', 'الحساب'],
     tab_vat: ['VAT', 'القيمة المضافة'],
     tab_manual: ['Manual entry', 'قيد يدوي'],
+    tab_roles: ['Where money goes', 'أين يذهب المال'],
     tab_periods: ['Months', 'الشهور'],
+    roles_lead: ['Every posting in the books goes to an account. This page shows which account each one uses today, and lets you change it.', 'كل تسجيل في الدفاتر يذهب إلى حساب. هذه الصفحة تُظهر الحساب الذي يستخدمه كل تسجيل اليوم، وتتيح لك تغييره.'],
+    roles_note: ['Changing one here affects what is posted from now on. Entries already posted stay where they are: a posted line remembers its own account, so nothing you have closed changes.', 'التغيير هنا يؤثر على ما يُسجَّل من الآن. أما القيود المسجّلة فتبقى كما هي: السطر المسجّل يتذكر حسابه، فلا يتغير شيء أغلقته.'],
+    role_saved: ['Saved. The next posting of this kind uses it.', 'تم الحفظ. التسجيل القادم من هذا النوع سيستخدمه.'],
+    role_uses: ['This posting', 'هذا التسجيل'],
     tab_rec: ['Agrees with the report', 'المطابقة مع التقرير'],
     rec_lead: ['The Business report in Accounting is a management view. This compares it with the books for the same dates and names every difference, so the two can never drift apart unnoticed.',
                'تقرير الأعمال في المحاسبة عرض إداري. هذه الشاشة تقارنه بالدفاتر لنفس الفترة وتسمّي كل فرق، فلا ينفصل الرقمان دون أن يظهر.'],
@@ -187,7 +192,7 @@ window.TGBooks = (function () {
       '<details style="margin:0 0 10px"><summary style="font-size:12px;opacity:.7;cursor:pointer">' + t('more') + '</summary>' +
         '<p style="font-size:12px;opacity:.72;margin:6px 0 0">' + t('lead') + '</p></details>' +
       '<div class="row bk-tabs" id="bkTabs" style="gap:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:12px;padding-bottom:4px">' +
-        ['status', 'tb', 'pnl', 'bs', 'gl', 'vat', 'rec', 'manual', 'periods'].map(function (k) {
+        ['status', 'tb', 'pnl', 'bs', 'gl', 'vat', 'rec', 'manual', 'roles', 'periods'].map(function (k) {
           return '<button class="b' + (S.tab === k ? ' p' : '') + '" style="white-space:nowrap;flex:0 0 auto" data-bk="tab:' + k + '">' + t('tab_' + k) + '</button>';
         }).join('') +
       '</div>' +
@@ -202,6 +207,17 @@ window.TGBooks = (function () {
   /* Attached once, at load: the tab can be opened and closed any number of times and a
      listener added per open would fire the same press twice. */
   document.addEventListener('click', onClick);
+
+  /* A role picker saves the moment it changes: he should not have to press a second button to
+     make a choice stick. */
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (!el || !el.getAttribute || !el.getAttribute('data-role')) return;
+    sb().rpc('book_set_role', { p_role: el.getAttribute('data-role'), p_code: el.value }).then(function (r) {
+      if (r.error) { alert(r.error.message); return; }
+      paint();
+    });
+  });
 
   function wire() { paint(); }
 
@@ -285,6 +301,7 @@ window.TGBooks = (function () {
     if (S.tab === 'vat') return paintVat(box);
     if (S.tab === 'rec') return paintRec(box);
     if (S.tab === 'manual') return paintManual(box);
+    if (S.tab === 'roles') return paintRoles(box);
     if (S.tab === 'periods') return paintPeriods(box);
   }
 
@@ -563,6 +580,33 @@ window.TGBooks = (function () {
   }
 
   /* ---------------------------------------------------------------- months */
+  /* ---------------------------------------------------------------- where money goes */
+  function paintRoles(box) {
+    box.innerHTML = t('loading');
+    Promise.all([
+      sb().rpc('book_role_list'),
+      sb().from('book_accounts').select('id,code,name_en,name_ar,type').eq('active', true).order('code')
+    ]).then(function (res) {
+      var roles = (res[0] && res[0].data) || [], accounts = (res[1] && res[1].data) || [];
+      if (!roles.length) { box.innerHTML = card(esc(t('err'))); return; }
+      var ar = lang() === 'ar';
+      var opts = function (sel) {
+        return accounts.map(function (a) {
+          return '<option value="' + esc(a.code) + '"' + (a.code === sel ? ' selected' : '') + '>' +
+            esc(a.code + ' · ' + (ar ? (a.name_ar || a.name_en) : a.name_en)) + '</option>';
+        }).join('');
+      };
+      var rows = roles.map(function (r) {
+        return ['<b>' + esc(ar ? (r.note_ar || r.note_en) : r.note_en) + '</b>',
+          '<select class="roleSel" data-role="' + esc(r.role) + '">' + opts(r.code) + '</select>',
+          '<small style="opacity:.7">' + esc(ar ? 'الآن' : 'now') + ': ' + esc(r.code + ' · ' + (ar ? (r.name_ar || r.name_en) : r.name_en)) + '</small>'];
+      });
+      box.innerHTML = card('<h3>' + t('tab_roles') + '</h3>' + sub(t('roles_lead')) +
+          tbl([t('role_uses'), t('account'), ''], rows)) +
+        card(sub(t('roles_note')));
+    }).catch(function (e) { box.innerHTML = card(esc(e.message || t('err'))); });
+  }
+
   function paintPeriods(box) {
     box.innerHTML = t('loading');
     Promise.all([sb().from('book_periods').select('*').order('period', { ascending: false }).limit(36),
