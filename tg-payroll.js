@@ -58,6 +58,11 @@ window.TGPayroll = (function () {
     method_required: ['Choose how this person is paid. A payslip without it cannot be issued and the month will not approve.',
                       'اختر طريقة دفع هذا الشخص. بدونها لا تصدر القسيمة ولا يُعتمد الشهر.'],
     upto: ['up to', 'حتى'],
+    inv_ready: ['Invoice - download or print', 'فاتورة - تنزيل أو طباعة'],
+    inv_wait: ['Invoice available once this month is approved', 'الفاتورة تظهر بعد اعتماد هذا الشهر'],
+    draft_note: ['This month is still a draft. Approve it with the button above and each person\'s invoice becomes available to download or print.',
+                 'هذا الشهر مسودة. اعتمده بالزر بالأعلى، وبعدها تصبح فاتورة كل شخص جاهزة للتنزيل أو الطباعة.'],
+    invoices_btn: ['Invoices', 'الفواتير'],
     clear_title: ['Testing: clear payroll data', 'للاختبار: مسح بيانات المرتبات'],
     clear_lead: ['Removes every person, month, line, invoice and the wage entries those months posted, so the tab goes back to empty. It cannot touch orders, customers or the rest of the books, and it never removes an owner account: anyone whose staff login is an owner stays. This one really deletes, unlike the archive you get when you delete a person who has been paid.',
                  'يحذف كل شخص وشهر وسطر وفاتورة والقيود التي سجّلتها تلك الشهور، فتعود الصفحة فارغة. ولا يمس الطلبات أو العملاء أو بقية الدفاتر، ولا يحذف حساب مالك أبداً: من كان حسابه حساب مالك يبقى. هذا حذف فعلي، بخلاف الأرشفة عند حذف شخص دُفع له.'],
@@ -333,6 +338,7 @@ window.TGPayroll = (function () {
           (run.status !== 'reversed' ? '<button class="b" data-pay="sheet" data-r="' + run.id + '">' + t('summary') + '</button>' : '') +
           (run.status === 'approved' || run.status === 'paid' ? '<button class="b" data-pay="reverse" data-r="' + run.id + '">' + t('reverse') + '</button>' : '') +
           '</div></div>' +
+          (draft ? '<div style="margin-top:10px">' + sub(t('draft_note')) + '</div>' : '') +
           (bad.length ? '<div class="card" style="border-color:#c9a24b;margin-top:10px"><b>' + t('incomplete') + '</b><br>' +
             bad.map(function (l) { return esc(l.name_en) + ': ' + esc(l.incomplete); }).join('<br>') + '</div>' : ''));
 
@@ -349,8 +355,9 @@ window.TGPayroll = (function () {
             draft ? '<input class="plAdv" data-l="' + l.id + '" type="number" min="0" step="0.01" value="' + num(l.advance) + '" style="width:90px">' : fm(l.advance),
             draft ? '<input class="plOth" data-l="' + l.id + '" type="number" min="0" step="0.01" value="' + num(l.other_deduction) + '" style="width:90px">' : fm(l.other_deduction),
             '<b>' + fm(l.net) + '</b>',
-            draft ? '<button class="b" data-pay="saveline" data-l="' + l.id + '">' + t('save') + '</button>'
-                  : '<button class="b" data-pay="payslip" data-r="' + run.id + '" data-l="' + l.id + '">' + t('invoice') + '</button>'];
+            draft ? '<button class="b" data-pay="saveline" data-l="' + l.id + '">' + t('save') + '</button>' +
+                    '<br><small style="opacity:.7;font-size:11px">' + t('inv_wait') + '</small>'
+                  : '<button class="b" data-pay="payslip" data-r="' + run.id + '" data-l="' + l.id + '">&#8681; ' + t('inv_ready') + '</button>'];
         });
         rows.push(['<b>' + t('total') + '</b>', '', '<b>' + fm(run.gross) + '</b>', fm(run.si_employee), fm(run.payroll_tax),
                    fm(run.advances), fm(run.other_deductions), '<b>' + fm(run.net) + '</b>', '']);
@@ -426,7 +433,9 @@ window.TGPayroll = (function () {
         return ['<a href="#" data-pay="openrun" data-p="' + esc(x.period) + '" style="white-space:nowrap">' + esc(x.period) + '</a>',
                 t('status_' + x.status), fm(x.gross), fm(x.net),
                 (x.status === 'approved' || x.status === 'paid' || x.status === 'reversed')
-                  ? '<button class="b" data-pay="sheet" data-r="' + x.id + '">' + t('summary') + '</button>' : ''];
+                  ? '<button class="b" data-pay="sheet" data-r="' + x.id + '">' + t('summary') + '</button> ' +
+                    '<button class="b" data-pay="openrun" data-p="' + esc(x.period) + '">' + t('invoices_btn') + '</button>'
+                  : '<small style="opacity:.7;font-size:11px">' + t('inv_wait') + '</small>'];
       }))) + clearCard();
     });
   }
