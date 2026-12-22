@@ -89,35 +89,57 @@ async function send(to: string, subject: string, html: string, text: string, att
 }
 
 /* The sheet email, in the customer's own language. The words live here and nowhere else, so what
-   the admin previews is exactly what the customer receives. */
+   the admin previews is exactly what the customer receives.
+
+   This is the wording he approved on 17 Dec 2026: the size he is making and the four measurements
+   the customer can check at a glance are printed in the message itself, not only inside the PDF, so
+   the email answers "what size am I" without the attachment being opened. The Arabic is the same
+   message in his voice, right to left. */
 const SHEET = {
   en: {
-    subject: 'Your TELEGANT measurement sheet',
-    title: 'Your measurement sheet',
-    lines: [
-      'Hello,',
-      'Thank you for sending your measurements. Attached is the sheet we will cut your shirt to: the finished measurements in centimetres, and the size written on it.',
-      'Every piece is cut and sewn to these numbers, with 1 cm allowed either way on each measurement.',
-      'If anything on it looks wrong, reply to this email and we will check it before we cut.'
-    ]
+    subject: 'Your measurements - TELEGANT',
+    title: 'Your measurements',
+    hello: 'Hello,',
+    intro: 'Thank you for asking us for your size. Your measurements are in the attached sheet, and this is the size we are making for you.',
+    size: 'Size',
+    rows: [['chest', 'Chest width (flat)'], ['length', 'Body length'], ['shoulder', 'Shoulder'], ['sleeve', 'Sleeve']],
+    cut: 'Every piece is cut and sewn to these numbers, with a tolerance of 1 cm either way.',
+    fix: 'If anything looks wrong, reply to this email and we will fix it before we cut.'
   },
   ar: {
-    subject: 'ورقة مقاساتك من TELEGANT',
-    title: 'ورقة مقاساتك',
-    lines: [
-      'أهلاً بك،',
-      'شكراً لإرسال مقاساتك. مرفق الورقة التي سنقص عليها قميصك: المقاسات النهائية بالسنتيمتر، والمقاس المكتوب عليها.',
-      'كل قطعة تُقص وتُخاط على هذه الأرقام، بتفاوت ١ سم زيادة أو نقصان في كل قياس.',
-      'لو أي رقم فيها غير صحيح، رد على هذه الرسالة وسنراجعه قبل القص.'
-    ]
+    subject: 'مقاساتك - TELEGANT',
+    title: 'مقاساتك',
+    hello: 'أهلاً بك،',
+    intro: 'شكراً لطلب مقاسك. مقاساتك في الورقة المرفقة، وهذا هو المقاس الذي نصنعه لك.',
+    size: 'المقاس',
+    rows: [['chest', 'عرض الصدر (مسطح)'], ['length', 'طول الجسم'], ['shoulder', 'عرض الكتف'], ['sleeve', 'طول الكم']],
+    cut: 'كل قطعة تُقص وتُخاط على هذه الأرقام، بتفاوت 1 سم زيادة أو نقصان.',
+    fix: 'لو أي رقم غير صحيح، رد على هذه الرسالة وسنصلحه قبل القص.'
   }
 };
-const sheetMail = (ar: boolean) => {
+const sheetMail = (ar: boolean, size: string, m: Record<string, unknown>) => {
   const t = SHEET[ar ? 'ar' : 'en'];
+  /* only the numbers that exist are printed: a request saved with a gap never prints "undefined cm" */
+  const rows: Array<[string, string]> = [];
+  if (size) rows.push([t.size, size]);
+  for (const [k, label] of t.rows) {
+    const v = Number((m || {})[k]);
+    if (Number.isFinite(v) && v > 0) rows.push([label, v + ' cm']);
+  }
+  const table = rows.length
+    ? '<table style="border-collapse:collapse;margin:0 0 14px;font-size:15px">' +
+      rows.map(([k, v]) => `<tr><td style="padding:4px 14px 4px 0;color:#6b5b3a">${esc(k)}</td><td style="padding:4px 0"><b dir="ltr">${esc(v)}</b></td></tr>`).join('') +
+      '</table>'
+    : '';
   return {
     subject: t.subject,
-    html: shell(esc(t.title), t.lines.map((l) => `<p style="margin:0 0 12px">${esc(l)}</p>`).join(''), ar),
-    text: t.lines.join('\n\n')
+    html: shell(
+      esc(t.title),
+      `<p style="margin:0 0 12px">${esc(t.hello)}</p><p style="margin:0 0 14px">${esc(t.intro)}</p>${table}` +
+        `<p style="margin:0 0 12px">${esc(t.cut)}</p><p style="margin:0">${esc(t.fix)}</p>`,
+      ar
+    ),
+    text: [t.hello, '', t.intro, '', ...rows.map(([k, v]) => k + ': ' + v), '', t.cut, '', t.fix].join('\n')
   };
 };
 
@@ -170,7 +192,13 @@ Deno.serve(async (req) => {
         return reply({ ok: false, error: 'This request has no usable email address on it, so there is nothing to send to.' });
       }
       const filename = String(b.filename || 'telegant-measurements.pdf').replace(/[^\w.\-]+/g, '-').slice(-80);
-      const mail = sheetMail(String(r.lang || 'en').toLowerCase() === 'ar');
+      /* the numbers the preview and the send both read: what the admin is looking at is what goes,
+         whether they are the ones just typed on the page or the ones already saved on the request */
+      const meas = (b.measures && typeof b.measures === 'object')
+        ? (b.measures as Record<string, unknown>)
+        : ((r.measures && typeof r.measures === 'object') ? (r.measures as Record<string, unknown>) : {});
+      const sizeLabel = String(b.size || r.size || r.suggested_size || '').toUpperCase();
+      const mail = sheetMail(String(r.lang || 'en').toLowerCase() === 'ar', sizeLabel, meas);
 
       if (b.action === 'preview') return reply({ ok: true, to, subject: mail.subject, html: mail.html, filename });
 

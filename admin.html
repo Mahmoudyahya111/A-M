@@ -107,7 +107,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-report.js"></script>
 <script src="tg-ar.js"></script>
 <script src="tg-sizes.js?v=295e986d"></script>
-<script src="tg-mail.js?v=208"></script>
+<script src="tg-mail.js?v=209"></script>
 <script src="tg-pattern.js?v=209a"></script>
 <script src="tg-marketing.js?v=268a"></script>
 <script src="tg-erp.js?v=289a"></script>
@@ -528,7 +528,7 @@ async function sizeStatsBlock(){
     (rows?'<div style="margin-top:10px">'+rows+'</div>':'')+'</div>';
 }
 /* ---------- Size tab: a request from the size guide, the measurements, the sheet, the send ---------- */
-var SZOPEN=null,SZFILTER='waiting',SZROWS={};
+var SZOPEN=null,SZFILTER='waiting',SZROWS={},SZFAIL={};
 function szWhen(ts){try{return new Date(ts).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'});}catch(e){return String(ts||'');}}
 function szChart(r){return TGSizes.chart[(r&&(r.size||r.suggested_size))||'']||null;}
 function szFigures(r){var p=[];if(r.height)p.push(r.height+' cm');if(r.weight)p.push(r.weight+' kg');if(r.fat_pct)p.push(r.fat_pct+'% fat');if(r.smm)p.push(r.smm+' kg muscle');if(r.inbody_date)p.push('InBody '+r.inbody_date);return p.join(' · ')||'not given';}
@@ -693,6 +693,10 @@ async function sizeTab(){
     var q=await sb.from('pattern_measures').select('*').order('created_at',{ascending:false}).limit(300);
     if(q.error)return '<div class="card">'+esc(q.error.message)+'</div>';
     var rows=q.data||[],waiting=rows.filter(szWaiting).length;
+    /* A send that did not go leaves the request where it was (only a delivered one is marked sent), so
+       the list itself says it failed instead of the customer silently never hearing from us. */
+    SZFAIL={};
+    try{var fq=await sb.from('customer_messages').select('size_request_id,error,created_at').eq('kind','size').eq('status','failed').order('created_at',{ascending:false}).limit(200);(fq.data||[]).forEach(function(x){if(x.size_request_id&&!SZFAIL[x.size_request_id])SZFAIL[x.size_request_id]=x;});}catch(e){}
     var shown=rows.filter(function(r){return SZFILTER==='all'?true:(SZFILTER==='waiting'?szWaiting(r):r.status===SZFILTER);});
     var FILTERS=[['waiting','Waiting on me'],['sent','Sent'],['resolved','Resolved'],['cancelled','Cancelled'],['all','Everything']];
     var bar='<p style="margin:6px 0 10px">'+FILTERS.map(function(f){return '<button class="b'+(SZFILTER===f[0]?' p':'')+'" onclick="sizeFilter(\''+f[0]+'\')">'+f[1]+(f[0]==='waiting'&&waiting?' ('+waiting+')':'')+'</button>';}).join(' ')+'</p>';
@@ -713,10 +717,12 @@ async function sizeTab(){
     if(!rows.length)return head+sendCard;
     if(!shown.length)return head+sendCard+'<div class="card"><p style="margin:0">'+(SZFILTER==='waiting'?'Nothing is waiting on you.':'Nothing here.')+'</p></div>';
     return head+sendCard+'<h3 style="margin:18px 0 6px">The list</h3><p class="note" style="margin-top:0">'+(SZFILTER==='waiting'?'Newest first. These are the ones that still need you.':'Newest first.')+'</p>'+
-      tbl(['When','Address','Their figures','Page suggested','Status',''],shown.map(function(r){var c=szChart(r);return [szWhen(r.created_at),esc(r.email),szFigures(r),c?c.label:'-',szStatusLabel(r.status)+(r.status_by_email?'<br><small>'+esc(r.status_by_email)+' · '+szWhen(r.status_at)+'</small>':''),'<button class="b" onclick="sizeOpen(\''+r.id+'\')">Open</button>'];}));
+      tbl(['When','Address','Their figures','Page suggested','Status',''],shown.map(function(r){var c=szChart(r);return [szWhen(r.created_at),esc(r.email),szFigures(r),c?c.label:'-',szStatusLabel(r.status)+(r.status_by_email?'<br><small>'+esc(r.status_by_email)+' · '+szWhen(r.status_at)+'</small>':'')+(SZFAIL[r.id]?'<br><small style="color:#c0392b">The last send did not go</small>':''),'<button class="b" onclick="sizeOpen(\''+r.id+'\')">Open</button>'];}));
   }
   var g=await sb.from('pattern_measures').select('*').eq('id',SZOPEN).maybeSingle();
   if(g.error||!g.data){SZOPEN=null;TGSUB=null;return '<div class="card"><p style="margin:0">That size request is no longer there: it may have been deleted. Here are the current ones.</p></div><p><button class="b" onclick="sizeBack()">All requests</button></p>';}
+  var lastF=null;
+  try{var fq=await sb.from('customer_messages').select('status,error,created_at').eq('kind','size').eq('size_request_id',SZOPEN).order('created_at',{ascending:false}).limit(1);var lf=(fq.data||[])[0];if(lf&&lf.status==='failed')lastF=lf;}catch(e){}
   var r=g.data,c=szChart(r),m=r.measures||{},pick=r.size||r.suggested_size||'m';
   var closed=r.status==='resolved'||r.status==='cancelled';
   var actions=closed
@@ -745,6 +751,7 @@ async function sizeTab(){
    '<div class="card">'+
     (r.email
       ? '<p style="margin:0 0 6px">To <b dir="ltr">'+esc(r.email)+'</b> · the email goes in '+(r.lang==='ar'?'Arabic':'English')+', the language they wrote in.'+(r.sent_at?'<br><small>Last sent '+szWhen(r.sent_at)+' to '+esc(r.sent_to||r.email)+'</small>':'')+'</p>'+
+        (lastF?'<p class="note" style="margin:0 0 10px;color:#c0392b">The last attempt did not go: '+esc(lastF.error||'the mail server refused it')+'. Nothing reached the customer, so this request is still waiting on you.</p>':'')+
         '<p class="note" style="margin:0 0 10px">You will see the exact email before it goes, with the sheet attached. Nothing is sent by itself.</p>'+
         '<p style="margin:0"><button class="b p" onclick="sizeSend(\''+r.id+'\')">'+(r.sent_at?'Send the sheet again':'Send the sheet by email')+'</button> <span id="szSendMsg" class="note"></span></p>'
       : '<p style="margin:0"><b>This request has no email address on it, so there is nothing to send to.</b> Ask the customer for an address, then send the sheet from Messages.</p>')+

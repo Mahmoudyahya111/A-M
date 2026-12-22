@@ -47,13 +47,24 @@ window.TGMail = (function () {
   }
 
   /* ---------------- the measurement sheet, sent from the Size tab ---------------- */
+  /* One send at a time per request: a double tap on "Preview and send" used to build two emails, and the
+     second one only showed up as a duplicate in the customer's inbox. */
+  var SENDING = {};
   async function sendSheet(o) {
-    var p = await call({ action: 'preview', kind: 'size', id: o.id });
-    if (!p.ok) return p;
-    var go = await preview({ to: p.to, subject: p.subject, html: p.html, attachment: o.filename });
-    if (!go) return { cancelled: true };
-    var s = await call({ action: 'size', id: o.id, pdf: o.pdf, filename: o.filename, size: o.size || '', measures: o.measures || null });
-    return s.ok ? { ok: true, to: s.to, at: when(s.at) } : s;
+    if (SENDING[o.id]) return { ok: false, error: 'This sheet is already being sent. Wait for it to finish.' };
+    SENDING[o.id] = 1;
+    try {
+      /* the preview is built from the same size and numbers the send will use, so the sheet the owner
+         reads before pressing Send carries the size and the four measurements the customer will get */
+      var p = await call({ action: 'preview', kind: 'size', id: o.id, size: o.size || '', measures: o.measures || null });
+      if (!p.ok) return p;
+      var go = await preview({ to: p.to, subject: p.subject, html: p.html, attachment: o.filename });
+      if (!go) return { cancelled: true };
+      var s = await call({ action: 'size', id: o.id, pdf: o.pdf, filename: o.filename, size: o.size || '', measures: o.measures || null });
+      return s.ok ? { ok: true, to: s.to, at: when(s.at) } : s;
+    } finally {
+      delete SENDING[o.id];
+    }
   }
 
   /* ---------------- the Messages tab ---------------- */
