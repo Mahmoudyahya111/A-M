@@ -427,12 +427,14 @@ window.TGPayroll = (function () {
                 t('status_' + x.status), fm(x.gross), fm(x.net),
                 (x.status === 'approved' || x.status === 'paid' || x.status === 'reversed')
                   ? '<button class="b" data-pay="sheet" data-r="' + x.id + '">' + t('summary') + '</button>' : ''];
-      })));
-    }) ;
-    var pc = document.getElementById('payClear');
-    if (pc) return;
-    var box2 = box;
-    box2.innerHTML += '<div class="card" id="payClear" style="border-color:#e74c3c;margin-top:18px"><h3 style="margin:0 0 6px">' + t('clear_title') + '</h3>' +
+      }))) + clearCard();
+    });
+  }
+
+  /* The testing reset, drawn after the months so it never appears before the list it sits under. */
+  function clearCard() {
+    return '<div class="card" id="payClear" style="border-color:#e74c3c;margin-top:18px">' +
+      '<h3 style="margin:0 0 6px">' + t('clear_title') + '</h3>' +
       '<p style="font-size:12px;opacity:.75;margin:0 0 8px">' + t('clear_lead') + '</p>' +
       '<button class="b" data-pay="clear">' + t('clear_btn') + '</button></div>';
   }
