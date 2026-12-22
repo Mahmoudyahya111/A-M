@@ -75,7 +75,7 @@ window.TGPayInvoice = (function () {
       method: 'طريقة الدفع', worked: 'من', left: 'ترك العمل في', si: 'تأمينات اجتماعية (حصة العامل)',
       tax: 'ضريبة المرتبات', adv: 'سلفة مخصومة', other: 'خصم آخر', subtotal: 'الإجمالي',
       totalded: 'إجمالي الخصومات', egp: 'ج.م', days: 'يوم', pieces: 'قطعة', deliveries: 'توصيل', months: 'شهر',
-      roles: { 'Pattern maker': 'باترونست', 'Manufacturing': 'تصنيع', 'Delivery': 'توصيل', 'Admin': 'إدارة', 'Chat support': 'دعم العملاء' },
+      roles: { 'Pattern maker': 'صانع باترون', 'Manufacturing': 'تصنيع', 'Delivery': 'توصيل', 'Admin': 'إدارة', 'Chat support': 'دعم العملاء' },
       methods: { cash: 'نقداً', instapay: 'إنستاباي', bank: 'تحويل بنكي', wallet: 'محفظة' }
     }
   };
