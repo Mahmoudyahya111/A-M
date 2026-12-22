@@ -111,7 +111,11 @@ window.TGBooks = (function () {
   function sb() { return window.TG && window.TG.sb; }
   function iso(d) { return d ? String(d).slice(0, 10) : ''; }
   function today() { var d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
-  function monthStart() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().slice(0, 10); }
+  /* the first of this month by the local calendar, not shifted a day by the timezone */
+  function monthStart() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
+  }
   function name(a) { return lang() === 'ar' ? (a.name_ar || a.name_en) : (a.name_en || a.name_ar); }
 
   function tbl(head, rows, cls) {
@@ -126,7 +130,8 @@ window.TGBooks = (function () {
 
   /* ---------------------------------------------------------------- render */
   function render() {
-    return '<div id="tgBooksRoot" dir="' + (lang() === 'ar' ? 'rtl' : 'ltr') + '">' + bodyHtml() + '</div>';
+    return '<style>#tgBooksRoot .tb{min-width:0;width:100%}#tgBooksRoot .tb th,#tgBooksRoot .tb td{font-size:12px;padding:6px 4px}</style>' +
+      '<div id="tgBooksRoot" dir="' + (lang() === 'ar' ? 'rtl' : 'ltr') + '">' + bodyHtml() + '</div>';
   }
 
   function bodyHtml() {
@@ -261,6 +266,7 @@ window.TGBooks = (function () {
     sb().rpc('book_trial_balance', { p_from: S.from, p_to: S.to }).then(function (r) {
       if (r.error) { box.innerHTML = '<div class="card">' + esc(r.error.message || t('err')) + '</div>'; return; }
       var rows = (r.data || []).filter(function (a) { return num(a.debit) || num(a.credit) || num(a.balance); });
+      if (!rows.length) { box.innerHTML = card('<h3>' + t('tab_tb') + ' · ' + esc(S.from) + ' → ' + esc(S.to) + '</h3>' + sub(t('no_rows'))); return; }
       var td = rows.reduce(function (s, a) { return s + num(a.debit); }, 0);
       var tc = rows.reduce(function (s, a) { return s + num(a.credit); }, 0);
       box.innerHTML = card('<h3>' + t('tab_tb') + ' · ' + esc(S.from) + ' → ' + esc(S.to) + '</h3>' +

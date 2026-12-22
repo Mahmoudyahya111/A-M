@@ -83,7 +83,8 @@ window.TGPayroll = (function () {
   /* ---------------------------------------------------------------- render */
   function render() {
     S.period = S.period || thisMonth();
-    return '<div id="tgPayRoot" dir="' + (lang() === 'ar' ? 'rtl' : 'ltr') + '">' + bodyHtml() + '</div>';
+    return '<style>#tgPayRoot .tb{min-width:0;width:100%}#tgPayRoot .tb th,#tgPayRoot .tb td{font-size:12px;padding:6px 4px}</style>' +
+      '<div id="tgPayRoot" dir="' + (lang() === 'ar' ? 'rtl' : 'ltr') + '">' + bodyHtml() + '</div>';
   }
   function bodyHtml() {
     var ar = lang() === 'ar';
@@ -201,8 +202,8 @@ window.TGPayroll = (function () {
       if (r.error || !r.data) { el.innerHTML = '<small>' + esc((r.error && r.error.message) || '') + '</small>'; return; }
       el.innerHTML = r.data.map(function (x) {
         var bands = (x.bands || []).map(function (b) {
-          var up = b[0] == null ? '∞' : fm(b[0], 0);
-          return fm(up, 0) + ' → ' + (num(b[1]) * 100).toFixed(1) + '%';
+          var up = (b[0] == null || b[0] === '') ? '∞' : num(b[0]).toLocaleString('en-US');
+          return up + ' → ' + (num(b[1]) * 100).toFixed(1) + '%';
         }).join(' · ');
         return '<div style="border-top:1px solid var(--line);padding:7px 0;font-size:13px">' +
           '<b>' + t('eff_from') + ' ' + esc(x.effective_from) + '</b><br>' +
