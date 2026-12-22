@@ -8,7 +8,7 @@ window.TGExplain = (function () {
 
   var CSS = '#tgxStyle{}' +
     '.tgx{font-size:11px;line-height:1.35;opacity:.62;margin:3px 0 0;font-weight:400}' +
-    '.tgx.tgx-th{display:block;margin-top:2px}' +
+    '.tgx.tgx-legend{margin:6px 0 0;opacity:.7}' +
     '.tgx.tgx-card{font-size:12px;opacity:.75;margin:0 0 8px}' +
     '.tgx.tgx-btn{flex-basis:100%;margin:2px 0 6px}';
 
@@ -59,11 +59,22 @@ window.TGExplain = (function () {
         el.appendChild(line(m[txt]));
       }
 
+      /* A column's meaning goes under the table as one line, never inside the header:
+         a five-line header squeezes the numbers and pushes the table sideways. */
       els = root.querySelectorAll('th:not([data-tgx])');
+      var legends = [];
       for (i = 0; i < els.length; i++) {
         el = els[i]; el.setAttribute('data-tgx', '1');
         txt = (el.textContent || '').trim(); if (!txt || !m[txt]) continue;
-        el.appendChild(line(m[txt], 'tgx-th'));
+        var tb = el.closest ? el.closest('table') : null;
+        if (!tb) continue;
+        if (!tb.__tgxLegend) { tb.__tgxLegend = []; legends.push(tb); }
+        tb.__tgxLegend.push(txt + ' = ' + m[txt]);
+      }
+      for (i = 0; i < legends.length; i++) {
+        var t2 = legends[i];
+        var lg = line(t2.__tgxLegend.join(' \u00b7 '), 'tgx-legend');
+        if (t2.parentNode) t2.parentNode.insertBefore(lg, t2.nextSibling);
       }
 
       els = root.querySelectorAll('td:not([data-tgx])');

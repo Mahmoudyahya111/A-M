@@ -155,6 +155,9 @@ window.TGBooks = (function () {
       '#tgBooksRoot .bk-f{display:flex;flex-direction:column;gap:3px;font-size:12px;min-width:0}' +
       '#tgBooksRoot .bk-l{font-weight:600}' +
       '#tgBooksRoot .bk-h{font-size:11px;opacity:.65;line-height:1.35}' +
+      '#tgBooksRoot .tb.rec{table-layout:fixed;width:100%}#tgBooksRoot .tb.rec th:first-child,#tgBooksRoot .tb.rec td:first-child{width:34%}' +
+      '#tgBooksRoot .tb.rec th:nth-child(n+2),#tgBooksRoot .tb.rec td:nth-child(n+2){text-align:right;white-space:nowrap}' +
+      '#tgBooksRoot .tb.rec th{font-size:12px;white-space:nowrap}' +
       '#tgBooksRoot .bk-f input,#tgBooksRoot .bk-f select{width:100%;box-sizing:border-box;min-height:38px}' +
       '@media(max-width:640px){#tgBooksRoot .bk-line{grid-template-columns:1fr!important}}' +
       '</style>' +
@@ -168,9 +171,9 @@ window.TGBooks = (function () {
         '<h2 style="margin:0">' + t('title') + '</h2>' +
         '<button class="b" data-bk="lang">' + (ar ? 'English' : 'العربية') + '</button></div>' +
       sub(t('lead')) +
-      '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">' +
+      '<div class="row bk-tabs" id="bkTabs" style="gap:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:12px;padding-bottom:4px">' +
         ['status', 'tb', 'pnl', 'bs', 'gl', 'vat', 'rec', 'manual', 'periods'].map(function (k) {
-          return '<button class="b' + (S.tab === k ? ' p' : '') + '" data-bk="tab:' + k + '">' + t('tab_' + k) + '</button>';
+          return '<button class="b' + (S.tab === k ? ' p' : '') + '" style="white-space:nowrap;flex:0 0 auto" data-bk="tab:' + k + '">' + t('tab_' + k) + '</button>';
         }).join('') +
       '</div>' +
       '<div class="row" style="gap:8px;align-items:flex-end;margin-bottom:12px">' +
@@ -239,7 +242,21 @@ window.TGBooks = (function () {
     });
   }
 
+  /* The tab row is drawn once and the body is redrawn on every press, so the gold
+     marker has to be moved to the tab that is actually showing. */
+  function syncTabs() {
+    var btns = document.querySelectorAll('#tgBooksRoot [data-bk^="tab:"]'), i, b, k;
+    for (i = 0; i < btns.length; i++) {
+      b = btns[i]; k = (b.getAttribute('data-bk') || '').slice(4);
+      if (k === S.tab) {
+        b.classList.add('p');
+        if (b.scrollIntoView) { try { b.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
+      } else { b.classList.remove('p'); }
+    }
+  }
+
   function paint() {
+    syncTabs();
     var box = document.getElementById('bkBody');
     if (!box) return;
     if (window.TGExplain) TGExplain.watch(box, function () {
@@ -433,7 +450,7 @@ window.TGBooks = (function () {
           '<td style="text-align:right' + (Math.abs(diff) > 0.005 ? ';color:#e74c3c' : '') + '">' + fm(diff) + '</td></tr>';
       };
       var h = card('<h3>' + t('tab_rec') + ' · ' + esc(S.from) + ' → ' + esc(S.to) + '</h3>' + sub(t('rec_lead')) +
-        '<div style="overflow-x:auto"><table class="tb"><thead><tr><th></th><th style="text-align:right">' + t('rec_report') +
+        '<div style="overflow-x:auto"><table class="tb rec"><thead><tr><th></th><th>' + t('rec_report') +
         '</th><th style="text-align:right">' + t('rec_books') + '</th><th style="text-align:right">' + t('difference') + '</th></tr></thead><tbody>' +
         row(t('rec_sales'), B.rev, salesBook, salesDiff) +
         row(t('rec_other'), B.other, otherBook, otherDiff) +

@@ -174,7 +174,19 @@ window.TGPayroll = (function () {
     if (v === 'clear') { clearTest(); return; }
   }
 
+  function syncTabs() {
+    var btns = document.querySelectorAll('#tgPayRoot [data-pay^="tab:"]'), i, b, k;
+    for (i = 0; i < btns.length; i++) {
+      b = btns[i]; k = (b.getAttribute('data-pay') || '').slice(4);
+      if (k === S.tab) {
+        b.classList.add('p');
+        if (b.scrollIntoView) { try { b.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
+      } else { b.classList.remove('p'); }
+    }
+  }
+
   function paint() {
+    syncTabs();
     var box = document.getElementById('payBody');
     if (!box) return;
     if (window.TGExplain) TGExplain.watch(box, function () {
