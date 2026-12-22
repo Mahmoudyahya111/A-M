@@ -24,7 +24,7 @@ window.TGPayroll = (function () {
            'أضف من تدفع لهم، وحدّد لكل واحد أجره وطريقة دفعه، ثم نفّذ شهراً. لا شيء مفترض: من ليس له أجر، أو شهر بلا عدد، يتوقف بسببه بدل أن يُدفع بالتخمين. اعتماد الشهر يسجّل تكلفة المرتبات في الدفاتر، ويمكن طباعة قسيمة راتب لأي شهر سابق كما صدرت بالضبط.'],
     tab_people: ['People', 'الأشخاص'], tab_run: ['This month', 'هذا الشهر'], tab_past: ['Past months', 'الشهور السابقة'],
     add_person: ['Add a person', 'أضف شخصاً'], name_en: ['Name (English)', 'الاسم (إنجليزي)'], name_ar: ['Name (Arabic)', 'الاسم (عربي)'],
-    basis: ['Paid', 'طريقة الدفع'], rate: ['Rate (EGP)', 'القيمة (جنيه)'], method: ['Paid by', 'يُدفع بـ'],
+    basis: ['How he is paid', 'طريقة الدفع'], rate: ['Rate (EGP)', 'القيمة (جنيه)'], method: ['Paid by', 'يُدفع بـ'],
     start: ['From', 'من'], end: ['To', 'إلى'], active: ['Active', 'نشط'],
     m_monthly: ['A monthly salary', 'راتب شهري'], m_per_piece: ['Per piece', 'بالقطعة'], m_per_delivery: ['Per delivery', 'بالتوصيل'], m_per_day: ['Per day', 'باليوم'],
     p_cash: ['Cash', 'نقداً'], p_instapay: ['InstaPay', 'إنستاباي'], p_bank: ['Bank', 'بنك'], p_wallet: ['Wallet', 'محفظة'],

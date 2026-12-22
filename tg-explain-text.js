@@ -5,7 +5,7 @@
   var P = {
     name_en: ['His name as it prints on the payslip and the invoice.', 'اسمه كما يُطبع على القسيمة والفاتورة.'],
     name_ar: ['The same name in Arabic, if you want the Arabic copy to show it.', 'الاسم نفسه بالعربي إن أردت ظهوره في النسخة العربية.'],
-    basis: ['How he is paid: a month, a piece, a delivery or a day. It decides what the rate means.', 'كيف يُدفع: شهر أو قطعة أو توصيل أو يوم. وهي تحدد معنى القيمة.'],
+    basis: ['A month, a piece, a delivery or a day. It decides what the rate below means.', 'شهر أو قطعة أو توصيل أو يوم، وهي تحدد معنى القيمة بالأسفل.'],
     rate: ['What one month, one piece, one delivery or one day pays, before any deduction.', 'ما يُدفع عن شهر أو قطعة أو توصيل أو يوم، قبل أي خصم.'],
     method: ['Where the money leaves from when you mark the month paid. It prints on the payslip.', 'من أين يخرج المال عند تسجيل الصرف، وتُطبع على القسيمة.'],
     start: ['The first day he worked. A month only picks up people who were there in it.', 'أول يوم عمل فيه. والشهر يأخذ فقط من كان موجوداً فيه.'],
