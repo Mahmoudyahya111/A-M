@@ -160,6 +160,12 @@ window.TGBooks = (function () {
       '#tgBooksRoot .tb.rec{table-layout:fixed;width:100%;min-width:430px}#tgBooksRoot .tb.rec th:first-child,#tgBooksRoot .tb.rec td:first-child{width:30%}' +
       '#tgBooksRoot .tb.rec th:nth-child(n+2),#tgBooksRoot .tb.rec td:nth-child(n+2){text-align:right;white-space:nowrap}' +
       '#tgBooksRoot .tb.rec th{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '#tgBooksRoot .tb.tbn{table-layout:fixed;width:100%}' +
+      '#tgBooksRoot .tb.tbn th,#tgBooksRoot .tb.tbn td{padding:7px 6px;vertical-align:middle}' +
+      '#tgBooksRoot .tb.tbn th:nth-child(1),#tgBooksRoot .tb.tbn td:nth-child(1){width:34%;text-align:start;line-height:1.25}' +
+      '#tgBooksRoot .tb.tbn th:nth-child(n+2),#tgBooksRoot .tb.tbn td:nth-child(n+2){width:22%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-feature-settings:\"tnum\" 1}' +
+      '#tgBooksRoot .tb.tbn th:nth-child(n+2){padding-inline-start:12px}' +
+      '#tgBooksRoot .tb.tbn td:nth-child(n+2){padding-inline-start:12px}' +
       '#tgBooksRoot .bk-tabs{scroll-snap-type:x proximity;padding-inline:2px 18px}' +
       '#tgBooksRoot .bk-tabs>button{scroll-snap-align:start}' +
       '#tgBooksRoot .bk-f input,#tgBooksRoot .bk-f select{width:100%;box-sizing:border-box;min-height:38px}' +
@@ -327,7 +333,7 @@ window.TGBooks = (function () {
           rows.map(function (a) {
             return ['<a href="#" data-bk="gl" data-a="' + a.id + '">' + esc(a.code + ' · ' + name(a)) + '</a>',
                     num(a.debit) ? fm(a.debit) : '', num(a.credit) ? fm(a.credit) : '', fm(a.balance)];
-          }).concat([['<b>' + t('total') + '</b>', '<b>' + fm(td) + '</b>', '<b>' + fm(tc) + '</b>', '<b>' + fm(td - tc) + '</b>']])) +
+          }).concat([['<b>' + t('total') + '</b>', '<b>' + fm(td) + '</b>', '<b>' + fm(tc) + '</b>', '<b>' + fm(td - tc) + '</b>']]), 'tbn') +
         (Math.abs(td - tc) < 0.005 ? sub(t('balances')) : sub('<b>' + t('difference') + ': ' + fm(td - tc) + '</b>')));
     }).catch(function (e) { box.innerHTML = '<div class="card">' + esc(e.message || t('err')) + '</div>'; });
   }
