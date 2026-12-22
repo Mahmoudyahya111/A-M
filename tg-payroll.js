@@ -108,7 +108,7 @@ window.TGPayroll = (function () {
   function t(k) { var v = L[k]; if (!v) return k; return lang() === 'ar' ? v[1] : v[0]; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function num(v) { var x = Number(v); return isFinite(x) ? x : 0; }
-  function fm(v, d) { var x = num(v); return x.toLocaleString('en-US', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }); }
+  function fm(v, d) { var x = num(v); if (x === 0) x = 0; /* -0.00 reads as a bug on a phone, so zero is always printed as 0.00 */ return x.toLocaleString('en-US', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }); }
   function sb() { return window.TG && window.TG.sb; }
   function thisMonth() { var d = new Date(); return d.toISOString().slice(0, 7); }
   function tbl(head, rows) {
