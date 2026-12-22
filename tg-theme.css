@@ -50,3 +50,17 @@ html[data-tg-theme="dark"] img[src*="MEBG-GOLDEN"]{filter:brightness(0) invert(1
 /* Light theme: Add to Cart text and the size "Learn more" link were hardcoded for dark theme (contrast about 1.4:1 and 2.4:1 on cream) */
 :root[data-theme="light"] .tg-add{color:#7a5a1e !important;box-shadow:inset 0 0 0 1px #a9813f !important;}
 :root[data-theme="light"] a[style*="c9a24b"][style*="underline"]{color:#7a5a1e !important;}
+
+/* ============================================================ LINKS
+   He caught a link rendering in the browser's default blue inside the ERP "Needs attention"
+   card, unreadable on the dark theme. One token per theme, taken from the theme's own ink, so
+   no page has to guess: the link is the text colour it sits in, and the underline carries the
+   "this is a link" meaning without relying on colour at all.
+   Nothing else moves: the palette, the background and the ink are untouched. */
+:root{--tg-link-ink:#2a2114}
+html[data-theme="light"],html[data-tg-theme="light"]{--tg-link-ink:#2a2114}
+html[data-theme="dark"],html[data-tg-theme="dark"]{--tg-link-ink:#f1e9d6}
+a:not([class]){color:var(--tg-link-ink);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+a:not([class]):hover{text-decoration-thickness:2px}
+a:not([class]):focus-visible{outline:2px solid var(--tg-link-ink);outline-offset:2px;border-radius:2px}
+main a:not([class]),.card a:not([class]),#bkBody a:not([class]),#payBody a:not([class]){color:var(--tg-link-ink)}
