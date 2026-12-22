@@ -1,0 +1,117 @@
+/* TELEGANT - the plain words themselves, one line each, English and Arabic.
+   Keyed to the label keys in tg-books.js and tg-payroll.js. Keep every line to one
+   sentence: it has to stay readable on a phone without pushing the field away. */
+(function () {
+  var P = {
+    name_en: ['His name as it prints on the payslip and the invoice.', 'اسمه كما يُطبع على القسيمة والفاتورة.'],
+    name_ar: ['The same name in Arabic, if you want the Arabic copy to show it.', 'الاسم نفسه بالعربي إن أردت ظهوره في النسخة العربية.'],
+    basis: ['How he is paid: a month, a piece, a delivery or a day. It decides what the rate means.', 'كيف يُدفع: شهر أو قطعة أو توصيل أو يوم. وهي تحدد معنى القيمة.'],
+    rate: ['What one month, one piece, one delivery or one day pays, before any deduction.', 'ما يُدفع عن شهر أو قطعة أو توصيل أو يوم، قبل أي خصم.'],
+    method: ['Where the money leaves from when you mark the month paid. It prints on the payslip.', 'من أين يخرج المال عند تسجيل الصرف، وتُطبع على القسيمة.'],
+    start: ['The first day he worked. A month only picks up people who were there in it.', 'أول يوم عمل فيه. والشهر يأخذ فقط من كان موجوداً فيه.'],
+    end: ['The last day, if he has left. Leave it empty while he still works here.', 'آخر يوم إن كان قد ترك العمل، واتركه فارغاً ما دام يعمل.'],
+    insured: ['Tick only if he is registered. Then the payslip takes 11% from him and 18.75% from you.', 'علّمها فقط إن كان مسجّلاً، فتُخصم ١١٪ منه و١٨٫٧٥٪ منك.'],
+    si_wage: ['The wage insurance is worked out on, which is not always the real pay. Empty stops the month with the reason.', 'الأجر الذي تُحسب عليه التأمينات، وليس دائماً الأجر الحقيقي. وتركه فارغاً يوقف الشهر بسببه.'],
+    taxed: ['Tick only if he is registered for salary tax. Unticked, the gross is what he takes home.', 'علّمها فقط إن كان مسجّلاً في ضريبة المرتب، وبدونها يكون الإجمالي هو ما يقبضه.'],
+    role: ['What he does, in your words. It prints on the invoice and groups the month, and it changes no permissions.', 'ما يعمله بكلماتك، تُطبع على الفاتورة وتجمّع الشهر، ولا تغيّر أي صلاحيات.'],
+    month: ['The month this run covers. One month is one run.', 'الشهر الذي يغطيه التنفيذ، فكل شهر تنفيذ واحد.'],
+    person: ['Who is paid.', 'من يُدفع له.'],
+    count: ['How many pieces, deliveries or days this month. A monthly salary stays at 1.', 'عدد القطع أو التوصيلات أو الأيام هذا الشهر، والراتب الشهري يبقى ١.'],
+    gross: ['Gross = rate × count. The pay before anything is taken off.', 'الإجمالي = القيمة × العدد، وهو الأجر قبل أي خصم.'],
+    si_ee: ['Worker insurance = insured wage × 11%, taken from him.', 'تأمينات العامل = الأجر التأميني × ١١٪، تُخصم منه.'],
+    si_er: ['Company insurance = insured wage × 18.75%, paid by you on top of his pay.', 'تأمينات الشركة = الأجر التأميني × ١٨٫٧٥٪، تدفعها أنت فوق أجره.'],
+    ptax: ['Salary tax on the yearly bands, held from this month. It is payroll tax, not VAT.', 'ضريبة المرتب على الشرائح السنوية، تُحجز من هذا الشهر، وهي ضريبة مرتبات لا قيمة مضافة.'],
+    advance: ['An advance he already took, taken back from this month.', 'سلفة أخذها بالفعل، تُخصم من هذا الشهر.'],
+    other: ['Any other deduction, with the reason typed beside it.', 'أي خصم آخر مع كتابة سببه بجانبه.'],
+    net: ['Net = gross − insurance − tax − advance − other. This is what he is handed.', 'الصافي = الإجمالي − التأمينات − الضريبة − السلفة − الخصم الآخر، وهو ما يُسلَّم له.'],
+    note: ['Why the deduction was made. It prints on the payslip.', 'سبب الخصم، ويُطبع على القسيمة.'],
+    save: ['Saves this line. Nothing reaches the books until the whole month is approved.', 'يحفظ هذا السطر، ولا شيء يصل الدفاتر حتى يُعتمد الشهر كله.'],
+    add_person: ['Opens a blank form for someone new. Nothing is saved until you press Save.', 'يفتح نموذجاً فارغاً لشخص جديد، ولا شيء يُحفظ حتى تضغط حفظ.'],
+    edit: ['Opens this person to change his details.', 'يفتح هذا الشخص لتعديل بياناته.'],
+    cancel: ['Closes the form and saves nothing.', 'يغلق النموذج ولا يحفظ شيئاً.'],
+    build: ['Fills this month from the people who were working in it, at their own rates.', 'يملأ الشهر من كان يعمل فيه بأجورهم.'],
+    rebuild: ['Rebuilds the month and picks up anyone you added or changed since.', 'يعيد تجهيز الشهر ويأخذ أي شخص أضفته أو عدّلته بعده.'],
+    approve: ['Freezes the month and posts the wage cost to the books. It sends nothing to anyone.', 'يقفل الشهر ويسجّل تكلفة المرتبات في الدفاتر، ولا يرسل شيئاً لأي أحد.'],
+    pay: ['Records that the money left, and clears each net from the pot he is paid from.', 'يسجّل خروج المال، ويخصم كل صافي من الخزنة التي يُدفع منها.'],
+    payslip: ['This person\'s payslip for the month, as it was issued. Download or print it.', 'قسيمة راتب هذا الشخص عن الشهر كما صدرت، نزّلها أو اطبعها.'],
+    summary: ['One sheet with every person in the month, for your own records.', 'كشف واحد بكل أشخاص الشهر لسجلاتك.'],
+    reverse: ['Undoes this month in the books so it can be run again. The record that it happened stays.', 'يعكس الشهر في الدفاتر ليُعاد تنفيذه، ويبقى أثر أنه حدث.'],
+    invoice: ['This person\'s invoice for the month, to download, print or send to them.', 'فاتورة هذا الشخص عن الشهر، لتنزيلها أو طباعتها أو إرسالها له.'],
+    del: ['Deletes this person. If he has been paid he is archived instead, so his months stay in the books.', 'يحذف هذا الشخص، وإن كان قد دُفع له يُؤرشف فتبقى شهوره في الدفاتر.'],
+    restore: ['Brings an archived person back onto the list.', 'يعيد شخصاً مؤرشفاً إلى القائمة.'],
+    erase: ['Removes the person and his lines for good. What is already in the books stays.', 'يحذف الشخص وسطوره نهائياً، وما هو مسجّل في الدفاتر يبقى.'],
+    status_draft: ['Draft: still changeable, nothing is in the books, and no invoice exists yet.', 'مسودة: قابلة للتغيير، ولا شيء في الدفاتر ولا فاتورة بعد.'],
+    status_approved: ['Approved: frozen and posted to the books, and the invoices can be downloaded.', 'معتمد: مقفل ومسجّل في الدفاتر، ويمكن تنزيل الفواتير.'],
+    status_paid: ['Paid: the money has left and each net is cleared from its pot.', 'مصروف: خرج المال وخُصم كل صافي من خزنته.'],
+    status_reversed: ['Reversed: undone in the books and open to be run again.', 'معكوس: أُلغي في الدفاتر ويمكن تنفيذه مرة أخرى.'],
+    by_role: ['The same month added up by what people do, so you can see what each part of the work costs.', 'الشهر نفسه مجموعاً حسب العمل، لترى تكلفة كل جزء منه.'],
+    total: ['The sum of the rows above.', 'مجموع السطور بالأعلى.'],
+    invoices_btn: ['Opens the month so you can download each person\'s invoice.', 'يفتح الشهر لتنزيل فاتورة كل شخص.'],
+    clear_btn: ['Deletes every person, month, line and wage entry. It never deletes an owner account.', 'يحذف كل شخص وشهر وسطر وقيد مرتبات، ولا يحذف حساب مالك أبداً.'],
+    eff_from: ['The date this set of law figures started. A past month uses the set that was in force then.', 'تاريخ سريان هذه المجموعة من أرقام القانون، والشهر السابق يستخدم السارية وقتها.'],
+    si_band: ['The insured wage range that the 11% and 18.75% are worked out inside.', 'نطاق الأجر التأميني الذي تُحسب داخله ١١٪ و١٨٫٧٥٪.'],
+    exemption: ['The part of a year\'s pay that carries no tax.', 'الجزء من أجر السنة الذي لا ضريبة عليه.'],
+    bands: ['Each slice of yearly pay, and the rate it is taxed at.', 'كل شريحة من أجر السنة ونسبتها.'],
+    paid_on: ['The day the money actually left.', 'اليوم الذي خرج فيه المال فعلاً.'],
+    period_lbl: ['The month this document covers.', 'الشهر الذي يخصه هذا المستند.'],
+    active: ['Still on the payroll. Someone archived shows as archived.', 'ما زال على المرتبات، والمؤرشف يظهر كمؤرشف.'],
+    no_role: ['No role set, so the invoice cannot group him. Add one above.', 'لا دور له، فلا يمكن تجميعه في الفاتورة، أضف دوراً بالأعلى.']
+  };
+
+  var PC = {
+    'People': 'Everyone you pay, one row each, and the form to add someone or change them.',
+    'This month': 'Build one month, check each person\'s line, then approve it into the books.',
+    'Past months': 'Every month you have run, with its status, totals and the way into its invoices.',
+    'Add a person': 'One person, one form. Anything you leave out holds that person back with the reason instead of paying a guess.',
+    'The figures the payroll uses': 'The law\'s own figures, each with the date it started. You cannot change them here, and a past month always uses the set that was in force then.'
+  };
+
+  var B = {
+    from: ['The first day included in every figure on this screen.', 'أول يوم يدخل في كل رقم على هذه الشاشة.'],
+    to: ['The last day included.', 'آخر يوم يدخل.'],
+    show: ['Redraws everything below for these two dates.', 'يعيد رسم كل ما بالأسماء لهذين التاريخين.'],
+    post_all: ['Puts every waiting purchase, delivered order and refund into the journal, once each.', 'يسجّل كل مشترى وطلب مُسلَّم واسترداد منتظر في الدفتر، مرة واحدة لكل واحد.'],
+    account: ['The line in the books the money sits on.', 'البند في الدفاتر الذي يجلس عليه المال.'],
+    debit: ['The left side of an entry: it adds to what you own or spend, and reduces what you owe or earn.', 'الجانب الأيسر من القيد: يزيد ما تملكه أو تصرفه، وينقص ما عليك أو تكسبه.'],
+    credit: ['The right side of an entry: it adds to what you owe or earn, and reduces what you own or spend.', 'الجانب الأيمن من القيد: يزيد ما عليك أو تكسبه، وينقص ما تملكه أو تصرفه.'],
+    balance: ['Debit − credit on this account, up to the end date.', 'مدين − دائن على هذا البند حتى تاريخ النهاية.'],
+    type: ['What the document was: a purchase, an expense, a delivered order or a refund.', 'نوع المستند: مشترى أو مصروف أو طلب مُسلَّم أو استرداد.'],
+    date: ['The date on the document itself, not the day it was typed in.', 'تاريخ المستند نفسه، لا يوم كتابته.'],
+    memo: ['What the entry is for, in plain words.', 'الغرض من القيد بكلمات واضحة.'],
+    amount: ['The money on this line.', 'المال في هذا السطر.'],
+    income: ['Everything sold between these dates, before any cost.', 'كل ما بيع بين هذين التاريخين قبل أي تكلفة.'],
+    cogs: ['What the goods that actually sold had cost you. Stock still on the shelf is not here.', 'تكلفة البضاعة التي بيعت فعلاً، والبضاعة الباقية ليست هنا.'],
+    gross: ['Gross profit = income − cost of goods sold.', 'الربح الإجمالي = الإيرادات − تكلفة المبيعات.'],
+    wages: ['Payroll months approved in these dates, including the company\'s insurance share.', 'شهور المرتبات المعتمدة في هذه الفترة، مع حصة الشركة في التأمينات.'],
+    si_er: ['The company\'s share of social insurance on the approved payroll.', 'حصة الشركة في التأمينات على المرتبات المعتمدة.'],
+    expenses: ['Rent, delivery, wages paid outside payroll, and anything else typed as an expense.', 'الإيجار والتوصيل ومرتبات مدفوعة خارج المرتبات وأي مصروف آخر.'],
+    net: ['Net profit = gross profit − wages − expenses.', 'صافي الربح = الربح الإجمالي − الرواتب − المصاريف.'],
+    assets: ['What the shop owns: cash in each pot, stock, and what customers still owe.', 'ما تملكه الورشة: نقد في كل خزنة، ومخزون، وما على العملاء.'],
+    liabilities: ['What the shop owes: suppliers, VAT due, and advances taken.', 'ما على الورشة: موردون، وضريبة مستحقة، وسلف مأخوذة.'],
+    equity: ['What is left for you = assets − liabilities.', 'ما يبقى لك = الأصول − الالتزامات.'],
+    profit_to_date: ['Everything earned since the books started, not only this period.', 'كل ما كُسب منذ بداية الدفاتر، لا هذه الفترة فقط.'],
+    total: ['The sum of the rows above.', 'مجموع السطور بالأعلى.'],
+    difference: ['Assets − liabilities − equity. Zero means the books agree with themselves.', 'الأصول − الالتزامات − حقوق الملكية. والصفر يعني أن الدفاتر متوافقة مع نفسها.'],
+    posted: ['Already in the journal, so it will not post a second time.', 'مسجّل في الدفتر بالفعل، فلن يُسجَّل مرتين.'],
+    waiting_ledger: ['Purchases and expenses you typed that are not in the books yet. Press the button above to post them.', 'مشتريات ومصاريف كتبتها ولم تدخل الدفاتر بعد. اضغط الزر بالأعلى لتسجيلها.'],
+    waiting_orders: ['Orders delivered but not yet in the books. Each one posts its sale and the cost of the goods in it.', 'طلبات سُلّمت ولم تدخل الدفاتر. كل طلب يسجّل بيعه وتكلفة بضاعته.'],
+    waiting_refunds: ['Money returned to customers that is not in the books yet.', 'مبالغ رُدّت للعملاء ولم تدخل الدفاتر بعد.'],
+    issues: ['Lines the books refused, with the reason in words. Nothing is guessed to make them fit.', 'سطور رفضتها الدفاتر مع السبب بكلمات. ولا شيء يُخمَّن لتمريرها.']
+  };
+
+  var BC = {
+    'Waiting to post': 'What the store has recorded but the books do not hold yet, and what was held back with a reason.',
+    'Trial balance': 'Every account with its debit, credit and balance. The two sides must be equal or an entry did not balance.',
+    'Profit and loss': 'What you earned and what it cost over these dates, ending in net profit.',
+    'Balance sheet': 'What the shop owns against what it owes on one day, and the difference named out loud.',
+    'Account': 'One account, line by line, with the running balance after each entry.',
+    'VAT': 'Output tax on sales against input tax on purchases, and what is left to pay or claim.',
+    'Agrees with the report': 'The Business report beside the books for the same dates, with every difference named.',
+    'Manual entry': 'Type an entry yourself: a date, what it is for, and lines that balance.',
+    'Months': 'Each month closed or open. A closed month refuses new entries until it is reopened.'
+  };
+
+  window.TGExplain = window.TGExplain || {};
+  window.TGExplain.D = { payroll: P, books: B };
+  window.TGExplain.C = { payroll: PC, books: BC };
+})();

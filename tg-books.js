@@ -242,6 +242,9 @@ window.TGBooks = (function () {
   function paint() {
     var box = document.getElementById('bkBody');
     if (!box) return;
+    if (window.TGExplain) TGExplain.watch(box, function () {
+      return { L: L, D: TGExplain.D.books, cards: TGExplain.C.books, lang: lang() };
+    });
     if (S.tab === 'status') return paintStatus(box);
     if (S.tab === 'tb') return paintTB(box);
     if (S.tab === 'pnl') return paintPnl(box);

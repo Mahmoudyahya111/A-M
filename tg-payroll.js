@@ -63,6 +63,12 @@ window.TGPayroll = (function () {
     draft_note: ['This month is still a draft. Approve it with the button above and each person\'s invoice becomes available to download or print.',
                  'هذا الشهر مسودة. اعتمده بالزر بالأعلى، وبعدها تصبح فاتورة كل شخص جاهزة للتنزيل أو الطباعة.'],
     invoices_btn: ['Invoices', 'الفواتير'],
+    lead_people: ['Everyone you pay, one row each. Press a row to open it, and the Delete button to remove or archive someone.',
+                  'كل من تدفع لهم، صف لكل واحد. اضغط الصف لتفتحه، وزر الحذف لإزالة شخص أو أرشفته.'],
+    lead_run: ['One month: build it, read each line, then approve it into the books. Every figure is worked out from the person own rate, and anything missing holds that line with the reason instead of paying a guess.',
+               'شهر واحد: جهّزه، اقرأ كل سطر، ثم اعتمده في الدفاتر. كل رقم محسوب من أجر الشخص نفسه، وأي نقص يوقف السطر بسببه بدل أن يُدفع بالتخمين.'],
+    lead_past: ['Every month you have run, newest first. Draft can still change, approved is frozen in the books, paid has left the bank, reversed was undone.',
+                'كل شهر نفّذته، الأحدث أولاً. المسودة قابلة للتغيير، والمعتمد مقفل في الدفاتر، والمصروف خرج من الخزنة، والمعكوس أُلغي.'],
     clear_title: ['Testing: clear payroll data', 'للاختبار: مسح بيانات المرتبات'],
     clear_lead: ['Removes every person, month, line, invoice and the wage entries those months posted, so the tab goes back to empty. It cannot touch orders, customers or the rest of the books, and it never removes an owner account: anyone whose staff login is an owner stays. This one really deletes, unlike the archive you get when you delete a person who has been paid.',
                  'يحذف كل شخص وشهر وسطر وفاتورة والقيود التي سجّلتها تلك الشهور، فتعود الصفحة فارغة. ولا يمس الطلبات أو العملاء أو بقية الدفاتر، ولا يحذف حساب مالك أبداً: من كان حسابه حساب مالك يبقى. هذا حذف فعلي، بخلاف الأرشفة عند حذف شخص دُفع له.'],
@@ -171,6 +177,9 @@ window.TGPayroll = (function () {
   function paint() {
     var box = document.getElementById('payBody');
     if (!box) return;
+    if (window.TGExplain) TGExplain.watch(box, function () {
+      return { L: L, D: TGExplain.D.payroll, cards: TGExplain.C.payroll, lang: lang() };
+    });
     if (S.tab === 'people') return paintPeople(box);
     if (S.tab === 'run') return paintRun(box);
     return paintPast(box);
@@ -215,7 +224,7 @@ window.TGPayroll = (function () {
       }
       if (!people.length && !S.editing) h += card(sub(t('no_people')));
       else if (people.length) {
-        h += card(tbl([t('person'), t('basis'), t('rate'), t('method'), t('start'), '', ''], people.map(function (p) {
+        h += card(sub(t('lead_people')) + tbl([t('person'), t('basis'), t('rate'), t('method'), t('start'), '', ''], people.map(function (p) {
           var nm = (lang() === 'ar' ? (p.name_ar || p.name_en) : p.name_en) || '';
           return [esc(nm) + (p.active ? '' : ' <span class="tag">' + t('archived_tag') + '</span>') +
                   (p.job_role ? '<br><small style="opacity:.65">' + esc(p.job_role) + '</small>'
@@ -328,7 +337,7 @@ window.TGPayroll = (function () {
         var lines = lr.data || [];
         var draft = run.status === 'draft';
         var bad = lines.filter(function (l) { return l.incomplete; });
-        var h = card('<div class="row" style="align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+        var h = card(sub(t('lead_run')) + '<div class="row" style="align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
           '<div><b>' + esc(run.period) + '</b> · ' + t('status_' + run.status) +
           (run.paid_on ? ' · ' + t('paid_on') + ' ' + esc(run.paid_on) : '') + '</div>' +
           '<div class="row" style="gap:6px">' +
@@ -429,7 +438,7 @@ window.TGPayroll = (function () {
       if (r.error) { box.innerHTML = card(esc(t('err')) + '<br><small>' + esc(r.error.message) + '</small>'); return; }
       var runs = r.data || [];
       if (!runs.length) { box.innerHTML = card(sub(t('no_runs'))); return; }
-      box.innerHTML = card(tbl([t('month'), t('status'), t('gross'), t('net'), ''], runs.map(function (x) {
+      box.innerHTML = card(sub(t('lead_past')) + tbl([t('month'), t('status'), t('gross'), t('net'), ''], runs.map(function (x) {
         return ['<a href="#" data-pay="openrun" data-p="' + esc(x.period) + '" style="white-space:nowrap">' + esc(x.period) + '</a>',
                 t('status_' + x.status), fm(x.gross), fm(x.net),
                 (x.status === 'approved' || x.status === 'paid' || x.status === 'reversed')

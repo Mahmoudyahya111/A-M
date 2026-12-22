@@ -4,6 +4,7 @@ Each change is its own commit. To undo one: `git revert <hash>` (or revert the m
 
 | # | Commit | What changed | Why | Files |
 |---|--------|--------------|-----|-------|
+| #354 | this commit | Books and Payroll: one plain line under every field, button, column header, status word and total, in English and Arabic, drawn on the page instead of hidden in a tooltip | He said twice "i need descriptions on everything to understand" | tg-explain.js (new), tg-explain-text.js (new), tg-books.js, tg-payroll.js, admin.html |
 | 1 | 7c2b497 | Removed duplicate Supabase library and tg-core.js script tags at the end of about.html. Added cart, size-guide, colors and login pages to sitemap.xml. | Scripts loaded twice on the About page (can double-initialise). Sitemap missed pages. | about.html, sitemap.xml |
 | 2 | ea2b202 | Shop: "Add to Cart" is now the same size as "Buy Now". | It had a 1px border and wide side padding, so it was taller and wrapped to two lines on narrow phone cards. | tg-theme.css (appended rule) |
 | 4 | 0f18ddd | Pattern maker engine: added a model list (MODELS at the top of tg-pattern.js). Each model keeps its own collar height, front/back neck drop, fabric and photo. The mock neck now uses the higher collar seen in the shop photos: collar 5.5 cm (was 4.5) and front neck drop 4 cm (was 7). | Both numbers are estimates from the photos, +/- about 1 cm. | tg-pattern.js |
