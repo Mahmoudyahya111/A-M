@@ -160,6 +160,9 @@ window.TGBooks = (function () {
       '#tgBooksRoot .tb.rec{table-layout:fixed;width:100%;min-width:430px}#tgBooksRoot .tb.rec th:first-child,#tgBooksRoot .tb.rec td:first-child{width:30%}' +
       '#tgBooksRoot .tb.rec th:nth-child(n+2),#tgBooksRoot .tb.rec td:nth-child(n+2){text-align:right;white-space:nowrap}' +
       '#tgBooksRoot .tb.rec th{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '#tgBooksRoot .bk-acc{display:block;text-decoration:none;color:inherit}' +
+      '#tgBooksRoot .bk-code{display:block;font-size:10.5px;letter-spacing:.04em;opacity:.6}' +
+      '#tgBooksRoot .bk-name{display:block;font-size:12.5px;line-height:1.25}' +
       '#tgBooksRoot .tb.tbn{table-layout:fixed;width:100%}' +
       '#tgBooksRoot .tb.tbn th,#tgBooksRoot .tb.tbn td{padding:7px 6px;vertical-align:middle}' +
       '#tgBooksRoot .tb.tbn th:nth-child(1),#tgBooksRoot .tb.tbn td:nth-child(1){width:34%;text-align:start;line-height:1.25}' +
@@ -331,7 +334,7 @@ window.TGBooks = (function () {
       box.innerHTML = card('<h3>' + t('tab_tb') + ' · ' + esc(S.from) + ' → ' + esc(S.to) + '</h3>' +
         tbl([t('account'), t('debit'), t('credit'), t('balance')],
           rows.map(function (a) {
-            return ['<a href="#" data-bk="gl" data-a="' + a.id + '">' + esc(a.code + ' · ' + name(a)) + '</a>',
+            return ['<a href="#" data-bk="gl" data-a="' + a.id + '" class="bk-acc"><span class="bk-code">' + esc(a.code) + '</span><span class="bk-name">' + esc(name(a)) + '</span></a>',
                     num(a.debit) ? fm(a.debit) : '', num(a.credit) ? fm(a.credit) : '', fm(a.balance)];
           }).concat([['<b>' + t('total') + '</b>', '<b>' + fm(td) + '</b>', '<b>' + fm(tc) + '</b>', '<b>' + fm(td - tc) + '</b>']]), 'tbn') +
         (Math.abs(td - tc) < 0.005 ? sub(t('balances')) : sub('<b>' + t('difference') + ': ' + fm(td - tc) + '</b>')));

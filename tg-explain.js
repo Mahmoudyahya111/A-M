@@ -14,6 +14,7 @@ window.TGExplain = (function () {
     '.tgx.tgx-btn{flex-basis:100%;margin:2px 0 6px}' +
     '.tgx-q{background:none;border:0;padding:0 0 0 4px;font-size:11px;opacity:.55;cursor:pointer;line-height:1;color:inherit;display:inline;vertical-align:baseline}' +
     '.tgx-hintrow td{padding:6px 8px;font-size:11.5px;line-height:1.4;opacity:.8;text-align:start;white-space:normal}' +
+    '.tgx-more{opacity:.8;text-decoration:underline;font-size:11.5px}' +
     'th{white-space:nowrap}';
 
   function css() {
@@ -102,8 +103,30 @@ window.TGExplain = (function () {
             e2.preventDefault(); e2.stopPropagation();
             if (!rw) return;
             var cell = rw.firstChild;
-            if (rw.hidden) { cell.textContent = txt2 + ': ' + body2; rw.hidden = false; }
-            else { rw.hidden = true; }
+            if (!rw.hidden) { rw.hidden = true; return; }
+            /* Two lines at most, about twenty-five words: he called a three-line block a wall.
+               The rest is one tap away rather than gone. */
+            var words = String(body2).split(/\s+/);
+            var head = words.length > 25 ? words.slice(0, 25).join(' ') + '\u2026' : words.join(' ');
+            cell.textContent = txt2 + ': ' + head + ' ';
+            if (words.length > 25) {
+              var rest = document.createElement('span');
+              rest.className = 'tgx-rest';
+              rest.hidden = true;
+              rest.textContent = ' ' + words.slice(25).join(' ');
+              var more = document.createElement('button');
+              more.type = 'button';
+              more.className = 'tgx-q tgx-more';
+              more.textContent = 'More';
+              more.onclick = function (e3) {
+                e3.preventDefault(); e3.stopPropagation();
+                rest.hidden = !rest.hidden;
+                more.textContent = rest.hidden ? 'More' : 'Less';
+              };
+              cell.appendChild(more);
+              cell.appendChild(rest);
+            }
+            rw.hidden = false;
           };
         })(row, txt, body);
         el.appendChild(q);
