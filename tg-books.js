@@ -38,6 +38,15 @@ window.TGBooks = (function () {
     roles_note: ['Changing one here affects what is posted from now on. Entries already posted stay where they are: a posted line remembers its own account, so nothing you have closed changes.', 'التغيير هنا يؤثر على ما يُسجَّل من الآن. أما القيود المسجّلة فتبقى كما هي: السطر المسجّل يتذكر حسابه، فلا يتغير شيء أغلقته.'],
     role_saved: ['Saved. The next posting of this kind uses it.', 'تم الحفظ. التسجيل القادم من هذا النوع سيستخدمه.'],
     role_uses: ['This posting', 'هذا التسجيل'],
+    acct_code: ['Code', 'الكود'],
+    acct_name: ['Name', 'الاسم'], acct_name_ar: ['Name in Arabic', 'الاسم بالعربي'],
+    acct_type: ['What kind of account', 'نوع الحساب'], acct_open: ['Starts with (EGP)', 'يبدأ بـ (جنيه)'],
+    acct_save: ['Add the account', 'أضف الحساب'],
+    type_asset: ['Something you own (asset)', 'شيء تملكه (أصل)'],
+    type_liability: ['Something you owe (liability)', 'شيء عليك (التزام)'],
+    type_income: ['Money coming in (income)', 'مال داخل (إيراد)'],
+    type_expense: ['Money going out (expense)', 'مال خارج (مصروف)'],
+    type_equity: ['What is left for you (equity)', 'ما يبقى لك (حقوق ملكية)'],
     tab_rec: ['Agrees with the report', 'المطابقة مع التقرير'],
     rec_lead: ['The Business report in Accounting is a management view. This compares it with the books for the same dates and names every difference, so the two can never drift apart unnoticed.',
                'تقرير الأعمال في المحاسبة عرض إداري. هذه الشاشة تقارنه بالدفاتر لنفس الفترة وتسمّي كل فرق، فلا ينفصل الرقمان دون أن يظهر.'],
@@ -252,6 +261,17 @@ window.TGBooks = (function () {
     if (v === 'close') { closePeriod(el.getAttribute('data-p')); return; }
     if (v === 'reopen') { reopenPeriod(el.getAttribute('data-p')); return; }
     if (v === 'gl') { S.glAccount = el.getAttribute('data-a'); S.tab = 'gl'; paint(); return; }
+    if (v === 'newacct') {
+      var g2 = function (id) { var e2 = document.getElementById(id); return e2 ? e2.value : ''; };
+      sb().rpc('book_add_account', {
+        p_code: g2('bkNewCode').trim(), p_name_en: g2('bkNewName').trim(), p_name_ar: g2('bkNewNameAr').trim(),
+        p_type: g2('bkNewType'), p_opening: g2('bkNewOpen') === '' ? 0 : Number(g2('bkNewOpen'))
+      }).then(function (r2) {
+        if (r2.error) { alert(r2.error.message); return; }
+        paint();
+      });
+      return;
+    }
     if (v === 'addline') { addLine(); return; }
     if (v === 'saveentry') { saveEntry(); return; }
     if (v === 'transfer') { doTransfer(); return; }
@@ -601,9 +621,20 @@ window.TGBooks = (function () {
           '<select class="roleSel" data-role="' + esc(r.role) + '">' + opts(r.code) + '</select>',
           '<small style="opacity:.7">' + esc(ar ? 'الآن' : 'now') + ': ' + esc(r.code + ' · ' + (ar ? (r.name_ar || r.name_en) : r.name_en)) + '</small>'];
       });
+      var types = ['asset','liability','income','expense','equity'].map(function (x) {
+        return '<option value="' + x + '">' + t('type_' + x) + '</option>';
+      }).join('');
       box.innerHTML = card('<h3>' + t('tab_roles') + '</h3>' + sub(t('roles_lead')) +
           tbl([t('role_uses'), t('account'), ''], rows)) +
-        card(sub(t('roles_note')));
+        card(sub(t('roles_note'))) +
+        card('<h3>' + t('new_acct') + '</h3>' + sub(t('new_acct_lead')) +
+          '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">' +
+          '<label style="font-size:12px">' + t('acct_code') + '<br><input id="bkNewCode" style="width:90px"></label>' +
+          '<label style="font-size:12px">' + t('acct_name') + '<br><input id="bkNewName" style="min-width:160px"></label>' +
+          '<label style="font-size:12px">' + t('acct_name_ar') + '<br><input id="bkNewNameAr" style="min-width:160px"></label>' +
+          '<label style="font-size:12px">' + t('acct_type') + '<br><select id="bkNewType">' + types + '</select></label>' +
+          '<label style="font-size:12px">' + t('acct_open') + '<br><input id="bkNewOpen" type="number" step="0.01" style="width:120px" placeholder="0.00"></label>' +
+          '<button class="b p" data-bk="newacct">' + t('acct_save') + '</button></div>');
     }).catch(function (e) { box.innerHTML = card(esc(e.message || t('err'))); });
   }
 
