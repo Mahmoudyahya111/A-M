@@ -230,6 +230,9 @@ window.TGExplain = (function () {
       els = root.querySelectorAll('button:not([data-tgx])');
       for (i = 0; i < els.length; i++) {
         el = els[i]; el.setAttribute('data-tgx', '1');
+        /* A button inside a table row repeats on every row: one line under each of them is noise,
+           and the column's own mark already explains what the button does. */
+        if (el.closest && el.closest('td')) continue;
         txt = (el.textContent || '').trim(); if (!txt || !m[txt]) continue;
         if (el.parentNode) el.parentNode.insertBefore(line(m[txt], 'tgx-btn'), el.nextSibling);
       }
