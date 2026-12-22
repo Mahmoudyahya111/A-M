@@ -175,6 +175,9 @@ window.TGBooks = (function () {
       '#tgBooksRoot .tb.rec th:nth-child(n+2),#tgBooksRoot .tb.rec td:nth-child(n+2){text-align:right;white-space:nowrap}' +
       '#tgBooksRoot .tb.rec th{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '#tgBooksRoot .bk-acc{display:block;text-decoration:none;color:inherit}' +
+      '#tgBooksRoot .bk-role{padding:10px 0;border-bottom:1px solid var(--line)}' +
+      '#tgBooksRoot .bk-role-what{font-weight:600;font-size:13px;line-height:1.35;margin-bottom:6px}' +
+      '#tgBooksRoot .bk-role-now{font-size:11px;opacity:.65;margin-top:4px}' +
       '#tgBooksRoot .bk-code{display:block;font-size:10.5px;letter-spacing:.04em;opacity:.6}' +
       '#tgBooksRoot .bk-name{display:block;font-size:12.5px;line-height:1.25}' +
       '#tgBooksRoot .tb.tbn{table-layout:fixed;width:100%}' +
@@ -616,16 +619,20 @@ window.TGBooks = (function () {
             esc(a.code + ' · ' + (ar ? (a.name_ar || a.name_en) : a.name_en)) + '</option>';
         }).join('');
       };
+      /* Stacked, not a table: on a phone a three-column table squeezes the sentence that explains
+         the posting into a column three words wide. One block per posting, the words first. */
       var rows = roles.map(function (r) {
-        return ['<b>' + esc(ar ? (r.note_ar || r.note_en) : r.note_en) + '</b>',
-          '<select class="roleSel" data-role="' + esc(r.role) + '">' + opts(r.code) + '</select>',
-          '<small style="opacity:.7">' + esc(ar ? 'الآن' : 'now') + ': ' + esc(r.code + ' · ' + (ar ? (r.name_ar || r.name_en) : r.name_en)) + '</small>'];
-      });
+        return '<div class="bk-role">' +
+          '<div class="bk-role-what">' + esc(ar ? (r.note_ar || r.note_en) : r.note_en) + '</div>' +
+          '<select class="roleSel" data-role="' + esc(r.role) + '" style="width:100%">' + opts(r.code) + '</select>' +
+          '<div class="bk-role-now">' + esc(ar ? 'الآن' : 'now') + ': ' + esc(r.code + ' · ' + (ar ? (r.name_ar || r.name_en) : r.name_en)) + '</div>' +
+          '</div>';
+      }).join('');
       var types = ['asset','liability','income','expense','equity'].map(function (x) {
         return '<option value="' + x + '">' + t('type_' + x) + '</option>';
       }).join('');
       box.innerHTML = card('<h3>' + t('tab_roles') + '</h3>' + sub(t('roles_lead')) +
-          tbl([t('role_uses'), t('account'), ''], rows)) +
+          rows) +
         card(sub(t('roles_note'))) +
         card('<h3>' + t('new_acct') + '</h3>' + sub(t('new_acct_lead')) +
           '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">' +
