@@ -155,9 +155,9 @@ window.TGBooks = (function () {
       '#tgBooksRoot .bk-f{display:flex;flex-direction:column;gap:3px;font-size:12px;min-width:0}' +
       '#tgBooksRoot .bk-l{font-weight:600}' +
       '#tgBooksRoot .bk-h{font-size:11px;opacity:.65;line-height:1.35}' +
-      '#tgBooksRoot .tb.rec{table-layout:fixed;width:100%}#tgBooksRoot .tb.rec th:first-child,#tgBooksRoot .tb.rec td:first-child{width:34%}' +
+      '#tgBooksRoot .tb.rec{table-layout:fixed;width:100%;min-width:430px}#tgBooksRoot .tb.rec th:first-child,#tgBooksRoot .tb.rec td:first-child{width:30%}' +
       '#tgBooksRoot .tb.rec th:nth-child(n+2),#tgBooksRoot .tb.rec td:nth-child(n+2){text-align:right;white-space:nowrap}' +
-      '#tgBooksRoot .tb.rec th{font-size:12px;white-space:nowrap}' +
+      '#tgBooksRoot .tb.rec th{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '#tgBooksRoot .bk-f input,#tgBooksRoot .bk-f select{width:100%;box-sizing:border-box;min-height:38px}' +
       '@media(max-width:640px){#tgBooksRoot .bk-line{grid-template-columns:1fr!important}}' +
       '</style>' +
