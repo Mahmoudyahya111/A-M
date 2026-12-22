@@ -318,10 +318,14 @@ end $$;
 -- ============================================================ approve and pay
 create or replace function public.pay_approve(p_run bigint) returns bigint
 language plpgsql security definer set search_path = public as $$
-declare r record; jid bigint; bad text;
+declare r record; jid bigint; bad text; add numeric := 0; extra numeric := 0;
 begin
   if not is_owner() then raise exception 'Not allowed'; end if;
   select * into r from pay_runs where id = p_run;
+  /* bonuses and the extra deductions carry money, so the posting has to carry them too, or the
+     entry does not balance and the database rightly refuses it */
+  select coalesce(sum(additions),0), coalesce(sum(extra_deductions),0) into add, extra
+    from pay_lines where run_id = p_run;
   if r is null then raise exception 'No such run'; end if;
   if r.status <> 'draft' then raise exception 'This run is already %.', r.status; end if;
 
@@ -346,7 +350,7 @@ begin
   /* only the lines that carry money are written: a zero line is not a line, and the journal
      refuses one */
   insert into book_lines (journal_id, account_id, debit, credit, memo) values
-    (jid, book_account_id('5100'), r.gross, 0, 'Wages for ' || r.period),
+    (jid, book_account_id('5100'), r.gross + add, 0, 'Wages for ' || r.period),
     (jid, book_account_id('2200'), 0, r.net, 'Net pay owed');
   if coalesce(r.si_employer,0) > 0 then
     insert into book_lines (journal_id, account_id, debit, credit, memo)
@@ -364,9 +368,9 @@ begin
     insert into book_lines (journal_id, account_id, debit, credit, memo)
     values (jid, book_account_id('1250'), 0, r.advances, 'Advances recovered');
   end if;
-  if coalesce(r.other_deductions,0) > 0 then
+  if coalesce(r.other_deductions,0) + extra > 0 then
     insert into book_lines (journal_id, account_id, debit, credit, memo)
-    values (jid, book_account_id('4050'), 0, r.other_deductions, 'Other deductions');
+    values (jid, book_account_id('4050'), 0, coalesce(r.other_deductions,0) + extra, 'Deductions from pay');
   end if;
 
   /* one invoice number per person for this month, stored so a reprint keeps it */

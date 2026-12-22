@@ -228,9 +228,11 @@ window.TGPayInvoice = (function () {
         methodLabel: l.paid_method || p.pay_method, methodKey: l.paid_method || p.pay_method,
         basisLabel: ({ monthly: 'Monthly salary', per_piece: 'Piece work', per_delivery: 'Deliveries', per_day: 'Day rate' })[l.basis] || l.basis
       });
-      var w = window.open('', '_blank');
+      /* A blob page rather than document.write: writing into a fresh tab after an async fetch
+         leaves it blank in some browsers, and a blank page is worse than no page. */
+      var url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+      var w = window.open(url, '_blank');
       if (!w) throw new Error('Allow pop-ups to open the invoice');
-      w.document.write(html); w.document.close();
       return html;
       });
     });
