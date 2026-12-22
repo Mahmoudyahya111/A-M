@@ -216,7 +216,6 @@ window.TGPayroll = (function () {
           '<label style="font-size:12px">' + t('si_wage') + '<br><input id="ppSiWage" type="number" min="0" step="0.01" value="' + (p.si_wage == null ? '' : p.si_wage) + '" style="width:120px"></label>' +
           '<label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="ppTax"' + (p.tax_registered ? ' checked' : '') + '> ' + t('taxed') + '</label>' +
           '</div>' +
-          '<div style="margin-top:8px;font-size:11.5px;opacity:.7;line-height:1.5">' + t('field_help') + '</div>' +
           '<div class="row" style="gap:8px;margin-top:8px"><button class="b p" data-pay="saveperson" data-id="' + (p.id || '') + '">' + t('save') + '</button>' +
           '<button class="b" data-pay="cancel">' + t('cancel') + '</button></div>');
       } else {
