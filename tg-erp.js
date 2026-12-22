@@ -57,6 +57,8 @@ window.TGERP = (function () {
       real_check: 'Cross-check against the books (90 days)', real_rev: 'Revenue (delivered)',
       real_mat: 'Material purchases', real_gm: 'Gross margin', real_cpu: 'Cost per unit sold',
       real_ip: 'InstaPay fees covered', real_sales: 'Sales before those fees',
+      book_stock: 'Stock value in the books', book_diff: 'Difference against the shelf',
+      book_note: 'Read from the books, not typed here: the stock account in Money > Books. The difference is stock the books have not seen yet - usually a purchase not recorded, or a product with no unit cost.',
       k_ipfee: 'InstaPay fees covered (30 days)', of_revenue: 'of revenue',
       ip_note: 'InstaPay orders have the transfer fee covered: 0.1% of the order, capped at 20 EGP. It is a payment cost, not a promotion. Revenue here is the money that actually arrived, so the fee is already out of it and is not subtracted again.',
       real_note: 'Straight from orders and the ledger, so these are true even for products with no cost set.',
@@ -105,6 +107,8 @@ window.TGERP = (function () {
       real_check: 'مطابقة مع الدفاتر (90 يوماً)', real_rev: 'الإيرادات (مُسلَّمة)',
       real_mat: 'مشتريات المواد', real_gm: 'هامش الربح الإجمالي', real_cpu: 'التكلفة لكل وحدة مباعة',
       real_ip: 'رسوم إنستاباي التي تحملناها', real_sales: 'المبيعات قبل هذه الرسوم',
+      book_stock: 'قيمة المخزون في الدفاتر', book_diff: 'الفرق عن الرف',
+      book_note: 'مقروءة من الدفاتر لا مكتوبة هنا: حساب المخزون في المال ← الدفاتر. والفرق هو مخزون لم تراه الدفاتر بعد، وغالباً شراء لم يُسجَّل أو منتج بلا تكلفة.',
       k_ipfee: 'رسوم إنستاباي التي تحملناها (30 يوماً)', of_revenue: 'من الإيرادات',
       ip_note: 'طلبات إنستاباي نتحمل عنها رسوم التحويل: ٠٫١٪ من الطلب بحد أقصى ٢٠ جنيهاً. هي تكلفة تحصيل وليست خصماً تجارياً. الإيرادات هنا هي المبلغ الذي وصل فعلاً، فالرسوم مخصومة منها بالفعل ولا تُخصم مرة أخرى.',
       real_note: 'مأخوذة مباشرة من الطلبات والدفاتر، فهي صحيحة حتى للمنتجات التي بلا تكلفة محددة.',
@@ -461,7 +465,9 @@ window.TGERP = (function () {
         '<tr><td style="border:0">' + t('real_gm') + '</td><td style="border:0"><b>' + pct(a.gm90) + '</b></td></tr>' +
         '<tr><td style="border:0">' + t('real_cpu') + '</td><td style="border:0"><b>' + money(a.cpu90) + '</b></td></tr>' +
         '<tr><td style="border:0">' + t('real_ip') + '</td><td style="border:0"><b>' + money2(a.ipf90) + '</b></td></tr>' +
-        '<tr><td style="border:0">' + t('real_sales') + '</td><td style="border:0"><b>' + money2(a.sales90) + '</b></td></tr></table>' + note(t('real_note')) + note(t('ip_note')));
+        '<tr><td style="border:0">' + t('real_sales') + '</td><td style="border:0"><b>' + money2(a.sales90) + '</b></td></tr>' +
+        '<tr><td style="border:0">' + t('book_stock') + '</td><td style="border:0" id="erpBookStock">-</td></tr>' +
+        '<tr><td style="border:0">' + t('book_diff') + '</td><td style="border:0" id="erpBookDiff">-</td></tr></table>' + note(t('real_note')) + note(t('ip_note')) + note(t('book_note')));
   }
 
   function secMake(a) {
@@ -519,6 +525,7 @@ window.TGERP = (function () {
   }
 
   function paint() {
+    setTimeout(booksStock, 0);
     var el = document.getElementById('erpbody');
     if (el) el.innerHTML = body();
     var tabs = document.querySelectorAll('#erp .erp-tabs button');
@@ -651,6 +658,27 @@ window.TGERP = (function () {
   }
 
   /* ---------------- events ---------------- */
+  /* The stock figure the books hold, so the ERP shows the same number rather than its own.
+     Empty when the books have not been set up yet; the shelf figure above still stands. */
+  function booksStock() {
+    var el = document.getElementById('erpBookStock'), df = document.getElementById('erpBookDiff');
+    if (!el) return;
+    var db = window.TG && window.TG.sb;
+    if (!db) return;
+    var to = new Date().toISOString().slice(0, 10);
+    db.rpc('book_trial_balance', { p_from: '2000-01-01', p_to: to }).then(function (r) {
+      if (r.error || !r.data) return;
+      var row = (r.data || []).filter(function (x) { return x.code === '1100'; })[0];
+      if (!row) return;
+      el.innerHTML = '<b>' + money(Number(row.balance)) + '</b>';
+      var shelf = S.a && S.a.stockCost != null ? Number(S.a.stockCost) : null;
+      if (df && shelf != null) {
+        var d = Number(row.balance) - shelf;
+        df.innerHTML = '<b' + (Math.abs(d) > 0.5 ? ' style="color:#e74c3c"' : '') + '>' + money(d) + '</b>';
+      }
+    }).catch(function () {});
+  }
+
   function wire() {
     var root = document.getElementById('erp');
     if (!root || root.dataset.wired) return;
