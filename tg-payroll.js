@@ -65,7 +65,11 @@ window.TGPayroll = (function () {
     email_btn: ['Email the payslip', 'أرسل القسيمة بالبريد'],
     email_none: ['No email saved for this person. Add one in People, then the payslip can be emailed.', 'لا يوجد بريد محفوظ لهذا الشخص. أضفه في الأشخاص، وبعدها يمكن إرسال القسيمة.'],
     email_head: ['The email that will go to', 'البريد الذي سيُرسل إلى'],
-    email_send: ['Open in my mail app', 'افتح في بريدي'],
+    email_send: ['Send it now', 'أرسلها الآن'],
+    email_mail: ['Open in my mail app', 'افتح في بريدي'],
+    sent_ok: ['Sent to', 'أُرسلت إلى'],
+    sent_no: ['Not sent', 'لم تُرسل'],
+    sent_fail: ['The last try failed', 'آخر محاولة فشلت'],
     email_dl: ['Download the payslip', 'تنزيل القسيمة'],
     email_note: ['Nothing is sent from here. Your mail app opens with the message ready and the payslip downloads beside it; you attach it and press send.', 'لا شيء يُرسل من هنا. بريدك يفتح والرسالة جاهزة والقسيمة تُنزَّل بجانبها؛ ترفقها وتضغط إرسال.'],
     inv_wait: ['Invoice available once this month is approved', 'الفاتورة تظهر بعد اعتماد هذا الشهر'],
@@ -403,9 +407,15 @@ window.TGPayroll = (function () {
         return;
       }
       S.run = run;
-      sb().from('pay_lines').select('*').eq('run_id', run.id).order('name_en').then(function (lr) {
+      /* What has already been emailed for this month, read with the lines so the row can say it
+         without a second tap: sent to whom and when, or that the last try failed and why. */
+      var sendsP = sb().from('pay_slip_sends').select('*').eq('run_id', run.id).then(function (x) { return x.data || []; }, function () { return []; });
+      Promise.all([sb().from('pay_lines').select('*').eq('run_id', run.id).order('name_en'), sendsP]).then(function (both) {
+        var lr = both[0], sends = both[1] || [];
         if (lr.error) { box.innerHTML = card(esc(t('err')) + '<br><small>' + esc(lr.error.message) + '</small>'); return; }
         var lines = lr.data || [];
+        var sentBy = {};
+        sends.forEach(function (x) { var k = x.line_id; if (!sentBy[k] || String(x.created_at) > String(sentBy[k].created_at)) sentBy[k] = x; });
         var ids = lines.map(function (l) { return l.id; });
         return sb().from('pay_items').select('*').in('line_id', ids.length ? ids : [0]).then(function (ir) {
         var items = ir.data || [];
@@ -441,7 +451,13 @@ window.TGPayroll = (function () {
             draft ? '<button class="b" data-pay="saveline" data-l="' + l.id + '">' + t('save') + '</button>' +
                     '<br><small style="opacity:.7;font-size:11px">' + t('inv_wait') + '</small>'
                   : '<button class="b" data-pay="payslip" data-r="' + run.id + '" data-l="' + l.id + '">&#8681; ' + t('inv_ready') + '</button>' +
-                    '<br><button class="b" data-pay="emailpayslip" data-r="' + run.id + '" data-l="' + l.id + '">&#9993; ' + t('email_btn') + '</button>'];
+                    '<br><button class="b" data-pay="emailpayslip" data-r="' + run.id + '" data-l="' + l.id + '">&#9993; ' + t('email_btn') + '</button>' +
+                    (function () {
+                      var sd = sentBy[l.id];
+                      if (!sd) return '<br><small style="opacity:.7;font-size:11px">' + t('sent_no') + '</small>';
+                      if (sd.status === 'failed') return '<br><small style="color:#e74c3c;font-size:11px">' + t('sent_fail') + ': ' + esc(sd.error || '') + '</small>';
+                      return '<br><small style="color:#2e7d32;font-size:11px">' + t('sent_ok') + ' ' + esc(sd.to_email) + ' · ' + esc(String(sd.sent_at || '').slice(0, 10)) + '</small>';
+                    })()];
         });
         rows.push(['<b>' + t('total') + '</b>', '', '<b>' + fm(run.gross) + '</b>', fm(run.si_employee), fm(run.payroll_tax),
                    fm(run.advances), fm(run.other_deductions), '<b>' + fm(run.net) + '</b>', '']);
@@ -657,9 +673,37 @@ window.TGPayroll = (function () {
           var body = ar()
             ? ('أهلاً ' + nm + ',\n\nمعك قسيمة راتب شهر ' + period + '. الصافي ' + fm(line && line.net) + ' جنيه.\n\nشكراً،\nTELEGANT')
             : ('Hello ' + nm + ',\n\nYour payslip for ' + period + ' is attached. Net pay ' + fm(line && line.net) + ' EGP.\n\nThank you,\nTELEGANT');
-          previewEmail({ to: to, subject: subject, body: body, html: html, name: nm, period: period });
+          previewEmail({ to: to, subject: subject, body: body, html: html, name: nm, period: period, runId: runId, lineId: lineId, personId: person.id, lang: ar() ? 'ar' : 'en', line: line, run: run });
         });
       }).catch(function (e) { alert(e && e.message ? e.message : 'Could not build the payslip'); });
+    });
+  }
+
+  function buildPayslipPdf(o) {
+    var l = o.line, ar = o.lang === 'ar';
+    var spec = {
+      file: 'telegant-payslip-' + String(o.name || 'person').replace(/\s+/g, '-') + '-' + o.period,
+      lang: ar ? 'ar' : 'en',
+      ret: true,
+      title: ar ? 'فاتورة مرتب' : 'Payroll invoice',
+      subtitle: (l.invoice_no ? l.invoice_no + ' · ' : '') + (o.name || '') + ' · ' + o.period,
+      kpis: [[ar ? 'الإجمالي' : 'Gross', fm(l.gross) + ' EGP'],
+             [ar ? 'الصافي' : 'Net pay', fm(l.net) + ' EGP'],
+             [ar ? 'طريقة الدفع' : 'Paid by', methodName(l.paid_method || l.pay_method)]],
+      sections: [{
+        title: ar ? 'التفصيل' : 'Detail',
+        head: [ar ? 'البند' : 'Item', ar ? 'المبلغ' : 'Amount'],
+        fmt: ['text', 'money'],
+        rows: [[basisName(l.basis) + (l.count != null ? ' · ' + fm(l.count, 0) : ''), num(l.gross)],
+               [t('si_ee'), num(l.si_employee)], [t('ptax'), num(l.payroll_tax)],
+               [t('advance'), num(l.advance)], [t('other'), num(l.other_deduction)],
+               [ar ? 'الصافي' : 'Net pay', num(l.net)]],
+        widths: [60, 40]
+      }]
+    };
+    return window.TGReport.pdf(spec).then(function (uri) {
+      var i = String(uri || '').indexOf('base64,');
+      return i < 0 ? String(uri || '') : String(uri).slice(i + 7);
     });
   }
 
@@ -677,7 +721,8 @@ window.TGPayroll = (function () {
         '<div style="padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">' +
           '<button class="b" data-c>' + t('cancel') + '</button>' +
           '<button class="b" data-dl>' + t('email_dl') + '</button>' +
-          '<button class="b p" data-go>' + t('email_send') + '</button>' +
+          '<button class="b" data-go>' + t('email_mail') + '</button>' +
+          '<button class="b p" data-send>' + t('email_send') + '</button>' +
         '</div></div>';
     d.querySelector('.to').textContent = o.to || ('(' + t('email_none') + ')');
     d.querySelector('.sbj').textContent = o.subject;
@@ -690,6 +735,29 @@ window.TGPayroll = (function () {
       var a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([o.html], { type: 'text/html' }));
       a.download = f; document.body.appendChild(a); a.click(); a.remove();
+    };
+    /* The real send: the payslip goes out as a PDF from the store's own sender through the same
+       function that sends the customer mail, and the record of it is what the month reads back. */
+    d.querySelector('[data-send]').onclick = function () {
+      var btn = this;
+      if (!o.to) { alert(t('email_none')); return; }
+      btn.disabled = true; btn.textContent = t('loading');
+      buildPayslipPdf(o).then(function (b64) {
+        return window.TG.sb.functions.invoke('customer-mail', { body: {
+          action: 'payslip', to: o.to, subject: o.subject, html: o.html, text: o.body,
+          pdf: b64, filename: 'telegant-payslip-' + String(o.name || 'person').replace(/\s+/g, '-') + '-' + o.period + '.pdf',
+          run_id: o.runId, line_id: o.lineId, person_id: o.personId, lang: o.lang
+        } });
+      }).then(function (r) {
+        var res = r && r.data;
+        btn.disabled = false; btn.textContent = t('email_send');
+        if (res && res.ok) { close(); paint(); return; }
+        alert((res && res.error) || (r && r.error && r.error.message) || 'The email did not go.');
+        paint();
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = t('email_send');
+        alert(e && e.message ? e.message : 'The payslip could not be sent.');
+      });
     };
     d.querySelector('[data-go]').onclick = function () {
       if (!o.to) { alert(t('email_none')); return; }

@@ -57,6 +57,9 @@ window.TGReport = (function () {
       else { doc.text('TELEGANT · Confidential · generated ' + gen, M, H - 7); doc.text(pg, W - M, H - 7, { align: 'right' }); }
     }
 
+    /* A caller that needs the file itself rather than a download (the payroll email attaches it)
+       asks for it back as base64 instead of saving it to the phone. */
+    if (spec.ret) return doc.output('datauristring');
     doc.save(spec.file + '.pdf');
   }
 
