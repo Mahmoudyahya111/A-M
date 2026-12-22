@@ -74,7 +74,9 @@ window.TGPayInvoice = (function () {
       net: 'الصافي المستحق', notes: 'ملاحظات', page: 'صفحة 1 من 1', inwords: 'بالكلمات', role: 'الدور',
       method: 'طريقة الدفع', worked: 'من', left: 'ترك العمل في', si: 'تأمينات اجتماعية (حصة العامل)',
       tax: 'ضريبة المرتبات', adv: 'سلفة مخصومة', other: 'خصم آخر', subtotal: 'الإجمالي',
-      totalded: 'إجمالي الخصومات', egp: 'ج.م', days: 'يوم', pieces: 'قطعة', deliveries: 'توصيل', months: 'شهر'
+      totalded: 'إجمالي الخصومات', egp: 'ج.م', days: 'يوم', pieces: 'قطعة', deliveries: 'توصيل', months: 'شهر',
+      roles: { 'Pattern maker': 'باترونست', 'Manufacturing': 'تصنيع', 'Delivery': 'توصيل', 'Admin': 'إدارة', 'Chat support': 'دعم العملاء' },
+      methods: { cash: 'نقداً', instapay: 'إنستاباي', bank: 'تحويل بنكي', wallet: 'محفظة' }
     }
   };
 
@@ -90,6 +92,9 @@ window.TGPayInvoice = (function () {
     if (num(l.other_deduction)) ded.push([t.other + (l.note ? ' (' + esc(l.note) + ')' : ''), num(l.other_deduction)]);
     var totalDed = ded.reduce(function (a, x) { return a + x[1]; }, 0);
     var money = function (v) { return '<span class="num" dir="ltr">' + fm(v) + ' <span class="cur">' + t.egp + '</span></span>'; };
+    /* The sign stays in front of the digits in both languages: it sits inside the same
+       left-to-right island as the number, so the mirror cannot move it to the end. */
+    var minus = function (v) { return '<span class="num" dir="ltr">\u2212' + fm(v) + ' <span class="cur">' + t.egp + '</span></span>'; };
 
     var rows = '<tr><td class="d">' + esc(d.basisLabel || '') + '</td>' +
       '<td class="q">' + fm(qty, 0) + ' <span class="muted">' + qtyLabel + '</span></td>' +
@@ -97,14 +102,14 @@ window.TGPayInvoice = (function () {
       '<td class="m">' + money(l.gross) + '</td></tr>';
     ded.forEach(function (x) {
       rows += '<tr class="ded"><td class="d">' + x[0] + '</td><td class="q">1</td>' +
-        '<td class="m">' + money(x[1]) + '</td><td class="m neg">-' + fm(x[1]) + ' <span class="cur">' + t.egp + '</span></td></tr>';
+        '<td class="m">' + money(x[1]) + '</td><td class="m neg">' + minus(x[1]) + '</td></tr>';
     });
 
     return '<!doctype html><html lang="' + (ar ? 'ar' : 'en') + '" dir="' + (ar ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8">' +
       '<title>' + esc(d.file || 'invoice') + '</title><style>' + css(ar) + '</style></head><body><div class="sheet">' +
       '<div class="head"><div class="brand">' +
-        (shop.logo ? '<img class="logo" src="' + esc(shop.logo) + '" alt="">' : '<div class="logomark">TELEGANT</div>') +
-        '<div class="shop"><div class="shopname">' + esc(shop.name || 'TELEGANT') + '</div>' +
+        (shop.logo ? '<img class="logo" src="' + esc(shop.logo) + '" alt="">' : '<div class="logomark">' + esc(shop.name || 'TELEGANT') + '</div>') +
+        '<div class="shop">' + (shop.logo ? '<div class="shopname">' + esc(shop.name || '') + '</div>' : '') +
         (shop.address ? '<div>' + esc(shop.address) + '</div>' : '') +
         (shop.phone ? '<div dir="ltr" style="text-align:start">' + esc(shop.phone) + '</div>' : '') +
         (shop.email ? '<div dir="ltr" style="text-align:start">' + esc(shop.email) + '</div>' : '') +
@@ -116,16 +121,16 @@ window.TGPayInvoice = (function () {
       '</table></div></div>' +
       '<div class="to"><div class="lbl">' + t.to + '</div><div class="who">' + esc(ar ? (l.name_ar || l.name_en) : l.name_en) + '</div>' +
         '<table class="kv">' +
-          (l.job_role ? '<tr><td>' + t.role + '</td><td>' + esc(l.job_role) + '</td></tr>' : '') +
+          (l.job_role ? '<tr><td>' + t.role + '</td><td>' + esc(ar ? (t.roles[l.job_role] || l.job_role) : l.job_role) + '</td></tr>' : '') +
           (d.startDate ? '<tr><td>' + t.worked + '</td><td dir="ltr" style="text-align:start">' + esc(d.startDate) + (d.endDate ? ' — ' + t.left + ' ' + esc(d.endDate) : '') + '</td></tr>' : '') +
-          '<tr><td>' + t.method + '</td><td>' + esc(d.methodLabel || '') + '</td></tr>' +
+          '<tr><td>' + t.method + '</td><td>' + esc(ar ? (t.methods[d.methodKey] || d.methodLabel || '') : (d.methodLabel || '')) + '</td></tr>' +
         '</table></div>' +
       '<table class="lines"><thead><tr><th class="d">' + t.desc + '</th><th class="q">' + t.qty + '</th>' +
         '<th class="m">' + t.rate + '</th><th class="m">' + t.amount + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<div class="foot"><div class="words"><div class="lbl">' + t.inwords + '</div>' + esc(inWords(l.net, ar)) + '</div>' +
         '<table class="totals">' +
           '<tr><td>' + t.subtotal + '</td><td class="m">' + money(l.gross) + '</td></tr>' +
-          '<tr><td>' + t.totalded + '</td><td class="m neg"><span class="num" dir="ltr">-' + fm(totalDed) + ' <span class="cur">' + t.egp + '</span></span></td></tr>' +
+          '<tr><td>' + t.totalded + '</td><td class="m neg">' + minus(totalDed) + '</td></tr>' +
           '<tr class="net"><td>' + t.net + '</td><td class="m">' + money(l.net) + '</td></tr>' +
         '</table></div>' +
       (d.notes ? '<div class="notes"><div class="lbl">' + t.notes + '</div>' + esc(d.notes) + '</div>' : '') +
@@ -194,7 +199,7 @@ window.TGPayInvoice = (function () {
         lang: lang || 'en', run: run, line: l, shop: shop,
         issued: new Date().toISOString().slice(0, 10),
         startDate: p.start_date, endDate: p.end_date,
-        methodLabel: l.paid_method || p.pay_method,
+        methodLabel: l.paid_method || p.pay_method, methodKey: l.paid_method || p.pay_method,
         basisLabel: ({ monthly: 'Monthly salary', per_piece: 'Piece work', per_delivery: 'Deliveries', per_day: 'Day rate' })[l.basis] || l.basis
       });
       var w = window.open('', '_blank');
