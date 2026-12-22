@@ -66,12 +66,13 @@ end $$;
 
 create or replace function public.pay_del_item(p_item bigint) returns void
 language plpgsql security definer set search_path = public as $$
-declare l record;
+declare l record; st text;
 begin
   if not is_owner() then raise exception 'Not allowed'; end if;
   select l2.* into l from pay_items i join pay_lines l2 on l2.id = i.line_id where i.id = p_item;
   if l is null then raise exception 'No such item'; end if;
-  if coalesce(l.frozen,false) then raise exception 'This month is approved. Reverse it before changing a line.'; end if;
+  select status into st from pay_runs where id = l.run_id;
+  if st in ('approved','paid') then raise exception 'This month is approved. Reverse it before changing a line.'; end if;
   delete from pay_items where id = p_item;
   perform pay_line_recalc(l.id);
 end $$;
