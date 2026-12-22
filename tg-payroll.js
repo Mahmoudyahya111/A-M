@@ -76,7 +76,7 @@ window.TGPayroll = (function () {
     clear_type: ['Type CLEAR PAYROLL to confirm. Everything listed above will be removed.', 'اكتب CLEAR PAYROLL للتأكيد. كل ما سبق سيُحذف.'],
     clear_done: ['Removed', 'تم الحذف'],
     role: ['What they do', 'ما يعمله'], role_h: ['For example pattern maker, manufacturing, delivery, admin or chat support. It prints on the invoice and groups the month. It never changes what a staff login can open.',
-                                                'مثلاً باترونست أو تصنيع أو توصيل أو إدارة أو دعم. تُطبع على الفاتورة وتجمّع الشهر. ولا تغيّر أبداً صلاحيات حساب الموظف.'],
+                                                'مثلاً صانع باترون أو تصنيع أو توصيل أو إدارة أو دعم. تُطبع على الفاتورة وتجمّع الشهر. ولا تغيّر أبداً صلاحيات حساب الموظف.'],
     no_role: ['needs a role', 'يحتاج دوراً'], by_role: ['By role', 'حسب الدور'],
     invoice: ['Invoice', 'فاتورة'], invoice_title: ['Payroll invoice', 'فاتورة مرتب'],
     invoice_no: ['Invoice number', 'رقم الفاتورة'],
