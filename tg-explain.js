@@ -9,6 +9,7 @@ window.TGExplain = (function () {
   var CSS = '#tgxStyle{}' +
     '.tgx{font-size:11px;line-height:1.35;opacity:.62;margin:3px 0 0;font-weight:400}' +
     '.tgx.tgx-thhint{display:block;margin-top:3px;font-size:11px;opacity:.7;font-weight:400;white-space:normal}' +
+    '.tgx-thhint[hidden]{display:none!important}' +
     '.tgx.tgx-card{font-size:12px;opacity:.75;margin:0 0 8px}' +
     '.tgx.tgx-btn{flex-basis:100%;margin:2px 0 6px}' +
     '.tgx-q{background:none;border:0;padding:0 0 0 4px;font-size:11px;opacity:.55;cursor:pointer;line-height:1;color:inherit}';

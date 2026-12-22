@@ -256,7 +256,7 @@ window.TGBooks = (function () {
       b = btns[i]; k = (b.getAttribute('data-bk') || '').slice(4);
       if (k === S.tab) {
         b.classList.add('p');
-        if (b.scrollIntoView) { try { b.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
+        if (b.scrollIntoView) { try { b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }
       } else { b.classList.remove('p'); }
     }
   }
