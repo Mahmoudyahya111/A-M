@@ -107,13 +107,24 @@ window.TGExplain = (function () {
             /* Two lines at most, about twenty-five words: he called a three-line block a wall.
                The rest is one tap away rather than gone. */
             var words = String(body2).split(/\s+/);
-            var head = words.length > 25 ? words.slice(0, 25).join(' ') + '\u2026' : words.join(' ');
-            cell.textContent = txt2 + ': ' + head + ' ';
-            if (words.length > 25) {
+            /* Cut to what the screen actually shows: two drawn lines at this width, measured
+               after render, not counted in words. He reads the screen, not the character count. */
+            var lh = parseFloat(getComputedStyle(cell).lineHeight) || 16;
+            var maxH = lh * 2 + 1;
+            var keep = words.slice();
+            cell.textContent = txt2 + ': ' + keep.join(' ');
+            rw.hidden = false;
+            while (keep.length > 3 && cell.scrollHeight > maxH) {
+              keep.pop();
+              cell.textContent = txt2 + ': ' + keep.join(' ') + '\u2026';
+            }
+            var cut = keep.length < words.length;
+            cell.textContent = txt2 + ': ' + keep.join(' ') + (cut ? '\u2026' : '') + ' ';
+            if (cut) {
               var rest = document.createElement('span');
               rest.className = 'tgx-rest';
               rest.hidden = true;
-              rest.textContent = ' ' + words.slice(25).join(' ');
+              rest.textContent = ' ' + words.slice(keep.length).join(' ');
               var more = document.createElement('button');
               more.type = 'button';
               more.className = 'tgx-q tgx-more';
@@ -126,7 +137,6 @@ window.TGExplain = (function () {
               cell.appendChild(more);
               cell.appendChild(rest);
             }
-            rw.hidden = false;
           };
         })(row, txt, body);
         el.appendChild(q);
