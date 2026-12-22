@@ -95,6 +95,17 @@ window.TGExplain = (function () {
       css();
       var m = map(L, D, ar), els, i, el, txt, d;
 
+      /* A field with no visible label explains itself from its placeholder: the same dictionary
+         key, the line drawn under the box, so a page of bare boxes is not a page of guesses. */
+      els = root.querySelectorAll('input[placeholder]:not([data-tgx]), textarea[placeholder]:not([data-tgx])');
+      for (i = 0; i < els.length; i++) {
+        el = els[i]; el.setAttribute('data-tgx', '1');
+        var ph = (el.getAttribute('placeholder') || '').trim();
+        if (!ph || !m[ph]) continue;
+        var pl = line(m[ph], 'tgx-thhint');
+        if (el.parentNode) el.parentNode.insertBefore(pl, el.nextSibling);
+      }
+
       els = root.querySelectorAll('label:not([data-tgx])');
       for (i = 0; i < els.length; i++) {
         el = els[i]; el.setAttribute('data-tgx', '1');
