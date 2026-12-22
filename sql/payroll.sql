@@ -23,6 +23,53 @@ insert into public.book_accounts (code,name_en,name_ar,type,pot,is_system,sort) 
   ('4050','Deductions from pay','خصومات من المرتبات','income',false,true,65)
 on conflict (code) do nothing;
 
+-- ============================================================ the law's figures, with the date they took effect
+-- Every rate the payroll uses lives here, not in code. When a figure changes, a new row is added
+-- with the date it applies from; the payroll of a past month keeps using the row that was in force
+-- then, so a reprint of an old payslip never changes because a rate moved.
+create table if not exists public.pay_rates (
+  effective_from date primary key,
+  si_employee    numeric(6,4) not null,   -- the worker's share of social insurance
+  si_employer    numeric(6,4) not null,   -- the employer's share
+  si_floor       numeric(12,2) not null,  -- lowest insurable wage
+  si_cap         numeric(12,2) not null,  -- highest insurable wage
+  exemption      numeric(12,2) not null default 0,  -- annual personal exemption applied before the bands
+  bands          jsonb not null,          -- [[up to, rate], ..., [null, top rate]] on annual taxable pay
+  note           text
+);
+
+insert into public.pay_rates (effective_from, si_employee, si_employer, si_floor, si_cap, exemption, bands, note) values
+  ('2026-01-01', 0.11, 0.1875, 2700, 16700, 0,
+   '[[40000,0],[55000,0.10],[70000,0.15],[200000,0.20],[400000,0.225],[1200000,0.25],[null,0.275]]',
+   'Social Insurance Law 148/2019: 11% worker, 18.75% employer, on the insured wage inside the 2,700 to 16,700 band (2026). Salary income tax on the annual slices of Income Tax Law 91/2005 art 8 as amended by Law 7/2024. The first slice up to 40,000 is nil, which is where the personal exemption sits in the amended schedule, so the exemption column is 0 and it is not counted twice.')
+on conflict (effective_from) do nothing;
+
+comment on table public.pay_rates is 'Payroll rates with the date each set took effect. A payslip for a past month uses the row in force in that month.';
+
+create or replace function public.pay_rates_for(p_period text) returns public.pay_rates
+language sql stable security definer set search_path = public as $$
+  select * from pay_rates where effective_from <= (p_period || '-01')::date
+  order by effective_from desc limit 1
+$$;
+
+create or replace function public.pay_progressive(p_amount numeric, p_bands jsonb) returns numeric
+language plpgsql immutable as $$
+declare tax numeric := 0; lo numeric := 0; b jsonb; hi numeric; rate numeric; i int;
+begin
+  if p_amount is null or p_amount <= 0 then return 0; end if;
+  for i in 0 .. jsonb_array_length(p_bands) - 1 loop
+    b := p_bands->i;
+    hi := nullif(b->>0,'')::numeric;
+    rate := coalesce((b->>1)::numeric, 0);
+    if p_amount > lo then
+      tax := tax + (least(p_amount, coalesce(hi, p_amount)) - lo) * rate;
+    end if;
+    exit when hi is null or p_amount <= hi;
+    lo := hi;
+  end loop;
+  return greatest(tax, 0);
+end $$;
+
 -- ============================================================ people
 create table if not exists public.pay_people (
   id            bigint generated always as identity primary key,
@@ -106,13 +153,17 @@ comment on column public.pay_lines.incomplete is 'Set when the line cannot be pa
 -- p_si_* follow Social Insurance Law 148/2019: 11% worker, 18.75% employer, on the
 -- insured wage inside the 2026 band (2,700 to 16,700). Payroll tax follows the
 -- annual schedule in the Tax tab, on gross minus the worker's insurance.
-create or replace function public.pay_calc(p_basis text, p_rate numeric, p_count numeric,
-  p_si_insured boolean, p_si_wage numeric, p_tax_registered boolean, p_advance numeric, p_other numeric)
-returns jsonb language plpgsql immutable as $$
+create or replace function public.pay_calc(p_period text, p_basis text, p_rate numeric, p_count numeric,
+  p_si_insured boolean, p_si_wage numeric, p_tax_registered boolean, p_advance numeric, p_other numeric,
+  p_method text)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare
-  gross numeric(12,2) := 0; si_ee numeric(12,2) := 0; si_er numeric(12,2) := 0; tax numeric(12,2) := 0;
-  net numeric(12,2); base numeric(12,2); annual numeric; sched numeric := 0; band numeric;
+  r public.pay_rates; gross numeric(12,2) := 0; si_ee numeric(12,2) := 0; si_er numeric(12,2) := 0;
+  tax numeric(12,2) := 0; net numeric(12,2); base numeric(12,2); annual numeric;
 begin
+  if p_method is null or p_method = '' then
+    return jsonb_build_object('incomplete','No payment method is set for this person (cash, InstaPay, bank or wallet)');
+  end if;
   if p_rate is null then
     return jsonb_build_object('incomplete','No rate is set for this person');
   end if;
@@ -120,6 +171,12 @@ begin
     return jsonb_build_object('incomplete','No count for this month: how many ' ||
       case p_basis when 'per_piece' then 'pieces' when 'per_delivery' then 'deliveries' else 'days' end || '?');
   end if;
+
+  select * into r from pay_rates_for(p_period);
+  if r is null then
+    return jsonb_build_object('incomplete','No payroll rates are set for this month');
+  end if;
+
   gross := round(coalesce(p_rate,0) * case when p_basis = 'monthly' then 1 else coalesce(p_count,0) end, 2);
   if gross <= 0 then
     return jsonb_build_object('incomplete','The amount comes to zero');
@@ -129,24 +186,14 @@ begin
     if coalesce(p_si_wage,0) <= 0 then
       return jsonb_build_object('incomplete','Marked insured but no insured wage is set');
     end if;
-    band := least(greatest(p_si_wage, 2700), 16700);
-    si_ee := round(band * 0.11, 2);
-    si_er := round(band * 0.1875, 2);
+    base := least(greatest(p_si_wage, r.si_floor), r.si_cap);
+    si_ee := round(base * r.si_employee, 2);
+    si_er := round(base * r.si_employer, 2);
   end if;
 
   if coalesce(p_tax_registered,false) then
-    annual := (gross - si_ee) * 12;
-    /* Income Tax Law 91/2005, art 8 as amended by Law 7/2024 - the same annual slices the
-       Tax tab uses (R.PAY there): 40k nil, then 10, 15, 20, 22.5, 25 and 27.5 per cent. */
-    sched := case
-      when annual <= 40000  then 0
-      when annual <= 55000  then (annual - 40000) * 0.10
-      when annual <= 70000  then 1500 + (annual - 55000) * 0.15
-      when annual <= 200000 then 3750 + (annual - 70000) * 0.20
-      when annual <= 400000 then 29750 + (annual - 200000) * 0.225
-      when annual <= 1200000 then 74750 + (annual - 400000) * 0.25
-      else 274750 + (annual - 1200000) * 0.275 end;
-    tax := round(sched / 12, 2);
+    annual := greatest((gross - si_ee) * 12 - r.exemption, 0);
+    tax := round(pay_progressive(annual, r.bands) / 12, 2);
   end if;
 
   net := round(gross - si_ee - tax - coalesce(p_advance,0) - coalesce(p_other,0), 2);
@@ -211,12 +258,12 @@ begin
             order by name_en loop
     s := pay_suggest(p.id, p_period);
     cnt := nullif(s->>'count','')::numeric;
-    c := pay_calc(p.pay_basis, p.rate, cnt, p.si_insured, p.si_wage, p.tax_registered, 0, 0);
+    c := pay_calc(p_period, p.pay_basis, p.rate, cnt, p.si_insured, p.si_wage, p.tax_registered, 0, 0, p.pay_method);
     insert into pay_lines (run_id, person_id, name_en, name_ar, basis, count, rate, gross,
-      si_employee, si_employer, payroll_tax, net, incomplete)
+      si_employee, si_employer, payroll_tax, net, incomplete, paid_method)
     values (rid, p.id, p.name_en, p.name_ar, p.pay_basis, cnt, p.rate,
       (c->>'gross')::numeric, coalesce((c->>'si_employee')::numeric,0), coalesce((c->>'si_employer')::numeric,0),
-      coalesce((c->>'payroll_tax')::numeric,0), (c->>'net')::numeric, c->>'incomplete');
+      coalesce((c->>'payroll_tax')::numeric,0), (c->>'net')::numeric, c->>'incomplete', p.pay_method);
   end loop;
 
   perform pay_recalc(rid);
@@ -236,8 +283,9 @@ begin
   if r.status <> 'draft' then raise exception 'This run is %; it cannot be edited.', r.status; end if;
   select * into p from pay_people where id = l.person_id;
 
-  c := pay_calc(p.pay_basis, coalesce(l.rate, p.rate), coalesce(p_count, l.count),
-                p.si_insured, p.si_wage, p.tax_registered, coalesce(p_advance,0), coalesce(p_other,0));
+  c := pay_calc(r.period, p.pay_basis, coalesce(l.rate, p.rate), coalesce(p_count, l.count),
+                p.si_insured, p.si_wage, p.tax_registered, coalesce(p_advance,0), coalesce(p_other,0),
+                coalesce(l.paid_method, p.pay_method));
 
   update pay_lines set count = coalesce(p_count, count), advance = coalesce(p_advance,0),
     other_deduction = coalesce(p_other,0), deduction_note = p_note,
@@ -333,13 +381,12 @@ begin
   returning id into jid;
 
   for g in
-    select coalesce(paid_method, (select pay_method from pay_people p where p.id = min(l.person_id)), 'cash') m,
-           sum(net) amt
+    select paid_method m, sum(net) amt
     from pay_lines l where run_id = p_run group by 1
   loop
     pot := case g.m when 'instapay' then book_account_id('1010')
                     when 'bank' then book_account_id('1020')
-                    when 'wallet' then book_account_id('1010')
+                    when 'wallet' then book_account_id('1040')
                     else book_account_id('1000') end;
     insert into book_lines (journal_id, account_id, debit, credit, memo)
     values (jid, pot, 0, g.amt, 'Payroll paid · ' || g.m);
@@ -370,6 +417,12 @@ begin
 end $$;
 
 -- ============================================================ permissions
+alter table public.pay_rates  enable row level security;
+
+drop policy if exists "pay owner all" on public.pay_rates;
+create policy "pay owner all" on public.pay_rates for all using (is_owner()) with check (is_owner());
+revoke execute on function public.pay_rates_for(text) from anon;
+
 alter table public.pay_people enable row level security;
 alter table public.pay_runs   enable row level security;
 alter table public.pay_lines  enable row level security;

@@ -13,7 +13,10 @@ drop function if exists public.pay_recalc(bigint);
 drop function if exists public.pay_set_line(bigint,numeric,numeric,numeric,text);
 drop function if exists public.pay_prepare(text);
 drop function if exists public.pay_suggest(bigint,text);
-drop function if exists public.pay_calc(text,numeric,numeric,boolean,numeric,boolean,numeric,numeric);
+drop function if exists public.pay_calc(text,text,numeric,numeric,boolean,numeric,boolean,numeric,numeric,text);
+drop function if exists public.pay_progressive(numeric,jsonb);
+drop function if exists public.pay_rates_for(text);
+drop table if exists public.pay_rates;
 
 drop table if exists public.pay_lines;
 drop table if exists public.pay_runs;

@@ -53,6 +53,7 @@ insert into public.book_accounts (code,name_en,name_ar,type,pot,is_system,sort) 
   ('1010','InstaPay wallet','محفظة إنستاباي','asset',true,true,11),
   ('1020','Bank account','الحساب البنكي','asset',true,true,12),
   ('1030','Cash with courier','نقدية مع المندوب','asset',true,true,13),
+  ('1040','Mobile wallet','محفظة موبايل','asset',true,true,14),
   ('1100','Stock at cost','المخزون بالتكلفة','asset',false,true,20),
   ('1200','Money owed by customers','مستحق على العملاء','asset',false,true,21),
   ('1500','Fixed assets','أصول ثابتة','asset',false,false,30),
@@ -231,9 +232,13 @@ end $$;
 
 create or replace function public.book_guard_period() returns trigger
 language plpgsql as $$
-declare st text; p text;
+declare st text; p text; st_date date;
 begin
   p := coalesce(new.period, to_char(new.entry_date,'YYYY-MM'));
+  st_date := nullif(book_cfg()->>'start','')::date;
+  if st_date is not null and new.entry_date < st_date then
+    raise exception 'The books start on %. Nothing can be dated before that.', st_date;
+  end if;
   select status into st from book_periods where period = p;
   if st = 'closed' then
     raise exception 'Period % is closed. Reopen it first, or correct it with a reversal in an open month.', p;
@@ -565,12 +570,83 @@ begin
   return jsonb_build_object('ledger', n_l, 'orders', n_o, 'refunds', n_r);
 end $$;
 
+-- ============================================================ 15b. the day the books start
+-- Nothing is booked before this date. It is his action, taken when he is ready, and it is
+-- recorded with the date it was taken. Everything the app recorded before it is brought in
+-- as opening balances he sees and confirms first.
+
+create or replace function public.book_opening_proposal(p_date date) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  cash numeric(12,2); spent numeric(12,2); other numeric(12,2); stock numeric(12,2);
+  owed numeric(12,2); costs jsonb; p record; unit numeric;
+begin
+  if not is_owner() then raise exception 'Not allowed'; end if;
+
+  -- money that came in on delivered orders, less what went out on purchases and expenses
+  select coalesce(sum(total),0) into cash from orders
+    where status='delivered' and deleted_at is null and coalesce(delivered_at,created_at)::date < p_date;
+  select coalesce(sum(amount),0) into spent from ledger
+    where kind in ('purchase','expense') and entry_date < p_date;
+  select coalesce(sum(amount),0) into other from ledger
+    where kind='other_income' and entry_date < p_date;
+  select coalesce(sum(amount),0) into owed from ledger
+    where kind in ('purchase','expense') and owed_to_supplier and entry_date < p_date;
+  cash := cash - spent + other;
+
+  -- stock on the shelf, at the unit cost the ERP holds
+  select value into costs from site_settings where key='erp_costs';
+  costs := coalesce(costs,'{}'::jsonb);
+  stock := 0;
+  for p in select id, stock from products where not archived and coalesce(stock,0) > 0 loop
+    unit := coalesce((costs->(p.id::text)->>'c')::numeric, 0);
+    stock := stock + p.stock * unit;
+  end loop;
+
+  return jsonb_build_object(
+    'date', p_date,
+    'cash', cash, 'stock', stock, 'suppliers_owed', owed,
+    'capital', cash + stock - owed,
+    'lines', jsonb_build_array(
+      jsonb_build_object('account','1000','debit',greatest(cash,0),'credit',greatest(-cash,0),'memo','Opening cash'),
+      jsonb_build_object('account','1100','debit',stock,'credit',0,'memo','Opening stock at cost'),
+      jsonb_build_object('account','2000','debit',0,'credit',owed,'memo','Opening suppliers owed'),
+      jsonb_build_object('account','3000','debit',greatest(owed - cash - stock,0),'credit',greatest(cash + stock - owed,0),'memo','Opening capital')
+    ));
+end $$;
+
+create or replace function public.book_set_start(p_date date, p_lines jsonb default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare cfg jsonb; jid bigint;
+begin
+  if not is_owner() then raise exception 'Not allowed'; end if;
+  if p_date is null then raise exception 'Pick the day the books start'; end if;
+  cfg := book_cfg();
+  if coalesce(cfg->>'start','') <> '' and exists (select 1 from book_journal where entry_date >= (cfg->>'start')::date) then
+    raise exception 'The books already start on % and entries exist after it. Do not move the start.', cfg->>'start';
+  end if;
+
+  update site_settings set value = coalesce(value,'{}'::jsonb) || jsonb_build_object('start', p_date) where key = 'books_cfg';
+  if not found then
+    insert into site_settings(key,value) values ('books_cfg', jsonb_build_object('vat',false,'vat_rate',14,'start',p_date));
+  end if;
+
+  if p_lines is not null and jsonb_array_length(p_lines) > 0 then
+    jid := book_post_manual(p_date, 'Opening balances · the books start here', p_lines, 'أرصدة افتتاحية · بداية الدفاتر');
+  end if;
+  return jsonb_build_object('start', p_date, 'journal', jid);
+end $$;
+
+revoke execute on function public.book_set_start(date,jsonb) from anon;
+
 -- ============================================================ 16. periods
 create or replace function public.book_close_period(p_period text) returns void
 language plpgsql security definer set search_path = public as $$
 begin
   if not is_owner() then raise exception 'Not allowed'; end if;
   if p_period !~ '^[0-9]{4}-[0-9]{2}$' then raise exception 'A period looks like 2027-01'; end if;
+  if coalesce(book_cfg()->>'start','') = '' then raise exception 'Set the day the books start before closing a month.'; end if;
+  if p_period < left(book_cfg()->>'start',7) then raise exception 'The books start on %, so % cannot be closed.', book_cfg()->>'start', p_period; end if;
   insert into book_periods(period,status,closed_at,closed_by) values (p_period,'closed',now(),coalesce(auth.jwt()->>'email',''))
   on conflict (period) do update set status='closed', closed_at=now(), closed_by=excluded.closed_by;
 end $$;
