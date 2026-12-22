@@ -58,6 +58,9 @@ window.TGPayroll = (function () {
     method_required: ['Choose how this person is paid. A payslip without it cannot be issued and the month will not approve.',
                       'اختر طريقة دفع هذا الشخص. بدونها لا تصدر القسيمة ولا يُعتمد الشهر.'],
     upto: ['up to', 'حتى'],
+    role: ['What they do', 'ما يعمله'], role_h: ['For example pattern maker, manufacturing, delivery, admin or chat support. It prints on the invoice and groups the month. It never changes what a staff login can open.',
+                                                'مثلاً باترونست أو تصنيع أو توصيل أو إدارة أو دعم. تُطبع على الفاتورة وتجمّع الشهر. ولا تغيّر أبداً صلاحيات حساب الموظف.'],
+    no_role: ['needs a role', 'يحتاج دوراً'], by_role: ['By role', 'حسب الدور'],
     invoice: ['Invoice', 'فاتورة'], invoice_title: ['Payroll invoice', 'فاتورة مرتب'],
     invoice_no: ['Invoice number', 'رقم الفاتورة'],
     del: ['Delete', 'حذف'], restore: ['Restore', 'استعادة'], erase: ['Erase for good', 'حذف نهائي'],
@@ -183,6 +186,7 @@ window.TGPayroll = (function () {
             ['cash', 'instapay', 'bank', 'wallet'].map(function (m) {
               return '<option value="' + m + '"' + ((p.pay_method || 'cash') === m ? ' selected' : '') + '>' + methodName(m) + '</option>';
             }).join('') + '</select></label>' +
+          '<label style="font-size:12px">' + t('role') + '<br><input id="ppRole" list="ppRoles" value="' + esc(p.job_role || '') + '" style="min-width:150px"><datalist id="ppRoles"><option value="Pattern maker"><option value="Manufacturing"><option value="Delivery"><option value="Admin"><option value="Chat support"></datalist></label>' +
           '<label style="font-size:12px">' + t('start') + '<br><input id="ppStart" type="date" value="' + esc(p.start_date || '') + '"></label>' +
           '<label style="font-size:12px">' + t('end') + '<br><input id="ppEnd" type="date" value="' + esc(p.end_date || '') + '"></label>' +
           '</div>' +
@@ -201,7 +205,9 @@ window.TGPayroll = (function () {
       else if (people.length) {
         h += card(tbl([t('person'), t('basis'), t('rate'), t('method'), t('start'), '', ''], people.map(function (p) {
           var nm = (lang() === 'ar' ? (p.name_ar || p.name_en) : p.name_en) || '';
-          return [esc(nm) + (p.active ? '' : ' <span class="tag">' + t('archived_tag') + '</span>'),
+          return [esc(nm) + (p.active ? '' : ' <span class="tag">' + t('archived_tag') + '</span>') +
+                  (p.job_role ? '<br><small style="opacity:.65">' + esc(p.job_role) + '</small>'
+                              : ' <span class="tag" style="border-color:#e74c3c;color:#e74c3c">' + t('no_role') + '</span>'),
                   basisName(p.pay_basis), p.rate == null ? '<span style="color:#e74c3c">—</span>' : fm(p.rate),
                   methodName(p.pay_method), esc(p.start_date || ''),
                   p.active ? '<button class="b" data-pay="edit" data-id="' + p.id + '">' + t('edit') + '</button>' : '',
@@ -253,7 +259,8 @@ window.TGPayroll = (function () {
       start_date: g('ppStart') || null, end_date: g('ppEnd') || null,
       si_insured: !!(document.getElementById('ppIns') || {}).checked,
       si_wage: g('ppSiWage') === '' ? null : num(g('ppSiWage')),
-      tax_registered: !!(document.getElementById('ppTax') || {}).checked
+      tax_registered: !!(document.getElementById('ppTax') || {}).checked,
+      job_role: (g('ppRole') || '').trim() || null
     };
     if (!row.name_en) { alert(t('name_en')); return; }
     if (!row.pay_method) { alert(t('method_required')); return; }
@@ -340,7 +347,18 @@ window.TGPayroll = (function () {
         });
         rows.push(['<b>' + t('total') + '</b>', '', '<b>' + fm(run.gross) + '</b>', fm(run.si_employee), fm(run.payroll_tax),
                    fm(run.advances), fm(run.other_deductions), '<b>' + fm(run.net) + '</b>', '']);
-        box.innerHTML = h + card(tbl([t('person'), t('count'), t('gross'), t('si_ee'), t('ptax'), t('advance'), t('other'), t('net'), ''], rows));
+        var byRole = {};
+        lines.forEach(function (l) {
+          var k = l.job_role || t('no_role');
+          byRole[k] = byRole[k] || { n: 0, gross: 0, net: 0 };
+          byRole[k].n++; byRole[k].gross += num(l.gross); byRole[k].net += num(l.net);
+        });
+        var roleRows = Object.keys(byRole).sort().map(function (k) {
+          return [esc(k), byRole[k].n, fm(byRole[k].gross), fm(byRole[k].net)];
+        });
+        roleRows.push(['<b>' + t('total') + '</b>', lines.length, '<b>' + fm(run.gross) + '</b>', '<b>' + fm(run.net) + '</b>']);
+        box.innerHTML = h + card(tbl([t('person'), t('count'), t('gross'), t('si_ee'), t('ptax'), t('advance'), t('other'), t('net'), ''], rows)) +
+          card('<h3>' + t('by_role') + '</h3>' + tbl([t('role'), t('person'), t('gross'), t('net')], roleRows));
       });
     });
   }
@@ -423,7 +441,8 @@ window.TGPayroll = (function () {
         file: 'telegant-payslip-' + nm.replace(/\s+/g, '-') + '-' + d.run.period,
         lang: ar() ? 'ar' : 'en',
         title: ar() ? 'فاتورة مرتب' : 'Payroll invoice',
-        subtitle: (l.invoice_no ? t('invoice_no') + ' ' + l.invoice_no + ' · ' : '') + nm + ' · ' + d.run.period + ' · ' + t('method_row') + ': ' + methodName(l.paid_method),
+        subtitle: (l.invoice_no ? t('invoice_no') + ' ' + l.invoice_no + ' · ' : '') + nm +
+          (l.job_role ? ' · ' + l.job_role : '') + ' · ' + d.run.period + ' · ' + t('method_row') + ': ' + methodName(l.paid_method),
         kpis: [[t('invoice_no'), l.invoice_no || '-'],
                [ar() ? 'الإجمالي' : 'Gross', fm(l.gross) + ' EGP'],
                [ar() ? 'الخصومات' : 'Deductions', fm(num(l.si_employee) + num(l.payroll_tax) + num(l.advance) + num(l.other_deduction)) + ' EGP'],

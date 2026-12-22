@@ -260,10 +260,10 @@ begin
     cnt := nullif(s->>'count','')::numeric;
     c := pay_calc(p_period, p.pay_basis, p.rate, cnt, p.si_insured, p.si_wage, p.tax_registered, 0, 0, p.pay_method);
     insert into pay_lines (run_id, person_id, name_en, name_ar, basis, count, rate, gross,
-      si_employee, si_employer, payroll_tax, net, incomplete, paid_method)
+      si_employee, si_employer, payroll_tax, net, incomplete, paid_method, job_role)
     values (rid, p.id, p.name_en, p.name_ar, p.pay_basis, cnt, p.rate,
       (c->>'gross')::numeric, coalesce((c->>'si_employee')::numeric,0), coalesce((c->>'si_employer')::numeric,0),
-      coalesce((c->>'payroll_tax')::numeric,0), (c->>'net')::numeric, c->>'incomplete', p.pay_method);
+      coalesce((c->>'payroll_tax')::numeric,0), (c->>'net')::numeric, c->>'incomplete', p.pay_method, p.job_role);
   end loop;
 
   perform pay_recalc(rid);

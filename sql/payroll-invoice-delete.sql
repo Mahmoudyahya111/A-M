@@ -66,3 +66,10 @@ revoke execute on function public.pay_remove_person(bigint) from anon;
 revoke execute on function public.pay_restore_person(bigint) from anon;
 revoke execute on function public.pay_delete_person(bigint,text) from anon;
 revoke execute on function public.pay_number_invoices(bigint) from anon;
+
+-- 5. A role per person: what they do, printed on the invoice, and used to group a run.
+--    Where the person also has a staff login, the record already points at it (profile_id);
+--    the role here is a label for the payroll and never changes what that login can open.
+alter table public.pay_people add column if not exists job_role text;
+alter table public.pay_lines  add column if not exists job_role text;
+comment on column public.pay_people.job_role is 'What this person does: pattern maker, manufacturing, delivery, admin, chat support. A label for the payroll only; it never changes a staff login''s access.';
