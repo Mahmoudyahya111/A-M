@@ -12,7 +12,9 @@ window.TGExplain = (function () {
     '.tgx-thhint[hidden]{display:none!important}' +
     '.tgx.tgx-card{font-size:12px;opacity:.75;margin:0 0 8px}' +
     '.tgx.tgx-btn{flex-basis:100%;margin:2px 0 6px}' +
-    '.tgx-q{background:none;border:0;padding:0 0 0 4px;font-size:11px;opacity:.55;cursor:pointer;line-height:1;color:inherit}';
+    '.tgx-q{background:none;border:0;padding:0 0 0 4px;font-size:11px;opacity:.55;cursor:pointer;line-height:1;color:inherit;display:inline;vertical-align:baseline}' +
+    '.tgx-long{display:block;margin-top:4px;opacity:.85}' +
+    'th{white-space:nowrap}';
 
   function css() {
     if (document.getElementById('tgxStyle')) return;
@@ -47,7 +49,7 @@ window.TGExplain = (function () {
     return d;
   }
 
-  function apply(root, L, D, cards, ar) {
+  function apply(root, L, D, cards, ar, LONG) {
     if (!root || !L || !D || root.getAttribute('data-tgx-busy')) return;
     root.setAttribute('data-tgx-busy', '1');
     try {
@@ -74,6 +76,14 @@ window.TGExplain = (function () {
         q.setAttribute('aria-label', 'What this column means');
         q.textContent = '\u24d8';
         var box = line(m[txt], 'tgx-thhint');
+        var lk = null, kk;
+        for (kk in L) { if (L[kk] && pick(L[kk], ar) === txt) { lk = kk; break; } }
+        if (LONG && lk && LONG[lk]) {
+          var lg = document.createElement('span');
+          lg.className = 'tgx-long';
+          lg.textContent = pick(LONG[lk], ar);
+          box.appendChild(lg);
+        }
         box.hidden = true;
         q.onclick = (function (bx) { return function (e2) { e2.preventDefault(); e2.stopPropagation(); bx.hidden = !bx.hidden; }; })(box);
         el.appendChild(q);
@@ -122,7 +132,7 @@ window.TGExplain = (function () {
     box.setAttribute('data-tgx-watch', '1');
     var run = function () {
       var g = get();
-      apply(box, g.L, g.D, g.cards, g.lang === 'ar');
+      apply(box, g.L, g.D, g.cards, g.lang === 'ar', window.TGExplain.LONG);
     };
     run();
     if (window.MutationObserver) {

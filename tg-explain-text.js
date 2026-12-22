@@ -72,8 +72,8 @@
     show: ['Redraws everything below for these two dates.', 'يعيد رسم كل ما بالأسماء لهذين التاريخين.'],
     post_all: ['Puts every waiting purchase, delivered order and refund into the journal, once each.', 'يسجّل كل مشترى وطلب مُسلَّم واسترداد منتظر في الدفتر، مرة واحدة لكل واحد.'],
     account: ['The line in the books the money sits on.', 'البند في الدفاتر الذي يجلس عليه المال.'],
-    debit: ['The left side of an entry: it adds to what you own or spend, and reduces what you owe or earn.', 'الجانب الأيسر من القيد: يزيد ما تملكه أو تصرفه، وينقص ما عليك أو تكسبه.'],
-    credit: ['The right side of an entry: it adds to what you owe or earn, and reduces what you own or spend.', 'الجانب الأيمن من القيد: يزيد ما عليك أو تكسبه، وينقص ما تملكه أو تصرفه.'],
+    debit: ['Money in on this account.', 'مال يدخل على هذا البند.'],
+    credit: ['Money out of this account.', 'مال يخرج من هذا البند.'],
     balance: ['Debit − credit on this account, up to the end date.', 'مدين − دائن على هذا البند حتى تاريخ النهاية.'],
     type: ['What the document was: a purchase, an expense, a delivered order or a refund.', 'نوع المستند: مشترى أو مصروف أو طلب مُسلَّم أو استرداد.'],
     date: ['The date on the document itself, not the day it was typed in.', 'تاريخ المستند نفسه، لا يوم كتابته.'],
@@ -111,7 +111,16 @@
     'Months': 'Each month closed or open. A closed month refuses new entries until it is reopened.'
   };
 
+  /* The longer form of a line, shown under the short one inside the same tap. The short
+     line is what he reads; this is there for the day he wants the whole rule. */
+  var LONG = {
+    debit: ['Every entry has two sides. Debit is the left one: it adds to what you own or spend, and reduces what you owe or earn.',
+            'كل قيد له جانبان. المدين هو الأيسر: يزيد ما تملكه أو تصرفه، وينقص ما عليك أو تكسبه.'],
+    credit: ['Credit is the right side: it adds to what you owe or earn, and reduces what you own or spend.',
+             'الدائن هو الجانب الأيمن: يزيد ما عليك أو تكسبه، وينقص ما تملكه أو تصرفه.']
+  };
   window.TGExplain = window.TGExplain || {};
+  window.TGExplain.LONG = LONG;
   window.TGExplain.D = { payroll: P, books: B };
   window.TGExplain.C = { payroll: PC, books: BC };
 })();
