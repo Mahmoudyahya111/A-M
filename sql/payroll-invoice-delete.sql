@@ -73,3 +73,28 @@ revoke execute on function public.pay_number_invoices(bigint) from anon;
 alter table public.pay_people add column if not exists job_role text;
 alter table public.pay_lines  add column if not exists job_role text;
 comment on column public.pay_people.job_role is 'What this person does: pattern maker, manufacturing, delivery, admin, chat support. A label for the payroll only; it never changes a staff login''s access.';
+
+-- 6. A testing reset for payroll only: every person, run, line, invoice and the wage journals
+--    those runs posted. It is deliberately narrow - it cannot touch orders, customers or the
+--    rest of the books - and it needs the phrase typed, because this one really does delete.
+create or replace function public.pay_clear_test_data(p_typed text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare n_people int; n_runs int; n_lines int; n_journals int;
+begin
+  if not is_owner() then raise exception 'Not allowed'; end if;
+  if coalesce(trim(p_typed),'') <> 'CLEAR PAYROLL' then
+    raise exception 'Type CLEAR PAYROLL to confirm';
+  end if;
+  select count(*) into n_people from pay_people;
+  select count(*) into n_runs from pay_runs;
+  select count(*) into n_lines from pay_lines;
+  select count(*) into n_journals from book_journal where source in ('payroll','payroll_paid');
+  delete from pay_lines;
+  delete from pay_runs;
+  delete from book_journal where source in ('payroll','payroll_paid');
+  delete from pay_people;
+  return jsonb_build_object('people', n_people, 'runs', n_runs, 'lines', n_lines, 'journals', n_journals,
+    'journal_total_after', (select count(*) from book_journal));
+end $$;
+
+revoke execute on function public.pay_clear_test_data(text) from anon;
