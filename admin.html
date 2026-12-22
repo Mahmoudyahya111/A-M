@@ -1083,7 +1083,7 @@ async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!
   if($('#scrim'))$('#scrim').classList.remove('on');
   /* The same small mark beside every column on every page, drawn by the one file that draws it in
      Books and Payroll: one control, one behaviour, every table. Nothing is written per page here. */
-  if(window.TGExplain&&TGExplain.watch){try{TGExplain.watch($('#v'),function(){return {L:{},D:{},cards:null,CELLS:window.TGExplain.CELLSALL,lang:admLang()};});}catch(e){}}
+  if(window.TGExplain&&TGExplain.watch&&n!=='Books'&&n!=='Payroll'){try{TGExplain.watch($('#v'),function(){return {L:{},D:{},cards:null,CELLS:window.TGExplain.CELLSALL,lang:admLang()};});}catch(e){}}
   $('#v').innerHTML=(!CANEDIT(n)?`<div class="card" style="border-color:#c9a24b"><b>View only.</b> You can see everything on this page but nothing on it can be saved. Ask the owner if you need to change something here.</div>`:'')+await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Accounting')ledgerBooksFill();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptSpecCardRender();ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Messages')TGMail.wire();if(n==='Size')sizeWire();if(n==='Factory and receiving')TGFactory.wire();if(n==='Access')accessWire();applyViewOnly(n);setTimeout(()=>{if($('#v').dataset.tab===n)applyViewOnly(n);},700);if(typeof tgUrlPush==='function')tgUrlPush(n);}
 /* A view-only page must read honestly at a glance: the controls that would save something are
    disabled and dimmed, with the reason in their tooltip, and the View only line sits at the top.
