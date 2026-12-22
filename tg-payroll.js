@@ -488,6 +488,14 @@ window.TGPayroll = (function () {
   }
   function ar() { return lang() === 'ar'; }
   function payslip(runId, lineId) {
+    /* The invoice is a document of its own (tg-payinvoice.js): header, employee block, a line
+       table that adds up, the deductions as minus lines, net in words. The old report layout is
+       kept only as a fallback if that file is missing. */
+    if (window.TGPayInvoice) {
+      return window.TGPayInvoice.open(runId, lineId, lang()).catch(function (e) {
+        alert(e && e.message ? e.message : 'Could not open the invoice');
+      });
+    }
     runData(runId).then(function (d) {
       var l = (d.lines || []).filter(function (x) { return x.id === lineId; })[0];
       if (!l || !d.run) return;
