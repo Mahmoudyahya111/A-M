@@ -66,7 +66,7 @@ window.TGPayInvoice = (function () {
       net: 'NET PAY', notes: 'Notes', page: 'Page 1 of 1', inwords: 'In words', role: 'Role',
       method: 'Paid by', worked: 'From', left: 'Left', si: 'Social insurance (employee share)',
       tax: 'Payroll tax', adv: 'Advance taken', other: 'Other deduction', subtotal: 'Gross',
-      totalded: 'Total deductions', egp: 'EGP', days: 'days', pieces: 'pieces', deliveries: 'deliveries', months: 'month'
+      totalded: 'Total deductions', totaladd: 'Total additions', egp: 'EGP', days: 'days', pieces: 'pieces', deliveries: 'deliveries', months: 'month'
     },
     ar: {
       invoice: 'فاتورة مرتب', to: 'تُدفع إلى', period: 'الفترة', issued: 'تاريخ الإصدار', no: 'رقم الفاتورة',
@@ -74,22 +74,42 @@ window.TGPayInvoice = (function () {
       net: 'الصافي المستحق', notes: 'ملاحظات', page: 'صفحة 1 من 1', inwords: 'بالكلمات', role: 'الدور',
       method: 'طريقة الدفع', worked: 'من', left: 'ترك العمل في', si: 'تأمينات اجتماعية (حصة العامل)',
       tax: 'ضريبة المرتبات', adv: 'سلفة مخصومة', other: 'خصم آخر', subtotal: 'الإجمالي',
-      totalded: 'إجمالي الخصومات', egp: 'ج.م', days: 'يوم', pieces: 'قطعة', deliveries: 'توصيل', months: 'شهر',
+      totalded: 'إجمالي الخصومات', totaladd: 'إجمالي الإضافات', egp: 'ج.م', days: 'يوم', pieces: 'قطعة', deliveries: 'توصيل', months: 'شهر',
       roles: { 'Pattern maker': 'صانع باترون', 'Manufacturing': 'تصنيع', 'Delivery': 'توصيل', 'Admin': 'إدارة', 'Chat support': 'دعم العملاء' },
       methods: { cash: 'نقداً', instapay: 'إنستاباي', bank: 'تحويل بنكي', wallet: 'محفظة' }
     }
   };
+
+  /* The reason as it prints: his own words for a line he named, the standard name otherwise. */
+  var REASON = {
+    en: { bonus: 'Bonus', incentive: 'Incentive', overtime: 'Overtime', reimbursement: 'Reimbursement',
+          advance: 'Advance repayment', absence: 'Absence', penalty: 'Penalty', damage: 'Damage' },
+    ar: { bonus: 'مكافأة', incentive: 'حافز', overtime: 'ساعات إضافية', reimbursement: 'بدل مصاريف',
+          advance: 'سداد سلفة', absence: 'غياب', penalty: 'جزاء', damage: 'تلف' }
+  };
+  function reasonLabel(i, ar) {
+    if (i.code === 'custom') return (ar ? (i.label_ar || i.label_en) : i.label_en) || (ar ? 'بند' : 'Item');
+    return REASON[ar ? 'ar' : 'en'][i.code] || i.code;
+  }
 
   function build(d) {
     var ar = d.lang === 'ar', t = T[ar ? 'ar' : 'en'], l = d.line, run = d.run, shop = d.shop || {};
     var qtyLabel = l.basis === 'per_day' ? t.days : l.basis === 'per_piece' ? t.pieces :
       l.basis === 'per_delivery' ? t.deliveries : t.months;
     var qty = l.count == null ? 1 : num(l.count);
+    /* Every bonus and every deduction is a row of its own with the reason he gave it, because the
+       worker reading this has to know why money moved, not only how much. */
+    var items = d.items || [];
+    var adds = items.filter(function (i) { return i.kind === 'addition'; });
+    var itemDeds = items.filter(function (i) { return i.kind === 'deduction'; });
+    var totalAdd = adds.reduce(function (a, x) { return a + num(x.amount); }, 0);
+
     var ded = [];
     if (num(l.si_employee)) ded.push([t.si, num(l.si_employee)]);
     if (num(l.payroll_tax)) ded.push([t.tax, num(l.payroll_tax)]);
     if (num(l.advance)) ded.push([t.adv, num(l.advance)]);
     if (num(l.other_deduction)) ded.push([t.other + (l.note ? ' (' + esc(l.note) + ')' : ''), num(l.other_deduction)]);
+    itemDeds.forEach(function (i) { ded.push([reasonLabel(i, ar), num(i.amount)]); });
     var totalDed = ded.reduce(function (a, x) { return a + x[1]; }, 0);
     var money = function (v) { return '<span class="num" dir="ltr">' + fm(v) + ' <span class="cur">' + t.egp + '</span></span>'; };
     /* The sign stays in front of the digits in both languages: it sits inside the same
@@ -100,6 +120,10 @@ window.TGPayInvoice = (function () {
       '<td class="q">' + fm(qty, 0) + ' <span class="muted">' + qtyLabel + '</span></td>' +
       '<td class="m">' + money(l.rate) + '</td>' +
       '<td class="m">' + money(l.gross) + '</td></tr>';
+    adds.forEach(function (i) {
+      rows += '<tr class="add"><td class="d">' + esc(reasonLabel(i, ar)) + '</td><td class="q">1</td>' +
+        '<td class="m">' + money(i.amount) + '</td><td class="m">' + money(i.amount) + '</td></tr>';
+    });
     ded.forEach(function (x) {
       rows += '<tr class="ded"><td class="d">' + x[0] + '</td><td class="q">1</td>' +
         '<td class="m">' + money(x[1]) + '</td><td class="m neg">' + minus(x[1]) + '</td></tr>';
@@ -130,6 +154,7 @@ window.TGPayInvoice = (function () {
       '<div class="foot"><div class="words"><div class="lbl">' + t.inwords + '</div>' + esc(inWords(l.net, ar)) + '</div>' +
         '<table class="totals">' +
           '<tr><td>' + t.subtotal + '</td><td class="m">' + money(l.gross) + '</td></tr>' +
+          (totalAdd ? '<tr><td>' + t.totaladd + '</td><td class="m">' + money(totalAdd) + '</td></tr>' : '') +
           '<tr><td>' + t.totalded + '</td><td class="m neg">' + minus(totalDed) + '</td></tr>' +
           '<tr class="net"><td>' + t.net + '</td><td class="m">' + money(l.net) + '</td></tr>' +
         '</table></div>' +
@@ -195,8 +220,9 @@ window.TGPayInvoice = (function () {
           shop.tax_no = shop.tax_no || v.tax_no || v.tax_number;
         }
       });
+      return sb.from('pay_items').select('*').eq('line_id', l.id).then(function (ir) {
       var html = build({
-        lang: lang || 'en', run: run, line: l, shop: shop,
+        lang: lang || 'en', run: run, line: l, shop: shop, items: ir.data || [],
         issued: new Date().toISOString().slice(0, 10),
         startDate: p.start_date, endDate: p.end_date,
         methodLabel: l.paid_method || p.pay_method, methodKey: l.paid_method || p.pay_method,
@@ -206,6 +232,7 @@ window.TGPayInvoice = (function () {
       if (!w) throw new Error('Allow pop-ups to open the invoice');
       w.document.write(html); w.document.close();
       return html;
+      });
     });
   }
 
