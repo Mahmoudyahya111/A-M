@@ -753,7 +753,7 @@ async function sizeTab(){
    '<div class="card">'+
     (r.email
       ? '<p style="margin:0 0 6px">To <b dir="ltr">'+esc(r.email)+'</b> · the email goes in '+(r.lang==='ar'?'Arabic':'English')+', the language they wrote in.'+(r.sent_at?'<br><small>Last sent '+szWhen(r.sent_at)+' to '+esc(r.sent_to||r.email)+'</small>':'')+'</p>'+
-        (lastF?'<p class="note" style="margin:0 0 10px;color:#c0392b">The last attempt did not go: '+esc(lastF.error||'the mail server refused it')+'. Nothing reached the customer, so this request is still waiting on you.</p>':'')+
+        (lastF?'<p class="note" style="margin:0 0 10px;color:#c0392b">The last attempt did not go: '+esc(String(lastF.error||'the mail server refused it').replace(/[.\s]+$/,''))+'. Nothing reached the customer, so this request is still waiting on you.</p>':'')+
         '<p class="note" style="margin:0 0 10px">You will see the exact email before it goes, with the sheet attached. Nothing is sent by itself.</p>'+
         '<p style="margin:0"><button class="b p" onclick="sizeSend(\''+r.id+'\')">'+(r.sent_at?'Send the sheet again':'Send the sheet by email')+'</button> <span id="szSendMsg" class="note"></span></p>'
       : '<p style="margin:0"><b>This request has no email address on it, so there is nothing to send to.</b> Ask the customer for an address, then send the sheet from Messages.</p>')+
