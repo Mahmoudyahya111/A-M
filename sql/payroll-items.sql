@@ -47,7 +47,7 @@ declare jid bigint; l record; st text;
 begin
   if not is_owner() then raise exception 'Not allowed'; end if;
   select * into l from pay_lines where id = p_line;
-  if l is null then raise exception 'No such payroll line';
+  if l is null then raise exception 'No such payroll line'; end if;
   /* The freeze lives on the month, not on the line: an approved or paid month is closed. */
   select status into st from pay_runs where id = l.run_id;
   if st in ('approved','paid') then raise exception 'This month is approved. Reverse it before changing a line.'; end if;
