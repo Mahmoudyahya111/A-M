@@ -229,11 +229,73 @@
     }
   })();
 
+
+  /* ------------------------------------------------------------------ the other pages
+     One entry per admin page, keyed by the page's own name. Every key is the exact words that
+     appear on the screen - a field label, a column heading, a button, a total - and the value is
+     one or two lines a novice in that page's subject can act on. The line says what the thing is
+     and, where a number is involved, where that number comes from. Nothing here is written per
+     page in the page itself, so a label and its meaning can never drift apart. */
+  var PAGES = {
+    'Orders': {
+      'Search by order number, name, phone or email': 'Finds one order in the list below. It searches the whole table, not only what is on screen.',
+      'Show deleted (9)': 'Orders he deleted. Deleting takes an order out of every total and every queue but keeps the record, and any order here can be restored.',
+      'Order': 'The order number the shop issued. Every email, receipt and delivery note uses this same number.',
+      'Customer': 'Who placed the order, as they typed it at checkout. It is not linked to an account: a guest order has no account at all.',
+      'Items': 'What was in the order: the piece, the size and how many. The price of each line is on the order itself.',
+      'Shipping': 'The delivery charge on this order. "Standard no fee" means free delivery, which is what the shop promises above a certain total.',
+      'Payment': 'How the customer paid, and whether the money has arrived. "Cash on delivery" means it arrives when the order does.',
+      'Total': 'What the customer pays: the items, plus delivery, minus any discount. It is the figure the refund and the books use.',
+      'Status': 'Where the order is now: waiting for payment, in manufacturing, with the driver, delivered or cancelled. Each step is set by pressing the button that does it.',
+      'Confirm payment received': 'Use after checking the transfer against the amount. Until it is pressed the order does not go to manufacturing and the books do not count the sale.',
+      'Email transfer instructions': 'Sends the customer the InstaPay number, the amount and a private link to upload their transfer receipt.',
+      'Refund': 'Puts money back for this order. A full refund reverses the sale in the books; a partial one is recorded as a refund with its reason.'
+    },
+    'Products': {
+      'Add product': 'One piece for sale: its name in both languages, its price, how many you have, and its picture.',
+      'Name (EN)': 'The name as it appears on the English shop pages and on the English invoice.',
+      'Name (AR)': 'The name as it appears on the Arabic shop pages. Left empty, the English name is used.',
+      'Price EGP': 'What the shop charges for one piece, in pounds. Changing it changes the shop the moment you save.',
+      'Stock (total, split across sizes)': 'How many pieces you have. The number is split across the sizes on the row, and the total follows what you type.',
+      'Product': 'The piece this row is about, with its Arabic name under it when you saved one.',
+      'Category': 'The shelf it sits on in the shop menu. A product with no category shows only under All.',
+      'Price (EGP)': 'What the shop charges today. The offer price, if you set one, shows beside it as a crossed-out or reduced figure.',
+      'Stock by size': 'How many you have in each size. The shop sells a size only while its number is above zero.',
+      'Offer': 'A lower price shown as an offer. It is a price, not a discount code, and it applies to everyone.',
+      'Picture': 'The photo the shop shows. Uploading a new one replaces it everywhere the product appears.'
+    },
+    'Customers': {
+      'Customer': 'One person who bought from the shop, with the orders and the money that belong to them.',
+      'Orders': 'How many orders this person placed, including the ones still on the way.',
+      'Spend': 'The total this person has paid the shop, over every order. Refunded money is taken back out.',
+      'Top customers': 'The people who have spent the most, biggest first. It is a count of money, not of orders.',
+      'Last order': 'The date of their most recent order. A customer who has not ordered for a long time shows an old date.',
+      'Email customer': 'Opens the message writer with this person already chosen. You see the exact email before anything goes.'
+    },
+    'Accounting': {
+      'Business report': 'The shop\'s own view of the money for the dates you chose: sales, refunds, costs and what is left. It is a management view, not a ledger.',
+      'Revenue': 'Money from sales in these dates, as the orders recorded it. A cancelled or refunded order is taken back out.',
+      'Costs': 'What the goods and the running of the shop cost in these dates, from the entries you typed.',
+      'Profit': 'Revenue minus costs. It is what the report says; the books beside it say the same thing their own way.',
+      'Refund': 'Money returned to a customer. A refund with no sale behind it has nothing to come off, which is why it shows as a cost.',
+      'Waiting to post': 'What the shop recorded but the books do not hold yet, and what was held back with a reason.',
+      'Post to the books': 'Writes this entry into the journal. Until it is pressed the entry is only in the report, not in the books.'
+    },
+    'ERP': {
+      'Stock': 'How many pieces are in the shop right now, across every size.',
+      'Low stock (5 or fewer)': 'Pieces running out. The number is the count left; five or fewer is the point where the page warns you.',
+      'Units': 'How many pieces moved in this row: sold, received or adjusted.',
+      'Cost': 'What one piece costs you, from the purchase entries. It is what the margin is worked from.',
+      'Margin': 'What is left on one piece after its cost, as a percentage of the selling price.'
+    }
+  };
+
   window.TGExplain = window.TGExplain || {};
   window.TGExplain.LONG = LONG;
   window.TGExplain.D = { payroll: P, books: B };
   window.TGExplain.CELLS = CELLS;
   window.TGExplain.CELLSALL = CELLSALL;
   window.TGExplain.HDR = HDR;
+  window.TGExplain.PAGES = PAGES;
   window.TGExplain.C = { payroll: PC, books: BC };
 })();
