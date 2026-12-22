@@ -1,0 +1,1922 @@
+{
+ "taken_at": "2026-12-22T21:25+02:00",
+ "project": "vjnaaubbxpqlolvgtweo",
+ "purpose": "schema and row counts before the books and payroll SQL was applied",
+ "tables": 37,
+ "columns": [
+  {
+   "table_name": "accounting_monthly",
+   "column_name": "m",
+   "data_type": "date",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "accounting_monthly",
+   "column_name": "revenue",
+   "data_type": "numeric",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "accounting_monthly",
+   "column_name": "costs",
+   "data_type": "numeric",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "admin_tab_access",
+   "column_name": "user_id",
+   "data_type": "uuid",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "admin_tab_access",
+   "column_name": "tab",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "admin_tab_access",
+   "column_name": "granted_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "admin_tab_access",
+   "column_name": "granted_by",
+   "data_type": "uuid",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "admin_tab_access",
+   "column_name": "granted_by_email",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "admin_tab_access",
+   "column_name": "level",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "admin_tab_log",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "admin_tab_log",
+   "column_name": "at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "admin_tab_log",
+   "column_name": "action",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "admin_tab_log",
+   "column_name": "tab",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "admin_tab_log",
+   "column_name": "target_user",
+   "data_type": "uuid",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "admin_tab_log",
+   "column_name": "target_email",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "admin_tab_log",
+   "column_name": "actor",
+   "data_type": "uuid",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "admin_tab_log",
+   "column_name": "actor_email",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "agent_logins",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "agent_logins",
+   "column_name": "user_id",
+   "data_type": "uuid",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "agent_logins",
+   "column_name": "login_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "agent_logins",
+   "column_name": "last_seen",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "agent_logins",
+   "column_name": "logout_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "agent_presence",
+   "column_name": "user_id",
+   "data_type": "uuid",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "agent_presence",
+   "column_name": "status",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "agent_presence",
+   "column_name": "since",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "agent_presence",
+   "column_name": "last_seen",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "blocked_contacts",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "blocked_contacts",
+   "column_name": "kind",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "blocked_contacts",
+   "column_name": "value",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "blocked_contacts",
+   "column_name": "note",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "blocked_contacts",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "blocked_contacts",
+   "column_name": "created_by",
+   "data_type": "uuid",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "categories",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "categories",
+   "column_name": "parent_id",
+   "data_type": "bigint",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "categories",
+   "column_name": "name_en",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "categories",
+   "column_name": "name_ar",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "categories",
+   "column_name": "slug",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "categories",
+   "column_name": "active",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "categories",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chat_alert_cfg",
+   "column_name": "id",
+   "data_type": "integer",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "chat_alert_cfg",
+   "column_name": "enabled",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "chat_messages",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "chat_messages",
+   "column_name": "chat_id",
+   "data_type": "bigint",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chat_messages",
+   "column_name": "sender_role",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chat_messages",
+   "column_name": "sender_name",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chat_messages",
+   "column_name": "body",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "chat_messages",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "user_id",
+   "data_type": "uuid",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "customer_name",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "customer_email",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "status",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "claimed_by",
+   "data_type": "uuid",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "claimed_name",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "notified",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "survey_sent",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "rating",
+   "data_type": "integer",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "feedback",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "closed_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "code",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "claimed_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "resolved",
+   "data_type": "boolean",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "nps",
+   "data_type": "integer",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "chats",
+   "column_name": "ease",
+   "data_type": "integer",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "email",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "customer_name",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "order_id",
+   "data_type": "bigint",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "order_number",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "size_request_id",
+   "data_type": "uuid",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "kind",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "lang",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "subject",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "body",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "attachment_name",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "attachment_bytes",
+   "data_type": "integer",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "status",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "error",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "sent_by",
+   "data_type": "uuid",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "sent_by_email",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "customer_messages",
+   "column_name": "sent_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "discount_codes",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "discount_codes",
+   "column_name": "code",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "discount_codes",
+   "column_name": "kind",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "discount_codes",
+   "column_name": "value",
+   "data_type": "numeric",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "discount_codes",
+   "column_name": "expires_on",
+   "data_type": "date",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "discount_codes",
+   "column_name": "max_uses",
+   "data_type": "integer",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "discount_codes",
+   "column_name": "active",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "discount_codes",
+   "column_name": "note",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "discount_codes",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "discount_codes",
+   "column_name": "created_by",
+   "data_type": "uuid",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "instapay_links",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "instapay_links",
+   "column_name": "order_id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "instapay_links",
+   "column_name": "token_hash",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "instapay_links",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "instapay_links",
+   "column_name": "created_by",
+   "data_type": "uuid",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "instapay_links",
+   "column_name": "expires_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "instapay_links",
+   "column_name": "sent_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "instapay_links",
+   "column_name": "sent_to",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "instapay_links",
+   "column_name": "uploads",
+   "data_type": "integer",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "instapay_links",
+   "column_name": "last_upload_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "ledger",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "ledger",
+   "column_name": "entry_date",
+   "data_type": "date",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "ledger",
+   "column_name": "kind",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "ledger",
+   "column_name": "category",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "ledger",
+   "column_name": "description",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "ledger",
+   "column_name": "supplier",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "ledger",
+   "column_name": "amount",
+   "data_type": "numeric",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "ledger",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "ledger",
+   "column_name": "tax_invoice",
+   "data_type": "boolean",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "ledger",
+   "column_name": "supplier_trn",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "ledger",
+   "column_name": "invoice_state",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "ledger_docs",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "ledger_docs",
+   "column_name": "ledger_id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "ledger_docs",
+   "column_name": "path",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "ledger_docs",
+   "column_name": "name",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "ledger_docs",
+   "column_name": "size",
+   "data_type": "bigint",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "ledger_docs",
+   "column_name": "mime",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "ledger_docs",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "live_presence",
+   "column_name": "session_id",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "live_presence",
+   "column_name": "path",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "live_presence",
+   "column_name": "channel",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "live_presence",
+   "column_name": "platform",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "live_presence",
+   "column_name": "device",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "live_presence",
+   "column_name": "utm_campaign",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "live_presence",
+   "column_name": "last_seen",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "marketing_items",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "marketing_items",
+   "column_name": "kind",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "marketing_items",
+   "column_name": "data",
+   "data_type": "jsonb",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "marketing_items",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "marketing_items",
+   "column_name": "updated_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_deletions",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_deletions",
+   "column_name": "order_id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_deletions",
+   "column_name": "order_number",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_deletions",
+   "column_name": "snapshot",
+   "data_type": "jsonb",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_deletions",
+   "column_name": "deleted_by",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_deletions",
+   "column_name": "deleted_by_email",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "order_deletions",
+   "column_name": "deleted_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_deletions",
+   "column_name": "emailed",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_deletions",
+   "column_name": "email_error",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "order_deletions",
+   "column_name": "restored_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "order_deletions",
+   "column_name": "restored_by",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "order_emails",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_emails",
+   "column_name": "order_id",
+   "data_type": "bigint",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "order_emails",
+   "column_name": "subject",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "order_emails",
+   "column_name": "body",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "order_emails",
+   "column_name": "sent_by",
+   "data_type": "uuid",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "order_emails",
+   "column_name": "sent_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "order_events",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_events",
+   "column_name": "order_id",
+   "data_type": "bigint",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "order_events",
+   "column_name": "status",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "order_events",
+   "column_name": "by_role",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "order_events",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "order_mail_cfg",
+   "column_name": "id",
+   "data_type": "integer",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_mail_cfg",
+   "column_name": "types",
+   "data_type": "jsonb",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_mail_cfg",
+   "column_name": "provider",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_mail_cfg",
+   "column_name": "from_name",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_mail_cfg",
+   "column_name": "from_email",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_secrets",
+   "column_name": "order_id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_secrets",
+   "column_name": "delivery_code",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "order_secrets",
+   "column_name": "attempts",
+   "data_type": "integer",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "order_number",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "user_id",
+   "data_type": "uuid",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "customer_name",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "phone",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "email",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "address",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "payment_method",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "items",
+   "data_type": "jsonb",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "total",
+   "data_type": "numeric",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "delivery_date",
+   "data_type": "date",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "status",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "product_photo",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "confirm_sent",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "payment_ref",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "payment_proof",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "express",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "delivery_fee",
+   "data_type": "numeric",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "subtotal",
+   "data_type": "numeric",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "payment_status",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "paid_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "delivered_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "last_emailed_status",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "payment_email_sent",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "invoice_sent",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "cancel_reason",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "cancelled_by",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "cancelled_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "cancel_notified",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "refund_status",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "refund_amount",
+   "data_type": "numeric",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "refund_reason",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "refunded_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "refund_emailed",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "attribution",
+   "data_type": "jsonb",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "discount_code",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "discount_amount",
+   "data_type": "numeric",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "instapay_fee_discount",
+   "data_type": "numeric",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "deleted_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "orders",
+   "column_name": "deleted_by",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_events",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "page_events",
+   "column_name": "session_id",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_events",
+   "column_name": "visitor_id",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_events",
+   "column_name": "page",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_events",
+   "column_name": "event_type",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_events",
+   "column_name": "target",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_events",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_events",
+   "column_name": "utm_source",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_events",
+   "column_name": "utm_medium",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_events",
+   "column_name": "utm_campaign",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_events",
+   "column_name": "utm_content",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_events",
+   "column_name": "has_fbclid",
+   "data_type": "boolean",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_events",
+   "column_name": "ref_host",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_events",
+   "column_name": "channel",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_events",
+   "column_name": "platform",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_events",
+   "column_name": "inapp",
+   "data_type": "boolean",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_stats",
+   "column_name": "page",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_stats",
+   "column_name": "views",
+   "data_type": "bigint",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_stats",
+   "column_name": "visitors",
+   "data_type": "bigint",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_stats",
+   "column_name": "sessions",
+   "data_type": "bigint",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_stats",
+   "column_name": "engaged",
+   "data_type": "bigint",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "page_stats",
+   "column_name": "exits",
+   "data_type": "bigint",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pages",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "pages",
+   "column_name": "slug",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "pages",
+   "column_name": "title",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "pages",
+   "column_name": "kind",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "pages",
+   "column_name": "target",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pages",
+   "column_name": "content",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pages",
+   "column_name": "published",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "pages",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pages",
+   "column_name": "title_ar",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pages",
+   "column_name": "template",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "pages",
+   "column_name": "in_menu",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "pages",
+   "column_name": "sort",
+   "data_type": "integer",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "pages_trash",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "pages_trash",
+   "column_name": "original",
+   "data_type": "jsonb",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "pages_trash",
+   "column_name": "deleted_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "id",
+   "data_type": "uuid",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "email",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "lang",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "height",
+   "data_type": "numeric",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "weight",
+   "data_type": "numeric",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "fat_pct",
+   "data_type": "numeric",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "smm",
+   "data_type": "numeric",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "inbody_date",
+   "data_type": "date",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "suggested_size",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "by_h",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "by_w",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "body_chest",
+   "data_type": "numeric",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "measures",
+   "data_type": "jsonb",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "size",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "pdf",
+   "data_type": "jsonb",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "status",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "sent_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "sent_to",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "status_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "status_by",
+   "data_type": "uuid",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "pattern_measures",
+   "column_name": "status_by_email",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "presence_log",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "presence_log",
+   "column_name": "user_id",
+   "data_type": "uuid",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "presence_log",
+   "column_name": "status",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "presence_log",
+   "column_name": "started_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "presence_log",
+   "column_name": "ended_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "product_sizes",
+   "column_name": "product_id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "product_sizes",
+   "column_name": "size",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "product_sizes",
+   "column_name": "stock",
+   "data_type": "integer",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "products",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "products",
+   "column_name": "name_en",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "products",
+   "column_name": "name_ar",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "products",
+   "column_name": "price",
+   "data_type": "numeric",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "products",
+   "column_name": "sale_price",
+   "data_type": "numeric",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "products",
+   "column_name": "offer_label",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "products",
+   "column_name": "offer_ends_at",
+   "data_type": "date",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "products",
+   "column_name": "image_url",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "products",
+   "column_name": "archived",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "products",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "products",
+   "column_name": "stock",
+   "data_type": "integer",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "products",
+   "column_name": "slug",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "products",
+   "column_name": "category_id",
+   "data_type": "bigint",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "profiles",
+   "column_name": "id",
+   "data_type": "uuid",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "profiles",
+   "column_name": "email",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "profiles",
+   "column_name": "full_name",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "profiles",
+   "column_name": "role",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "profiles",
+   "column_name": "status",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "profiles",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "profiles",
+   "column_name": "chat_alias",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "profiles",
+   "column_name": "mfa_required",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "reviews",
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "reviews",
+   "column_name": "kind",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "reviews",
+   "column_name": "author",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "reviews",
+   "column_name": "rating",
+   "data_type": "integer",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "reviews",
+   "column_name": "body",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "reviews",
+   "column_name": "visible",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "reviews",
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "site_pages",
+   "column_name": "file",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "site_pages",
+   "column_name": "title",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "site_pages",
+   "column_name": "essential",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "site_pages",
+   "column_name": "active",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "site_pages",
+   "column_name": "sort",
+   "data_type": "integer",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "site_pages",
+   "column_name": "updated_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "table_name": "site_pages",
+   "column_name": "deleted",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "site_settings",
+   "column_name": "key",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "site_settings",
+   "column_name": "value",
+   "data_type": "jsonb",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "size_tab_access",
+   "column_name": "user_id",
+   "data_type": "uuid",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "size_tab_access",
+   "column_name": "granted_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "sizing_stats",
+   "column_name": "day",
+   "data_type": "date",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "sizing_stats",
+   "column_name": "size",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "sizing_stats",
+   "column_name": "inbody",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "table_name": "sizing_stats",
+   "column_name": "n",
+   "data_type": "integer",
+   "is_nullable": "NO"
+  }
+ ],
+ "row_counts": [
+  {
+   "table_name": "orders",
+   "rows": 38
+  },
+  {
+   "table_name": "ledger",
+   "rows": 2
+  },
+  {
+   "table_name": "products",
+   "rows": 5
+  },
+  {
+   "table_name": "site_settings",
+   "rows": 9
+  },
+  {
+   "table_name": "profiles",
+   "rows": 11
+  },
+  {
+   "table_name": "order_events",
+   "rows": 205
+  },
+  {
+   "table_name": "ledger_docs",
+   "rows": 0
+  }
+ ]
+}
