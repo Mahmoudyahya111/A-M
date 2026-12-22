@@ -23,6 +23,8 @@ window.TGBooks = (function () {
     title: ['Books', 'الدفاتر'],
     lead: ['Every figure here comes from one journal. A purchase, a delivered order, a refund and a payroll run each post once, and nothing is counted twice. The database refuses an entry that does not balance, so what you see here is what the books say.',
            'كل رقم هنا من دفتر واحد. كل مشترى وكل طلب مُسلَّم وكل استرداد وكل مرتبات تُسجَّل مرة واحدة، ولا شيء يُحسب مرتين. قاعدة البيانات ترفض أي قيد غير متوازن، فالذي تراه هنا هو ما تقوله الدفاتر.'],
+    lead1: ['Every figure here comes from one journal.', 'كل رقم هنا من دفتر واحد.'],
+    more: ['What that means', 'ما معنى ذلك'],
     tab_status: ['Waiting to post', 'بانتظار التسجيل'],
     tab_tb: ['Trial balance', 'ميزان المراجعة'],
     tab_pnl: ['Profit and loss', 'الأرباح والخسائر'],
@@ -158,6 +160,8 @@ window.TGBooks = (function () {
       '#tgBooksRoot .tb.rec{table-layout:fixed;width:100%;min-width:430px}#tgBooksRoot .tb.rec th:first-child,#tgBooksRoot .tb.rec td:first-child{width:30%}' +
       '#tgBooksRoot .tb.rec th:nth-child(n+2),#tgBooksRoot .tb.rec td:nth-child(n+2){text-align:right;white-space:nowrap}' +
       '#tgBooksRoot .tb.rec th{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '#tgBooksRoot .bk-tabs{scroll-snap-type:x proximity;padding-inline:2px 18px}' +
+      '#tgBooksRoot .bk-tabs>button{scroll-snap-align:start}' +
       '#tgBooksRoot .bk-f input,#tgBooksRoot .bk-f select{width:100%;box-sizing:border-box;min-height:38px}' +
       '@media(max-width:640px){#tgBooksRoot .bk-line{grid-template-columns:1fr!important}}' +
       '</style>' +
@@ -170,7 +174,9 @@ window.TGBooks = (function () {
     return '<div class="row" style="align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">' +
         '<h2 style="margin:0">' + t('title') + '</h2>' +
         '<button class="b" data-bk="lang">' + (ar ? 'English' : 'العربية') + '</button></div>' +
-      sub(t('lead')) +
+      '<p style="font-size:12px;opacity:.72;margin:0 0 6px">' + t('lead1') + '</p>' +
+      '<details style="margin:0 0 10px"><summary style="font-size:12px;opacity:.7;cursor:pointer">' + t('more') + '</summary>' +
+        '<p style="font-size:12px;opacity:.72;margin:6px 0 0">' + t('lead') + '</p></details>' +
       '<div class="row bk-tabs" id="bkTabs" style="gap:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:12px;padding-bottom:4px">' +
         ['status', 'tb', 'pnl', 'bs', 'gl', 'vat', 'rec', 'manual', 'periods'].map(function (k) {
           return '<button class="b' + (S.tab === k ? ' p' : '') + '" style="white-space:nowrap;flex:0 0 auto" data-bk="tab:' + k + '">' + t('tab_' + k) + '</button>';

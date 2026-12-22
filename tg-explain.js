@@ -8,9 +8,10 @@ window.TGExplain = (function () {
 
   var CSS = '#tgxStyle{}' +
     '.tgx{font-size:11px;line-height:1.35;opacity:.62;margin:3px 0 0;font-weight:400}' +
-    '.tgx.tgx-legend{margin:6px 0 0;opacity:.7}' +
+    '.tgx.tgx-thhint{display:block;margin-top:3px;font-size:11px;opacity:.7;font-weight:400;white-space:normal}' +
     '.tgx.tgx-card{font-size:12px;opacity:.75;margin:0 0 8px}' +
-    '.tgx.tgx-btn{flex-basis:100%;margin:2px 0 6px}';
+    '.tgx.tgx-btn{flex-basis:100%;margin:2px 0 6px}' +
+    '.tgx-q{background:none;border:0;padding:0 0 0 4px;font-size:11px;opacity:.55;cursor:pointer;line-height:1;color:inherit}';
 
   function css() {
     if (document.getElementById('tgxStyle')) return;
@@ -59,22 +60,23 @@ window.TGExplain = (function () {
         el.appendChild(line(m[txt]));
       }
 
-      /* A column's meaning goes under the table as one line, never inside the header:
-         a five-line header squeezes the numbers and pushes the table sideways. */
+      /* A column's meaning is one tap away, not a paragraph under the table: the numbers have
+         to be readable without scrolling past prose. The header keeps its word, and a small
+         marker beside it opens one short line. */
       els = root.querySelectorAll('th:not([data-tgx])');
-      var legends = [];
       for (i = 0; i < els.length; i++) {
         el = els[i]; el.setAttribute('data-tgx', '1');
         txt = (el.textContent || '').trim(); if (!txt || !m[txt]) continue;
-        var tb = el.closest ? el.closest('table') : null;
-        if (!tb) continue;
-        if (!tb.__tgxLegend) { tb.__tgxLegend = []; legends.push(tb); }
-        tb.__tgxLegend.push(txt + ' = ' + m[txt]);
-      }
-      for (i = 0; i < legends.length; i++) {
-        var t2 = legends[i];
-        var lg = line(t2.__tgxLegend.join(' \u00b7 '), 'tgx-legend');
-        if (t2.parentNode) t2.parentNode.insertBefore(lg, t2.nextSibling);
+        var q = document.createElement('button');
+        q.type = 'button';
+        q.className = 'tgx-q';
+        q.setAttribute('aria-label', 'What this column means');
+        q.textContent = '\u24d8';
+        var box = line(m[txt], 'tgx-thhint');
+        box.hidden = true;
+        q.onclick = (function (bx) { return function (e2) { e2.preventDefault(); e2.stopPropagation(); bx.hidden = !bx.hidden; }; })(box);
+        el.appendChild(q);
+        el.appendChild(box);
       }
 
       els = root.querySelectorAll('td:not([data-tgx])');
