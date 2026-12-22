@@ -178,16 +178,36 @@ comment on column public.ledger.pot is 'Which pot paid it (1000 cash, 1010 Insta
 alter table public.ledger add column if not exists owed_to_supplier boolean not null default false;
 
 -- ============================================================ 7. settings and helpers
--- vat: is the store registered for VAT yet (false = purchases go in at full cost)
+-- vat_from: the day the store was registered for VAT, or empty while it is not
 -- vat_rate: 14 in Egypt
 -- start: the day the books begin; before it nothing is posted
 insert into public.site_settings (key, value)
-values ('books_cfg', jsonb_build_object('vat', false, 'vat_rate', 14, 'start', null))
+values ('books_cfg', jsonb_build_object('vat_from', null, 'vat_rate', 14, 'start', null))
 on conflict (key) do nothing;
 
 create or replace function public.book_cfg() returns jsonb
 language sql stable security definer set search_path = public as $$
   select coalesce((select value from site_settings where key = 'books_cfg'), '{}'::jsonb)
+$$;
+
+-- VAT registration is a date. Before it there is no VAT anywhere: purchases go in at full cost,
+-- sales carry no output tax. From it, everything downstream counts it, on the date of the
+-- document and not on the day the switch was flipped, so entering a later registration date
+-- still produces the right history.
+create or replace function public.book_vat_from() returns date
+language sql stable security definer set search_path = public as $$
+  select nullif(book_cfg()->>'vat_from','')::date
+$$;
+
+create or replace function public.book_vat_on(p_date date) returns boolean
+language sql stable security definer set search_path = public as $$
+  select case when coalesce(book_cfg()->>'vat_from','') = '' then false
+              else p_date >= (book_cfg()->>'vat_from')::date end
+$$;
+
+create or replace function public.book_vat_rate() returns numeric
+language sql stable security definer set search_path = public as $$
+  select coalesce((book_cfg()->>'vat_rate')::numeric, 14)
 $$;
 
 create or replace function public.book_account_id(p_code text) returns int
@@ -290,9 +310,9 @@ create constraint trigger book_lines_balanced after insert or update on public.b
 create or replace function public.book_post_ledger(p_id bigint) returns bigint
 language plpgsql security definer set search_path = public as $$
 declare
-  e record; cfg jsonb := book_cfg(); jid bigint;
-  acc int; pot int; vat_rate numeric := coalesce((cfg->>'vat_rate')::numeric, 14);
-  vat_on boolean := coalesce((cfg->>'vat')::boolean, false);
+  e record; jid bigint;
+  acc int; pot int; vat_rate numeric := book_vat_rate();
+  vat_on boolean;
   amt numeric(12,2); net numeric(12,2); vatamt numeric(12,2) := 0; code text;
 begin
   if not is_owner() then raise exception 'Not allowed'; end if;
@@ -304,6 +324,7 @@ begin
 
   amt := round(coalesce(e.amount,0)::numeric, 2);
   if amt <= 0 then raise exception 'Entry % has no amount', p_id; end if;
+  vat_on := book_vat_on(coalesce(e.entry_date, current_date));
 
   -- where it came from
   if e.owed_to_supplier then
@@ -366,6 +387,7 @@ language plpgsql security definer set search_path = public as $$
 declare
   o record; jid bigint; costs jsonb;
   goods numeric(12,2); ship numeric(12,2); disc numeric(12,2); cash numeric(12,2);
+  vat numeric(12,2) := 0; net_goods numeric(12,2); net_ship numeric(12,2);
   pot int; it jsonb; qty numeric; pid bigint; pname text; unit numeric; cogs numeric := 0;
   missing text := '';
 begin
@@ -394,12 +416,38 @@ begin
           'order', p_id::text, coalesce(auth.jwt()->>'email',''))
   returning id into jid;
 
-  insert into book_lines (journal_id, account_id, debit, credit, memo, partner) values
-    (jid, pot, cash, 0, 'Order '||o.order_number, o.customer_name),
-    (jid, book_account_id('4000'), 0, goods, 'Goods', o.customer_name);
-  if ship > 0 then
+  if cash > 0 then
     insert into book_lines (journal_id, account_id, debit, credit, memo, partner)
-    values (jid, book_account_id('4010'), 0, ship, 'Delivery charged', o.customer_name);
+    values (jid, pot, cash, 0, 'Order '||o.order_number, o.customer_name);
+  end if;
+  /* From the day the store is registered, the price the customer paid carries VAT: revenue is
+     recorded net of it and the tax becomes a liability. Before that day the whole amount is
+     revenue, exactly as it was. */
+  if book_vat_on(coalesce(o.delivered_at, o.created_at)::date) then
+    vat := round((goods + ship) - (goods + ship) / (1 + book_vat_rate() / 100), 2);
+    if vat > 0 then
+      net_goods := round(goods - goods * vat / nullif(goods + ship, 0), 2);
+      net_ship := round(ship - ship * vat / nullif(goods + ship, 0), 2);
+      if net_goods > 0 then
+        insert into book_lines (journal_id, account_id, debit, credit, memo, partner)
+        values (jid, book_account_id('4000'), 0, net_goods, 'Goods, net of VAT', o.customer_name);
+      end if;
+      if net_ship > 0 then
+        insert into book_lines (journal_id, account_id, debit, credit, memo, partner)
+        values (jid, book_account_id('4010'), 0, net_ship, 'Delivery, net of VAT', o.customer_name);
+      end if;
+      insert into book_lines (journal_id, account_id, debit, credit, memo, partner)
+      values (jid, book_account_id('2100'), 0, vat, 'VAT on this sale', o.customer_name);
+    end if;
+  else
+    if goods > 0 then
+      insert into book_lines (journal_id, account_id, debit, credit, memo, partner)
+      values (jid, book_account_id('4000'), 0, goods, 'Goods', o.customer_name);
+    end if;
+    if ship > 0 then
+      insert into book_lines (journal_id, account_id, debit, credit, memo, partner)
+      values (jid, book_account_id('4010'), 0, ship, 'Delivery charged', o.customer_name);
+    end if;
   end if;
   if disc > 0 then
     insert into book_lines (journal_id, account_id, debit, credit, memo, partner)
@@ -628,7 +676,7 @@ begin
 
   update site_settings set value = coalesce(value,'{}'::jsonb) || jsonb_build_object('start', p_date) where key = 'books_cfg';
   if not found then
-    insert into site_settings(key,value) values ('books_cfg', jsonb_build_object('vat',false,'vat_rate',14,'start',p_date));
+    insert into site_settings(key,value) values ('books_cfg', jsonb_build_object('vat_from',null,'vat_rate',14,'start',p_date));
   end if;
 
   if p_lines is not null and jsonb_array_length(p_lines) > 0 then

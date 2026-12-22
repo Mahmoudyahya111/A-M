@@ -69,7 +69,14 @@ window.TGBooks = (function () {
     period: ['Month', 'الشهر'], status: ['Status', 'الحالة'], close: ['Close', 'إغلاق'], reopen: ['Reopen', 'إعادة فتح'],
     open: ['Open', 'مفتوح'], closed: ['Closed', 'مغلق'],
     settings: ['Settings', 'الإعدادات'],
-    vat_on: ['The store is registered for VAT', 'المتجر مسجّل للقيمة المضافة'],
+    vat_on: ['VAT registration date', 'تاريخ التسجيل في ضريبة القيمة المضافة'],
+    vat_from_help: ['Leave it empty while the store is not registered: nothing then carries VAT. The date is when registration starts counting, and it is separate from the day the books start. A purchase or a sale before it carries no VAT, even if the books start earlier.',
+                    'اتركه فارغاً ما دام المتجر غير مسجّل: لا شيء يحمل ضريبة. والتاريخ هو بداية احتساب الضريبة، وهو منفصل عن يوم بدء الدفاتر. أي شراء أو بيع قبله لا يحمل ضريبة، حتى لو بدأت الدفاتر قبل ذلك.'],
+    vat_registered_from: ['Registered for VAT from', 'مسجّل بالقيمة المضافة من'],
+    vat_starts_here: ['VAT starts counting in this month, from the registration date. Everything before it carries none.',
+                      'الضريبة تبدأ في هذا الشهر من تاريخ التسجيل. وكل ما قبله لا يحمل ضريبة.'],
+    vat_not_registered: ['The store is not registered for VAT, so nothing here carries it. When he registers, the date is entered in Settings and every document from that day counts it.',
+                         'المتجر غير مسجّل بالقيمة المضافة، فلا شيء هنا يحملها. وعند التسجيل يُكتب التاريخ في الإعدادات، وكل مستند من ذلك اليوم يحسبها.'],
     vat_rate: ['VAT rate %', 'نسبة الضريبة %'],
     save: ['Save', 'حفظ'], saved: ['Saved', 'تم الحفظ'],
     loading: ['Loading...', 'جارٍ التحميل...'],
@@ -187,11 +194,12 @@ window.TGBooks = (function () {
     if (v === 'startgo') { goStart(); return; }
   }
   function saveCfg() {
-    var on = document.getElementById('bkVat'), rate = document.getElementById('bkVatRate');
-    var cfg = { vat: !!(on && on.checked), vat_rate: num(rate && rate.value) || 14, start: null };
+    var from = document.getElementById('bkVatFrom'), rate = document.getElementById('bkVatRate');
+    var cfg = { vat_from: (from && from.value) || null, vat_rate: num(rate && rate.value) || 14, start: null };
     sb().from('site_settings').select('value').eq('key', 'books_cfg').maybeSingle().then(function (r) {
       var old = (r.data && r.data.value) || {};
       if (old.start) cfg.start = old.start;
+      if (!cfg.vat_from) cfg.vat_from = null;
       return sb().from('site_settings').upsert({ key: 'books_cfg', value: cfg }, { onConflict: 'key' });
     }).then(function (r) {
       if (r && r.error) return alert(r.error.message);
@@ -341,10 +349,19 @@ window.TGBooks = (function () {
     Promise.all([sb().rpc('book_vat', { p_from: S.from, p_to: S.to }), sb().from('site_settings').select('value').eq('key', 'books_cfg').maybeSingle()])
       .then(function (res) {
         var d = (res[0] && res[0].data) || {}, cfg = (res[1] && res[1].data && res[1].data.value) || {};
+        var from = cfg.vat_from || '';
+        var line = '';
+        if (!from) line = sub(t('vat_not_registered'));
+        else {
+          var regMonth = String(from).slice(0, 7);
+          var covers = S.from <= from && from <= S.to;
+          line = sub(t('vat_registered_from') + ' <b>' + esc(from) + '</b>' +
+            (covers ? '<br>' + t('vat_starts_here') : '') +
+            (S.to < from ? '<br>' + t('vat_off') : ''));
+        }
         box.innerHTML = card('<h3>' + t('tab_vat') + '</h3>' +
           tbl([t('memo'), t('amount')], [
-            [t('out_vat'), fm(d.output)], [t('in_vat'), fm(d.input)], ['<b>' + t('net_vat') + '</b>', '<b>' + fm(d.net) + '</b>']]) +
-          (cfg.vat ? '' : sub(t('vat_off'))));
+            [t('out_vat'), fm(d.output)], [t('in_vat'), fm(d.input)], ['<b>' + t('net_vat') + '</b>', '<b>' + fm(d.net) + '</b>']]) + line);
       });
   }
 
@@ -503,11 +520,10 @@ window.TGBooks = (function () {
         tbl([t('period'), t('status'), ''], list)) +
         card('<h3>' + t('settings') + '</h3>' +
           '<div class="row" style="gap:10px;align-items:flex-end">' +
-          '<label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="bkVat"' + (cfg.vat ? ' checked' : '') + '> ' + t('vat_on') + '</label>' +
+          '<label style="font-size:12px">' + t('vat_on') + '<br><input id="bkVatFrom" type="date" value="' + esc(cfg.vat_from || '') + '"></label>' +
           '<label style="font-size:12px">' + t('vat_rate') + '<br><input id="bkVatRate" type="number" step="0.01" value="' + num(cfg.vat_rate || 14) + '" style="width:90px"></label>' +
           '<button class="b p" data-bk="savecfg">' + t('save') + '</button></div>' +
-          sub(lang() === 'ar' ? 'الضريبة تُحسب على المشتريات التي عليها فاتورة مورد فقط، وفقط عندما يكون المتجر مسجّلاً.'
-                              : 'VAT is applied to purchases that carry a supplier invoice, and only when the store is registered.')) +
+          sub(t('vat_from_help'))) +
         card('<button class="b" data-bk="csv">' + t('csv') + '</button>');
     });
   }

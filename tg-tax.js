@@ -282,7 +282,7 @@ window.TGTax = (function () {
     S.err = null;
     try {
       var r = await Promise.all([all('orders'), all('ledger'),
-        db().from('site_settings').select('*').in('key', [CK, IK, SHEET]),
+        db().from('site_settings').select('*').in('key', [CK, IK, SHEET, 'books_cfg']),
         /* the invoice document behind each entry (#335). Read here, not per row, so the VAT card can
            say which entries claim an invoice with no paper behind it. A non-owner gets nothing back,
            and then the document state is simply not shown. */
@@ -290,6 +290,15 @@ window.TGTax = (function () {
       var st = {};
       (r[2] && r[2].data || []).forEach(function (row) { st[row.key] = row.value; });
       S.cfg = st[CK] || null;
+      /* VAT registration is one date, set in Money > Books, and this tab reads the same setting so a
+         registered store can never show a price or a working without VAT somewhere else. If the
+         date is set, the store is registered from that day. */
+      var bc = st['books_cfg'] || {};
+      S.vatFrom = (bc && bc.vat_from) ? String(bc.vat_from) : '';
+      if (S.vatFrom) {
+        S.cfg = Object.assign({}, S.cfg || {});
+        S.cfg.vat = true;
+      }
       S.inv = (st[IK] && typeof st[IK] === 'object') ? st[IK] : {};
       S.raw = { orders: r[0] || [], ledger: r[1] || [], sheet: st[SHEET] || null, docs: r[3] || [] };
       S.a = analyse(S.raw);

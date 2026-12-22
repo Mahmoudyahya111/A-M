@@ -343,12 +343,23 @@ begin
           'payroll', p_run::text, coalesce(auth.jwt()->>'email',''))
   returning id into jid;
 
+  /* only the lines that carry money are written: a zero line is not a line, and the journal
+     refuses one */
   insert into book_lines (journal_id, account_id, debit, credit, memo) values
     (jid, book_account_id('5100'), r.gross, 0, 'Wages for ' || r.period),
-    (jid, book_account_id('5110'), r.si_employer, 0, 'Employer social insurance'),
-    (jid, book_account_id('2200'), 0, r.net, 'Net pay owed'),
-    (jid, book_account_id('2210'), 0, r.si_employee + r.si_employer, 'Social insurance owed'),
-    (jid, book_account_id('2220'), 0, r.payroll_tax, 'Payroll tax owed');
+    (jid, book_account_id('2200'), 0, r.net, 'Net pay owed');
+  if coalesce(r.si_employer,0) > 0 then
+    insert into book_lines (journal_id, account_id, debit, credit, memo)
+    values (jid, book_account_id('5110'), r.si_employer, 0, 'Employer social insurance');
+  end if;
+  if coalesce(r.si_employee,0) + coalesce(r.si_employer,0) > 0 then
+    insert into book_lines (journal_id, account_id, debit, credit, memo)
+    values (jid, book_account_id('2210'), 0, r.si_employee + r.si_employer, 'Social insurance owed');
+  end if;
+  if coalesce(r.payroll_tax,0) > 0 then
+    insert into book_lines (journal_id, account_id, debit, credit, memo)
+    values (jid, book_account_id('2220'), 0, r.payroll_tax, 'Payroll tax owed');
+  end if;
   if coalesce(r.advances,0) > 0 then
     insert into book_lines (journal_id, account_id, debit, credit, memo)
     values (jid, book_account_id('1250'), 0, r.advances, 'Advances recovered');
@@ -391,8 +402,10 @@ begin
     insert into book_lines (journal_id, account_id, debit, credit, memo)
     values (jid, pot, 0, g.amt, 'Payroll paid · ' || g.m);
   end loop;
-  insert into book_lines (journal_id, account_id, debit, credit, memo)
-  values (jid, book_account_id('2200'), r.net, 0, 'Net pay cleared');
+  if coalesce(r.net,0) > 0 then
+    insert into book_lines (journal_id, account_id, debit, credit, memo)
+    values (jid, book_account_id('2200'), r.net, 0, 'Net pay cleared');
+  end if;
 
   update pay_lines set paid = true, paid_at = p_on where run_id = p_run;
   update pay_runs set status = 'paid', paid_journal_id = jid, paid_on = p_on,

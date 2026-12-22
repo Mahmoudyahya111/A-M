@@ -14,6 +14,10 @@ window.TGERP = (function () {
   'use strict';
 
   var LK = 'tg_erp_lang', CK = 'erp_costs', TARGET_DAYS = 45, LOW_COVER = 14, HEAVY_COVER = 120;
+  /* 1 while the store is not registered for VAT, 1 + the rate from the registration date. The cost
+     he types includes VAT, and a registered store reclaims it, so the real cost of a shirt is the
+     net figure. Set from the same setting the books use, never typed twice. */
+  var VATF = 1, VATREG = false;
   var ST = ['new', 'obtaining material', 'cutting', 'assembling', 'adding product photo', 'ready for pickup',
     'on the way to manufacturer', 'picked up', 'on the way to customer', 'arrived at customer', 'delivered'];
   var S = { raw: null, a: null, sub: 'overview', err: null };
@@ -53,7 +57,7 @@ window.TGERP = (function () {
       k_costs_set: 'Products with a cost set', k_avg_margin: 'Average margin', k_best: 'Best margin',
       k_worst: 'Lowest margin', h_price: 'Price', h_unitcost: 'Unit cost', h_margin: 'Margin',
       h_marginpct: 'Margin %', h_supplier: 'Supplier', no_cost: 'not set',
-      margin_note: 'Unit cost is what the supplier charges for one shirt. Margin is the price minus that cost. Leave it empty and the product is listed as having no cost.',
+      margin_note: 'Unit cost is what the supplier charges for one shirt, net of VAT when the store is registered. Margin is the price minus that cost. Leave it empty and the product is listed as having no cost.',
       real_check: 'Cross-check against the books (90 days)', real_rev: 'Revenue (delivered)',
       real_mat: 'Material purchases', real_gm: 'Gross margin', real_cpu: 'Cost per unit sold',
       real_ip: 'InstaPay fees covered', real_sales: 'Sales before those fees',
@@ -149,7 +153,12 @@ window.TGERP = (function () {
     if (sp > 0 && (!p.offer_ends_at || String(p.offer_ends_at) >= today)) return sp;
     return pr;
   }
-  function costOf(p, costs) { var c = costs && costs[String(p.id)]; var v = c && Number(c.c); return v > 0 ? v : null; }
+  function costOf(p, costs) {
+    var c = costs && costs[String(p.id)]; var v = c && Number(c.c);
+    if (!(v > 0)) return null;
+    /* net of VAT when the store is registered: that is the real cost of the shirt */
+    return VATF > 1 ? Math.round(v / VATF * 100) / 100 : v;
+  }
 
   /* ---------------- data ---------------- */
   async function all(tbl) {
@@ -176,6 +185,13 @@ window.TGERP = (function () {
     try {
       var r = await Promise.all([all('orders'), all('products'), all('ledger'), all('categories'), sizeRows()]);
       var cs = await db().from('site_settings').select('value').eq('key', CK).maybeSingle();
+      try {
+        var bc = await db().from('site_settings').select('value').eq('key', 'books_cfg').maybeSingle();
+        var b = (bc && bc.data && bc.data.value) || {};
+        var from = b.vat_from || '';
+        VATREG = !!from && String(from) <= new Date().toISOString().slice(0, 10);
+        VATF = VATREG ? (1 + (Number(b.vat_rate) || 14) / 100) : 1;
+      } catch (e) { VATF = 1; VATREG = false; }
       /* a deleted order is not part of any ERP figure: revenue, stock, what to make, fulfilment */
       S.raw = { orders: (r[0] || []).filter(function (o) { return !o.deleted_at; }), products: r[1], ledger: r[2], cats: r[3], sizes: r[4] || {}, costs: (cs.data && cs.data.value) || {} };
       S.a = analyse(S.raw);
