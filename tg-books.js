@@ -171,7 +171,7 @@ window.TGBooks = (function () {
       '#tgBooksRoot .bk-f{display:flex;flex-direction:column;gap:3px;font-size:12px;min-width:0}' +
       '#tgBooksRoot .bk-l{font-weight:600}' +
       '#tgBooksRoot .bk-h{font-size:11px;opacity:.65;line-height:1.35}' +
-      '#tgBooksRoot .tb.rec{table-layout:fixed;width:100%;min-width:430px}#tgBooksRoot .tb.rec th:first-child,#tgBooksRoot .tb.rec td:first-child{width:30%}' +
+      '#tgBooksRoot .tb.rec{table-layout:fixed;width:100%;min-width:430px}@media(max-width:560px){#tgBooksRoot .tb.rec{min-width:0;table-layout:auto}}#tgBooksRoot .tb.rec th:first-child,#tgBooksRoot .tb.rec td:first-child{width:30%}' +
       '#tgBooksRoot .tb.rec th:nth-child(n+2),#tgBooksRoot .tb.rec td:nth-child(n+2){text-align:right;white-space:nowrap}' +
       '#tgBooksRoot .tb.rec th{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '#tgBooksRoot .bk-acc{display:block;text-decoration:none;color:inherit}' +
@@ -182,10 +182,16 @@ window.TGBooks = (function () {
       '#tgBooksRoot .bk-name{display:block;font-size:12.5px;line-height:1.25}' +
       '#tgBooksRoot .tb.tbn{table-layout:fixed;width:100%}' +
       '#tgBooksRoot .tb.tbn th,#tgBooksRoot .tb.tbn td{padding:7px 6px;vertical-align:middle}' +
-      '#tgBooksRoot .tb.tbn th:nth-child(1),#tgBooksRoot .tb.tbn td:nth-child(1){width:34%;text-align:start;line-height:1.25}' +
-      '#tgBooksRoot .tb.tbn th:nth-child(n+2),#tgBooksRoot .tb.tbn td:nth-child(n+2){width:22%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-feature-settings:\"tnum\" 1}' +
-      '#tgBooksRoot .tb.tbn th:nth-child(n+2){padding-inline-start:12px}' +
-      '#tgBooksRoot .tb.tbn td:nth-child(n+2){padding-inline-start:12px}' +
+      '#tgBooksRoot .tb.tbn th:nth-child(1),#tgBooksRoot .tb.tbn td:nth-child(1){width:40%;text-align:start;line-height:1.25}' +
+      '#tgBooksRoot .tb.tbn th:nth-child(n+2),#tgBooksRoot .tb.tbn td:nth-child(n+2){width:20%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-feature-settings:\"tnum\" 1}' +
+      '#tgBooksRoot .tb.tbn th:nth-child(n+2){padding-inline-start:4px}' +
+      '#tgBooksRoot .tb.tbn td:nth-child(n+2){padding-inline-start:4px}' +
+      /* On a phone the columns take the width their own words and figures need, and the account
+         name keeps the rest, instead of four fixed slices that squeezed the name into three
+         lines and pushed the last figure past the card edge. */
+      '@media(max-width:560px){#tgBooksRoot .tb.tbn{table-layout:auto}#tgBooksRoot .tb.tbn th,#tgBooksRoot .tb.tbn td{font-size:11.5px;padding:7px 3px}' +
+      '#tgBooksRoot .tb.tbn th:nth-child(1),#tgBooksRoot .tb.tbn td:nth-child(1){width:auto}' +
+      '#tgBooksRoot .tb.tbn th:nth-child(n+2),#tgBooksRoot .tb.tbn td:nth-child(n+2){width:auto;padding-inline-start:6px}}' +
       '#tgBooksRoot .bk-tabs{scroll-snap-type:x proximity;padding-inline:2px 18px}' +
       '#tgBooksRoot .bk-tabs>button{scroll-snap-align:start}' +
       '#tgBooksRoot .bk-f input,#tgBooksRoot .bk-f select{width:100%;box-sizing:border-box;min-height:38px}' +

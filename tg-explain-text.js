@@ -142,9 +142,48 @@
     }
   };
 
+
+  /* One line for a column heading, wherever that heading appears. The dictionary above keys a
+     line to the tab's own labels; this keys it to the words the table actually prints, so the
+     same mark appears beside every column of every table, including the ones built from a raw
+     string. A column not named here still gets its mark from the tab's own line. */
+  var HDR = {
+    'Account': ['Which account the money sat in or moved to: cash, a bank, InstaPay, or a person.', 'الحساب الذي فيه المال أو انتقل إليه: نقدية أو بنك أو إنستاباي أو شخص.'],
+    'Debit': ['The left side of the entry: what went in or what was spent.', 'الجانب الأيسر من القيد: ما دخل أو ما أُنفق.'],
+    'Credit': ['The right side of the entry: where the money came from or who it went to.', 'الجانب الأيمن من القيد: من أين جاء المال أو إلى من ذهب.'],
+    'Balance': ['What is left on this account after every entry above it.', 'ما تبقّى على هذا الحساب بعد كل قيد فوقه.'],
+    'Date': ['The day the entry belongs to, not the day it was typed.', 'اليوم الذي يخصه القيد، لا اليوم الذي كُتب فيه.'],
+    'Type': ['What kind of posting this is, which decides the accounts it uses.', 'نوع التسجيل، وهو الذي يحدد الحسابات التي يستخدمها.'],
+    'Description': ['Your own words for what this entry is, so a month later you still know.', 'كلماتك أنت عن سبب القيد، حتى تعرفه بعد شهر.'],
+    'Amount': ['The money on this row, in Egyptian pounds.', 'المبلغ على هذا السطر بالجنيه المصري.'],
+    'Order': ['The order this money belongs to, by its number in the store.', 'الأوردر الذي يخصه هذا المال، برقمه في المتجر.'],
+    'Source': ['Where the entry came from: an order, a refund, a payroll month or your own hand.', 'من أين جاء القيد: أوردر أو مرتجع أو شهر مرتبات أو كتابتك.'],
+    'Month': ['The month this row covers. A month is either a draft or closed, never half of each.', 'الشهر الذي يغطيه هذا السطر. الشهر إما مسودة أو مقفل، ولا شيء بينهما.'],
+    'Status': ['Where this row stands now: draft, in the books, paid or reversed.', 'أين يقف هذا السطر الآن: مسودة أو مسجّل أو مصروف أو معكوس.'],
+    'In the report': ['The figure the Business report shows for these dates.', 'الرقم الذي يظهره تقرير الأعمال عن هذه التواريخ.'],
+    'In the books': ['The figure the journal itself gives for the same dates.', 'الرقم الذي يعطيه دفتر اليومية عن نفس التواريخ.'],
+    'Difference': ['Report minus books. Zero means the two agree; anything else is named in the row above.', 'التقرير ناقص الدفاتر. الصفر يعني تطابقاً، وأي رقم آخر يُسمّى في السطر أعلاه.'],
+    'Person': ['Who this row is about, by the name you saved them under.', 'عن من هذا السطر، بالاسم الذي حفظته به.'],
+    'How he is paid': ['A monthly salary, or a rate for each piece, day or delivery. It decides what counts.', 'راتب شهري، أو سعر لكل قطعة أو يوم أو توصيل. وهو الذي يحدد ما يُحسب.'],
+    'Rate (EGP)': ['What one month, piece, day or delivery is worth in pounds.', 'قيمة الشهر أو القطعة أو اليوم أو التوصيل بالجنيه.'],
+    'Paid by': ['Where his net goes: cash, InstaPay, bank or wallet. The books clear that pot.', 'إلى أين يذهب صافيه: نقداً أو إنستاباي أو بنك أو محفظة. والدفاتر تخصم من هذه الخزنة.'],
+    'From': ['The day this person or this row starts counting.', 'اليوم الذي يبدأ منه حساب هذا الشخص أو هذا السطر.'],
+    'Count': ['How many pieces, days or deliveries he did this month. A monthly salary has none.', 'كم قطعة أو يوم أو توصيل أنجز هذا الشهر. والراتب الشهري بلا عدد.'],
+    'Gross': ['What he earned before anything is taken off.', 'ما كسبه قبل أي خصم.'],
+    'Insurance (worker)': ['His own share of social insurance, taken off his pay.', 'نصيبه هو من التأمينات، يُخصم من أجره.'],
+    'Payroll tax': ['Salary tax on this month, worked from the dated bands in the payroll settings.', 'ضريبة المرتب عن هذا الشهر، محسوبة من الشرائح المؤرخة في إعدادات المرتبات.'],
+    'Advance': ['Money he already took during the month, taken off now.', 'مال أخذه خلال الشهر، يُخصم الآن.'],
+    'Other deduction': ['Anything else taken off, with the reason written beside it.', 'أي خصم آخر، ومعه السبب مكتوباً بجانبه.'],
+    'Net': ['What actually reaches him: gross minus every deduction.', 'ما يصل إليه فعلاً: الإجمالي ناقص كل الخصومات.'],
+    'Role': ['The job he does, which is what the payroll sheet groups people by.', 'وظيفته، وهي التي يجمع بها كشف المرتبات الأشخاص.'],
+    'Item': ['One addition or one deduction on this person, with its reason.', 'إضافة أو خصم واحد على هذا الشخص، ومعه سببه.'],
+    'Total': ['The sum of the rows above it.', 'مجموع السطور أعلاه.']
+  };
+
   window.TGExplain = window.TGExplain || {};
   window.TGExplain.LONG = LONG;
   window.TGExplain.D = { payroll: P, books: B };
   window.TGExplain.CELLS = CELLS;
+  window.TGExplain.HDR = HDR;
   window.TGExplain.C = { payroll: PC, books: BC };
 })();

@@ -13,9 +13,20 @@ window.TGExplain = (function () {
     '.tgx.tgx-card{font-size:12px;opacity:.75;margin:0 0 8px}' +
     '.tgx.tgx-btn{flex-basis:100%;margin:2px 0 6px}' +
     '.tgx-q{background:none;border:0;padding:0 0 0 4px;font-size:11px;opacity:.55;cursor:pointer;line-height:1;color:inherit;display:inline;vertical-align:baseline}' +
-    '.tgx-cellhost{position:relative;padding-inline-end:26px!important}' +
+    '.tgx-cellhost{position:relative;padding-inline-end:15px!important}' +
     '.tgx-cellmark{position:absolute;inset-inline-end:0;top:50%;transform:translateY(-50%);width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;font-size:11px;opacity:.3;cursor:pointer;color:inherit}' +
     '.tgx-cellmark:active{opacity:1}' +
+    /* The header mark sits INSIDE its own header cell, at the end, so the card edge can never
+       cut it in half. Only the space it needs is taken out of the header, never out of the
+       column, so an account name keeps the width it had. */
+    '.tgx-hm{position:absolute;top:0;width:26px;height:16px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;font-size:11px;opacity:.42;cursor:pointer;color:inherit}' +
+    '.tgx-hm.tgx-hm-s{inset-inline-start:0;justify-content:flex-start}' +
+    '.tgx-hm.tgx-hm-e{inset-inline-end:0;justify-content:flex-end}' +
+    '.tgx-hm:active{opacity:1}' +
+    /* The mark takes its room ABOVE the column's word, not beside it: the header grows a little
+       taller and no column gets narrower, so an account name keeps the width it had and the
+       last column's mark can never be cut by the card edge. */
+    'th.tgx-thh{position:relative;padding-top:15px!important}' +
     '.tgx-pop{position:fixed;z-index:9999;background:#1b1a17;color:#f6efe0;border:1px solid rgba(232,207,134,.5);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.35)}' +
     '.tgx-hintrow td{padding:6px 8px;font-size:11.5px;line-height:1.4;opacity:.8;text-align:start;white-space:normal}' +
     '.tgx-more{opacity:.8;text-decoration:underline;font-size:11.5px}' +
@@ -97,10 +108,25 @@ window.TGExplain = (function () {
       els = root.querySelectorAll('th:not([data-tgx])');
       for (i = 0; i < els.length; i++) {
         el = els[i]; el.setAttribute('data-tgx', '1');
-        txt = (el.textContent || '').trim(); if (!txt || !m[txt]) continue;
+        txt = (el.textContent || '').trim(); if (!txt) continue;
+        /* Every column carries the mark, not only the columns with a written line: he asked for
+           one control with one behaviour in every table. A column with no line of its own falls
+           back to the shared column dictionary, and only then to its own name. */
+        if (!m[txt]) {
+          var hm = window.TGExplain.HDR || {};
+          var fallback = hm[txt] || hm[txt.replace(/\s+/g, ' ')];
+          if (fallback) m[txt] = pick(fallback, ar);
+        }
+        if (!m[txt]) continue;
         var q = document.createElement('button');
         q.type = 'button';
-        q.className = 'tgx-q';
+        q.className = 'tgx-hm';
+        el.classList.add('tgx-thh');
+        /* The mark sits above the header's own first letter, so it reads as belonging to that
+           column and not to the gap beside it. A right-aligned money column hangs its mark at
+           the same end as its word. */
+        var ta = window.getComputedStyle ? window.getComputedStyle(el).textAlign : 'start';
+        q.className += (ta === 'right' || ta === 'end') ? ' tgx-hm-e' : ' tgx-hm-s';
         q.setAttribute('aria-label', 'What this column means');
         q.textContent = '\u24d8';
         var lk = null, kk;
@@ -177,7 +203,14 @@ window.TGExplain = (function () {
         el = els[i];
         if (el.children.length) continue;
         txt = (el.textContent || '').trim();
-        if (!txt || !CELLS[txt]) continue;
+        if (!txt) continue;
+        var why = CELLS[txt];
+        /* A money cell is never the exact string in the dictionary: it reads 0.00, -1,798.20 or
+           a dash. Those are the cells whose meaning is not what the column's rule gives, so they
+           are matched by what they are, not by how they are written. */
+        if (!why && /^-?[\d,]+\.\d{2}$/.test(txt) && Number(txt.replace(/,/g, '')) === 0) why = CELLS['0.00'];
+        if (!why && /^[-\u2013\u2014]$/.test(txt)) why = CELLS['\u2014'];
+        if (!why) continue;
         el.setAttribute('data-tgx', '1');
         el.classList.add('tgx-cellhost');
         var cb = document.createElement('button');
@@ -190,7 +223,7 @@ window.TGExplain = (function () {
             e3.preventDefault(); e3.stopPropagation();
             pop(host, text2);
           };
-        })(el, CELLS[txt]);
+        })(el, why);
         el.appendChild(cb);
       }
 
