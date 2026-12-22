@@ -98,7 +98,26 @@ window.TGBooks = (function () {
     o_capital: ['Opening capital', 'رأس المال الافتتاحي'],
     o_note: ['This is what the store\'s own records say. Check it against the real drawer, the bank and the shelf before you confirm; after it is posted, a correction is a journal entry, not an edit.',
              'هذا ما تقوله سجلات المتجر. راجعه على الخزنة الفعلية والبنك والرف قبل التأكيد؛ وبعد تسجيله يكون التصحيح بقيد، لا بتعديل.'],
-    entry_saved: ['Entry saved.', 'تم حفظ القيد.']
+    entry_saved: ['Entry saved.', 'تم حفظ القيد.'],
+    f_account: ['Account', 'الحساب'],
+    h_account: ['Which account this line touches. The name comes first and the code after it.', 'الحساب الذي يخصه هذا السطر. الاسم أولاً والكود بعده.'],
+    f_debit: ['Debit - what leaves this account', 'مدين - ما يخرج من هذا الحساب'],
+    h_debit: ['Fill this when money leaves the account. Leave it empty and use Credit instead.', 'املأه عندما يخرج المال من الحساب. اتركه فارغاً واستخدم الدائن بدلاً منه.'],
+    f_credit: ['Credit - what comes into it', 'دائن - ما يدخل إليه'],
+    h_credit: ['Fill this when money comes into the account. Never both on one line.', 'املأه عندما يدخل المال إلى الحساب. ولا الاثنان في سطر واحد.'],
+    f_line_memo: ['Description for this line', 'بيان هذا السطر'],
+    h_line_memo: ['A few words you will recognise later, for example "bank charge for November".', 'كلمات قليلة تعرفها لاحقاً، مثل «مصاريف بنك نوفمبر».'],
+    f_date: ['Date', 'التاريخ'],
+    h_date: ['The day the money moved, not the day you are typing it.', 'اليوم الذي تحرّك فيه المال، لا يوم كتابته.'],
+    f_entry_memo: ['What is this entry for?', 'هذا القيد لأي شيء؟'],
+    h_entry_memo: ['A few words you will recognise later, for example "owner paid in capital".', 'كلمات قليلة تعرفها لاحقاً، مثل «رأس مال دفعه المالك».'],
+    manual_help: ['For anything the store did not record itself: a bank charge, an advance, capital paid in. Debit and credit must be equal or it will not save.', 'لأي شيء لم يسجّله المتجر: مصاريف بنكية، سلفة، رأس مال. المدين والدائن يجب أن يتساويا وإلا لن يُحفظ.'],
+    manual_lines_help: ['Each line is one account. Fill the debit on one line and the credit on another, so the two sides match.', 'كل سطر حساب واحد. املأ المدين في سطر والدائن في سطر آخر حتى يتساوى الطرفان.'],
+    transfer_help: ['Moving money between your own pots is not income or expense: it only changes where the money sits.', 'نقل المال بين خزائنك ليس إيراداً ولا مصروفاً: يغيّر مكان المال فقط.'],
+    h_pot_from: ['The pot the money leaves.', 'الخزنة التي يخرج منها المال.'],
+    h_pot_to: ['The pot the money arrives in.', 'الخزنة التي يصل إليها المال.'],
+    f_amount: ['Amount (EGP)', 'المبلغ (جنيه)'],
+    h_amount: ['How much moved.', 'المبلغ الذي تحرّك.']
   };
   var S = { tab: 'status', from: null, to: null, glAccount: null, lang: 'en', data: null };
 
