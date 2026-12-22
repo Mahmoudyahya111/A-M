@@ -13,6 +13,10 @@ window.TGExplain = (function () {
     '.tgx.tgx-card{font-size:12px;opacity:.75;margin:0 0 8px}' +
     '.tgx.tgx-btn{flex-basis:100%;margin:2px 0 6px}' +
     '.tgx-q{background:none;border:0;padding:0 0 0 4px;font-size:11px;opacity:.55;cursor:pointer;line-height:1;color:inherit;display:inline;vertical-align:baseline}' +
+    '.tgx-cellhost{position:relative;padding-inline-end:26px!important}' +
+    '.tgx-cellmark{position:absolute;inset-inline-end:0;top:50%;transform:translateY(-50%);width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;font-size:11px;opacity:.3;cursor:pointer;color:inherit}' +
+    '.tgx-cellmark:active{opacity:1}' +
+    '.tgx-pop{position:fixed;z-index:9999;background:#1b1a17;color:#f6efe0;border:1px solid rgba(232,207,134,.5);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.35)}' +
     '.tgx-hintrow td{padding:6px 8px;font-size:11.5px;line-height:1.4;opacity:.8;text-align:start;white-space:normal}' +
     '.tgx-more{opacity:.8;text-decoration:underline;font-size:11.5px}' +
     'th{white-space:nowrap}';
@@ -50,7 +54,30 @@ window.TGExplain = (function () {
     return d;
   }
 
-  function apply(root, L, D, cards, ar, LONG) {
+  var openPop = null;
+  function closePop() { if (openPop && openPop.parentNode) openPop.parentNode.removeChild(openPop); openPop = null; }
+  function pop(host, text) {
+    closePop();
+    var d = document.createElement('div');
+    d.className = 'tgx-pop';
+    d.textContent = text;
+    document.body.appendChild(d);
+    var r = host.getBoundingClientRect();
+    var w = Math.min(280, Math.max(200, window.innerWidth - 24));
+    d.style.width = w + 'px';
+    var left = Math.min(Math.max(12, r.left), window.innerWidth - w - 12);
+    var top = r.bottom + 6;
+    if (top + d.offsetHeight > window.innerHeight - 12) top = Math.max(12, r.top - d.offsetHeight - 6);
+    d.style.left = left + 'px';
+    d.style.top = top + 'px';
+    openPop = d;
+    setTimeout(function () {
+      document.addEventListener('click', closePop, { once: true });
+      window.addEventListener('scroll', closePop, { once: true });
+    }, 0);
+  }
+
+  function apply(root, L, D, cards, ar, LONG, CELLS) {
     if (!root || !L || !D || root.getAttribute('data-tgx-busy')) return;
     root.setAttribute('data-tgx-busy', '1');
     try {
@@ -142,13 +169,29 @@ window.TGExplain = (function () {
         el.appendChild(q);
       }
 
+      /* A cell whose value means something its neighbours do not (a status, a dash, a red figure)
+         gets the same small mark as a header. The space for it is reserved on the cell so adding
+         it never widens the column or moves a digit, and only one popup is open at a time. */
       els = root.querySelectorAll('td:not([data-tgx])');
       for (i = 0; i < els.length; i++) {
         el = els[i];
         if (el.children.length) continue;
-        txt = (el.textContent || '').trim(); if (!txt || !m[txt]) continue;
+        txt = (el.textContent || '').trim();
+        if (!txt || !CELLS[txt]) continue;
         el.setAttribute('data-tgx', '1');
-        el.appendChild(line(m[txt]));
+        el.classList.add('tgx-cellhost');
+        var cb = document.createElement('button');
+        cb.type = 'button';
+        cb.className = 'tgx-cellmark';
+        cb.setAttribute('aria-label', 'What this means');
+        cb.textContent = '\u24d8';
+        cb.onclick = (function (host, text2) {
+          return function (e3) {
+            e3.preventDefault(); e3.stopPropagation();
+            pop(host, text2);
+          };
+        })(el, CELLS[txt]);
+        el.appendChild(cb);
       }
 
       els = root.querySelectorAll('button:not([data-tgx])');
@@ -184,7 +227,7 @@ window.TGExplain = (function () {
     box.setAttribute('data-tgx-watch', '1');
     var run = function () {
       var g = get();
-      apply(box, g.L, g.D, g.cards, g.lang === 'ar', window.TGExplain.LONG);
+      apply(box, g.L, g.D, g.cards, g.lang === 'ar', window.TGExplain.LONG, g.CELLS || {});
     };
     run();
     if (window.MutationObserver) {
@@ -195,5 +238,5 @@ window.TGExplain = (function () {
     }
   }
 
-  return { apply: apply, watch: watch };
+  return { apply: apply, watch: watch, close: closePop };
 })();

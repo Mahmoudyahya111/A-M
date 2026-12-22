@@ -238,7 +238,7 @@ window.TGPayroll = (function () {
     var box = document.getElementById('payBody');
     if (!box) return;
     if (window.TGExplain) TGExplain.watch(box, function () {
-      return { L: L, D: TGExplain.D.payroll, cards: TGExplain.C.payroll, lang: lang() };
+      return { L: L, D: TGExplain.D.payroll, cards: TGExplain.C.payroll, CELLS: (TGExplain.CELLS||{}).payroll, lang: lang() };
     });
     if (S.tab === 'people') return paintPeople(box);
     if (S.tab === 'run') return paintRun(box);

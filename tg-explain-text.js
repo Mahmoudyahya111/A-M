@@ -119,8 +119,32 @@
     credit: ['Credit is the right side: it adds to what you owe or earn, and reduces what you own or spend.',
              'الدائن هو الجانب الأيمن: يزيد ما عليك أو تكسبه، وينقص ما تملكه أو تصرفه.']
   };
+
+  /* Cell-level marks. Only for a cell whose value means something its neighbours do not: a status,
+     a dash, a figure that is not what the column's rule would give. A mark on every row saying the
+     same thing is noise, so anything a whole column shares stays on the column. */
+  var CELLS = {
+    payroll: {
+      'Draft': 'This month is not final yet. You can still change it, nothing is in the books, and no invoice exists.',
+      'مسودة': 'هذا الشهر ليس نهائياً بعد. يمكنك تغييره، ولا شيء في الدفاتر، ولا فاتورة بعد.',
+      'Approved and in the books': 'This month is closed and its wage cost is in the books. It cannot be edited; a correction is a reversal and a new month.',
+      'معتمد ومسجّل': 'هذا الشهر مقفل وتكلفة مرتباته في الدفاتر. لا يمكن تعديله؛ التصحيح يكون بعكس الشهر وتنفيذ شهر جديد.',
+      'Paid': 'The money has left and each person\u2019s net was cleared from the pot they are paid from.',
+      'مصروف': 'خرج المال وخُصم صافي كل شخص من الخزنة التي يُدفع منها.',
+      'Reversed': 'This month was undone in the books. It stays on the list as a record, and the month can be run again.',
+      'معكوس': 'أُلغي هذا الشهر في الدفاتر. ويبقى في القائمة كسجل، ويمكن تنفيذ الشهر مرة أخرى.',
+      '\u2014': 'Nothing to count here: a monthly salary has no number of pieces, days or deliveries.',
+      '\u2013': 'Nothing to count here: a monthly salary has no number of pieces, days or deliveries.'
+    },
+    books: {
+      '0.00': 'Nothing has moved on this line in the dates you chose. It is a real zero, not a missing figure.',
+      '\u2014': 'Nothing to show on this line for these dates.'
+    }
+  };
+
   window.TGExplain = window.TGExplain || {};
   window.TGExplain.LONG = LONG;
   window.TGExplain.D = { payroll: P, books: B };
+  window.TGExplain.CELLS = CELLS;
   window.TGExplain.C = { payroll: PC, books: BC };
 })();
