@@ -130,7 +130,15 @@ window.TGBooks = (function () {
 
   /* ---------------------------------------------------------------- render */
   function render() {
-    return '<style>#tgBooksRoot .tb{min-width:0;width:100%}#tgBooksRoot .tb th,#tgBooksRoot .tb td{font-size:12px;padding:6px 4px}</style>' +
+    return '<style>' +
+      '#tgBooksRoot .tb{min-width:0;width:100%}#tgBooksRoot .tb th,#tgBooksRoot .tb td{font-size:12px;padding:6px 4px}' +
+      '#tgBooksRoot .bk-line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}' +
+      '#tgBooksRoot .bk-f{display:flex;flex-direction:column;gap:3px;font-size:12px;min-width:0}' +
+      '#tgBooksRoot .bk-l{font-weight:600}' +
+      '#tgBooksRoot .bk-h{font-size:11px;opacity:.65;line-height:1.35}' +
+      '#tgBooksRoot .bk-f input,#tgBooksRoot .bk-f select{width:100%;box-sizing:border-box;min-height:38px}' +
+      '@media(max-width:640px){#tgBooksRoot .bk-line{grid-template-columns:1fr!important}}' +
+      '</style>' +
       '<div id="tgBooksRoot" dir="' + (lang() === 'ar' ? 'rtl' : 'ltr') + '">' + bodyHtml() + '</div>';
   }
 
@@ -332,7 +340,7 @@ window.TGBooks = (function () {
       var accs = r.data || [];
       var sel = S.glAccount || (accs[0] && accs[0].id);
       var opts = accs.map(function (a) {
-        return '<option value="' + a.id + '"' + (String(a.id) === String(sel) ? ' selected' : '') + '>' + esc(a.code + ' · ' + name(a)) + '</option>';
+        return '<option value="' + a.id + '"' + (String(a.id) === String(sel) ? ' selected' : '') + '>' + esc(name(a) + ' (' + a.code + ')') + '</option>';
       }).join('');
       sb().rpc('book_gl', { p_account: +sel, p_from: S.from, p_to: S.to }).then(function (g) {
         if (g.error) { box.innerHTML = '<div class="card">' + esc(g.error.message) + '</div>'; return; }
@@ -424,39 +432,45 @@ window.TGBooks = (function () {
 
   /* ---------------------------------------------------------------- manual entry */
   function lineRow() {
-    return '<div class="row bk-line" style="gap:6px;align-items:flex-end;margin-bottom:6px">' +
-      '<label style="font-size:12px;flex:2">' + t('account') + '<br><select class="bkAcc"></select></label>' +
-      '<label style="font-size:12px;width:110px">' + t('debit') + '<br><input class="bkD" type="number" min="0" step="0.01" style="width:100%"></label>' +
-      '<label style="font-size:12px;width:110px">' + t('credit') + '<br><input class="bkC" type="number" min="0" step="0.01" style="width:100%"></label>' +
-      '<label style="font-size:12px;flex:2">' + t('memo') + '<br><input class="bkM" style="width:100%"></label>' +
+    return '<div class="bk-line">' +
+      '<label class="bk-f"><span class="bk-l">' + t('f_account') + '</span>' +
+        '<select class="bkAcc"></select><small class="bk-h">' + t('h_account') + '</small></label>' +
+      '<label class="bk-f"><span class="bk-l">' + t('f_debit') + '</span>' +
+        '<input class="bkD" type="number" min="0" step="0.01"><small class="bk-h">' + t('h_debit') + '</small></label>' +
+      '<label class="bk-f"><span class="bk-l">' + t('f_credit') + '</span>' +
+        '<input class="bkC" type="number" min="0" step="0.01"><small class="bk-h">' + t('h_credit') + '</small></label>' +
+      '<label class="bk-f"><span class="bk-l">' + t('f_line_memo') + '</span>' +
+        '<input class="bkM"><small class="bk-h">' + t('h_line_memo') + '</small></label>' +
       '</div>';
   }
   function fillAccounts() {
     sb().from('book_accounts').select('id,code,name_en,name_ar').eq('active', true).order('code').then(function (r) {
-      var opts = (r.data || []).map(function (a) { return '<option value="' + a.code + '">' + esc(a.code + ' · ' + name(a)) + '</option>'; }).join('');
+      var opts = (r.data || []).map(function (a) { return '<option value="' + a.code + '">' + esc(name(a) + ' (' + a.code + ')') + '</option>'; }).join('');
       Array.prototype.forEach.call(document.querySelectorAll('.bkAcc'), function (s) { s.innerHTML = opts; });
     });
   }
   function paintManual(box) {
-    box.innerHTML = card('<h3>' + t('tab_manual') + '</h3>' +
-      sub(lang() === 'ar' ? 'لأي شيء لم يسجّله المتجر: مصاريف بنكية، سلفة، رأس مال. القيد يُحفظ فقط إذا تساوى المدين والدائن.'
-                           : 'For anything the store did not capture: a bank charge, an advance, capital paid in. It saves only if debit and credit are equal.') +
-      '<div class="row" style="gap:8px;align-items:flex-end;margin-bottom:8px">' +
-        '<label style="font-size:12px">' + t('date') + '<br><input type="date" id="bkMd" value="' + today() + '"></label>' +
-        '<label style="font-size:12px;flex:1">' + t('entry_memo') + '<br><input id="bkMm" style="width:100%"></label></div>' +
+    box.innerHTML = card('<h3>' + t('tab_manual') + '</h3>' + sub(t('manual_help')) +
+      '<div class="bk-line" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">' +
+        '<label class="bk-f"><span class="bk-l">' + t('f_date') + '</span>' +
+          '<input type="date" id="bkMd" value="' + today() + '"><small class="bk-h">' + t('h_date') + '</small></label>' +
+        '<label class="bk-f"><span class="bk-l">' + t('f_entry_memo') + '</span>' +
+          '<input id="bkMm"><small class="bk-h">' + t('h_entry_memo') + '</small></label>' +
+      '</div>' +
+      '<p style="font-size:12px;opacity:.72;margin:10px 0 6px">' + t('manual_lines_help') + '</p>' +
       '<div id="bkLines">' + lineRow() + lineRow() + '</div>' +
       '<div class="row" style="gap:8px"><button class="b" data-bk="addline">' + t('add_line') + '</button>' +
       '<button class="b p" data-bk="saveentry">' + t('save_entry') + '</button></div>') +
-      card('<h3>' + t('transfer') + '</h3>' +
-        '<div class="row" style="gap:8px;align-items:flex-end">' +
-        '<label style="font-size:12px">' + t('date') + '<br><input type="date" id="bkTd" value="' + today() + '"></label>' +
-        '<label style="font-size:12px">' + t('pot_from') + '<br><select id="bkTf"></select></label>' +
-        '<label style="font-size:12px">' + t('pot_to') + '<br><select id="bkTt"></select></label>' +
-        '<label style="font-size:12px">' + t('amount') + '<br><input id="bkTa" type="number" min="0" step="0.01"></label>' +
-        '<button class="b p" data-bk="transfer">' + t('transfer_go') + '</button></div>');
+      card('<h3>' + t('transfer') + '</h3>' + sub(t('transfer_help')) +
+        '<div class="bk-line" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
+        '<label class="bk-f"><span class="bk-l">' + t('f_date') + '</span><input type="date" id="bkTd" value="' + today() + '"><small class="bk-h">' + t('h_date') + '</small></label>' +
+        '<label class="bk-f"><span class="bk-l">' + t('pot_from') + '</span><select id="bkTf"></select><small class="bk-h">' + t('h_pot_from') + '</small></label>' +
+        '<label class="bk-f"><span class="bk-l">' + t('pot_to') + '</span><select id="bkTt"></select><small class="bk-h">' + t('h_pot_to') + '</small></label>' +
+        '<label class="bk-f"><span class="bk-l">' + t('f_amount') + '</span><input id="bkTa" type="number" min="0" step="0.01"><small class="bk-h">' + t('h_amount') + '</small></label>' +
+        '</div><div class="row" style="margin-top:8px"><button class="b p" data-bk="transfer">' + t('transfer_go') + '</button></div>');
     fillAccounts();
     sb().from('book_accounts').select('id,code,name_en,name_ar').eq('pot', true).order('code').then(function (r) {
-      var opts = (r.data || []).map(function (a) { return '<option value="' + a.code + '">' + esc(a.code + ' · ' + name(a)) + '</option>'; }).join('');
+      var opts = (r.data || []).map(function (a) { return '<option value="' + a.code + '">' + esc(name(a) + ' (' + a.code + ')') + '</option>'; }).join('');
       var f = document.getElementById('bkTf'), to = document.getElementById('bkTt');
       if (f) f.innerHTML = opts;
       if (to) to.innerHTML = opts;

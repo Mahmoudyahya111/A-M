@@ -57,7 +57,19 @@ window.TGPayroll = (function () {
     method_row: ['Paid by', 'طريقة الدفع'],
     method_required: ['Choose how this person is paid. A payslip without it cannot be issued and the month will not approve.',
                       'اختر طريقة دفع هذا الشخص. بدونها لا تصدر القسيمة ولا يُعتمد الشهر.'],
-    upto: ['up to', 'حتى']
+    upto: ['up to', 'حتى'],
+    field_help: ['Paid: a monthly salary, or per piece, per delivery or per day. A counted basis takes its number from the store\'s own orders, and you can change it on the run.\n' +
+                 'Rate: what one month, one piece, one delivery or one day pays. Leave it empty and that person is held back with the reason instead of being paid a guess.\n' +
+                 'Paid by: cash, InstaPay, bank or wallet. It decides which pot the money leaves when you mark the month paid, and it prints on the payslip.\n' +
+                 'From and To: when this person started and, if they have left, when they stopped. A month only picks up people who were there in it.\n' +
+                 'Registered for social insurance: only tick it if they are, and give the insured wage. The payslip then shows 11% from them and 18.75% from you, inside the law\'s band.\n' +
+                 'Registered for payroll tax: only tick it if they are. The payslip then withholds salary tax on the annual bands. Unticked, the gross is the net.',
+                 'طريقة الدفع: راتب شهري، أو بالقطعة، أو بالتوصيل، أو باليوم. الطرق المعدودة تأخذ رقمها من طلبات المتجر نفسها ويمكنك تغييره عند التنفيذ.\n' +
+                 'القيمة: ما يُدفع عن الشهر أو القطعة أو التوصيل أو اليوم. اتركها فارغة فيتوقف الشخص بسببه بدل أن يُدفع بالتخمين.\n' +
+                 'يُدفع بـ: نقداً أو إنستاباي أو بنك أو محفظة. وهي تحدد الخزنة التي يخرج منها المال عند تسجيل الصرف، وتُطبع على القسيمة.\n' +
+                 'من وإلى: متى بدأ الشخص ومتى توقف إن كان قد ترك العمل. الشهر يأخذ فقط من كان موجوداً فيه.\n' +
+                 'مسجّل في التأمينات: علّمها فقط إذا كان مسجّلاً، واكتب الأجر التأميني. عندها تُظهر القسيمة ١١٪ عليه و١٨٫٧٥٪ عليك داخل شريحة القانون.\n' +
+                 'مسجّل في ضريبة المرتبات: علّمها فقط إذا كان مسجّلاً. عندها تُحجز ضريبة المرتب على الشرائح السنوية. وبدون التعليم يكون الإجمالي هو الصافي.'],
   };
   var S = { tab: 'people', period: null, lang: 'en', editing: null, run: null };
 
@@ -166,8 +178,7 @@ window.TGPayroll = (function () {
           '<label style="font-size:12px">' + t('si_wage') + '<br><input id="ppSiWage" type="number" min="0" step="0.01" value="' + (p.si_wage == null ? '' : p.si_wage) + '" style="width:120px"></label>' +
           '<label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="ppTax"' + (p.tax_registered ? ' checked' : '') + '> ' + t('taxed') + '</label>' +
           '</div>' +
-          sub(lang() === 'ar' ? 'التأمينات وضريبة المرتبات تُحسب فقط عند تعليم الشخص. وبدون ذلك يكون الإجمالي هو الصافي.'
-                              : 'Insurance and payroll tax are worked out only when you tick them here. Without them the gross is the net.') +
+          '<div style="margin-top:8px;font-size:11.5px;opacity:.7;line-height:1.5">' + t('field_help') + '</div>' +
           '<div class="row" style="gap:8px;margin-top:8px"><button class="b p" data-pay="saveperson" data-id="' + (p.id || '') + '">' + t('save') + '</button>' +
           '<button class="b" data-pay="cancel">' + t('cancel') + '</button></div>');
       } else {
