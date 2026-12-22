@@ -13,7 +13,7 @@ window.TGExplain = (function () {
     '.tgx.tgx-card{font-size:12px;opacity:.75;margin:0 0 8px}' +
     '.tgx.tgx-btn{flex-basis:100%;margin:2px 0 6px}' +
     '.tgx-q{background:none;border:0;padding:0 0 0 4px;font-size:11px;opacity:.55;cursor:pointer;line-height:1;color:inherit;display:inline;vertical-align:baseline}' +
-    '.tgx-long{display:block;margin-top:4px;opacity:.85}' +
+    '.tgx-hintrow td{padding:6px 8px;font-size:11.5px;line-height:1.4;opacity:.8;text-align:start;white-space:normal}' +
     'th{white-space:nowrap}';
 
   function css() {
@@ -75,19 +75,38 @@ window.TGExplain = (function () {
         q.className = 'tgx-q';
         q.setAttribute('aria-label', 'What this column means');
         q.textContent = '\u24d8';
-        var box = line(m[txt], 'tgx-thhint');
         var lk = null, kk;
         for (kk in L) { if (L[kk] && pick(L[kk], ar) === txt) { lk = kk; break; } }
-        if (LONG && lk && LONG[lk]) {
-          var lg = document.createElement('span');
-          lg.className = 'tgx-long';
-          lg.textContent = pick(LONG[lk], ar);
-          box.appendChild(lg);
+        var body = m[txt] + (LONG && lk && LONG[lk] ? ' ' + pick(LONG[lk], ar) : '');
+        /* The explanation opens as a full-width row under the header, never inside the header
+           cell: inside a narrow column the words stack one per line and the header grows taller
+           than the table, which is the fault he saw. */
+        var table = el.closest ? el.closest('table') : null;
+        var row = null;
+        if (table) {
+          if (!table.__tgxRow) {
+            row = document.createElement('tr');
+            row.className = 'tgx-hintrow';
+            var td = document.createElement('td');
+            td.colSpan = table.querySelectorAll('thead th').length || 4;
+            row.appendChild(td);
+            row.hidden = true;
+            var head = table.querySelector('thead tr');
+            if (head && head.parentNode) head.parentNode.insertBefore(row, head.nextSibling);
+            table.__tgxRow = row;
+          }
+          row = table.__tgxRow;
         }
-        box.hidden = true;
-        q.onclick = (function (bx) { return function (e2) { e2.preventDefault(); e2.stopPropagation(); bx.hidden = !bx.hidden; }; })(box);
+        q.onclick = (function (rw, txt2, body2) {
+          return function (e2) {
+            e2.preventDefault(); e2.stopPropagation();
+            if (!rw) return;
+            var cell = rw.firstChild;
+            if (rw.hidden) { cell.textContent = txt2 + ': ' + body2; rw.hidden = false; }
+            else { rw.hidden = true; }
+          };
+        })(row, txt, body);
         el.appendChild(q);
-        el.appendChild(box);
       }
 
       els = root.querySelectorAll('td:not([data-tgx])');
