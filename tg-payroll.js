@@ -58,6 +58,17 @@ window.TGPayroll = (function () {
     method_required: ['Choose how this person is paid. A payslip without it cannot be issued and the month will not approve.',
                       'اختر طريقة دفع هذا الشخص. بدونها لا تصدر القسيمة ولا يُعتمد الشهر.'],
     upto: ['up to', 'حتى'],
+    invoice: ['Invoice', 'فاتورة'], invoice_title: ['Payroll invoice', 'فاتورة مرتب'],
+    invoice_no: ['Invoice number', 'رقم الفاتورة'],
+    del: ['Delete', 'حذف'], restore: ['Restore', 'استعادة'], erase: ['Erase for good', 'حذف نهائي'],
+    confirm_del: ['Delete this person? If they have no payroll history they are removed. If they have, they are archived instead and stay in the months they were paid in, because their wages are already in the books.',
+                  'حذف هذا الشخص؟ إن لم يكن له سجل مرتبات يُحذف نهائياً. وإن كان له سجل يُؤرشف ويبقى في الشهور التي دُفع فيها، لأن مرتباته مسجّلة في الدفاتر بالفعل.'],
+    erased: ['Removed.', 'تم الحذف.'], archived_kept: ['Archived: this person has payroll history, so the months they were paid in are kept. Their wages stay in the books.',
+                                                        'تمت الأرشفة: لهذا الشخص سجل مرتبات، فالشهور التي دُفع فيها محفوظة. ومرتباته باقية في الدفاتر.'],
+    confirm_erase: ['This erases the person and their payroll lines for good. The entries already posted to the books stay. Type their name to continue:',
+                    'هذا يحذف الشخص وسطور مرتباته نهائياً. والقيود المسجّلة في الدفاتر تبقى. اكتب اسمه للمتابعة:'],
+    erased_kept: ['Erased. The books were not touched.', 'تم الحذف النهائي. والدفاتر لم تُمس.'],
+    archived_tag: ['Archived', 'مؤرشف'],
     field_help: ['Paid: a monthly salary, or per piece, per delivery or per day. A counted basis takes its number from the store\'s own orders, and you can change it on the run.\n' +
                  'Rate: what one month, one piece, one delivery or one day pays. Leave it empty and that person is held back with the reason instead of being paid a guess.\n' +
                  'Paid by: cash, InstaPay, bank or wallet. It decides which pot the money leaves when you mark the month paid, and it prints on the payslip.\n' +
@@ -129,7 +140,9 @@ window.TGPayroll = (function () {
     if (v === 'cancel') { S.editing = null; paint(); return; }
     if (v === 'saveperson') { savePerson(el.getAttribute('data-id')); return; }
     if (v === 'edit') { editPerson(el.getAttribute('data-id')); return; }
-    if (v === 'archive') { archivePerson(el.getAttribute('data-id')); return; }
+    if (v === 'remove') { removePerson(el.getAttribute('data-id'), el.getAttribute('data-nm')); return; }
+    if (v === 'restore') { restorePerson(el.getAttribute('data-id')); return; }
+    if (v === 'erase') { erasePerson(el.getAttribute('data-id'), el.getAttribute('data-nm')); return; }
     if (v === 'build') { buildMonth(); return; }
     if (v === 'saveline') { saveLine(el.getAttribute('data-l')); return; }
     if (v === 'approve') { approve(); return; }
@@ -188,11 +201,13 @@ window.TGPayroll = (function () {
       else if (people.length) {
         h += card(tbl([t('person'), t('basis'), t('rate'), t('method'), t('start'), '', ''], people.map(function (p) {
           var nm = (lang() === 'ar' ? (p.name_ar || p.name_en) : p.name_en) || '';
-          return [esc(nm) + (p.active ? '' : ' <span class="tag">' + t('archive') + '</span>'),
+          return [esc(nm) + (p.active ? '' : ' <span class="tag">' + t('archived_tag') + '</span>'),
                   basisName(p.pay_basis), p.rate == null ? '<span style="color:#e74c3c">—</span>' : fm(p.rate),
                   methodName(p.pay_method), esc(p.start_date || ''),
-                  '<button class="b" data-pay="edit" data-id="' + p.id + '">' + t('edit') + '</button>',
-                  p.active ? '<button class="b" data-pay="archive" data-id="' + p.id + '">' + t('archive') + '</button>' : ''];
+                  p.active ? '<button class="b" data-pay="edit" data-id="' + p.id + '">' + t('edit') + '</button>' : '',
+                  p.active
+                    ? '<button class="b" data-pay="remove" data-id="' + p.id + '" data-nm="' + esc(nm) + '">' + t('del') + '</button>'
+                    : '<button class="b" data-pay="restore" data-id="' + p.id + '">' + t('restore') + '</button> <button class="b" data-pay="erase" data-id="' + p.id + '" data-nm="' + esc(nm) + '">' + t('erase') + '</button>'];
         })));
       }
       box.innerHTML = h + ratesCard();
@@ -248,9 +263,30 @@ window.TGPayroll = (function () {
       S.editing = null; paint();
     });
   }
-  function archivePerson(id) {
-    sb().from('pay_people').update({ active: false, end_date: new Date().toISOString().slice(0, 10) }).eq('id', +id).then(function (r) {
+  /* Deleting a person: gone if they were never paid, archived if they were, because their wages
+     are already in the books and a paid month must keep a name against it. */
+  function removePerson(id, nm) {
+    if (!confirm(t('confirm_del'))) return;
+    sb().rpc('pay_remove_person', { p_id: +id }).then(function (r) {
       if (r.error) return alert(r.error.message);
+      var a = (r.data && r.data.action) || 'deleted';
+      alert(a === 'archived' ? t('archived_kept') : t('erased'));
+      paint();
+    });
+  }
+  function restorePerson(id) {
+    sb().rpc('pay_restore_person', { p_id: +id }).then(function (r) {
+      if (r.error) return alert(r.error.message);
+      paint();
+    });
+  }
+  /* The deliberate erase: needs the name typed, and it never touches the journal. */
+  function erasePerson(id, nm) {
+    var typed = prompt(t('confirm_erase') + '\n' + nm, '');
+    if (typed == null) return;
+    sb().rpc('pay_delete_person', { p_id: +id, p_typed: typed }).then(function (r) {
+      if (r.error) return alert(r.error.message);
+      alert(t('erased_kept'));
       paint();
     });
   }
@@ -300,7 +336,7 @@ window.TGPayroll = (function () {
             draft ? '<input class="plOth" data-l="' + l.id + '" type="number" min="0" step="0.01" value="' + num(l.other_deduction) + '" style="width:90px">' : fm(l.other_deduction),
             '<b>' + fm(l.net) + '</b>',
             draft ? '<button class="b" data-pay="saveline" data-l="' + l.id + '">' + t('save') + '</button>'
-                  : '<button class="b" data-pay="payslip" data-r="' + run.id + '" data-l="' + l.id + '">' + t('payslip') + '</button>'];
+                  : '<button class="b" data-pay="payslip" data-r="' + run.id + '" data-l="' + l.id + '">' + t('invoice') + '</button>'];
         });
         rows.push(['<b>' + t('total') + '</b>', '', '<b>' + fm(run.gross) + '</b>', fm(run.si_employee), fm(run.payroll_tax),
                    fm(run.advances), fm(run.other_deductions), '<b>' + fm(run.net) + '</b>', '']);
@@ -386,9 +422,10 @@ window.TGPayroll = (function () {
       var spec = {
         file: 'telegant-payslip-' + nm.replace(/\s+/g, '-') + '-' + d.run.period,
         lang: ar() ? 'ar' : 'en',
-        title: ar() ? 'قسيمة راتب' : 'Payslip',
-        subtitle: nm + ' · ' + d.run.period + ' · ' + t('method_row') + ': ' + methodName(l.paid_method),
-        kpis: [[ar() ? 'الإجمالي' : 'Gross', fm(l.gross) + ' EGP'],
+        title: ar() ? 'فاتورة مرتب' : 'Payroll invoice',
+        subtitle: (l.invoice_no ? t('invoice_no') + ' ' + l.invoice_no + ' · ' : '') + nm + ' · ' + d.run.period + ' · ' + t('method_row') + ': ' + methodName(l.paid_method),
+        kpis: [[t('invoice_no'), l.invoice_no || '-'],
+               [ar() ? 'الإجمالي' : 'Gross', fm(l.gross) + ' EGP'],
                [ar() ? 'الخصومات' : 'Deductions', fm(num(l.si_employee) + num(l.payroll_tax) + num(l.advance) + num(l.other_deduction)) + ' EGP'],
                [ar() ? 'الصافي' : 'Net pay', fm(l.net) + ' EGP']],
         sections: [{

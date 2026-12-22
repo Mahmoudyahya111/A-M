@@ -369,6 +369,9 @@ begin
     values (jid, book_account_id('4050'), 0, r.other_deductions, 'Other deductions');
   end if;
 
+  /* one invoice number per person for this month, stored so a reprint keeps it */
+  perform pay_number_invoices(p_run);
+
   update pay_runs set status = 'approved', journal_id = jid,
     approved_at = now(), approved_by = coalesce(auth.jwt()->>'email','')
   where id = p_run;

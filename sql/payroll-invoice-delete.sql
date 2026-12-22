@@ -1,0 +1,68 @@
+-- TELEGANT - an invoice number for every person in a run, and a safe way to remove a person
+-- Applied: no (run after sql/payroll.sql). Undo: sql/payroll-invoice-delete-undo.sql
+--
+-- 1. pay_lines.invoice_no: one number per person per month, given when the run is approved and
+--    stored, so a past invoice reprints with the same number. Format PAY-<period>-<sequence>.
+-- 2. pay_remove_person: deletes a person who has no payroll history, archives one who has, and
+--    never touches a journal entry that was already posted.
+-- 3. pay_restore_person: brings an archived person back.
+-- 4. pay_delete_person: the owner's deliberate erase, needing the person's name typed, for
+--    someone with history. It removes the payroll lines and the person and leaves the books alone.
+
+alter table public.pay_lines add column if not exists invoice_no text;
+comment on column public.pay_lines.invoice_no is 'The number printed on that person''s invoice for that month. Set once when the run is approved; a reprint reads it, never recomputes it.';
+
+create or replace function public.pay_number_invoices(p_run bigint) returns void
+language plpgsql security definer set search_path = public as $$
+declare r record;
+begin
+  select * into r from pay_runs where id = p_run;
+  if r is null then return; end if;
+  update pay_lines l
+     set invoice_no = 'PAY-' || r.period || '-' || lpad(x.rn::text, 3, '0')
+    from (select id, row_number() over (order by name_en, id) rn from pay_lines where run_id = p_run) x
+   where l.id = x.id and l.invoice_no is null;
+end $$;
+
+create or replace function public.pay_remove_person(p_id bigint) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare p record; n int;
+begin
+  if not is_owner() then raise exception 'Not allowed'; end if;
+  select * into p from pay_people where id = p_id;
+  if p is null then raise exception 'No such person'; end if;
+  select count(*) into n from pay_lines where person_id = p_id;
+  if n > 0 then
+    update pay_people set active = false, end_date = coalesce(end_date, current_date) where id = p_id;
+    return jsonb_build_object('action','archived','lines',n);
+  end if;
+  delete from pay_people where id = p_id;
+  return jsonb_build_object('action','deleted','lines',0);
+end $$;
+
+create or replace function public.pay_restore_person(p_id bigint) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not is_owner() then raise exception 'Not allowed'; end if;
+  update pay_people set active = true, end_date = null where id = p_id;
+end $$;
+
+create or replace function public.pay_delete_person(p_id bigint, p_typed text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare p record;
+begin
+  if not is_owner() then raise exception 'Not allowed'; end if;
+  select * into p from pay_people where id = p_id;
+  if p is null then raise exception 'No such person'; end if;
+  if coalesce(trim(p_typed),'') <> p.name_en then
+    raise exception 'Type the person''s name exactly to erase them';
+  end if;
+  delete from pay_lines where person_id = p_id;
+  delete from pay_people where id = p_id;
+  return jsonb_build_object('deleted', true, 'journal_kept', true);
+end $$;
+
+revoke execute on function public.pay_remove_person(bigint) from anon;
+revoke execute on function public.pay_restore_person(bigint) from anon;
+revoke execute on function public.pay_delete_person(bigint,text) from anon;
+revoke execute on function public.pay_number_invoices(bigint) from anon;
