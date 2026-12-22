@@ -177,13 +177,63 @@
     'Net': ['What actually reaches him: gross minus every deduction.', 'ما يصل إليه فعلاً: الإجمالي ناقص كل الخصومات.'],
     'Role': ['The job he does, which is what the payroll sheet groups people by.', 'وظيفته، وهي التي يجمع بها كشف المرتبات الأشخاص.'],
     'Item': ['One addition or one deduction on this person, with its reason.', 'إضافة أو خصم واحد على هذا الشخص، ومعه سببه.'],
+    'Name': ['Who or what this row is, in the words you saved it under.', 'مين أو إيه هذا السطر، بالكلمات اللي حفظتها بها.'],
+    'Email': ['Where a message to this person goes. Empty means no email is saved.', 'إلى أين تذهب الرسالة لهذا الشخص. فاضي يعني مفيش بريد محفوظ.'],
+    'Phone': ['The number you reach this person on, as they gave it.', 'الرقم اللي توصل بيه الشخص، زي ما كتبه.'],
+    'Address': ['The address this order or this person is tied to.', 'العنوان المرتبط بالأوردر أو بالشخص.'],
+    'Payment': ['How it was paid, and whether the money has actually arrived.', 'اتدفع إزاي، وهل الفلوس وصلت فعلاً.'],
+    'Payment method': ['The way the customer chose to pay: cash, InstaPay, card or wallet.', 'الطريقة اللي اختارها العميل: نقداً أو إنستاباي أو كارت أو محفظة.'],
+    'Subtotal': ['The items before delivery and before any discount.', 'المنتجات قبل التوصيل وقبل أي خصم.'],
+    'Shipping': ['The delivery charge on this order.', 'مصاريف التوصيل على الأوردر.'],
+    'Customer': ['The person who placed the order, by the name on it.', 'الشخص اللي عمل الأوردر، بالاسم اللي عليه.'],
+    'Orders': ['How many orders this row covers.', 'عدد الأوردرات اللي يغطيها السطر.'],
+    'Product': ['The piece this row is about, by the name in the shop.', 'القطعة اللي يخصها السطر، بالاسم في المتجر.'],
+    'Price (EGP)': ['What the shop sells it for today, in pounds.', 'اللي المتجر بيبيعه بيه النهاردة، بالجنيه.'],
+    'Stock': ['How many pieces are in the shop right now, across all sizes.', 'كام قطعة في المتجر دلوقتي، على كل المقاسات.'],
+    'Stock by size': ['The count in each size, typed here; the total under them follows what you type.', 'العدد في كل مقاس، تكتبه هنا؛ والمجموع تحتها يتبع اللي تكتبه.'],
+    'Category': ['The shelf this product sits on in the shop.', 'الرف اللي المنتج عليه في المتجر.'],
+    'Offer': ['A lower price that shows as an offer beside the real one.', 'سعر أقل يظهر كعرض جانب السعر الأصلي.'],
+    'Units': ['How many pieces were sold or moved in this row.', 'كام قطعة اتباعت أو اتحركت في السطر.'],
+    'Revenue': ['Money that came in from sales in this row, before costs.', 'فلوس دخلت من البيع في السطر، قبل التكاليف.'],
+    'Expenses': ['Money that went out in this row.', 'فلوس خرجت في السطر.'],
+    'Net profit': ['What is left after every cost in this row: revenue minus expenses.', 'اللي فاضل بعد كل التكاليف في السطر: الإيراد ناقص المصاريف.'],
+    'Money in': ['Everything that came into the shop in these dates.', 'كل اللي دخل المتجر في التواريخ دي.'],
+    'Money out': ['Everything that left the shop in these dates.', 'كل اللي خرج من المتجر في التواريخ دي.'],
+    'Supplier': ['Who you bought this from.', 'مين اشتريت منه.'],
+    'Tax invoice': ['Whether the supplier gave you a tax invoice for this purchase, and whether it is on file.', 'هل المورد إداك فاتورة ضريبية على الشراء، وهل هي محفوظة.'],
+    'Reason': ['Why this happened, in the words that were written at the time.', 'ليه حصل كده، بالكلمات اللي اتكتبت وقتها.'],
+    'Reference': ['The number that ties this row to the transfer, the order or the document it came from.', 'الرقم اللي يربط السطر بالتحويل أو الأوردر أو المستند اللي جاء منه.'],
+    'Actions': ['What you can do to this row. Nothing here happens by itself.', 'اللي تقدر تعمله على السطر. ولا حاجة بتحصل لوحدها.'],
+    'Role': ['What this person is allowed to do on the site.', 'الشخص ده مسموح له يعمل إيه على الموقع.'],
+    'Joined': ['The day this account was created.', 'اليوم اللي اتفتح فيه الحساب.'],
+    'Two-factor': ['Whether this person signs in with a code from their phone as well as a password.', 'هل بيدخل بكود من تليفونه مع كلمة المرور.'],
+    'Views': ['How many times this page or product was opened.', 'كام مرة اتفتحت الصفحة أو المنتج.'],
+    'Visitors': ['How many different people opened it.', 'كام شخص مختلف فتحه.'],
+    'Spend': ['What was paid for this campaign.', 'اللي اتدفع على الحملة.'],
+    'Campaign': ['The campaign this row belongs to, by the name you gave it.', 'الحملة اللي يخصها السطر، بالاسم اللي سميته.'],
+    'When': ['The day and time this happened.', 'اليوم والوقت اللي حصل فيه.'],
+    'Who': ['The person this row is about.', 'الشخص اللي عنه السطر.'],
+    'Month': ['The month this row covers.', 'الشهر اللي يغطيه السطر.'],
     'Total': ['The sum of the rows above it.', 'مجموع السطور أعلاه.']
   };
+
+
+  /* One combined cell dictionary for the pages outside Books and Payroll, where a cell is only
+     ever marked when its value means something its neighbours do not. */
+  var CELLSALL = {};
+  (function () {
+    var k, src;
+    for (var j = 0; j < 2; j++) {
+      src = j ? CELLS.books : CELLS.payroll;
+      for (k in src) CELLSALL[k] = src[k];
+    }
+  })();
 
   window.TGExplain = window.TGExplain || {};
   window.TGExplain.LONG = LONG;
   window.TGExplain.D = { payroll: P, books: B };
   window.TGExplain.CELLS = CELLS;
+  window.TGExplain.CELLSALL = CELLSALL;
   window.TGExplain.HDR = HDR;
   window.TGExplain.C = { payroll: PC, books: BC };
 })();
