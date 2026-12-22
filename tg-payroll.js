@@ -48,7 +48,16 @@ window.TGPayroll = (function () {
     confirm_reverse: ['Reverse this month? The journal entries are reversed and the month can be run again.', 'عكس هذا الشهر؟ ستُعكس القيود ويمكن تنفيذ الشهر مرة أخرى.'],
     loading: ['Loading...', 'جارٍ التحميل...'], err: ['Payroll is not set up yet. Run sql/payroll.sql (after sql/books-core.sql) in the Supabase SQL editor.', 'المرتبات غير مجهّزة. شغّل sql/payroll.sql بعد sql/books-core.sql في محرر SQL.'],
     suggest: ['from the store', 'من المتجر'], total: ['Total', 'الإجمالي'],
-    period_lbl: ['Payslip for', 'قسيمة راتب عن'], paid_on: ['Paid on', 'تاريخ الصرف']
+    period_lbl: ['Payslip for', 'قسيمة راتب عن'], paid_on: ['Paid on', 'تاريخ الصرف'],
+    rates: ['The figures the payroll uses', 'الأرقام التي تحسب بها المرتبات'],
+    rates_lead: ['These come from the law, with the date each set took effect. A payslip for a past month uses the set that was in force then, so reprinting an old one never changes its numbers. When a figure changes, a new dated set is added here.',
+                 'هذه من القانون، ومعها تاريخ سريان كل مجموعة. قسيمة شهر سابق تستخدم المجموعة التي كانت سارية وقتها، فإعادة طبع قسيمة قديمة لا تغيّر أرقامها. وعند تغيّر أي رقم تُضاف مجموعة جديدة بتاريخها.'],
+    eff_from: ['In force from', 'سارية من'], si_band: ['Insured wage band', 'شريحة الأجر التأميني'],
+    exemption: ['Personal exemption (a year)', 'الإعفاء الشخصي (سنوياً)'], bands: ['Salary tax bands', 'شرائح ضريبة المرتب'],
+    method_row: ['Paid by', 'طريقة الدفع'],
+    method_required: ['Choose how this person is paid. A payslip without it cannot be issued and the month will not approve.',
+                      'اختر طريقة دفع هذا الشخص. بدونها لا تصدر القسيمة ولا يُعتمد الشهر.'],
+    upto: ['up to', 'حتى']
   };
   var S = { tab: 'people', period: null, lang: 'en', editing: null, run: null };
 
@@ -174,7 +183,34 @@ window.TGPayroll = (function () {
                   p.active ? '<button class="b" data-pay="archive" data-id="' + p.id + '">' + t('archive') + '</button>' : ''];
         })));
       }
-      box.innerHTML = h;
+      box.innerHTML = h + ratesCard();
+      ratesFill();
+    });
+  }
+
+  /* The figures the payroll uses, with the date each set took effect. Read from pay_rates so a
+     change of law is a new dated row, never an edit that would rewrite an old payslip. */
+  function ratesCard() {
+    return '<div class="card" id="payRatesCard"><h3>' + t('rates') + '</h3>' + sub(t('rates_lead')) +
+      '<div id="payRates">' + t('loading') + '</div></div>';
+  }
+  function ratesFill() {
+    var el = document.getElementById('payRates');
+    if (!el) return;
+    sb().from('pay_rates').select('*').order('effective_from', { ascending: false }).limit(6).then(function (r) {
+      if (r.error || !r.data) { el.innerHTML = '<small>' + esc((r.error && r.error.message) || '') + '</small>'; return; }
+      el.innerHTML = r.data.map(function (x) {
+        var bands = (x.bands || []).map(function (b) {
+          var up = b[0] == null ? '∞' : fm(b[0], 0);
+          return fm(up, 0) + ' → ' + (num(b[1]) * 100).toFixed(1) + '%';
+        }).join(' · ');
+        return '<div style="border-top:1px solid var(--line);padding:7px 0;font-size:13px">' +
+          '<b>' + t('eff_from') + ' ' + esc(x.effective_from) + '</b><br>' +
+          (lang() === 'ar' ? 'تأمينات: ' : 'Insurance: ') + (num(x.si_employee) * 100).toFixed(2) + '% / ' +
+          (num(x.si_employer) * 100).toFixed(2) + '% · ' + t('si_band') + ' ' + fm(x.si_floor, 0) + ' – ' + fm(x.si_cap, 0) + '<br>' +
+          t('exemption') + ': ' + fm(x.exemption, 0) + '<br>' +
+          '<small style="opacity:.75">' + t('bands') + ': ' + esc(bands) + '</small></div>';
+      }).join('');
     });
   }
   function editPerson(id) {
@@ -193,6 +229,7 @@ window.TGPayroll = (function () {
       tax_registered: !!(document.getElementById('ppTax') || {}).checked
     };
     if (!row.name_en) { alert(t('name_en')); return; }
+    if (!row.pay_method) { alert(t('method_required')); return; }
     var q = id ? sb().from('pay_people').update(row).eq('id', +id) : sb().from('pay_people').insert(row);
     q.then(function (r) {
       if (r.error) return alert(r.error.message);
@@ -338,7 +375,7 @@ window.TGPayroll = (function () {
         file: 'telegant-payslip-' + nm.replace(/\s+/g, '-') + '-' + d.run.period,
         lang: ar() ? 'ar' : 'en',
         title: ar() ? 'قسيمة راتب' : 'Payslip',
-        subtitle: nm + ' · ' + d.run.period,
+        subtitle: nm + ' · ' + d.run.period + ' · ' + t('method_row') + ': ' + methodName(l.paid_method),
         kpis: [[ar() ? 'الإجمالي' : 'Gross', fm(l.gross) + ' EGP'],
                [ar() ? 'الخصومات' : 'Deductions', fm(num(l.si_employee) + num(l.payroll_tax) + num(l.advance) + num(l.other_deduction)) + ' EGP'],
                [ar() ? 'الصافي' : 'Net pay', fm(l.net) + ' EGP']],

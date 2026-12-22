@@ -31,6 +31,16 @@ window.TGBooks = (function () {
     tab_vat: ['VAT', 'القيمة المضافة'],
     tab_manual: ['Manual entry', 'قيد يدوي'],
     tab_periods: ['Months', 'الشهور'],
+    tab_rec: ['Agrees with the report', 'المطابقة مع التقرير'],
+    rec_lead: ['The Business report in Accounting is a management view. This compares it with the books for the same dates and names every difference, so the two can never drift apart unnoticed.',
+               'تقرير الأعمال في المحاسبة عرض إداري. هذه الشاشة تقارنه بالدفاتر لنفس الفترة وتسمّي كل فرق، فلا ينفصل الرقمان دون أن يظهر.'],
+    rec_sales: ['Sales', 'المبيعات'], rec_other: ['Other income', 'إيرادات أخرى'], rec_refunds: ['Refunds', 'مرتجعات'],
+    rec_report: ['In the report', 'في التقرير'], rec_books: ['In the books', 'في الدفاتر'],
+    rec_stock: ['Stock bought but not sold yet', 'مخزون اشتريته ولم يُبع بعد'],
+    rec_wages: ['Wages and employer insurance (the report has no line for them)', 'الرواتب والتأمينات (التقرير لا يذكرها)'],
+    rec_unexplained: ['Unexplained', 'غير مفسَّر'],
+    rec_ok: ['The report and the books agree to the piastre.', 'التقرير والدفاتر متطابقان تماماً.'],
+    rec_bad: ['These do not agree yet. Everything in Books > Waiting to post has to be posted first.', 'هذه لا تتطابق بعد. يجب تسجيل كل ما في الدفاتر ← بانتظار التسجيل أولاً.'],
     from: ['From', 'من'], to: ['To', 'to'], show: ['Show', 'اعرض'],
     post_all: ['Post everything waiting', 'سجّل كل ما ينتظر'],
     nothing_waiting: ['Nothing is waiting. Everything the store recorded is in the books.', 'لا شيء ينتظر. كل ما سجّله المتجر في الدفاتر.'],
@@ -69,6 +79,18 @@ window.TGBooks = (function () {
     no_rows: ['Nothing here for this period.', 'لا شيء في هذه الفترة.'],
     csv: ['Download the journal (.csv)', 'نزّل الدفتر (.csv)'],
     all_accounts: ['All accounts', 'كل الحسابات'],
+    start_title: ['The books start here', 'الدفاتر تبدأ هنا'],
+    start_lead: ['Nothing is booked before this day. Pick the day you want the books to begin; everything the store recorded before it is brought in as opening balances, shown to you first so you can check them. No month can be closed until this is set.',
+                 'لا شيء يُسجَّل قبل هذا اليوم. اختر اليوم الذي تبدأ منه الدفاتر؛ وكل ما سجّله المتجر قبله يُدخل كأرصدة افتتاحية تُعرض عليك أولاً لتراجعها. ولا يمكن إغلاق أي شهر قبل تحديده.'],
+    start_btn: ['Show what would come in', 'اعرض ما سيُدخل'],
+    start_confirm: ['Start the books on this day', 'ابدأ الدفاتر في هذا اليوم'],
+    start_set: ['The books start on', 'الدفاتر تبدأ في'],
+    o_cash: ['Money in hand (delivered orders less what went out)', 'النقدية (طلبات مُسلَّمة ناقص ما خرج)'],
+    o_stock: ['Stock on the shelf, at cost', 'المخزون بالتكلفة'],
+    o_owed: ['Owed to suppliers', 'مستحق للموردين'],
+    o_capital: ['Opening capital', 'رأس المال الافتتاحي'],
+    o_note: ['This is what the store\'s own records say. Check it against the real drawer, the bank and the shelf before you confirm; after it is posted, a correction is a journal entry, not an edit.',
+             'هذا ما تقوله سجلات المتجر. راجعه على الخزنة الفعلية والبنك والرف قبل التأكيد؛ وبعد تسجيله يكون التصحيح بقيد، لا بتعديل.'],
     entry_saved: ['Entry saved.', 'تم حفظ القيد.']
   };
   var S = { tab: 'status', from: null, to: null, glAccount: null, lang: 'en', data: null };
@@ -108,7 +130,7 @@ window.TGBooks = (function () {
         '<button class="b" data-bk="lang">' + (ar ? 'English' : 'العربية') + '</button></div>' +
       sub(t('lead')) +
       '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">' +
-        ['status', 'tb', 'pnl', 'bs', 'gl', 'vat', 'manual', 'periods'].map(function (k) {
+        ['status', 'tb', 'pnl', 'bs', 'gl', 'vat', 'rec', 'manual', 'periods'].map(function (k) {
           return '<button class="b' + (S.tab === k ? ' p' : '') + '" data-bk="tab:' + k + '">' + t('tab_' + k) + '</button>';
         }).join('') +
       '</div>' +
@@ -161,6 +183,8 @@ window.TGBooks = (function () {
     if (v === 'saveentry') { saveEntry(); return; }
     if (v === 'transfer') { doTransfer(); return; }
     if (v === 'csv') { downloadJournal(); return; }
+    if (v === 'startpropose') { proposeStart(); return; }
+    if (v === 'startgo') { goStart(); return; }
   }
   function saveCfg() {
     var on = document.getElementById('bkVat'), rate = document.getElementById('bkVatRate');
@@ -184,6 +208,7 @@ window.TGBooks = (function () {
     if (S.tab === 'bs') return paintBs(box);
     if (S.tab === 'gl') return paintGl(box);
     if (S.tab === 'vat') return paintVat(box);
+    if (S.tab === 'rec') return paintRec(box);
     if (S.tab === 'manual') return paintManual(box);
     if (S.tab === 'periods') return paintPeriods(box);
   }
@@ -323,6 +348,57 @@ window.TGBooks = (function () {
       });
   }
 
+  /* ---------------------------------------------------------------- agrees with the report */
+  /* The Business report counts a purchase as cost the day it is typed. The books count the cost
+     when a shirt sells. Both are right for their purpose, and this screen shows exactly what
+     separates them, so a real disagreement is never hidden inside that known difference. */
+  function paintRec(box) {
+    box.innerHTML = t('loading');
+    Promise.all([window.bizLoad ? window.bizLoad() : Promise.resolve(null),
+                 sb().rpc('book_pnl', { p_from: S.from, p_to: S.to })]).then(function (res) {
+      var d = res[0], pnl = res[1] && res[1].data;
+      if (!d || !pnl || !window.biz) { box.innerHTML = card(esc(t('err'))); return; }
+      var B = window.biz(d, S.from, S.to);
+      var inc = {};
+      (pnl.income || []).forEach(function (x) { inc[x.code] = num(x.amount); });
+      var bookRev = num(pnl.revenue);
+      var otherBook = num(inc['4020']);
+      var refundBook = num(inc['4035']);           /* a debit in an income account, so negative */
+      var salesBook = bookRev - otherBook - refundBook;
+      var wagesBook = num(pnl.wages) + num(pnl.employer_si);
+      var stockMove = num(B.purchases) - num(pnl.cogs);
+      var unexplained = num(pnl.net_profit) - num(B.net) - stockMove + wagesBook;
+      var salesDiff = salesBook - num(B.rev);
+      var otherDiff = otherBook - num(B.other);
+      var refundDiff = (-refundBook) - num(B.refunds);
+      var ok = Math.abs(salesDiff) < 0.005 && Math.abs(otherDiff) < 0.005 &&
+               Math.abs(refundDiff) < 0.005 && Math.abs(unexplained) < 0.005;
+
+      var row = function (label, a, b, diff, strong) {
+        return '<tr' + (strong ? ' style="font-weight:700"' : '') + '><td>' + esc(label) + '</td>' +
+          '<td style="text-align:right">' + fm(a) + '</td><td style="text-align:right">' + fm(b) + '</td>' +
+          '<td style="text-align:right' + (Math.abs(diff) > 0.005 ? ';color:#e74c3c' : '') + '">' + fm(diff) + '</td></tr>';
+      };
+      var h = card('<h3>' + t('tab_rec') + ' · ' + esc(S.from) + ' → ' + esc(S.to) + '</h3>' + sub(t('rec_lead')) +
+        '<div style="overflow-x:auto"><table class="tb"><thead><tr><th></th><th style="text-align:right">' + t('rec_report') +
+        '</th><th style="text-align:right">' + t('rec_books') + '</th><th style="text-align:right">' + t('difference') + '</th></tr></thead><tbody>' +
+        row(t('rec_sales'), B.rev, salesBook, salesDiff) +
+        row(t('rec_other'), B.other, otherBook, otherDiff) +
+        row(t('rec_refunds'), B.refunds, -refundBook, refundDiff) +
+        row(t('net'), B.net, pnl.net_profit, num(pnl.net_profit) - num(B.net), true) +
+        '</tbody></table></div>');
+
+      h += card('<h3>' + t('difference') + '</h3>' +
+        '<div style="overflow-x:auto"><table class="tb"><tbody>' +
+        '<tr><td>' + t('rec_stock') + '</td><td style="text-align:right">' + fm(stockMove) + '</td></tr>' +
+        '<tr><td>' + t('rec_wages') + '</td><td style="text-align:right">' + fm(-wagesBook) + '</td></tr>' +
+        '<tr style="font-weight:700"><td>' + t('rec_unexplained') + '</td><td style="text-align:right' +
+          (Math.abs(unexplained) > 0.005 ? ';color:#e74c3c' : '') + '">' + fm(unexplained) + '</td></tr>' +
+        '</tbody></table></div>' + sub(ok ? t('rec_ok') : t('rec_bad')));
+      box.innerHTML = h;
+    }).catch(function (e) { box.innerHTML = card(esc(e.message || t('err'))); });
+  }
+
   /* ---------------------------------------------------------------- manual entry */
   function lineRow() {
     return '<div class="row bk-line" style="gap:6px;align-items:flex-end;margin-bottom:6px">' +
@@ -412,7 +488,18 @@ window.TGBooks = (function () {
       if (!rows.some(function (p) { return p.period === thisMonth; })) {
         list.unshift([esc(thisMonth), t('open'), '<button class="b" data-bk="close" data-p="' + esc(thisMonth) + '">' + t('close') + '</button>']);
       }
-      box.innerHTML = card('<h3>' + t('tab_periods') + '</h3>' +
+      var startCfg = cfg.start || '';
+      var startCard;
+      if (!startCfg) {
+        startCard = card('<h3>' + t('start_title') + '</h3>' + sub(t('start_lead')) +
+          '<div class="row" style="gap:8px;align-items:flex-end">' +
+          '<label style="font-size:12px">' + t('date') + '<br><input type="date" id="bkStart" value="' + today() + '"></label>' +
+          '<button class="b" data-bk="startpropose">' + t('start_btn') + '</button></div>' +
+          '<div id="bkStartBox" style="margin-top:10px"></div>');
+      } else {
+        startCard = card('<h3>' + t('start_title') + '</h3><p><b>' + t('start_set') + ' ' + esc(startCfg) + '</b></p>');
+      }
+      box.innerHTML = startCard + card('<h3>' + t('tab_periods') + '</h3>' +
         tbl([t('period'), t('status'), ''], list)) +
         card('<h3>' + t('settings') + '</h3>' +
           '<div class="row" style="gap:10px;align-items:flex-end">' +
@@ -424,6 +511,35 @@ window.TGBooks = (function () {
         card('<button class="b" data-bk="csv">' + t('csv') + '</button>');
     });
   }
+  /* Show what the store's own records say the position was on the day the books start, then let
+     him confirm it. Nothing posts until he presses the second button. */
+  function proposeStart() {
+    var d = document.getElementById('bkStart'), box = document.getElementById('bkStartBox');
+    if (!d || !box) return;
+    box.innerHTML = t('loading');
+    sb().rpc('book_opening_proposal', { p_date: d.value }).then(function (r) {
+      if (r.error) { box.innerHTML = '<div class="card">' + esc(r.error.message) + '</div>'; return; }
+      var p = r.data || {};
+      S.startLines = p.lines || [];
+      box.innerHTML = '<div style="overflow-x:auto"><table class="tb"><tbody>' +
+        '<tr><td>' + t('o_cash') + '</td><td style="text-align:right">' + fm(p.cash) + '</td></tr>' +
+        '<tr><td>' + t('o_stock') + '</td><td style="text-align:right">' + fm(p.stock) + '</td></tr>' +
+        '<tr><td>' + t('o_owed') + '</td><td style="text-align:right">' + fm(p.suppliers_owed) + '</td></tr>' +
+        '<tr style="font-weight:700"><td>' + t('o_capital') + '</td><td style="text-align:right">' + fm(p.capital) + '</td></tr>' +
+        '</tbody></table></div>' + sub(t('o_note')) +
+        '<button class="b p" data-bk="startgo">' + t('start_confirm') + ' · ' + esc(p.date) + '</button>';
+    });
+  }
+  function goStart() {
+    var d = document.getElementById('bkStart');
+    var date = (d && d.value) || today();
+    if (!S.startLines || !S.startLines.length) { alert(t('start_btn')); return; }
+    sb().rpc('book_set_start', { p_date: date, p_lines: S.startLines }).then(function (r) {
+      if (r.error) return alert(r.error.message);
+      S.startLines = null; paint();
+    });
+  }
+
   function closePeriod(p) {
     if (!p) return;
     if (!confirm(t('confirm_close'))) return;
