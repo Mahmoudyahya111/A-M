@@ -43,12 +43,14 @@ end $$;
 create or replace function public.pay_add_item(p_line bigint, p_kind text, p_code text,
   p_amount numeric, p_label_en text default null, p_label_ar text default null, p_repeats boolean default false)
 returns bigint language plpgsql security definer set search_path = public as $$
-declare jid bigint; l record;
+declare jid bigint; l record; st text;
 begin
   if not is_owner() then raise exception 'Not allowed'; end if;
   select * into l from pay_lines where id = p_line;
   if l is null then raise exception 'No such payroll line';
-  if coalesce(l.frozen,false) then raise exception 'This month is approved. Reverse it before changing a line.'; end if;
+  /* The freeze lives on the month, not on the line: an approved or paid month is closed. */
+  select status into st from pay_runs where id = l.run_id;
+  if st in ('approved','paid') then raise exception 'This month is approved. Reverse it before changing a line.'; end if;
   if p_kind not in ('addition','deduction') then raise exception 'An item is either an addition or a deduction'; end if;
   if coalesce(p_amount,0) <= 0 then raise exception 'The amount has to be more than zero'; end if;
   if p_code = 'custom' and coalesce(trim(p_label_en), '') = '' then
