@@ -69,6 +69,23 @@ window.TGPayroll = (function () {
                'شهر واحد: جهّزه، اقرأ كل سطر، ثم اعتمده في الدفاتر. كل رقم محسوب من أجر الشخص نفسه، وأي نقص يوقف السطر بسببه بدل أن يُدفع بالتخمين.'],
     lead_past: ['Every month you have run, newest first. Draft can still change, approved is frozen in the books, paid has left the bank, reversed was undone.',
                 'كل شهر نفّذته، الأحدث أولاً. المسودة قابلة للتغيير، والمعتمد مقفل في الدفاتر، والمصروف خرج من الخزنة، والمعكوس أُلغي.'],
+    items_title: ['Bonuses and deductions', 'المكافآت والخصومات'],
+    items_lead: ['Each one is its own line with its own reason, so the payslip says why money was added or taken, not just how much. Add a line, or remove one, while the month is still a draft.', 'كل واحدة سطر مستقل بسببه، فتشرح القسيمة سبب إضافة المال أو خصمه لا مقداره فقط. أضف سطراً أو احذف سطراً ما دام الشهر مسودة.'],
+    item_kind: ['Addition or deduction', 'إضافة أم خصم'],
+    item_reason: ['Reason', 'السبب'],
+    item_amount: ['Amount (EGP)', 'المبلغ (جنيه)'],
+    item_name: ['Name, if it is your own', 'الاسم، إن كان من عندك'],
+    item_add: ['Add the line', 'أضف السطر'],
+    addition: ['Added to pay', 'يُضاف للأجر'],
+    deduction: ['Taken off pay', 'يُخصم من الأجر'],
+    remove: ['Remove', 'احذف'],
+    no_items: ['No bonus or deduction on this person this month.', 'لا مكافأة ولا خصم لهذا الشخص هذا الشهر.'],
+    custom: ['Your own line', 'سطر من عندك'],
+    r_bonus: ['Bonus', 'مكافأة'], r_incentive: ['Incentive', 'حافز'], r_overtime: ['Overtime', 'ساعات إضافية'],
+    r_reimbursement: ['Reimbursement', 'بدل مصاريف'], r_advance: ['Advance repayment', 'سداد سلفة'],
+    r_absence: ['Absence', 'غياب'], r_penalty: ['Penalty', 'جزاء'], r_damage: ['Damage', 'تلف'],
+    r_custom: ['Something else (you name it)', 'شيء آخر (تسميه أنت)'],
+    items_title2: ['', ''],
     clear_title: ['Testing: clear payroll data', 'للاختبار: مسح بيانات المرتبات'],
     clear_lead: ['Removes every person, month, line, invoice and the wage entries those months posted, so the tab goes back to empty. It cannot touch orders, customers or the rest of the books, and it never removes an owner account: anyone whose staff login is an owner stays. This one really deletes, unlike the archive you get when you delete a person who has been paid.',
                  'يحذف كل شخص وشهر وسطر وفاتورة والقيود التي سجّلتها تلك الشهور، فتعود الصفحة فارغة. ولا يمس الطلبات أو العملاء أو بقية الدفاتر، ولا يحذف حساب مالك أبداً: من كان حسابه حساب مالك يبقى. هذا حذف فعلي، بخلاف الأرشفة عند حذف شخص دُفع له.'],
@@ -144,6 +161,17 @@ window.TGPayroll = (function () {
   function wire() { paint(); }
   document.addEventListener('click', onClick);
 
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (!el || !el.classList || !el.classList.contains('itKind')) return;
+    var lid = el.getAttribute('data-l');
+    var sel = document.querySelector('.itCode[data-l="' + lid + '"]');
+    if (!sel) return;
+    var list = el.value === 'addition' ? ADD : DED;
+    sel.innerHTML = list.map(function (c) { return '<option value="' + c + '">' + t('r_' + c) + '</option>'; }).join('');
+  });
+
+
   function onClick(e) {
     var el = e.target && e.target.closest ? e.target.closest('[data-pay]') : null;
     if (!el) return;
@@ -163,6 +191,26 @@ window.TGPayroll = (function () {
     if (v === 'remove') { removePerson(el.getAttribute('data-id'), el.getAttribute('data-nm')); return; }
     if (v === 'restore') { restorePerson(el.getAttribute('data-id')); return; }
     if (v === 'erase') { erasePerson(el.getAttribute('data-id'), el.getAttribute('data-nm')); return; }
+    if (v === 'additem') {
+      var lid = el.getAttribute('data-l');
+      var kind = document.querySelector('.itKind[data-l="' + lid + '"]').value;
+      var code = document.querySelector('.itCode[data-l="' + lid + '"]').value;
+      var amt = Number(document.querySelector('.itAmt[data-l="' + lid + '"]').value);
+      var nm = document.querySelector('.itName[data-l="' + lid + '"]').value;
+      sb().rpc('pay_add_item', { p_line: +lid, p_kind: kind, p_code: code, p_amount: amt,
+        p_label_en: nm || null, p_label_ar: null, p_repeats: false }).then(function (r) {
+        if (r.error) { alert(r.error.message); return; }
+        paint();
+      });
+      return;
+    }
+    if (v === 'delitem') {
+      sb().rpc('pay_del_item', { p_item: +el.getAttribute('data-i') }).then(function (r) {
+        if (r.error) { alert(r.error.message); return; }
+        paint();
+      });
+      return;
+    }
     if (v === 'build') { buildMonth(); return; }
     if (v === 'saveline') { saveLine(el.getAttribute('data-l')); return; }
     if (v === 'approve') { approve(); return; }
@@ -346,6 +394,9 @@ window.TGPayroll = (function () {
       sb().from('pay_lines').select('*').eq('run_id', run.id).order('name_en').then(function (lr) {
         if (lr.error) { box.innerHTML = card(esc(t('err')) + '<br><small>' + esc(lr.error.message) + '</small>'); return; }
         var lines = lr.data || [];
+        var ids = lines.map(function (l) { return l.id; });
+        return sb().from('pay_items').select('*').in('line_id', ids.length ? ids : [0]).then(function (ir) {
+        var items = ir.data || [];
         var draft = run.status === 'draft';
         var bad = lines.filter(function (l) { return l.incomplete; });
         var h = card(sub(t('lead_run')) + '<div class="row" style="align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
@@ -392,10 +443,44 @@ window.TGPayroll = (function () {
         });
         roleRows.push(['<b>' + t('total') + '</b>', lines.length, '<b>' + fm(run.gross) + '</b>', '<b>' + fm(run.net) + '</b>']);
         box.innerHTML = h + card(tbl([t('person'), t('count'), t('gross'), t('si_ee'), t('ptax'), t('advance'), t('other'), t('net'), ''], rows)) +
-          card('<h3>' + t('by_role') + '</h3>' + tbl([t('role'), t('person'), t('gross'), t('net')], roleRows));
+          card('<h3>' + t('by_role') + '</h3>' + tbl([t('role'), t('person'), t('gross'), t('net')], roleRows)) +
+          itemsCard(lines, items, draft);
+        });
       });
     });
   }
+  var ADD = ['bonus', 'incentive', 'overtime', 'reimbursement', 'custom'];
+  var DED = ['advance', 'absence', 'penalty', 'damage', 'custom'];
+
+  function itemsCard(lines, items, draft) {
+    if (!lines.length) return '';
+    var by = {};
+    items.forEach(function (i) { (by[i.line_id] = by[i.line_id] || []).push(i); });
+    var blocks = lines.map(function (l) {
+      var mine = by[l.id] || [];
+      var list = mine.length ? mine.map(function (i) {
+        return '<div class="row" style="gap:6px;align-items:center;justify-content:space-between">' +
+          '<div>' + (i.kind === 'addition' ? '<b>+</b> ' : '<b>-</b> ') +
+          esc(i.code === 'custom' ? (i.label_en || i.label_ar || t('custom')) : t('r_' + i.code)) +
+          ' &middot; ' + fm(i.amount) + ' EGP</div>' +
+          (draft ? '<button class="b" data-pay="delitem" data-i="' + i.id + '">' + t('remove') + '</button>' : '') +
+          '</div>';
+      }).join('') : '<div style="font-size:12px;opacity:.6">' + t('no_items') + '</div>';
+      var adder = draft ? '<div class="row" style="gap:6px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">' +
+        '<label style="font-size:12px">' + t('item_kind') + '<br><select class="itKind" data-l="' + l.id + '">' +
+          '<option value="addition">' + t('addition') + '</option><option value="deduction">' + t('deduction') + '</option></select></label>' +
+        '<label style="font-size:12px">' + t('item_reason') + '<br><select class="itCode" data-l="' + l.id + '">' +
+          ADD.map(function (c) { return '<option value="' + c + '">' + t('r_' + c) + '</option>'; }).join('') +
+        '</select></label>' +
+        '<label style="font-size:12px">' + t('item_amount') + '<br><input class="itAmt" data-l="' + l.id + '" type="number" min="0" step="0.01" style="width:100px"></label>' +
+        '<label style="font-size:12px">' + t('item_name') + '<br><input class="itName" data-l="' + l.id + '" style="min-width:120px"></label>' +
+        '<button class="b" data-pay="additem" data-l="' + l.id + '">' + t('item_add') + '</button></div>' : '';
+      return '<div style="padding:10px 0;border-bottom:1px solid var(--line)">' +
+        '<div style="font-weight:600;margin-bottom:6px">' + esc(l.name_en) + '</div>' + list + adder + '</div>';
+    }).join('');
+    return card('<h3>' + t('items_title') + '</h3>' + sub(t('items_lead')) + blocks);
+  }
+
   function buildMonth() {
     var el = document.getElementById('payPeriod');
     if (el && el.value) S.period = el.value;
