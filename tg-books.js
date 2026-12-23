@@ -40,6 +40,8 @@ window.TGBooks = (function () {
                 'لما مكتوب "مش محدد"، الفلوس متسجّلة بس لسه مش في الدفاتر. حدّد الحساب وبعدها التسجيل بيمشي. وسطر المرتبات ده تكلفة الأجور نفسها، مش كل شخص لوحده.'],
     cat_not_set: ['not set', 'مش محدد'],
     cat_payroll: ['Payroll wages', 'تكلفة المرتبات'],
+    cat_payroll_where: ['The wages post to the account named for payroll in Where money goes, not per category. Change it there.',
+                        'المرتبات بتتسجّل على الحساب المحدد للمرتبات في "أين يذهب المال"، مش بند بند. غيّره من هناك.'],
     cat_save: ['Save', 'حفظ'],
     cat_saved: ['Saved. The next post will use it.', 'اتحفظ. التسجيل الجاي هيستخدمه.'],
     cat_used: ['in use', 'مستخدم'],
@@ -695,14 +697,18 @@ window.TGBooks = (function () {
           '<div style="margin-top:6px"><button class="b p" data-bk="savecat" data-cat="' + esc(c) + '">' + t('cat_save') + '</button></div>' +
           '</div>';
       }).join('');
-      /* The payroll wage cost is a posting of its own, not a category he typed, so it gets its own
-         row rather than hiding inside whatever he called the last salary entry. */
-      var payCode = map['payroll'] || '';
+      /* Payroll wages do not post through a category: the books send them to the wage account the
+         role table names. So this line tells the truth and points at the screen that changes it,
+         instead of offering a choice that would be ignored. */
+      var wage = null;
+      for (var wi = 0; wi < accounts.length; wi++) { if (accounts[wi].code === '5100') wage = accounts[wi]; }
       var payBlock = '<div class="bk-role">' +
         '<div class="bk-role-what">' + esc(t('cat_payroll')) + '</div>' +
-        '<div style="font-size:12px;opacity:.75;margin:2px 0 6px">' + esc(payCode ? (names[payCode] || payCode) : t('cat_not_set')) + '</div>' +
-        '<select class="catSel" data-cat="payroll" style="width:100%">' + opts(payCode) + '</select>' +
-        '<div style="margin-top:6px"><button class="b p" data-bk="savecat" data-cat="payroll">' + t('cat_save') + '</button></div>' +
+        '<div style="font-size:12px;opacity:.75;margin:2px 0 6px">' +
+          esc(wage ? (wage.code + ' · ' + (ar ? (wage.name_ar || wage.name_en) : wage.name_en)) : t('cat_not_set')) +
+        '</div>' +
+        '<div style="font-size:12px;opacity:.72;margin:0 0 6px">' + esc(t('cat_payroll_where')) + '</div>' +
+        '<button class="b" data-bk="tab:roles">' + t('tab_roles') + '</button>' +
         '</div>';
       box.innerHTML = card('<h3>' + t('tab_cats') + '</h3>' + sub(t('cats_lead')) + payBlock + blocks) +
         card(sub(t('cats_note')));
@@ -715,7 +721,7 @@ window.TGBooks = (function () {
     var sel = document.querySelector('.catSel[data-cat="' + (window.CSS && CSS.escape ? CSS.escape(cat) : cat) + '"]');
     if (!sel) return;
     var code = sel.value || '';
-    var key = String(cat).toLowerCase();
+    var key = String(cat).trim().toLowerCase();
     var q = code
       ? sb().from('book_cat_map').upsert({ cat: key, code: code }, { onConflict: 'cat' })
       : sb().from('book_cat_map').delete().eq('cat', key);
