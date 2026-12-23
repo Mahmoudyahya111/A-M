@@ -72,6 +72,55 @@ window.TGPayroll = (function () {
     sent_fail: ['The last try failed', 'آخر محاولة فشلت'],
     email_dl: ['Download the payslip', 'تنزيل القسيمة'],
     email_again: ['Send it again?', 'أبعتها تاني؟'],
+    tab_file: ['Salary file', 'ملف المرتبات'],
+    tab_bank: ['Bank connection', 'ربط البنك'],
+    f_lead: ['Load the bank\'s own salary transfer template once, say which of our fields each column carries, then export a file for a month in exactly that shape. Nothing is filled in for you, and nothing is sent anywhere: you take the file to the bank.',
+             'حمّل قالب تحويل المرتبات بتاع البنك مرة واحدة، وقول كل عمود فيه شايل أنهي بيانات عندنا، وبعدها نزّل ملف الشهر بنفس الشكل بالظبط. مفيش حاجة متعبّاة عنك، ومفيش حاجة بتتبعت في أي مكان: انت اللي بتاخد الملف للبنك.'],
+    f_paste: ['Paste the template\'s first two lines (header, then one example row), separated by commas or tabs.',
+              'الصق أول سطرين من القالب (العناوين، وبعدها سطر مثال)، بينهم فاصلة أو تاب.'],
+    f_read: ['Read the template', 'اقرا القالب'],
+    f_map: ['Which of our fields does each column carry?', 'كل عمود شايل أنهي بيان عندنا؟'],
+    f_save_map: ['Save the mapping', 'احفظ الربط'],
+    f_saved: ['Saved.', 'اتحفظ.'],
+    f_none: ['No template loaded yet. Paste the bank\'s header line above and press Read the template.',
+             'مفيش قالب محمّل لسه. الصق سطر العناوين اللي من البنك فوق واضغط اقرا القالب.'],
+    f_run: ['Month to export', 'الشهر اللي هيطلع ملف'],
+    f_show: ['Show the file', 'اعرض الملف'],
+    f_download: ['Download the file', 'نزّل الملف'],
+    f_refuse: ['This file was not written: a column the bank needs has nothing in it for the people named below. Fill the gap, then export again.',
+               'الملف مكتوبش: فيه عمود البنك محتاجه ومفيش له قيمة عند الناس اللي تحت. كمّل الناقص وبعدها نزّل تاني.'],
+    f_person: ['Person', 'الشخص'],
+    f_col: ['Column', 'العمود'],
+    f_no_run: ['Build and approve a month first; there is nothing to export yet.', 'اعمل شهر واعتمده الأول؛ مفيش حاجة تتنزّل لسه.'],
+    f_only_approved: ['Only an approved month can be exported, so the file matches what is in the books.', 'الشهر المعتمد بس هو اللي يتنزّل، عشان الملف يطابق اللي في الدفاتر.'],
+    fl_name: ['Person name', 'اسم الشخص'], fl_acct: ['Account or IBAN', 'الحساب أو IBAN'],
+    fl_bank: ['Bank code', 'كود البنك'], fl_amt: ['Amount', 'المبلغ'],
+    fl_cur: ['Currency', 'العملة'], fl_ref: ['Reference or narrative', 'المرجع أو البيان'],
+    fl_purpose: ['Purpose code', 'كود الغرض'], fl_none: ['— leave empty —', '— سيبه فاضي —'],
+    b_lead: ['The fields CIB will hand you, and whether each one is set. This panel is built to receive them; the calls are wired when their specification arrives.',
+             'الحقول اللي CIB هيديهالك، وهل كل واحد متظبط ولا لأ. البانل ده جاهز يستقبلها؛ والاتصالات بتتوصل لما مواصفاتهم توصل.'],
+    b_secret_line: ['The client secret and the certificate are kept in the server\'s secret store, never in this page or in a table a browser can read. You enter them once through a secure link, and this panel only shows whether they are set.',
+                    'السر بتاع العميل والشهادة بيتخزنوا في مخزن أسرار السيرفر، مش في الصفحة دي ولا في جدول المتصفح يقدر يقراه. بتدخلهم مرة واحدة من لينك آمن، والبانل ده بيبين بس متظبطين ولا لأ.'],
+    b_set: ['set', 'متظبط'], b_notset: ['not set', 'مش متظبط'],
+    b_secure: ['Enter securely', 'دخّل من لينك آمن'],
+    b_save: ['Save', 'حفظ'],
+    b_test: ['Test the connection', 'اختبر الاتصال'],
+    b_need: ['Not tested: these fields are still not set', 'مش متختبر: الحقول دي لسه مش متظبطة'],
+    b_ready: ['Every required field is set. The test call goes out when the bank\'s specification is wired.',
+              'كل الحقول المطلوبة متظبطة. الاتصال التجريبي بيتبعت لما مواصفات البنك تتوصل.'],
+    b_url_s: ['Base URL, sandbox', 'عنوان السيرفر للتجربة'], b_url_l: ['Base URL, live', 'عنوان السيرفر الحقيقي'],
+    b_comp: ['Company or organisation ID', 'كود الشركة أو المؤسسة'],
+    b_client: ['Client ID', 'كود العميل'], b_secret: ['Client secret', 'سر العميل'],
+    b_cert: ['Signing certificate or public key', 'شهادة التوقيع أو المفتاح العام'],
+    b_debit: ['Debit account (IBAN)', 'الحساب اللي بيتخصم منه (IBAN)'],
+    b_cb: ['Callback URL', 'لينك الرجوع'],
+    b_ver: ['API version', 'إصدار الـ API'],
+    b_hint: ['Ask CIB for this', 'اطلبه من CIB'],
+    pp_bank_head: ['For the salary file (the bank needs these)', 'لملف المرتبات (البنك محتاجها)'],
+    pp_iban: ['IBAN', 'الآيبان (IBAN)'], pp_acct: ['Account number', 'رقم الحساب'],
+    pp_bankcode: ['Bank code', 'كود البنك'], pp_purpose: ['Purpose code', 'كود الغرض'],
+    pp_bank_lead: ['Only what the bank gave you. Empty means the salary file refuses this person and names the column, instead of writing a blank the bank returns.',
+                   'بس اللي البنك اداهولك. لو فاضي، ملف المرتبات بيرفض الشخص ده ويسمّي العمود، بدل ما يكتب خانة فاضية البنك يرجّعها.'],
     email_note: ['Nothing is sent from here. Your mail app opens with the message ready and the payslip downloads beside it; you attach it and press send.', 'لا شيء يُرسل من هنا. بريدك يفتح والرسالة جاهزة والقسيمة تُنزَّل بجانبها؛ ترفقها وتضغط إرسال.'],
     inv_wait: ['Invoice available once this month is approved', 'الفاتورة تظهر بعد اعتماد هذا الشهر'],
     draft_note: ['This month is still a draft. Approve it with the button above and each person\'s invoice becomes available to download or print.',
@@ -167,7 +216,7 @@ window.TGPayroll = (function () {
         '<button class="b" data-pay="lang">' + (ar ? 'English' : 'العربية') + '</button></div>' +
       sub(t('lead')) +
       '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">' +
-        ['people', 'run', 'past'].map(function (k) {
+        ['people', 'run', 'past', 'file', 'bank'].map(function (k) {
           return '<button class="b' + (S.tab === k ? ' p' : '') + '" data-pay="tab:' + k + '">' + t('tab_' + k) + '</button>';
         }).join('') +
       '</div><div id="payBody">' + t('loading') + '</div>';
@@ -198,6 +247,11 @@ window.TGPayroll = (function () {
       return;
     }
     if (v.indexOf('tab:') === 0) { S.tab = v.slice(4); paint(); return; }
+    if (v === 'readtpl') { readTpl(); return; }
+    if (v === 'savemap') { saveMap(); return; }
+    if (v === 'showfile') { showFile(el.getAttribute('data-r')); return; }
+    if (v === 'savebank') { saveBank(); return; }
+    if (v === 'testbank') { testBank(); return; }
     if (v === 'new') { S.editing = {}; paint(); return; }
     if (v === 'cancel') { S.editing = null; paint(); return; }
     if (v === 'saveperson') { savePerson(el.getAttribute('data-id')); return; }
@@ -257,6 +311,8 @@ window.TGPayroll = (function () {
     });
     if (S.tab === 'people') return paintPeople(box);
     if (S.tab === 'run') return paintRun(box);
+    if (S.tab === 'file') return paintFile(box);
+    if (S.tab === 'bank') return paintBank(box);
     return paintPast(box);
   }
 
@@ -274,6 +330,11 @@ window.TGPayroll = (function () {
           '<label style="font-size:12px">' + t('name_en') + '<br><input id="ppEn" value="' + esc(p.name_en || '') + '" style="min-width:160px"></label>' +
           '<label style="font-size:12px">' + t('name_ar') + '<br><input id="ppAr" value="' + esc(p.name_ar || '') + '" style="min-width:160px"></label>' +
           '<label style="font-size:12px">' + t('email_lbl') + '<br><input id="ppMail" type="email" placeholder="' + t('email_ph') + '" value="' + esc(p.email || '') + '" style="min-width:200px"></label>' +
+          '</div><div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px"><div style="flex:1 1 100%;font-size:12px;opacity:.75">' + t('pp_bank_head') + ' — ' + t('pp_bank_lead') + '</div>' +
+          '<label style="font-size:12px">' + t('pp_iban') + '<br><input id="ppIban" dir="ltr" value="' + esc(p.iban || '') + '" style="min-width:200px"></label>' +
+          '<label style="font-size:12px">' + t('pp_acct') + '<br><input id="ppAcct" dir="ltr" value="' + esc(p.account_no || '') + '" style="min-width:150px"></label>' +
+          '<label style="font-size:12px">' + t('pp_bankcode') + '<br><input id="ppBankCode" dir="ltr" value="' + esc(p.bank_code || '') + '" style="min-width:110px"></label>' +
+          '<label style="font-size:12px">' + t('pp_purpose') + '<br><input id="ppPurpose" dir="ltr" value="' + esc(p.purpose_code || '') + '" style="min-width:110px"></label>' +
           '<label style="font-size:12px">' + t('basis') + '<br><select id="ppBasis">' +
             ['monthly', 'per_piece', 'per_delivery', 'per_day'].map(function (b) {
               return '<option value="' + b + '"' + (p.pay_basis === b ? ' selected' : '') + '>' + basisName(b) + '</option>';
@@ -357,7 +418,11 @@ window.TGPayroll = (function () {
       si_wage: g('ppSiWage') === '' ? null : num(g('ppSiWage')),
       tax_registered: !!(document.getElementById('ppTax') || {}).checked,
       job_role: (g('ppRole') || '').trim() || null,
-      email: (g('ppMail') || '').trim() || null
+      email: (g('ppMail') || '').trim() || null,
+      iban: (g('ppIban') || '').trim() || null,
+      account_no: (g('ppAcct') || '').trim() || null,
+      bank_code: (g('ppBankCode') || '').trim() || null,
+      purpose_code: (g('ppPurpose') || '').trim() || null
     };
     if (!row.name_en) { alert(t('name_en')); return; }
     if (!row.pay_method) { alert(t('method_required')); return; }
@@ -558,6 +623,224 @@ window.TGPayroll = (function () {
   }
 
   /* ---------------------------------------------------------------- past months */
+  /* ------------------------------------------------------------------ salary file
+     He brings the bank's own template; we never invent its columns. The mapping is his, the order
+     is the template's, and the export refuses rather than writing a blank the bank would reject. */
+  var FIELDS = ['name', 'acct', 'bank', 'amt', 'cur', 'ref', 'purpose'];
+
+  function fieldLabel(f) { return f ? t('fl_' + f) : t('fl_none'); }
+
+  function parseTpl(txt) {
+    var lines = String(txt || '').split(/\r?\n/).filter(function (l) { return l.trim(); });
+    if (!lines.length) return null;
+    var split = function (l) { return (l.indexOf('\t') >= 0 ? l.split('\t') : l.split(',')).map(function (x) { return x.trim().replace(/^"|"$/g, ''); }); };
+    return { head: split(lines[0]), sample: lines[1] ? split(lines[1]) : [] };
+  }
+
+  function paintFile(box) {
+    box.innerHTML = t('loading');
+    Promise.all([
+      sb().from('pay_salary_map').select('*').eq('bank', 'cib').order('ord'),
+      sb().from('pay_runs').select('id,period,status').in('status', ['approved', 'paid']).order('period', { ascending: false }).limit(24)
+    ]).then(function (res) {
+      var map = (res[0] && res[0].data) || [];
+      var runs = (res[1] && res[1].data) || [];
+      var h = card('<h3>' + t('tab_file') + '</h3>' + sub(t('f_lead')));
+      h += card('<h3>' + t('f_paste') + '</h3>' +
+        '<textarea id="tplBox" rows="4" style="width:100%" dir="ltr" placeholder="Beneficiary Name,Account Number,Bank Code,Amount,Currency,Reference,Purpose"></textarea>' +
+        '<div style="margin-top:8px"><button class="b p" data-pay="readtpl">' + t('f_read') + '</button></div>');
+      if (!map.length) {
+        h += card(sub(t('f_none')));
+      } else {
+        var rows = map.map(function (m) {
+          var sel = '<select class="mapSel" data-col="' + esc(m.col) + '" style="width:100%">' +
+            '<option value=""' + (!m.field ? ' selected' : '') + '>' + t('fl_none') + '</option>' +
+            FIELDS.map(function (f) { return '<option value="' + f + '"' + (m.field === f ? ' selected' : '') + '>' + esc(t('fl_' + f)) + '</option>'; }).join('') +
+            '</select>';
+          return '<div class="bk-role"><div class="bk-role-what">' + esc(m.col) + (m.sample ? ' <span style="opacity:.6">· ' + esc(m.sample) + '</span>' : '') + '</div>' + sel + '</div>';
+        }).join('');
+        h += card('<h3>' + t('f_map') + '</h3>' + rows +
+          '<div style="margin-top:8px"><button class="b p" data-pay="savemap">' + t('f_save_map') + '</button></div>');
+        if (!runs.length) { h += card(sub(t('f_no_run'))); }
+        else {
+          var opts = runs.map(function (r) { return '<option value="' + r.id + '">' + esc(r.period + ' · ' + t('status_' + r.status)) + '</option>'; }).join('');
+          h += card('<h3>' + t('f_run') + '</h3>' + sub(t('f_only_approved')) +
+            '<select id="fileRun" style="width:100%">' + opts + '</select>' +
+            '<div class="row" style="gap:8px;margin-top:8px"><button class="b p" data-pay="showfile">' + t('f_show') + '</button></div>' +
+            '<div id="fileOut" style="margin-top:10px"></div>');
+        }
+      }
+      box.innerHTML = h;
+    });
+  }
+
+  function readTpl() {
+    var el = document.getElementById('tplBox');
+    var p2 = parseTpl(el && el.value);
+    if (!p2 || !p2.head.length) { alert(t('f_none')); return; }
+    /* The template is replaced whole: a stale column from a previous bank file would silently
+       shift every value one place to the right. */
+    sb().from('pay_salary_map').delete().eq('bank', 'cib').then(function () {
+      var rows = p2.head.map(function (c, i) { return { bank: 'cib', ord: i, col: c, field: '', sample: p2.sample[i] || null }; });
+      sb().from('pay_salary_map').insert(rows).then(function (r) {
+        if (r && r.error) return alert(r.error.message);
+        paint();
+      });
+    });
+  }
+
+  function saveMap() {
+    var sels = document.querySelectorAll('.mapSel'), i, el;
+    var jobs = [];
+    for (i = 0; i < sels.length; i++) {
+      el = sels[i];
+      jobs.push(sb().from('pay_salary_map').update({ field: el.value || '' }).eq('bank', 'cib').eq('col', el.getAttribute('data-col')));
+    }
+    Promise.all(jobs).then(function (rs) {
+      var bad = rs.filter(function (r) { return r && r.error; })[0];
+      if (bad) return alert(bad.error.message);
+      alert(t('f_saved')); paint();
+    });
+  }
+
+  /* What one row of the file carries, from the line and the person. A missing value is returned as
+     null, never as an empty string, so the export can refuse and name it. */
+  function rowFor(line, person, run, field) {
+    var ar2 = lang() === 'ar';
+    if (field === 'name') return ar2 ? (person.name_ar || person.name_en || null) : (person.name_en || null);
+    if (field === 'acct') return (person.iban || person.account_no || null);
+    if (field === 'bank') return (person.bank_code || null);
+    if (field === 'amt') return fm(line.net);
+    if (field === 'cur') return 'EGP';
+    if (field === 'ref') return (run ? run.period : '') + (line.invoice_no ? ' · ' + line.invoice_no : '');
+    if (field === 'purpose') return (person.purpose_code || null);
+    return null;
+  }
+
+  function buildFile(runId, cb) {
+    sb().from('pay_salary_map').select('*').eq('bank', 'cib').order('ord').then(function (mr) {
+      var map = (mr.data || []).filter(function (m) { return m.field; });
+      if (!map.length) return cb(t('f_none'), null);
+      sb().from('pay_runs').select('*').eq('id', +runId).maybeSingle().then(function (rr) {
+        var run = rr.data;
+        if (!run) return cb(t('f_no_run'), null);
+        Promise.all([
+          sb().from('pay_lines').select('*').eq('run_id', run.id).order('name_en'),
+          sb().from('pay_people').select('*')
+        ]).then(function (res) {
+          var lines = res[0].data || [], people = res[1].data || [];
+          var by = {};
+          people.forEach(function (p) { by[p.id] = p; });
+          var gaps = [];
+          var rows = lines.map(function (l) {
+            var p = by[l.person_id] || {};
+            var cells = map.map(function (m) {
+              var v = rowFor(l, p, run, m.field);
+              if (v == null || v === '') gaps.push((p.name_en || l.name_en) + ' · ' + m.col);
+              return v == null ? '' : v;
+            });
+            return cells;
+          });
+          if (gaps.length) return cb(t('f_refuse'), { gaps: gaps });
+          var csv = [map.map(function (m) { return m.col; })].concat(rows).map(function (r) {
+            return r.map(function (c) { return /[",\n]/.test(String(c)) ? '"' + String(c).replace(/"/g, '""') + '"' : String(c); }).join(',');
+          }).join('\r\n');
+          cb(null, { csv: csv, head: map.map(function (m) { return m.col; }), rows: rows, run: run });
+        });
+      });
+    });
+  }
+
+  function showFile(runId) {
+    var sel = document.getElementById('fileRun');
+    var id = runId || (sel && sel.value);
+    var out = document.getElementById('fileOut');
+    if (!id || !out) return;
+    buildFile(id, function (err, res) {
+      if (err) {
+        out.innerHTML = '<div class="card" style="border-color:#b4482a">' + esc(err) +
+          (res && res.gaps ? '<ul>' + res.gaps.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+        return;
+      }
+      var head = '<tr>' + res.head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr>';
+      var body = res.rows.slice(0, 5).map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('');
+      out.innerHTML = card(sub(t('f_download')) + '<div style="overflow-x:auto"><table class="tb"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
+        '<div style="margin-top:8px"><button class="b p" id="fileDl">' + t('f_download') + '</button></div>');
+      var dl = document.getElementById('fileDl');
+      if (dl) dl.onclick = function () {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['\ufeff' + res.csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'cib-salary-' + (res.run ? res.run.period : 'month') + '.csv';
+        document.body.appendChild(a); a.click(); a.remove();
+      };
+    });
+  }
+
+  /* ------------------------------------------------------------------ bank connection
+     Status only. A secret that can move money never sits in a page or in a readable table. */
+  var BANK = [
+    ['base_url_sandbox', 'b_url_s', false, true],
+    ['base_url_live', 'b_url_l', false, true],
+    ['company_id', 'b_comp', false, true],
+    ['client_id', 'b_client', false, true],
+    ['client_secret', 'b_secret', true, true],
+    ['signing_cert', 'b_cert', true, true],
+    ['debit_account', 'b_debit', false, true],
+    ['callback_url', 'b_cb', false, true],
+    ['api_version', 'b_ver', false, false]
+  ];
+
+  function paintBank(box) {
+    box.innerHTML = t('loading');
+    sb().from('pay_bank_field').select('*').eq('bank', 'cib').then(function (r) {
+      var rows = (r.data || []), by = {};
+      rows.forEach(function (x) { by[x.key] = x; });
+      var blocks = BANK.map(function (b) {
+        var key = b[0], lab = b[1], secret = b[2], req = b[3];
+        var rec = by[key] || {};
+        var set = !!(rec.set_at || (rec.value && String(rec.value).trim()));
+        var state = set ? '<span style="color:#2f7d4f">' + t('b_set') + '</span>' : '<span style="color:#b4482a">' + t('b_notset') + '</span>';
+        var input = secret
+          ? '<div style="font-size:12px;opacity:.72;margin:6px 0">' + t('b_secret_line') + '</div>'
+          : '<input class="bankIn" data-k="' + key + '" value="' + esc(rec.value || '') + '" dir="ltr" style="width:100%" placeholder="' + esc(t('b_hint')) + '">';
+        return '<div class="bk-role"><div class="bk-role-what">' + esc(t(lab)) + (req ? ' *' : '') + ' — ' + state + '</div>' + input + '</div>';
+      }).join('');
+      box.innerHTML = card('<h3>' + t('tab_bank') + ' · CIB</h3>' + sub(t('b_lead')) + blocks +
+        '<div class="row" style="gap:8px;margin-top:8px"><button class="b p" data-pay="savebank">' + t('b_save') + '</button>' +
+        '<button class="b" data-pay="testbank">' + t('b_test') + '</button></div><div id="bankOut" style="margin-top:8px"></div>') +
+        card(sub(t('b_secret_line')));
+    });
+  }
+
+  function saveBank() {
+    var ins = document.querySelectorAll('.bankIn'), i, el, jobs = [];
+    for (i = 0; i < ins.length; i++) {
+      el = ins[i];
+      var val = el.value.trim();
+      jobs.push(sb().from('pay_bank_field').upsert({ bank: 'cib', key: el.getAttribute('data-k'), value: val || null, set_at: val ? new Date().toISOString() : null }, { onConflict: 'bank,key' }));
+    }
+    Promise.all(jobs).then(function (rs) {
+      var bad = rs.filter(function (r) { return r && r.error; })[0];
+      if (bad) return alert(bad.error.message);
+      paint();
+    });
+  }
+
+  function testBank() {
+    var out = document.getElementById('bankOut');
+    sb().from('pay_bank_field').select('*').eq('bank', 'cib').then(function (r) {
+      var by = {};
+      (r.data || []).forEach(function (x) { by[x.key] = x; });
+      var missing = BANK.filter(function (b) { return b[3]; }).filter(function (b) {
+        var rec = by[b[0]] || {};
+        return !(rec.set_at || (rec.value && String(rec.value).trim()));
+      }).map(function (b) { return t(b[1]); });
+      if (out) out.innerHTML = missing.length
+        ? '<div class="card" style="border-color:#b4482a">' + esc(t('b_need')) + '<ul>' + missing.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>'
+        : '<div class="card">' + esc(t('b_ready')) + '</div>';
+    });
+  }
+
   function paintPast(box) {
     box.innerHTML = t('loading');
     sb().from('pay_runs').select('*').order('period', { ascending: false }).limit(48).then(function (r) {
