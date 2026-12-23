@@ -26,6 +26,7 @@ window.TGPayroll = (function () {
     add_person: ['Add a person', 'أضف شخصاً'], name_en: ['Name (English)', 'الاسم (إنجليزي)'], name_ar: ['Name (Arabic)', 'الاسم (عربي)'],
     basis: ['How he is paid', 'طريقة الدفع'], rate: ['Rate (EGP)', 'القيمة (جنيه)'], method: ['Paid by', 'يُدفع بـ'],
     start: ['From', 'من'], end: ['To', 'إلى'], active: ['Active', 'نشط'],
+    still: ['Still working', 'لسه شغال'], to_help: ['Leave To empty while the person is still working. A date in To means they left that day and stop appearing in a new month from the next month on.', 'سيب «إلى» فاضية طول ما الشخص لسه شغال. لو حطيت تاريخ، معناه إنه ساب في اليوم ده، ومش هيظهر في شهر جديد من الشهر اللي بعده.'],
     m_monthly: ['A monthly salary', 'راتب شهري'], m_per_piece: ['Per piece', 'بالقطعة'], m_per_delivery: ['Per delivery', 'بالتوصيل'], m_per_day: ['Per day', 'باليوم'],
     p_cash: ['Cash', 'نقداً'], p_instapay: ['InstaPay', 'إنستاباي'], p_bank: ['Bank', 'بنك'], p_wallet: ['Wallet', 'محفظة'],
     insured: ['Registered for social insurance', 'مسجّل في التأمينات'], si_wage: ['Insured wage (EGP)', 'الأجر التأميني (جنيه)'],
@@ -376,7 +377,8 @@ window.TGPayroll = (function () {
             }).join('') + '</select></label>' +
           '<label style="font-size:12px">' + t('role') + '<br><input id="ppRole" list="ppRoles" value="' + esc(p.job_role || '') + '" style="min-width:150px"><datalist id="ppRoles"><option value="Pattern maker"><option value="Manufacturing"><option value="Delivery"><option value="Admin"><option value="Chat support"></datalist></label>' +
           '<label style="font-size:12px">' + t('start') + '<br><input id="ppStart" type="date" value="' + esc(p.start_date || '') + '"></label>' +
-          '<label style="font-size:12px">' + t('end') + '<br><input id="ppEnd" type="date" value="' + esc(p.end_date || '') + '"></label>' +
+          '<label style="font-size:12px">' + t('end') + '<br><input id="ppEnd" type="date" value="' + esc(p.end_date || '') + '"' + (p.end_date ? '' : ' disabled') + '></label>' +
+          '<label style="font-size:12px;display:flex;gap:6px;align-items:center;padding-bottom:4px"><input type="checkbox" id="ppStill"' + (p.end_date ? '' : ' checked') + '> ' + t('still') + '</label>' +
           '</div>' +
           '<div class="row" style="gap:12px;align-items:flex-end;margin-top:8px;flex-wrap:wrap">' +
           '<label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="ppIns"' + (p.si_insured ? ' checked' : '') + '> ' + t('insured') + '</label>' +
@@ -396,7 +398,8 @@ window.TGPayroll = (function () {
                   (p.job_role ? '<br><small style="opacity:.65">' + esc(p.job_role) + '</small>'
                               : ' <span class="tag" style="border-color:#e74c3c;color:#e74c3c">' + t('no_role') + '</span>'),
                   basisName(p.pay_basis), p.rate == null ? '<span style="color:#e74c3c">—</span>' : fm(p.rate),
-                  methodName(p.pay_method), esc(p.start_date || ''),
+                  methodName(p.pay_method),
+                  esc(p.start_date || '') + (p.end_date ? ' → ' + esc(p.end_date) : (p.start_date ? ' · ' + t('still') : '')),
                   p.active ? '<button class="b" data-pay="edit" data-id="' + p.id + '">' + t('edit') + '</button>' : '',
                   p.active
                     ? '<button class="b" data-pay="remove" data-id="' + p.id + '" data-nm="' + esc(nm) + '">' + t('del') + '</button>'
@@ -404,6 +407,8 @@ window.TGPayroll = (function () {
         })));
       }
       box.innerHTML = h + ratesCard();
+      var _st = document.getElementById('ppStill'), _en = document.getElementById('ppEnd');
+      if (_st && _en) _st.onchange = function () { _en.disabled = _st.checked; if (_st.checked) _en.value = ''; };
       ratesFill();
     });
   }
@@ -443,7 +448,8 @@ window.TGPayroll = (function () {
     var row = {
       name_en: g('ppEn').trim(), name_ar: g('ppAr').trim() || null, pay_basis: g('ppBasis'),
       rate: g('ppRate') === '' ? null : num(g('ppRate')), pay_method: g('ppMethod'),
-      start_date: g('ppStart') || null, end_date: g('ppEnd') || null,
+      start_date: g('ppStart') || null,
+      end_date: (document.getElementById('ppStill') || {}).checked ? null : (g('ppEnd') || null),
       si_insured: !!(document.getElementById('ppIns') || {}).checked,
       si_wage: g('ppSiWage') === '' ? null : num(g('ppSiWage')),
       tax_registered: !!(document.getElementById('ppTax') || {}).checked,
