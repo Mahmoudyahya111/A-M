@@ -618,6 +618,7 @@ window.TGArAdmin = (function () {
     "above the floor": "فوق الأرضية",
     "under the 50% floor": "تحت أرضية 50%",
     "Every product at its current price": "كل منتج بسعره الحالي",
+    "in this range were pressed from your own owner account, not from the manufacturer or delivery login. Until staff press the steps themselves, these times measure your own clicking through the flow.": "في الفترة دي اتعملوا من حسابك انت كمالك، مش من حساب المصنع ولا الدليفري. ولحد ما الموظفين يضغطوا الخطوات بنفسهم، المواعيد دي بتقيس ضغطك انت في الشاشات."
   };
 
 
