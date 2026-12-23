@@ -841,7 +841,10 @@ window.TGArAdmin = (function () {
     }
   })();
 
-  var SKIP = 'script,style,.tgx,[data-tgx-keep],.tgx-hintrow';
+  /* The explanation lines (tgx) used to be skipped whole, which is how a page could be Arabic
+     around the edges and English in the sentence that explains it. Only the marks that must not be
+     touched are skipped now: scripts, styles and anything the page asked us to keep. */
+  var SKIP = 'script,style,[data-tgx-keep],.tgx-q';
 
   function key(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
 
