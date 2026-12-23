@@ -36,8 +36,8 @@ window.TGBooks = (function () {
     tab_cats: ['Expense accounts', 'حسابات بنود المصاريف'],
     cats_lead: ['Every expense category that can post, and the book account it goes to. You set it; nothing here is filled in for you. A category with no account stays held back and says so.',
                 'كل بند مصروف ممكن يتسجّل، والحساب اللي بيروح عليه في الدفاتر. انت اللي تحدده، ومفيش حاجة متعبّاة عنك. والبند اللي من غير حساب بيفضل موقوف ومكتوب كده.'],
-    cats_note: ['Where it says not set, the money is recorded but not in the books yet. Set the account and the next post goes through. The payroll wage row is the salary cost itself, not each person.',
-                'لما مكتوب "مش محدد"، الفلوس متسجّلة بس لسه مش في الدفاتر. حدّد الحساب وبعدها التسجيل بيمشي. وسطر المرتبات ده تكلفة الأجور نفسها، مش كل شخص لوحده.'],
+    cats_note: ['Where it says not set, the money is recorded but not in the books yet. Set the account and the next post goes through. The payroll wage row is the salary cost itself, not each person. Only expense and asset accounts are offered, so an expense cannot land on an income account; income and equity accounts are left out on purpose.',
+                'لما مكتوب "مش محدد"، الفلوس متسجّلة بس لسه مش في الدفاتر. حدّد الحساب وبعدها التسجيل بيمشي. وسطر المرتبات ده تكلفة الأجور نفسها، مش كل شخص لوحده. القايمة فيها حسابات المصاريف والأصول بس، عشان المصروف ميروحش على حساب إيراد؛ وحسابات الإيراد وحق الملكية مستبعدة عن قصد.'],
     cat_not_set: ['not set', 'مش محدد'],
     cat_payroll: ['Payroll wages', 'تكلفة المرتبات'],
     cat_payroll_where: ['The wages post to the account named for payroll in Where money goes, not per category. Change it there.',
@@ -71,7 +71,7 @@ window.TGBooks = (function () {
     rec_unexplained: ['Unexplained', 'غير مفسَّر'],
     rec_ok: ['The report and the books agree to the piastre.', 'التقرير والدفاتر متطابقان تماماً.'],
     rec_bad: ['These do not agree yet. Everything in Books > Waiting to post has to be posted first.', 'هذه لا تتطابق بعد. يجب تسجيل كل ما في الدفاتر ← بانتظار التسجيل أولاً.'],
-    from: ['From', 'من'], to: ['To', 'to'], show: ['Show', 'اعرض'],
+    from: ['From', 'من'], to: ['To', 'إلى'], show: ['Show', 'اعرض'],
     post_all: ['Post everything waiting', 'سجّل كل ما ينتظر'],
     nothing_waiting: ['Nothing is waiting. Everything the store recorded is in the books.', 'لا شيء ينتظر. كل ما سجّله المتجر في الدفاتر.'],
     waiting_ledger: ['Purchases and expenses not in the books yet', 'مشتريات ومصاريف لم تُسجَّل بعد'],
@@ -151,7 +151,17 @@ window.TGBooks = (function () {
   };
   var S = { tab: 'status', from: null, to: null, glAccount: null, lang: 'en', data: null };
 
-  function lang() { try { return localStorage.getItem('tg_books_lang') === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; } }
+  /* The admin's own language switch is the source of truth: a page that stays English while the
+     rest of the admin is Arabic is the shape he called worse than either language. The button in
+     this tab still wins while it is set, and the admin switch clears it. */
+  function lang() {
+    try {
+      var o = localStorage.getItem('tg_books_lang');
+      if (o === 'ar' || o === 'en') return o;
+    } catch (e) {}
+    try { if (typeof admLang === 'function') return admLang(); } catch (e2) {}
+    return 'en';
+  }
   function t(k) { var v = L[k]; if (!v) return k; return lang() === 'ar' ? v[1] : v[0]; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function num(v) { var x = Number(v); return isFinite(x) ? x : 0; }
