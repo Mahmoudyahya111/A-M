@@ -93,7 +93,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 .mform>div{min-width:0}
 </style></head><body>
 <header><img src="MEBG-GOLDEN.png" alt="TELEGANT" style="height:44px"><b>Admin</b>
-<button id="menuBtn" class="b" aria-label="Menu" title="Menu">&#9776;</button><span id="who"></span><div id="hdrTools"><select id="staffGo" class="b" style="max-width:170px" title="Open the staff screen as the driver or the manufacturer sees it"><option value="">Staff views…</option><option value="staff.html?view=delivery">Staff: Delivery view</option><option value="staff.html?view=manufacturer">Staff: Manufacturing view</option></select><select id="repLang" class="b" title="Language of every PDF and Excel download"><option value="en">Reports: English</option><option value="ar">Reports: العربية</option></select><a class="b" href="index.html" id="backSite" style="text-decoration:none;color:var(--ink)">&larr; Back to website</a><a class="b" href="chat-admin.html" style="text-decoration:none;color:var(--ink)">Chat console</a><select id="admLang" class="b" title="Language of the admin pages"><option value="en">English</option><option value="ar">العربية</option></select><button class="b" id="th">Light / dark</button><button class="b" id="out">Sign out</button></div><button id="hdrBtn" class="b" aria-label="More" title="More">&#8943;</button></header>
+<button id="menuBtn" class="b" aria-label="Menu" title="Menu">&#9776;</button><span id="who"></span><div id="hdrTools"><select id="staffGo" class="b" style="max-width:170px" title="Open the staff screen as the driver or the manufacturer sees it"><option value="">Staff views…</option><option value="staff.html?view=delivery">Staff: Delivery view</option><option value="staff.html?view=manufacturer">Staff: Manufacturing view</option></select><select id="repLang" class="b" title="Language of every PDF and Excel download"><option value="en">Reports: English</option><option value="ar">Reports: العربية</option></select><a class="b" href="index.html" id="backSite" style="text-decoration:none;color:var(--ink)">&larr; Back to website</a><a class="b" href="chat-admin.html" id="chatConsole" style="text-decoration:none;color:var(--ink)">Chat console</a><select id="admLang" class="b" title="Language of the admin pages"><option value="en">English</option><option value="ar">العربية</option></select><button class="b" id="th">Light / dark</button><button class="b" id="out">Sign out</button></div><button id="hdrBtn" class="b" aria-label="More" title="More">&#8943;</button></header>
 <div id="app">
 <aside id="side"><nav id="nav"></nav></aside>
 <div id="scrim"></div>
@@ -113,7 +113,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-erp.js?v=289a"></script>
 <script src="tg-explain.js?v=17"></script>
 <script src="tg-explain-text.js?v=10"></script>
-<script src="tg-aradmin.js?v=8"></script>
+<script src="tg-aradmin.js?v=9"></script>
 <script src="tg-books.js?v=20"></script>
 <script src="tg-payinvoice.js?v=8"></script>
 <script src="tg-payroll.js?v=23"></script>
@@ -1076,7 +1076,7 @@ function headDraw(n){const ar=admLang()==='ar';const t=$('#pageTitle'),s2=$('#pa
   if(t){t.textContent=(ar&&TABAR[n])?TABAR[n]:n;t.setAttribute('dir',ar?'rtl':'ltr');}
   if(s2){const h=TABHELP[n];s2.innerHTML=h?(ar?('<span dir="rtl">'+esc(h[1])+'</span>'):('<span>'+esc(h[0])+'</span>')):'';s2.setAttribute('dir',ar?'rtl':'ltr');}
   const sel=$('#admLang');if(sel)sel.value=admLang();}
-async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!=='Orders')ipStop();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.textContent===n));
+async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!=='Orders')ipStop();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',(b.getAttribute('data-tab')||b.textContent)===n));
   headDraw(n);
   (function(){var g=document.querySelector('#nav .navgrp button.on');var grp=g&&g.parentNode;
     if(grp&&grp.classList.contains('folded')){grp.classList.remove('folded');var i=grp.querySelector('.grph i');if(i)i.textContent='\u2304';}})();
@@ -1397,7 +1397,7 @@ $('#repLang').value=RL();$('#repLang').onchange=()=>localStorage.setItem('tg_rep
 $('#staffGo').onchange=e=>{if(e.target.value)location.href=e.target.value;};
 $('#th').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;localStorage.tg_theme=n};
 window.headDraw=headDraw;
-$('#admLang').onchange=e=>{localStorage.setItem('tg_adm_lang',e.target.value);try{localStorage.removeItem('tg_mk_lang')}catch(_){}const cur=document.getElementById('v')&&document.getElementById('v').dataset.tab;if(cur){show(cur)}else{headDraw('Admin')}};
+$('#admLang').onchange=e=>{localStorage.setItem('tg_adm_lang',e.target.value);try{localStorage.removeItem('tg_mk_lang')}catch(_){}const cur=document.getElementById('v')&&document.getElementById('v').dataset.tab;navRelabel();hdrAr();if(cur){show(cur)}else{headDraw('Admin')}};
 headDraw('Admin');
 $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.html'}};
 (async()=>{me=await TG.profile();
@@ -1422,13 +1422,33 @@ $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.
   const placed={};GROUPS.forEach(g=>g[1].forEach(n=>{placed[n]=1;}));
   const rest=names.filter(n=>!placed[n]);
   var FOLDED=(function(){try{return JSON.parse(localStorage.getItem('tg_nav_folded')||'[]')||[];}catch(e){return [];}})();
+  var GRPAR={'SELLING':'البيع','MONEY':'الفلوس','MAKING':'التصنيع','More':'أكثر'};
   function navGrpHtml(label,items){
-    var folded=FOLDED.indexOf(label)>=0;
-    return '<div class="navgrp'+(folded?' folded':'')+'" data-grp="'+label+'"><button type="button" class="grph">'+label+'<i>'+(folded?'\u203a':'\u2304')+'</i></button>'+items.map(n=>'<button>'+n+'</button>').join('')+'</div>';
+    var folded=FOLDED.indexOf(label)>=0,ar=admLang()==='ar';
+    var gl=(ar&&GRPAR[label])?GRPAR[label]:label;
+    return '<div class="navgrp'+(folded?' folded':'')+'" data-grp="'+label+'"><button type="button" class="grph">'+gl+'<i>'+(folded?'\u203a':'\u2304')+'</i></button>'+items.map(n=>'<button data-tab="'+n+'">'+((ar&&TABAR[n])?TABAR[n]:n)+'</button>').join('')+'</div>';
+  }
+  function navRelabel(){
+    var ar=admLang()==='ar';
+    document.querySelectorAll('#nav .navgrp').forEach(function(g){
+      var lbl=g.getAttribute('data-grp'),h=g.querySelector('.grph');
+      if(h){var i=h.querySelector('i');h.textContent=(ar&&GRPAR[lbl])?GRPAR[lbl]:lbl;if(i)h.appendChild(i);}
+      g.querySelectorAll('button[data-tab]').forEach(function(b){var n=b.getAttribute('data-tab');b.textContent=(ar&&TABAR[n])?TABAR[n]:n;});
+    });
+  }
+  var HDRAR={'Back to website':'رجوع للموقع','Chat console':'كونسول الشات','Light / dark':'فاتح / غامق','Sign out':'خروج'};
+  function hdrAr(){
+    var ar=admLang()==='ar';
+    [['#backSite','Back to website'],['#chatConsole','Chat console'],['#th','Light / dark'],['#out','Sign out']].forEach(function(x){
+      var el=document.querySelector(x[0]); if(!el)return; el.textContent=ar?HDRAR[x[1]]:x[1];
+    });
+    var sg=document.querySelector('#staffGo option[value=""]'); if(sg)sg.textContent=ar?'شاشات الموظفين…':'Staff views…';
+    var mb=document.querySelector('#menuBtn'); if(mb){mb.title=ar?'المنيو':'Menu';mb.setAttribute('aria-label',ar?'المنيو':'Menu');}
   }
   $('#nav').innerHTML=GROUPS.map(g=>{const b=g[1].filter(n=>names.indexOf(n)>=0);
     return b.length?navGrpHtml(g[0],b):'';}).join('')+
     (rest.length?navGrpHtml('More',rest):'');
+  navRelabel();hdrAr();
   $('#nav').addEventListener('click',function(e){
     var h=e.target.closest?e.target.closest('.grph'):null; if(!h)return;
     var g=h.parentNode,label=g.getAttribute('data-grp');
@@ -1437,7 +1457,7 @@ $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.
     var i=h.querySelector('i'); if(i)i.textContent=g.classList.contains('folded')?'\u203a':'\u2304';
     try{localStorage.setItem('tg_nav_folded',JSON.stringify(FOLDED));}catch(e2){}
   });
-  $('#nav').onclick=e=>e.target.tagName==='BUTTON'&&show(e.target.textContent);
+  $('#nav').onclick=e=>{var b=e.target.closest?e.target.closest('button[data-tab]'):null;if(b)show(b.getAttribute('data-tab'));};
   if($('#hdrBtn'))$('#hdrBtn').onclick=function(){var t2=$('#hdrTools');if(t2)t2.classList.toggle('open');};
   if($('#menuBtn'))$('#menuBtn').onclick=function(){var s2=$('#side');if(!s2)return;s2.classList.toggle('open');$('#scrim').classList.toggle('on');};
   if($('#scrim'))$('#scrim').onclick=function(){$('#side').classList.remove('open');this.classList.remove('on');};
