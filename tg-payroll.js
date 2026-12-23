@@ -611,6 +611,101 @@ window.TGPayroll = (function () {
     });
   }
 
+  /* The payslip PDF comes from the invoice page's own html - one document, many exits - and is
+     turned into a file by the report module's own renderer. */
+  function payslipPdf(o) {
+    var f = 'telegant-payslip-' + String(o.name || 'person').replace(/\s+/g, '-') + '-' + o.period;
+    return window.TGReport.htmlToPdf(o.html, f);
+  }
+
+  function emailPayslip(runId, lineId) {
+    if (!window.TGPayInvoice || !window.TGPayInvoice.buildFor) { alert('The invoice file is not loaded'); return; }
+    sb().from('pay_people').select('*').then(function (pr) {
+      var people = pr.data || [];
+      window.TGPayInvoice.buildFor(runId, lineId, lang()).then(function (html) {
+        var run = (S.run && S.run.id === runId) ? S.run : null;
+        var line = null, person = null;
+        return sb().from('pay_runs').select('*').eq('id', runId).maybeSingle().then(function (rr) {
+          run = rr.data || run;
+          return sb().from('pay_lines').select('*').eq('id', lineId).maybeSingle();
+        }).then(function (lr) {
+          line = lr.data;
+          person = people.filter(function (x) { return x.id === (line && line.person_id); })[0] || {};
+          var nm = ar() ? (person.name_ar || person.name_en || '') : (person.name_en || '');
+          var period = run ? run.period : '';
+          var subject = ar() ? ('قسيمة راتب ' + period + ' - TELEGANT') : ('Your payslip for ' + period + ' - TELEGANT');
+          var to = (person.email || '').trim();
+          var body = ar()
+            ? ('أهلاً ' + nm + ',\n\nمعك قسيمة راتب شهر ' + period + '. الصافي ' + fm(line && line.net) + ' جنيه.\n\nشكراً،\nTELEGANT')
+            : ('Hello ' + nm + ',\n\nYour payslip for ' + period + ' is attached. Net pay ' + fm(line && line.net) + ' EGP.\n\nThank you,\nTELEGANT');
+          previewEmail({ to: to, subject: subject, body: body, html: html, name: nm, period: period, runId: runId, lineId: lineId, personId: person.id, lang: ar() ? 'ar' : 'en', line: line, run: run });
+        });
+      }).catch(function (e) { alert(e && e.message ? e.message : 'Could not build the payslip'); });
+    });
+  }
+
+
+  function previewEmail(o) {
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(8,6,3,.72);padding:12px';
+    d.innerHTML =
+      '<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;width:min(760px,96vw);max-height:94vh;display:flex;flex-direction:column;overflow:hidden">' +
+        '<div style="padding:12px 16px;border-bottom:1px solid var(--line)">' +
+          '<div style="font:600 15px Georgia,serif;margin-bottom:6px">' + t('email_head') + ' <span dir="ltr" class="to"></span></div>' +
+          '<div style="font-size:12.5px;line-height:1.6"><b>' + t('subject') + ':</b> <span class="sbj"></span></div>' +
+        '</div>' +
+        '<iframe style="flex:1;width:100%;min-height:320px;border:0;background:#f4efe3" sandbox></iframe>' +
+        '<div style="padding:10px 16px;border-top:1px solid var(--line);font-size:11.5px;opacity:.72;line-height:1.4">' + t('email_note') + '</div>' +
+        '<div style="padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">' +
+          '<button class="b" data-c>' + t('cancel') + '</button>' +
+          '<button class="b" data-dl>' + t('email_dl') + '</button>' +
+          '<button class="b" data-go>' + t('email_mail') + '</button>' +
+          '<button class="b p" data-send>' + t('email_send') + '</button>' +
+        '</div></div>';
+    d.querySelector('.to').textContent = o.to || ('(' + t('email_none') + ')');
+    d.querySelector('.sbj').textContent = o.subject;
+    d.querySelector('iframe').srcdoc = o.html;
+    var close = function () { d.remove(); };
+    d.querySelector('[data-c]').onclick = close;
+    d.onclick = function (e) { if (e.target === d) close(); };
+    d.querySelector('[data-dl]').onclick = function () {
+      var f = 'telegant-payslip-' + String(o.name || 'person').replace(/\s+/g, '-') + '-' + o.period + '.html';
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([o.html], { type: 'text/html' }));
+      a.download = f; document.body.appendChild(a); a.click(); a.remove();
+    };
+    /* The real send: the payslip goes out as a PDF from the store's own sender through the same
+       function that sends the customer mail, and the record of it is what the month reads back. */
+    d.querySelector('[data-send]').onclick = function () {
+      var btn = this;
+      if (!o.to) { alert(t('email_none')); return; }
+      btn.disabled = true; btn.textContent = t('loading');
+      payslipPdf(o).then(function (b64) {
+        return window.TG.sb.functions.invoke('customer-mail', { body: {
+          action: 'payslip', to: o.to, subject: o.subject, html: o.html, text: o.body,
+          pdf: b64, filename: 'telegant-payslip-' + String(o.name || 'person').replace(/\s+/g, '-') + '-' + o.period + '.pdf',
+          run_id: o.runId, line_id: o.lineId, person_id: o.personId, lang: o.lang
+        } });
+      }).then(function (r) {
+        var res = r && r.data;
+        btn.disabled = false; btn.textContent = t('email_send');
+        if (res && res.ok) { close(); paint(); return; }
+        alert((res && res.error) || (r && r.error && r.error.message) || 'The email did not go.');
+        paint();
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = t('email_send');
+        alert(e && e.message ? e.message : 'The payslip could not be sent.');
+      });
+    };
+    d.querySelector('[data-go]').onclick = function () {
+      if (!o.to) { alert(t('email_none')); return; }
+      var href = 'mailto:' + encodeURIComponent(o.to) + '?subject=' + encodeURIComponent(o.subject) + '&body=' + encodeURIComponent(o.body);
+      window.location.href = href;
+    };
+    document.body.appendChild(d);
+  }
+
+
   function sheet(runId) {
     runData(runId).then(function (d) {
       if (!d.run) return;
