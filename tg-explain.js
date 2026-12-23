@@ -59,7 +59,7 @@ window.TGExplain = (function () {
     return m;
   }
 
-  function line(text, cls) {
+  function line(text, cls, ar) {
     var d = document.createElement('div');
     d.className = 'tgx ' + (cls || '');
     d.textContent = text;
@@ -70,11 +70,11 @@ window.TGExplain = (function () {
       var more = document.createElement('button');
       more.type = 'button';
       more.className = 'tgx-q tgx-more';
-      more.textContent = 'More';
+      more.textContent = ar ? '\u0627\u0644\u0645\u0632\u064a\u062f' : 'More';
       more.onclick = function (e) {
         e.preventDefault(); e.stopPropagation();
         var on = d.classList.toggle('tgx-clamp');
-        more.textContent = on ? 'More' : 'Less';
+        more.textContent = on ? (ar ? '\u0627\u0644\u0645\u0632\u064a\u062f' : 'More') : (ar ? '\u0623\u0642\u0644' : 'Less');
       };
       d.appendChild(more);
     }
@@ -118,7 +118,7 @@ window.TGExplain = (function () {
         el = els[i]; el.setAttribute('data-tgx', '1');
         var ph = (el.getAttribute('placeholder') || '').trim();
         if (!ph || !m[ph]) continue;
-        var pl = line(m[ph], 'tgx-thhint');
+        var pl = line(m[ph], 'tgx-thhint', ar);
         if (el.parentNode) el.parentNode.insertBefore(pl, el.nextSibling);
       }
 
@@ -126,7 +126,7 @@ window.TGExplain = (function () {
       for (i = 0; i < els.length; i++) {
         el = els[i]; el.setAttribute('data-tgx', '1');
         txt = firstText(el); if (!txt || !m[txt]) continue;
-        el.appendChild(line(m[txt]));
+        el.appendChild(line(m[txt], '', ar));
       }
 
       /* A column's meaning is one tap away, not a paragraph under the table: the numbers have
@@ -208,7 +208,7 @@ window.TGExplain = (function () {
               var more = document.createElement('button');
               more.type = 'button';
               more.className = 'tgx-q tgx-more';
-              more.textContent = 'More';
+              more.textContent = ar ? '\u0627\u0644\u0645\u0632\u064a\u062f' : 'More';
               more.onclick = function (e3) {
                 e3.preventDefault(); e3.stopPropagation();
                 rest.hidden = !rest.hidden;
@@ -261,7 +261,7 @@ window.TGExplain = (function () {
            and the column's own mark already explains what the button does. */
         if (el.closest && el.closest('td')) continue;
         txt = (el.textContent || '').trim(); if (!txt || !m[txt]) continue;
-        if (el.parentNode) el.parentNode.insertBefore(line(m[txt], 'tgx-btn'), el.nextSibling);
+        if (el.parentNode) el.parentNode.insertBefore(line(m[txt], 'tgx-btn', ar), el.nextSibling);
       }
 
       if (cards) {
@@ -273,7 +273,7 @@ window.TGExplain = (function () {
           el = els[i]; el.setAttribute('data-tgx', '1');
           var h = el.querySelector('h3'); if (!h) continue;
           txt = (h.textContent || '').trim(); if (!txt || !cm[txt]) continue;
-          var p = line(cm[txt], 'tgx-card');
+          var p = line(cm[txt], 'tgx-card', ar);
           if (h.nextSibling) h.parentNode.insertBefore(p, h.nextSibling);
           else h.parentNode.appendChild(p);
         }
