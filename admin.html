@@ -118,7 +118,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-erp.js?v=289a"></script>
 <script src="tg-explain.js?v=19"></script>
 <script src="tg-explain-text.js?v=10"></script>
-<script src="tg-aradmin.js?v=37"></script>
+<script src="tg-aradmin.js?v=38"></script>
 <script src="tg-books.js?v=24"></script>
 <script src="tg-payinvoice.js?v=8"></script>
 <script src="tg-payroll.js?v=29"></script>
@@ -993,6 +993,7 @@ async 'Staff speed'(){return await speedTab();},
    <div class="row"><button class="b p" data-pt="pdf">Pattern PDF (spec + overview)</button><button class="b" data-pt="full">Pattern PDF + full-size sheets (print at 100%)</button><button class="b" data-pt="cspdf">Measurements PDF for the customer</button></div></div>
   <div id="ptSpecCard"></div>
   <div class="card"><h3>Read the measurements in an AI you already use</h3><small>Copy the prompt below, which already carries your scale, send it to any AI that can see images together with the photo, then paste its answer back here. Nothing is filled until all ten measurements are present and they add up.</small>
+   <small style="display:block;margin:6px 0 4px;opacity:.75">${admLang()==='ar'?'البرومبت ده مكتوب بالإنجليزي عن قصد: بيتلزق في أداة ذكاء اصطناعي، مش كلام تقراه في الصفحة.':'This prompt is in English on purpose: it is pasted into an AI tool, not read as page copy.'}</small>
    <textarea id="ptPrompt" readonly style="${ta};min-height:260px">${esc(TGPattern.promptFor(null))}</textarea><div class="row" style="margin-top:8px"><button class="b" data-pt="copy">Copy prompt</button><button class="b" data-pt="prompt">Rebuild the prompt from the scale above</button></div>
    <small>The answer must be exactly this shape, numbers in cm: <code style="font-size:11px;word-break:break-all">{"chest":0,"length":0,"shoulder":0,"sleeve":0,"neckW":0,"frontDrop":0,"backDrop":0,"armhole":0,"collarH":0,"sleeveW":0,"confidence":"low|medium|high","assumptions":"short text"}</code></small>
    <textarea id="ptJson" placeholder="Paste the AI's answer here" style="${ta}"></textarea><div class="row" style="margin-top:8px"><button class="b p" data-pt="fill">Check and fill the measurements</button></div><p id="ptJsonMsg" class="note" style="margin:6px 0 0"></p></div>`;},
