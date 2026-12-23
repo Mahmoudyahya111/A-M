@@ -33,6 +33,23 @@ window.TGArAdmin = (function () {
     'Change': 'التغيّر', 'Agent': 'الموظف', 'Chats': 'المحادثات', 'Online': 'متصل', 'Available': 'متاح',
     'On break': 'في بريك', 'Breaks': 'البريكات', 'Day': 'اليوم', 'Open': 'مفتوح', 'Closed': 'مقفول',
 
+
+    /* ---- the order row: composed lines, kept as they are but with Arabic words around them ---- */
+    'Styling PDF': 'دليل التنسيق PDF', 'Styling Excel': 'دليل التنسيق Excel',
+    'Email customer': 'ابعت للعميل إيميل', 'Standard': 'عادي', 'no fee': 'بدون مصاريف',
+    'new': 'جديد', 'obtaining material': 'جمع الخامة', 'cutting': 'القص', 'assembling': 'التجميع',
+    'adding product photo': 'تصوير المنتج', 'ready for pickup': 'جاهز للاستلام',
+    'on the way to manufacturer': 'في الطريق للمصنع', 'picked up': 'اتاخد',
+    'on the way to customer': 'في الطريق للعميل', 'arrived at customer': 'وصل للعميل',
+    'delivered': 'اتسلّم', 'Paid - confirmed': 'مدفوع - مؤكد', 'Transfer': 'تحويل',
+    'Express': 'سريع', 'Live · checked just now': 'مباشر · اتفحص دلوقتي',
+    '0 selected': 'مفيش حاجة مختارة', 'Preview deletion': 'مراجعة الحذف', 'Delete selected': 'احذف المختار',
+    'At most 100 at a time. The record of what was removed is saved before the order leaves, and the same record is emailed to you; if the email fails the order is still deleted and the record is kept, so nothing is ever lost.':
+      'مئة بالكتير في المرة. سجل اللي اتحذف بيتحفظ قبل ما الأوردر يمشي، ونفس السجل بيوصلك بالإيميل؛ ولو الإيميل فشل الأوردر بيتحذف برضه والسجل بيفضل، فمفيش حاجة بتضيع.',
+    'your InstaPay address or phone': 'عنوان إنستاباي أو رقم تليفونك',
+    'InstaPay (transfer before delivery)': 'إنستاباي (تحويل قبل التسليم)',
+    'Cash on delivery (collect)': 'دفع عند الاستلام (تحصيل)',
+
     /* ---- Orders ---- */
     'InstaPay number (sent to the customer by email)': 'رقم إنستاباي (بيتبعت للعميل بالإيميل)',
     'Customers never see this on the site. On an InstaPay order, "Email transfer instructions" sends them this number with the amount, the order number and a private link to upload their transfer confirmation.':
@@ -57,9 +74,30 @@ window.TGArAdmin = (function () {
     'New': 'جديد', 'Processing': 'بيتجهّز', 'Shipped': 'خرج', 'Returned': 'رجع'
   };
 
+
+  /* Composed lines the pages build from data: the Arabic words around the numbers, the numbers
+     themselves left exactly as they are so an amount or a date never changes meaning. */
+  var PATS = [
+    [/^items ([\d,.]+)$/, 'منتجات $1'],
+    [/^items ([\d,.]+) \+ shipping ([\d,.]+)$/, 'منتجات $1 + توصيل $2'],
+    [/^Refunded ([\d,.]+ EGP)$/, 'مرتجع $1'],
+    [/^Deliver by (.+)$/, 'التسليم قبل $1'],
+    [/^by owner · (.+)$/, 'بواسطة المالك · $1'],
+    [/^by customer · (.+)$/, 'بواسطة العميل · $1'],
+    [/^by · (.+)$/, 'بواسطة · $1'],
+    [/^Reason: (.+)$/, 'السبب: $1'],
+    [/^([\d,.]+) EGP$/, '$1 جنيه'],
+    [/^(\d+) x (.+) @ ([\d,.]+)$/, '$1 × $2 @ $3']
+  ];
+
   var SKIP = 'script,style,.tgx,[data-tgx-keep],.tgx-hintrow';
 
   function key(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+
+  function pat(s) {
+    for (var i = 0; i < PATS.length; i++) if (PATS[i][0].test(s)) return s.replace(PATS[i][0], PATS[i][1]);
+    return null;
+  }
 
   function pass(root) {
     if (!root) return 0;
@@ -70,9 +108,11 @@ window.TGArAdmin = (function () {
       var node = list[i], par = node.parentNode;
       if (!par || (par.closest && par.closest(SKIP))) continue;
       var raw = node.nodeValue, k = key(raw);
-      if (!k || k.length < 2 || !T[k]) continue;
+      if (!k || k.length < 2) continue;
+      var out = T[k] || pat(k);
+      if (!out) continue;
       var lead = raw.match(/^\s*/)[0], trail = raw.match(/\s*$/)[0];
-      node.nodeValue = lead + T[k] + trail;
+      node.nodeValue = lead + out + trail;
       hits++;
     }
     var els = root.querySelectorAll('input[placeholder],textarea[placeholder],[title],option');
