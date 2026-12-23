@@ -1032,8 +1032,11 @@ async 'Staff speed'(){return await speedTab();},
    `<button class="b" data-rv="${r.id}|${r.visible?0:1}">${r.visible?'Hide':'Show'}</button> <button class="b" data-rd="${r.id}">Delete</button>`]));}
 };
 
+window._clrTries=0;
 async function clearHistInit(){
-  const c=document.getElementById('clrCounts'); if(!c) return;
+  const c=document.getElementById('clrCounts');
+  if(!c){ if(window._clrTries++ < 20) setTimeout(clearHistInit,300); return; }
+  window._clrTries=0;
   const r=await sb.rpc('clear_history_backup');
   if(r.error){ c.textContent='Could not read what is here: '+r.error.message; return; }
   window._clrBk=r.data;
