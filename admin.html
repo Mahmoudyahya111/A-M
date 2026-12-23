@@ -1013,12 +1013,16 @@ async 'Staff speed'(){return await speedTab();},
     <p class="note">With Gmail the address is always the connected Gmail account (only the name changes). Resend sends from the address above once your domain is verified and its key is saved as a Supabase secret, never typed here. Until then Gmail is used.</p>
     <label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="confirm" ${mc.types['confirm']===false?'':'checked'}> Order confirmation (customer)</label><label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="status" ${mc.types['status']===false?'':'checked'}> Status updates (customer)</label><label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="code" ${mc.types['code']===false?'':'checked'}> Delivery code (customer)</label><label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="invoice" ${mc.types['invoice']===false?'':'checked'}> Invoice on delivery (customer)</label><label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="payment" ${mc.types['payment']===false?'':'checked'}> Payment received (customer)</label><label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="cancel" ${mc.types['cancel']===false?'':'checked'}> Order cancelled (customer + team)</label><label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="refund" ${mc.types['refund']===false?'':'checked'}> Refund (customer)</label><label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="chat_new" ${mc.types['chat_new']===false?'':'checked'}> New chat alert (owner + support)</label><label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="survey" ${mc.types['survey']===false?'':'checked'}> Chat survey (customer)</label>
     <div class="row"><button class="b p" id="omSave">Save email settings</button> <span id="omMsg" class="note"></span></div></div>
-   <div class="card" id="clrCard" style="border-color:#c0392b"><h3>Testing: clear order and payment history</h3>
-    <p>Removes every order and its history, every payment, every ledger entry, the books journal, payroll months and payslip sends. <b>Every user stays exactly as it is: every account, every role, every access grant. An owner account is never deleted, whatever happens.</b> People on payroll, products, prices, settings, category mappings and the chart of accounts are not touched.</p>
-    <div id="clrCounts" class="note">Reading what is here…</div>
-    <div class="row" style="margin:8px 0"><button class="b" id="clrBackup">1. Download the backup</button> <span id="clrBkMsg" class="note"></span></div>
-    <div class="row"><label>2. Type CLEAR HISTORY <input id="clrPhrase" placeholder="CLEAR HISTORY" autocomplete="off" style="min-width:180px"></label> <button class="b" id="clrGo" disabled>3. Clear history</button></div>
-    <p class="note" id="clrMsg">Nothing happens on its own and nothing schedules it. The button stays disabled until the backup is downloaded and the phrase is typed. The backup is the only way back.</p></div>
+   <div class="card" id="clrCard" style="border-color:#c0392b"><h3>${admLang()==='ar'?'تجربة: امسح تاريخ الأوردرات والمدفوعات':'Testing: clear order and payment history'}</h3>
+    <p>${admLang()==='ar'
+      ?'بيمسح كل أوردر وتاريخه، وكل دفعة، وكل قيد في الدفتر، وجورنال الحسابات، وشهور المرتبات وسجل إرسال القسايم. <b>وكل مستخدم بيفضل زي ما هو: كل حساب وكل صلاحية وكل إذن دخول. حساب المالك مش بيتمسح أبداً، مهما حصل.</b> الناس في المرتبات والمنتجات والأسعار والإعدادات وربط الفئات ودليل الحسابات مش بيتمسحوا.'
+      :'Removes every order and its history, every payment, every ledger entry, the books journal, payroll months and payslip sends. <b>Every user stays exactly as it is: every account, every role, every access grant. An owner account is never deleted, whatever happens.</b> People on payroll, products, prices, settings, category mappings and the chart of accounts are not touched.'}</p>
+    <div id="clrCounts" class="note">${admLang()==='ar'?'بيقرا اللي موجود…':'Reading what is here…'}</div>
+    <div class="row" style="margin:8px 0"><button class="b" id="clrBackup">${admLang()==='ar'?'1. نزّل النسخة الاحتياطية':'1. Download the backup'}</button> <span id="clrBkMsg" class="note"></span></div>
+    <div class="row"><label>${admLang()==='ar'?'2. اكتب CLEAR HISTORY':'2. Type CLEAR HISTORY'} <input id="clrPhrase" placeholder="CLEAR HISTORY" autocomplete="off" style="min-width:180px"></label> <button class="b" id="clrGo" disabled>${admLang()==='ar'?'3. امسح':'3. Clear history'}</button></div>
+    <p class="note" id="clrMsg">${admLang()==='ar'
+      ?'مفيش حاجة بتحصل لوحدها ومفيش حاجة بتتجدول. الزرار بيفضل مقفول لحد ما النسخة الاحتياطية تتنزّل والجملة تتكتب. النسخة الاحتياطية هي الطريق الوحيد للرجوع.'
+      :'Nothing happens on its own and nothing schedules it. The button stays disabled until the backup is downloaded and the phrase is typed. The backup is the only way back.'}</p></div>
 `;},
 
  async Customers(){setTimeout(blList,0);
@@ -1042,7 +1046,9 @@ async function clearHistInit(){
   window._clrBk=r.data;
   const cnt=r.data.counts||{};
   const parts=Object.keys(cnt).map(k=>'<b>'+cnt[k]+'</b> '+k.replace(/_/g,' '));
-  c.innerHTML='What would go: '+parts.join(' · ')+'.<br>Users, roles and access grants are not in that list and are not touched.';
+  c.innerHTML=(admLang()==='ar'?'اللي هيتمسح: ':'What would go: ')+parts.join(' · ')+(admLang()==='ar'
+    ?'.<br>المستخدمين والصلاحيات وأذون الدخول مش في القايمة دي ومش بيتلمسوا.'
+    :'.<br>Users, roles and access grants are not in that list and are not touched.');
   const ph=document.getElementById('clrPhrase'), go=document.getElementById('clrGo');
   const upd=function(){ go.disabled=!(window._clrFp && ph.value.trim()==='CLEAR HISTORY'); };
   ph.oninput=upd;
@@ -1052,18 +1058,18 @@ async function clearHistInit(){
     a.download='telegant-history-backup-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.json';
     a.click();
     window._clrFp=window._clrBk.fingerprint;
-    document.getElementById('clrBkMsg').textContent='Backup saved. Keep that file: it is the only way back.';
+    document.getElementById('clrBkMsg').textContent=(admLang()==='ar'?'النسخة اتحفظت. احتفظ بالملف ده: هو الطريق الوحيد للرجوع.':'Backup saved. Keep that file: it is the only way back.');
     upd();
   };
   go.onclick=async function(){
     const go2=document.getElementById('clrGo'), msg=document.getElementById('clrMsg');
-    const ok=await TG.ask('This removes the orders, payments, the books journal and payroll months listed above. It cannot be undone from this page. Continue?');
+    const ok=await TG.ask(admLang()==='ar'?'ده هيمسح الأوردرات والمدفوعات وجورنال الحسابات وشهور المرتبات اللي فوق. مش ممكن ترجع من الصفحة دي. نكمل؟':'This removes the orders, payments, the books journal and payroll months listed above. It cannot be undone from this page. Continue?');
     if(!ok) return;
     go2.disabled=true; msg.textContent='Clearing…';
     const rr=await sb.rpc('owner_clear_history',{p_phrase:'CLEAR HISTORY',p_fingerprint:window._clrFp});
     if(rr.error){ msg.textContent=rr.error.message; go2.disabled=false; return; }
     const d=rr.data||{};
-    msg.innerHTML='Done. Users kept: <b>'+(d.users_kept==null?'-':d.users_kept)+'</b>, owner accounts kept: <b>'+(d.owners_kept==null?'-':d.owners_kept)+'</b>. Everything above now reads 0.';
+    msg.innerHTML=(admLang()==='ar'?'خلص. المستخدمين اللي فضلوا: <b>':'Done. Users kept: <b>')+(d.users_kept==null?'-':d.users_kept)+(admLang()==='ar'?'</b>، حسابات المالكين اللي فضلت: <b>': '</b>, owner accounts kept: <b>')+(d.owners_kept==null?'-':d.owners_kept)+(admLang()==='ar'?'</b>. كل اللي فوق بقى صفر.':'</b>. Everything above now reads 0.');
     document.getElementById('clrPhrase').value=''; window._clrFp=null; go2.disabled=true;
     setTimeout(clearHistInit,400);
   };
