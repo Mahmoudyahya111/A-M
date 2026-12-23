@@ -11,6 +11,7 @@ window.TGExplain = (function () {
     '.tgx.tgx-thhint{display:block;margin-top:3px;font-size:11px;opacity:.7;font-weight:400;white-space:normal}' +
     '.tgx-thhint[hidden]{display:none!important}' +
     '.tgx.tgx-card{font-size:12px;opacity:.75;margin:0 0 8px}' +
+    '.tgx-clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
     '.tgx.tgx-btn{flex-basis:100%;margin:2px 0 6px}' +
     '.tgx-q{background:none;border:0;padding:0 0 0 4px;font-size:11px;opacity:.55;cursor:pointer;line-height:1;color:inherit;display:inline;vertical-align:baseline}' +
     '.tgx-cellhost{position:relative;padding-inline-end:15px!important}' +
@@ -62,6 +63,21 @@ window.TGExplain = (function () {
     var d = document.createElement('div');
     d.className = 'tgx ' + (cls || '');
     d.textContent = text;
+    /* Two drawn lines on the face, the rest one tap away: he called a three-line block a wall,
+       and a long line on a phone is three lines before anyone notices. */
+    if (String(text).length > 88) {
+      d.classList.add('tgx-clamp');
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'tgx-q tgx-more';
+      more.textContent = 'More';
+      more.onclick = function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var on = d.classList.toggle('tgx-clamp');
+        more.textContent = on ? 'More' : 'Less';
+      };
+      d.appendChild(more);
+    }
     return d;
   }
 
