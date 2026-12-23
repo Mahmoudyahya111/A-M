@@ -120,8 +120,18 @@ window.TGExplain = (function () {
       for (i = 0; i < els.length; i++) {
         el = els[i]; el.setAttribute('data-tgx', '1');
         if (el.closest && el.closest('.tgx-hintrow')) continue;
+        /* One fold per piece of text. A paragraph the page already keeps behind its own
+           "What that means" is left alone, and one this pass folded is never folded again: two
+           folds on the same words means one of the two buttons does nothing. */
+        if (el.hasAttribute('data-folded')) continue;
+        if (el.hidden || (window.getComputedStyle && window.getComputedStyle(el).display === 'none')) continue;
+        var foldHost = el.parentNode && el.parentNode.closest ? el.parentNode.closest('[data-tgx-fold],details') : null;
+        if (foldHost) continue;
+        var sib = el.previousElementSibling;
+        if (sib && /what that means|\u0625\u064a\u0647 \u0645\u0639\u0646\u0627\u0647\u0627/i.test(sib.textContent || '')) continue;
         var full = (el.textContent || '').trim();
-        if (full.length < 140 || el.querySelector('input,select,textarea,button,a')) continue;
+        if (full.length < 140 || el.querySelector('input,select,textarea,button,a,.tgx-more')) continue;
+        el.setAttribute('data-folded', '1');
         el.classList.add('tgx-para');
         var open = document.createElement('button');
         open.type = 'button';

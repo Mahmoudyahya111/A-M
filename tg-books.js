@@ -192,8 +192,8 @@ window.TGBooks = (function () {
       '@media(max-width:560px){#tgBooksRoot .tb.tbn{table-layout:auto}#tgBooksRoot .tb.tbn th,#tgBooksRoot .tb.tbn td{font-size:11.5px;padding:7px 3px}' +
       '#tgBooksRoot .tb.tbn th:nth-child(1),#tgBooksRoot .tb.tbn td:nth-child(1){width:auto}' +
       '#tgBooksRoot .tb.tbn th:nth-child(n+2),#tgBooksRoot .tb.tbn td:nth-child(n+2){width:auto;padding-inline-start:6px}}' +
-      '#tgBooksRoot .bk-tabs{scroll-snap-type:x proximity;padding-inline:2px 18px}' +
-      '#tgBooksRoot .bk-tabs>button{scroll-snap-align:start}' +
+      '#tgBooksRoot .bk-tabs{scroll-snap-type:x mandatory;padding-inline:2px 18px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}' +
+      '#tgBooksRoot .bk-tabs>button{scroll-snap-align:start;scroll-margin-inline-start:2px}' +
       '#tgBooksRoot .bk-f input,#tgBooksRoot .bk-f select{width:100%;box-sizing:border-box;min-height:38px}' +
       '@media(max-width:640px){#tgBooksRoot .bk-line{grid-template-columns:1fr!important}}' +
       '</style>' +
@@ -340,9 +340,19 @@ window.TGBooks = (function () {
     sb().rpc('book_pending').then(function (r) {
       if (r.error) { box.innerHTML = '<div class="card">' + esc(r.error.message || t('err')) + '</div>'; return; }
       var d = r.data || {}, n = (d.ledger || []).length + (d.orders || []).length + (d.refunds || []).length;
+      var iss = d.issues || [];
+      var ar = lang() === 'ar';
+      /* The headline counts everything that needs him, including the rows that could not post:
+         a reassuring line above a list of problems is worse than no line at all. */
+      var head;
+      if (n) head = n + ' ' + (ar ? 'بند بانتظار التسجيل' : (n === 1 ? 'item waiting to post' : 'items waiting to post'));
+      else if (iss.length) head = ar
+        ? (iss.length + ' بند متسجّل ومش قادر يتسجّل في الدفاتر، وكل واحد محتاج تصحيح منك')
+        : (iss.length + (iss.length === 1 ? ' recorded item could not post cleanly' : ' recorded items could not post cleanly') + ' - each one needs a fix from you before it can');
+      else head = t('nothing_waiting');
       var h = '';
       h += card('<div class="row" style="align-items:center;justify-content:space-between;gap:8px">' +
-        '<div><b>' + (n ? n + ' ' + (lang() === 'ar' ? 'بند بانتظار التسجيل' : (n === 1 ? 'item waiting to post' : 'items waiting to post')) : t('nothing_waiting')) + '</b></div>' +
+        '<div><b>' + esc(head) + '</b></div>' +
         (n ? '<button class="b p" data-bk="post">' + t('post_all') + '</button>' : '') + '</div>');
 
       if ((d.ledger || []).length) h += card('<h3>' + t('waiting_ledger') + '</h3>' +
@@ -358,11 +368,22 @@ window.TGBooks = (function () {
           return [esc(x.number), fm(x.amount)];
         })));
 
-      var iss = d.issues || [];
+      var FIX = {
+        unmapped_category: ['Map this category to an account in Where money goes, then post it again.',
+                            'اربط القسم ده بحساب في "الفلوس رايحة فين"، وبعدها سجّله تاني.'],
+        no_unit_cost: ['Set the unit cost on the product, then post it again.',
+                       'حدّد تكلفة الوحدة على المنتج، وبعدها سجّله تاني.'],
+        no_account: ['Choose which account this one posts to, then post it again.',
+                     'اختار الحساب اللي يتسجّل عليه، وبعدها سجّله تاني.']
+      };
       h += card('<h3>' + t('issues') + '</h3>' + (iss.length
-        ? tbl(['', t('memo'), t('amount')], iss.map(function (i) {
-            return ['<span class="tag">' + esc(i.kind) + '</span>', esc(i.detail || ''), i.amount == null ? '' : fm(i.amount)];
-          }))
+        ? tbl(['', t('memo'), t('amount'), ar ? 'المطلوب منك' : 'What you do'],
+            iss.map(function (i) {
+              var f = FIX[i.kind] || [ar ? 'افتح البند وراجعه.' : 'Open the entry and check it.',
+                                       'افتح البند وراجعه.'];
+              return ['<span class="tag">' + esc(i.kind) + '</span>', esc(i.detail || ''),
+                      i.amount == null ? '' : fm(i.amount), esc(ar ? f[1] : f[0])];
+            }))
         : sub(t('no_issues'))));
       box.innerHTML = h;
     }).catch(function (e) { box.innerHTML = '<div class="card">' + esc(e.message || t('err')) + '</div>'; });
