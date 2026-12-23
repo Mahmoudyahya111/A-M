@@ -427,7 +427,7 @@
     var body = intro + BMKT.map(function (b, i) {
       var items = '<ul class="bml">' + b.items.map(bmItem).join('') + '</ul>';
       var head = '<p class="bmp"><span>' + esc(b.p_en) + '</span><span class="bmar" dir="rtl">' + esc(b.p_ar) + '</span></p>';
-      var chT = isAr() ? String(b.ch || '').replace(/^Book, chapter /, 'الكتاب، فصل ').replace(/^Book, /, 'الكتاب، ') : b.ch;
+      var chT = isAr() ? String(b.ch || '').replace(/^Book, chapter 7 and the care label chapter$/, 'الكتاب، فصل 7 وفصل كارت العناية').replace(/^Book, chapter /, 'الكتاب، فصل ').replace(/^Book, /, 'الكتاب، ') : b.ch;
       return sec('bm' + i, L(b.t_ar || b.t_en, b.t_en) + ' <small style="opacity:.55">· ' + esc(chT) + '</small>', head + items, i === 0);
     }).join('');
     return sec('bookmkt', L('من الكتاب: البيع والتسويق', 'From the book: selling and marketing'), body, false);
