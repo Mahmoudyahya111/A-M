@@ -697,6 +697,10 @@ window.TGArAdmin = (function () {
     "Law 6/2025 art 11 takes you out of the withholding system": "قانون 6/2025 مادة 11 بيخرجك من نظام الخصم من المدفوعات",
     "Law 6/2025, art 11": "قانون 6/2025، مادة 11",
     "Not registered": "مش مسجّل",
+    "unmapped_category": "بند من غير حساب",
+    "no_unit_cost": "منتج من غير تكلفة",
+    "no_account": "من غير حساب",
+    "What this tab does not do": "الصفحة دي مبتعملش إيه",
   };
 
 
@@ -778,6 +782,8 @@ window.TGArAdmin = (function () {
     [/^([\d.]+)% of revenue$/, '$1% من الإيراد'],
     [/^(\d+) of (\d+) step changes$/, '$1 من $2 تغيير خطوة'],
     [/^Not registered · Left before you must register: (.+)$/, 'مش مسجّل · فاضل قبل ما يلزمك التسجيل: $1'],
+    [/^Material purchases: (.+)$/, 'مشتريات خامات: $1'],
+    [/^Sales before those fees: (.+)$/, 'المبيعات قبل المصاريف دي: $1'],
     [/^with InBody figures \((\d+)%\) ·$/, 'بأرقام InBody ($1%) ·'],
     [/^nothing was delivered between (.+) and (.+)$/, 'مفيش حاجة اتسلّمت بين $1 و$2'],
     [/^(\d+) placed, (.+)$/, '$1 اتعملوا، $2'],
