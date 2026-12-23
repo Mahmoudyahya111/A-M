@@ -302,6 +302,10 @@ window.TGExplain = (function () {
           else h.parentNode.appendChild(p);
         }
       }
+      /* The admin's own words in Arabic, after every line and mark is placed: the table is keyed
+         by the English text, so it runs last and never disturbs the matching. */
+      if (ar && window.TGArAdmin) { try { window.TGArAdmin.pass(root); } catch (e) {} }
+
     } finally {
       root.removeAttribute('data-tgx-busy');
     }
