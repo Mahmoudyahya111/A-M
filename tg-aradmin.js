@@ -71,7 +71,183 @@ window.TGArAdmin = (function () {
     'Waiting for you to confirm the money': 'مستني تأكيد الفلوس',
     'Cash on delivery': 'دفع عند الاستلام', 'InstaPay': 'إنستاباي', 'Card': 'كارت', 'Wallet': 'محفظة',
     'Delivered': 'اتسلّم', 'Cancelled': 'اتلغى', 'Manufacturing': 'في التصنيع', 'With the driver': 'مع الدليفري',
-    'New': 'جديد', 'Processing': 'بيتجهّز', 'Shipped': 'خرج', 'Returned': 'رجع'
+    'New': 'جديد', 'Processing': 'بيتجهّز', 'Shipped': 'خرج', 'Returned': 'رجع',
+
+    /* ---- Products ---- */
+    'No category': 'بدون قسم', 'Remove offer': 'شيل العرض', 'Archive': 'أرشفة', 'Offer price': 'سعر العرض',
+    'Label e.g. -15%': 'اللافتة، مثال -15%', 'Show products in': 'اعرض المنتجات في', 'All categories': 'كل الأقسام',
+    'Add product': 'أضف منتج', 'Pick a new picture and press Save to replace the current one. Offer = fill the offer price (lower than the price), then Save. Remove offer clears it.':
+      'اختار صورة جديدة واضغط حفظ عشان تستبدل الحالية. العرض = اكتب سعر العرض (أقل من السعر) وبعدها حفظ. شيل العرض بيمسحه.',
+    'Price (EGP)': 'السعر (جنيه)', 'Stock by size': 'المخزون بالمقاس', 'Name (EN)': 'الاسم (إنجليزي)',
+    'Name (AR)': 'الاسم (عربي)', 'Price EGP': 'السعر (جنيه)', 'Stock (total, split across sizes)': 'المخزون (الإجمالي، موزّع على المقاسات)',
+    'Image URL (or upload after adding)': 'لينك الصورة (أو ارفعها بعد الإضافة)',
+
+    /* ---- Categories ---- */
+    'Add category / sub-category': 'أضف قسم / قسم فرعي', 'Main category': 'قسم رئيسي',
+    'Sub-category of: Mock Necks': 'قسم فرعي من: Mock Necks', 'Put products in a category': 'حط منتجات في قسم',
+    'Put selected products in this category': 'حط المنتجات المختارة في القسم ده', 'Level': 'المستوى', 'Main': 'رئيسي',
+    'active': 'شغّال', 'Deactivate': 'إيقاف', 'Activate': 'تشغيل', 'Name (EN) e.g. Summer clothes': 'الاسم (إنجليزي) مثال: ملابس صيف',
+
+    /* ---- Discounts ---- */
+    'Make a code': 'اعمل كود', 'A code takes money off the items in the cart. Delivery is never discounted. It is checked again on the server when the order is placed, so a code that is wrong is refused there too.':
+      'الكود بيخصم من المنتجات في السلة. التوصيل مش بيتخصم. وبيتفحص تاني على السيرفر وقت الأوردر، فالكود الغلط بيترفض هناك كمان.',
+    'Random code': 'كود عشوائي', 'Percent off (%)': 'خصم نسبة (%)', 'Amount off (EGP)': 'خصم مبلغ (جنيه)',
+    'Expires on': 'ينتهي في', 'Usage limit': 'حد الاستخدام', 'Create code': 'اعمل الكود',
+    'Codes you have made': 'الأكواد اللي عملتها', 'No codes yet. Make one above and it works at checkout straight away.':
+      'لسه مفيش أكواد. اعمل واحد فوق ويشتغل عند الدفع فوراً.',
+    'Code, e.g. TGEID25': 'الكود، مثال TGEID25', 'no limit': 'بلا حد', 'Note for yourself (optional)': 'ملاحظة لنفسك (اختياري)',
+
+    /* ---- Reviews ---- */
+    'Add review': 'أضف مراجعة', 'Author': 'الكاتب', 'Rating': 'التقييم', 'Text': 'النص', 'Shown on site': 'ظاهرة على الموقع',
+    'Stars 1-5': 'النجوم 1-5', 'Review text': 'نص المراجعة',
+
+    /* ---- Customers ---- */
+    'Customer lookup': 'دوّر على عميل', 'Enter an email or a phone number to see every order from that customer. Egyptian numbers match in any format (with or without the country code).':
+      'اكتب بريد أو رقم تليفون عشان تشوف كل أوردرات العميل ده. الأرقام المصرية بتتطابق بأي شكل (بكود الدولة أو من غيره).',
+    'Blocked customers': 'عملاء محجوبين', 'A blocked customer cannot place a new order. This is enforced in the database, and the customer only sees a general message.':
+      'العميل المحجوب مبي عرفش يعمل أوردر جديد. والمنع مطبّق في قاعدة البيانات، والعميل بيشوف رسالة عامة بس.',
+    'No data yet. Nobody is blocked.': 'لسه مفيش بيانات. محدش محجوب.',
+
+    /* ---- Messages ---- */
+    'Write to a customer': 'اكتب لعميل', 'Write to any address, or find a customer or an order below to write about it. You see the exact email before it goes.':
+      'اكتب لأي عنوان، أو دوّر على عميل أو أوردر تحت عشان تكتب عنه. وبتشوف الإيميل بالظبط قبل ما يطلع.',
+    'To any address': 'لأي عنوان', 'Their name (optional)': 'اسمه (اختياري)', 'Use this address': 'استخدم العنوان ده',
+    'Or find a customer or an order, to write about it.': 'أو دوّر على عميل أو أوردر عشان تكتب عنه.',
+    'Find a customer or an order': 'دوّر على عميل أو أوردر', 'No one chosen yet. Search above, or pick an order.':
+      'محدش مختار لسه. دوّر فوق، أو اختار أوردر.',
+    'Attach a file (optional, about 4 MB at most)': 'ارفق ملف (اختياري، حوالي 4 ميجا بالكتير)',
+    'Send the email': 'ابعت الإيميل', 'Sent to customers': 'اتبعت للعملاء', 'When': 'إمتى', 'About': 'بخصوص',
+    'Name, email, phone or order number': 'الاسم أو البريد أو التليفون أو رقم الأوردر', 'What you want to tell them.': 'اللي عايز تقوله.',
+    'size request': 'طلب مقاس', 'Your TELEGANT measurement sheet': 'ورقة مقاساتك من TELEGANT',
+
+    /* ---- Chat ---- */
+    'Live chat': 'الشات المباشر', 'Master switch: when OFF the chat never shows. When ON it follows the opening hours below (Cairo time).':
+      'المفتاح الرئيسي: لما يكون مقفول الشات مبيظهرش خالص. ولما يكون شغّال بيمشي على المواعيد اللي تحت (بتوقيت القاهرة).',
+    'Chat widget: OFF': 'زر الشات: مقفول', 'Always open (when ON)': 'مفتوح دايماً (لما يكون شغّال)',
+    'Only during opening hours': 'في مواعيد العمل بس', 'Open support console': 'افتح شاشة الدعم',
+    'Email alerts for new chats and the Facebook Pixel now live in the': 'تنبيهات الإيميل للمحادثات الجديدة وبيكسل فيسبوك اتنقلوا لصفحة',
+    'Opening hours': 'مواعيد العمل', 'Save opening hours': 'حفظ المواعيد',
+    'Sunday': 'الأحد', 'Monday': 'الاتنين', 'Tuesday': 'التلات', 'Wednesday': 'الأربع', 'Thursday': 'الخميس', 'Friday': 'الجمعة', 'Saturday': 'السبت',
+
+    /* ---- Size ---- */
+    'Size requests': 'طلبات المقاسات', 'Waiting on me': 'مستني مني', 'Resolved': 'اتحل', 'Everything': 'الكل',
+    'Send a sheet to a customer': 'ابعت ورقة لعميل', 'Pick the request, then send. Answered requests are in this list too, so a customer who lost the sheet can be sent it again.':
+      'اختار الطلب وبعدها ابعت. والطلبات اللي اترد عليها في القائمة كمان، فالعميل اللي ضيّع الورقة ينفع تبعتهاله تاني.',
+    'Which request': 'أنهي طلب', 'Last sent': 'آخر إرسال',
+    'You will see the exact email before it goes, with the sheet attached. Nothing is sent by itself.':
+      'هتشوف الإيميل بالظبط قبل ما يطلع، والورقة مرفقة. ومفيش حاجة بتتبعت لوحدها.',
+    'Preview and send': 'راجع وابعت', 'Download the sheet': 'نزّل الورقة', 'Nothing is waiting on you.': 'مفيش حاجة مستنياك.',
+
+    /* ---- Agents ---- */
+    'Offline': 'غير متصل', 'Length': 'المدة', 'Report PDF': 'تقرير PDF', 'Report Excel': 'تقرير Excel',
+    'Break started': 'البريك بدأ', 'Break ended': 'البريك خلص', 'Logged in': 'دخل', 'Logged out': 'خرج',
+    'Now': 'دلوقتي', 'First login': 'أول دخول', 'Last logout': 'آخر خروج', 'Avg rating': 'متوسط التقييم',
+
+    /* ---- Users ---- */
+    'owner': 'مالك', 'manufacturer': 'مصنع', 'delivery': 'دليفري', 'support': 'دعم', 'approved': 'معتمد',
+    'customer': 'عميل', 'Send set-password link': 'ابعت لينك كلمة المرور', 'Saved addresses': 'العناوين المحفوظة',
+    'Add name': 'أضف اسم', 'customer accounts sign in with the password only': 'حسابات العملاء بتدخل بكلمة المرور بس',
+    'Off': 'مقفول', 'On': 'شغّال', 'Two-factor sign-in': 'التحقق بخطوتين',
+    'One switch per account, off by default. When it is on, that person signs in with their password and then a 6-digit code from an authenticator app on their phone. A missing or wrong code gets them no further: the site and the database both refuse until the code is right. Customer accounts never use it.':
+      'مفتاح لكل حساب، مقفول في الأصل. لما يشتغل، الشخص بيدخل بكلمة المرور وبعدها كود من 6 أرقام من تطبيق المصادقة على تليفونه. كود ناقص أو غلط مش بيدخّله: الموقع وقاعدة البيانات الاتنين بيرفضوا لحد ما الكود يبقى صح. حسابات العملاء مش بتستخدمه.',
+    'Reset for a new phone': 'إعادة تعيين لهاتف جديد', 'Your own account:': 'حسابك انت:',
+    'set up or check two-factor': 'إعداد أو مراجعة التحقق بخطوتين', 'Two-factor': 'التحقق بخطوتين', '(you)': '(انت)',
+    'Add user (manufacturer, delivery, support or another owner)': 'أضف مستخدم (مصنع أو دليفري أو دعم أو مالك تاني)',
+    'The person is emailed a link and sets their own password. No password is chosen here and none is ever shown, so nobody but them knows it.':
+      'الشخص بيجيله لينك بالإيميل ويعمل كلمة مروره بنفسه. مفيش كلمة مرور بتتكتب هنا ولا بتتعرض، فمحدش غير صاحبها يعرفها.',
+    'Add user and email the link': 'أضف المستخدم وابعت اللينك',
+
+    /* ---- Documents ---- */
+    'Model code': 'كود الموديل', 'Description': 'الوصف', 'Colours': 'الألوان', 'Sizes': 'المقاسات',
+    'Making price per piece': 'سعر التصنيع للقطعة', 'Fabric type': 'نوع القماش', 'Colour / Lot': 'اللون / اللوط',
+    'Quantity (m/kg)': 'الكمية (متر/كجم)', 'Unit price': 'سعر الوحدة', 'Inspection notes': 'ملاحظات الفحص',
+    'Item (buttons / zips / thread)': 'البند (أزرار / سوست / خيط)', 'Colour / size': 'اللون / المقاس',
+    'Sample condition': 'حالة العينة', 'Represented by': 'يمثله', 'Capacity': 'الطاقة',
+    'Build a PDF with the TELEGANT logo on it, in Arabic or English: the manufacturing contract, an invoice, a sign-off or any other document.':
+      'اعمل PDF عليه لوجو TELEGANT، بالعربي أو الإنجليزي: عقد التصنيع أو فاتورة أو توقيع أو أي مستند تاني.',
+    'Document': 'المستند', 'Manufacturing contract (CM)': 'عقد تصنيع (CM)', 'Invoice': 'فاتورة',
+    'Any other document': 'أي مستند تاني', 'Golden sample sign-off': 'توقيع العينة الذهبية',
+    'Put the TELEGANT logo on any PDF': 'حط لوجو TELEGANT على أي PDF', 'Choose a PDF': 'اختار PDF',
+    'Documents': 'المستندات'
+,
+
+    /* ---- Accounting ---- */
+    'Description': 'الوصف', 'Net profit': 'صافي الربح', 'Cancellation rate': 'نسبة الإلغاء',
+    'Repeat customers': 'عملاء متكررين', 'Expense': 'مصروف', 'Supplier': 'المورد',
+    'Business report PDF': 'تقرير الأعمال PDF', 'Business report Excel': 'تقرير الأعمال Excel',
+    'Statement PDF': 'كشف الحساب PDF', 'Statement Excel': 'كشف الحساب Excel',
+    'Raw orders (.xlsx)': 'الأوردرات الخام (.xlsx)', 'Raw purchases (.xlsx)': 'المشتريات الخام (.xlsx)',
+    'Net margin': 'هامش الربح الصافي', 'Gross margin': 'هامش الربح الإجمالي',
+    'Orders delivered': 'أوردرات اتسلّمت', 'Average order value': 'متوسط قيمة الأوردر',
+    'Units sold': 'قطع اتباعت', 'Cost per order': 'تكلفة الأوردر',
+    'Cash to collect on delivery': 'نقد للتحصيل عند التسليم', 'orders in progress': 'أوردرات شغّالة',
+    'Awaiting InstaPay confirmation': 'مستني تأكيد إنستاباي', 'No orders delivered': 'مفيش أوردرات اتسلّمت',
+    'owner': 'المالك',
+
+    /* ---- ERP ---- */
+    'Costs & margin': 'التكاليف والهامش', 'Overview': 'نظرة عامة', 'Buying': 'الشراء',
+    'What to make': 'اعمل إيه', 'Fulfilment': 'التنفيذ',
+    'Revenue (delivered, 30 days)': 'الإيراد (المتسلّم، 30 يوم)', 'Units sold (30 days)': 'قطع اتباعت (30 يوم)',
+    'Cash to collect': 'نقد للتحصيل', 'Stock value at cost': 'قيمة المخزون بالتكلفة',
+    'Units in stock': 'قطع في المخزون', 'Gross margin, real (90 days)': 'الهامش الإجمالي الحقيقي (90 يوم)',
+    'InstaPay fees covered (30 days)': 'مصاريف إنستاباي المغطاة (30 يوم)', 'InstaPay fees covered (90)': 'مصاريف إنستاباي المغطاة (90)',
+    'Sales before those fees': 'البيع قبل المصاريف دي', 'Needs attention': 'محتاج انتباه',
+    'Products with under 14 days of cover': 'منتجات غطاؤها أقل من 14 يوم', 'Products with no unit cost set': 'منتجات بدون تكلفة وحدة',
+    'Best sellers (30 days)': 'الأكثر بيعاً (30 يوم)', 'Units': 'القطع',
+
+    /* ---- Tax ---- */
+    'Exempt for you now': 'معفى عنك دلوقتي', 'Income tax': 'ضريبة الدخل', 'VAT': 'ضريبة القيمة المضافة',
+    'Summary': 'الملخص', 'First year': 'أول سنة', 'Deadlines': 'المواعيد', 'Invoices': 'الفواتير',
+    'Not applicable': 'لا ينطبق', 'Registrations': 'التسجيلات', 'Sources': 'المصادر', 'Settings': 'الإعدادات',
+    'Sales this fiscal year': 'المبيعات في السنة المالية', 'Total tax and levies': 'إجمالي الضرائب والرسوم',
+    'What you owe this fiscal year': 'المطلوب منك في السنة المالية', 'Tax or levy': 'ضريبة أو رسم',
+    'How it is worked out': 'إزاي بتتحسب', 'Source': 'المصدر', 'Due': 'مستحق',
+
+    /* ---- Analytics ---- */
+    'Visitors right now': 'الزوار دلوقتي', 'From Meta ads': 'من إعلانات ميتا', 'Visitors now': 'الزوار دلوقتي',
+    '(live)': '(مباشر)', 'Organic / direct / other': 'طبيعي / مباشر / غير ذلك', 'Live per page': 'مباشر لكل صفحة',
+    'Live campaigns': 'الحملات المباشرة', 'Last 30 days': 'آخر 30 يوم', 'Unique visitors': 'زوار مختلفين',
+    'Engaged': 'تفاعلوا', 'Left without engaging': 'خرجوا بلا تفاعل', 'Clicked out of site': 'خرجوا من الموقع',
+
+    /* ---- Staff speed ---- */
+    'Delivery': 'التوصيل', 'Average make time': 'متوسط وقت التصنيع', 'Average delivery time': 'متوسط وقت التوصيل',
+    'Average order to delivered': 'متوسط من الأوردر للتسليم', 'All orders': 'كل الأوردرات',
+    'Average pickup wait': 'متوسط انتظار الاستلام', 'This week against last week': 'الأسبوع ده مقابل اللي قبله',
+    'Last 7 days': 'آخر 7 أيام', 'The 7 days before': 'الـ7 أيام اللي قبلها', 'Orders placed': 'أوردرات اتعملت',
+    'Every step, on both sides': 'كل خطوة، على الجانبين', 'Obtaining material': 'جمع الخامة',
+    'Cutting': 'القص', 'Assembling': 'التجميع', 'Adding photo': 'تصوير المنتج', 'Ready for pickup': 'جاهز للاستلام',
+    'Collected by delivery': 'اتاخد من الدليفري', 'Picked up': 'اتاخد', 'On the way': 'في الطريق',
+    'At the customer': 'عند العميل', 'Delivered': 'اتسلّم', 'What this page can and cannot know ↓': 'الصفحة دي تعرف إيه ومتعرفش إيه ↓',
+
+    /* ---- Service KPIs ---- */
+    'CSAT (1-5)': 'رضا العميل (1-5)', 'FCR (first contact resolution)': 'الحل من أول تواصل',
+    'AHT (avg handle time)': 'متوسط زمن المعالجة', 'Agent ease rating (1-5)': 'سهولة الخدمة (1-5)',
+    'First response time': 'وقت أول رد', 'Survey response rate': 'نسبة الرد على الاستبيان', 'NPS split': 'توزيع الترشيح',
+    'How each KPI is measured': 'كل مؤشر بيتقاس إزاي', 'Agent ease rating': 'سهولة الخدمة', 'First response': 'أول رد',
+    'Chat no.': 'رقم المحادثة', 'Comment': 'تعليق',
+
+    /* ---- Cost and price ---- */
+    'You keep': 'اللي تفضل معاك', 'Real cost': 'التكلفة الحقيقية', 'Landed cost': 'تكلفة الوصول',
+    'Trims per shirt (EGP)': 'الإكسسوارات للتيشيرت (جنيه)', 'Transport into your store, per shirt (EGP)': 'نقل للمخزن للتيشيرت (جنيه)',
+    'Making, the factory’s price (EGP)': 'التصنيع، سعر المصنع (جنيه)', 'Margin': 'الهامش',
+    'Shirts to cover your monthly costs': 'تيشيرتات تغطي تكاليفك الشهرية', 'set your monthly costs to see this': 'اكتب تكاليفك الشهرية عشان تشوفها',
+    'Save, print or send this page: PDF or Excel, with the TELEGANT logo': 'احفظ أو اطبع أو ابعت الصفحة: PDF أو Excel، بلوجو TELEGANT',
+    'Cost and price per piece': 'التكلفة والسعر للقطعة', 'Your numbers, the same for every shirt': 'أرقامك، نفسها لكل تيشيرت',
+
+    /* ---- Pages ---- */
+    'Website pages': 'صفحات الموقع', 'Add a page': 'أضف صفحة', 'Home': 'الرئيسية', 'Shop': 'المتجر',
+    'Category and product pages': 'صفحات الأقسام والمنتجات', 'Cart and checkout': 'السلة والدفع',
+    'Track order': 'تتبّع الأوردر', 'Customer account': 'حساب العميل', 'My orders': 'أوردراتي', 'About': 'عننا',
+    'Size guide': 'دليل المقاسات', 'Colour guide': 'دليل الألوان', 'Terms and conditions': 'الشروط والأحكام',
+    'Style survey': 'استبيان الستايل', 'Shop page (product listing)': 'صفحة متجر (قائمة منتجات)',
+
+    /* ---- Pattern maker ---- */
+    'Pattern maker': 'باني الباترون', 'Mock neck T-shirt': 'تيشيرت برقبة موك', 'No model (plain defaults)': 'بدون موديل (الأساسيات)',
+    'Save as model': 'احفظ كموديل', 'Remove model': 'شيل الموديل', 'Custom': 'مقاس خاص',
+    'Fill from an order item...': 'املأ من بند أوردر...', 'Armhole depth': 'عمق الإبط', 'Collar height': 'ارتفاع الرقبة',
+    'Photo of the item': 'صورة القطعة', 'PDF English': 'PDF إنجليزي', 'PDF عربي': 'PDF عربي',
+    'Excel English': 'Excel إنجليزي', 'Excel عربي': 'Excel عربي'
+
   };
 
 
