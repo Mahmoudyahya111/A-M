@@ -1045,7 +1045,8 @@ async function clearHistInit(){
   if(r.error){ c.textContent='Could not read what is here: '+r.error.message; return; }
   window._clrBk=r.data;
   const cnt=r.data.counts||{};
-  const parts=Object.keys(cnt).map(k=>'<b>'+cnt[k]+'</b> '+k.replace(/_/g,' '));
+  const LBL={orders:['الأوردرات','orders'],order_events:['حركة الأوردر','order events'],order_deletions:['أوردرات اتمسحت','deleted orders'],order_emails:['إيميلات الأوردرات','order emails'],instapay_links:['لينكات الدفع','payment links'],ledger:['قيود المصاريف والمشتريات','ledger entries'],ledger_docs:['مستندات القيود','invoice documents'],book_journal:['قيود الجورنال','journal entries'],book_lines:['سطور الجورنال','journal lines'],book_issues:['حاجات معلقة في الحسابات','unposted items'],book_periods:['شهور مقفولة','closed months'],pay_runs:['شهور مرتبات','payroll months'],pay_lines:['سطور المرتبات','payroll lines'],pay_items:['إضافات وخصومات','payroll additions'],pay_slip_sends:['قسايم اتبعتت','payslips sent']};
+  const parts=Object.keys(cnt).map(function(k){var l=LBL[k]||[k.replace(/_/g,' '),k.replace(/_/g,' ')];return '<b>'+cnt[k]+'</b> '+(admLang()==='ar'?l[0]:l[1]);});
   c.innerHTML=(admLang()==='ar'?'اللي هيتمسح: ':'What would go: ')+parts.join(' · ')+(admLang()==='ar'
     ?'.<br>المستخدمين والصلاحيات وأذون الدخول مش في القايمة دي ومش بيتلمسوا.'
     :'.<br>Users, roles and access grants are not in that list and are not touched.');
