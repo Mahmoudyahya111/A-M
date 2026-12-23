@@ -1,0 +1,573 @@
+# Arabic body pass - the English left on the seven pages (23 Dec 2026)
+
+Measured on the live admin at 390px in Arabic mode, after #390. Pages and Analytics are clean
+(only names, file names and Latin terms like TELEGANT, Pixel ID, InBody remain).
+The strings below are the exact live text, so they can go into the T table in tg-aradmin.js keyed
+verbatim. Anything with PH: is a placeholder attribute.
+
+## Accounting - 84
+
+- 6 of 6 orders placed in this period were cancelled
+- 58 units
+- Cancelled orders
+- InstaPay fees covered
+- no InstaPay orders in this period
+- Sales before InstaPay fees
+- InstaPay fees you covered
+- Customers who pay by InstaPay have the transfer fee covered: 0.1% of the order, capped at 20 EGP. In this period that came to
+- . Revenue above is the money that actually arrived, so this fee is
+- already out of it
+- and is not taken off profit a second time. It is a payment cost, not a promotion, so it is kept apart from discount codes.
+- Are we heading the right way?
+- Guide thresholds, compared with the previous period of the same length.
+- Nothing was delivered in this period, so every indicator here reads n/a rather than a made-up score.
+- Net profit margin
+- (No data · Healthy: 20% or more)
+- Gross margin (sales minus materials)
+- (No data · Healthy: 50% or more)
+- Revenue growth vs previous period
+- (No data · Healthy: not shrinking)
+- (Needs attention · Healthy: under 5%)
+- Delivery speed (order to delivered)
+- (No data · Healthy: 5 days or less)
+- Orders vs break-even
+- (No data · Orders needed to cover expenses)
+- InstaPay fees
+- Payment method
+- InstaPay fee covered
+- Spend category
+- Top customers
+- Low stock (5 or fewer)
+- Mock Neck — White
+- 24 Nov, 19:04
+- Test order placed during the full store audit - cancelling to keep records clean
+- 24 Nov, 19:26
+- I changed my mind
+- 24 Nov, 19:30
+- Regression test of the guest-checkout changes - cancelling to keep records clean
+- 24 Nov, 19:51
+- Test order (guest checkout and email check). Cancelled to keep records clean.
+- 24 Nov, 19:58
+- 17 Dec, 07:12
+- Test order placed while checking the live checkout; cancelled at the owner's request. No email was sent to staff or the manufacturer.
+- Add purchase / expense / income
+- Purchase (material)
+- Other income
+- Money in = completed (delivered) orders. Money out = purchases and expenses. Balance runs like a bank statement.
+- All time
+- Opening balance
+- · Money in
+- · Money out
+- · Closing balance
+- Money out
+- Money in
+- Textile - Ma7al - 200 kilos of bolivar textile
+- Delivery Salary - Mohammad - Salary for October
+- Mahmoud Yahya - 2 x Mock Neck — White / M @ 200 - Cash on delivery
+- Mahmoud Yahya - 1 x Mock Neck — Grey / L @ 500 - Cash on delivery
+- Shehab - 1 x Mock Neck — Black / XXL @ 600 - Cash on delivery
+- Mohamed Ramadan - 1 x Mock Neck — Navy / XXL @ 600 - Cash on delivery
+- Hossam Gamal - 1 x Mock Neck — Black / XL @ 600 - Cash on delivery
+- Hossam Shehata - 1 x Mock Neck — Red / XL @ 600 - InstaPay (transfer before delivery)
+- Amr - 1 x Mock Neck — Navy / L @ 600 - Cash on delivery
+- Joe mama - 1 x Mock Neck — White / XL @ 200; 1 x Mock Neck — White / XL @ 200 - Cash on delivery
+- Mahmoud Yahya - 1 x Mock Neck — White / L @ 200 - Cash on delivery
+- Nada Hassan - 1 x Mock Neck — Red / L @ 600 - Cash on delivery
+- Mahmoud Yahya - 1 x Mock Neck — Red / M @ 600 - InstaPay (transfer before delivery)
+- Mahmoud Yahya - 1 x Mock Neck — Black / L @ 600; 1 x Mock Neck — Grey / L @ 500 - express +100 - InstaPay (transfer before delivery)
+- Rashwan Mahmoud - 1 x Mock Neck — Black / L @ 600; 1 x Mock Neck — White / L @ 200; 1 x Mock Neck — Black / L @ 600; 1 x Mock Neck — White / L @ 200; 1 x Mock Neck — White / L @ 200 - Cash on delivery
+- Mahmoud Yahya - 1 x Mock Neck — Black / M @ 600 - InstaPay (transfer before delivery)
+- Mohamed Ramadan - 1 x Mock Neck — White / XXXL @ 200; 1 x Mock Neck — White / L @ 200; 1 x Mock Neck — White / XXXL @ 200; 1 x Mock Neck — Black / XXXL @ 600 - Cash on delivery
+- Mahmoud Yahya - 1 x Mock Neck — Black / XXL @ 600; 1 x Mock Neck — White / XXL @ 200; 1 x Mock Neck — White / Custom (chest 70, length 80, shoulder 56 cm) @ 200 - Cash on delivery
+- Mahmoud Yahya - 1 x Mock Neck — White / M @ 200; 1 x Mock Neck — White / XXXL @ 200 - Cash on delivery
+- Refund - discounted 200 for inconvenience. (Mahmoud Yahya)
+- Refund - Testing (Mahmoud Yahya)
+- Refund - Test (Mahmoud Yahya)
+- Tax invoice
+- In the books
+- Invoice document
+- 200 kilos of bolivar textile
+- Delivery Salary
+- Salary for October
+- PH:DD/MM/YYYY
+- PH:Amount EGP
+
+## Cost and price - 57
+
+- What one shirt really costs, and what you keep at every price. Fabric plus 5% waste, making, trims, transport, then your running costs, ads, fees and returns - the book’s "real cost" (chapter 17) - against the price you sell at, with the book’s x3 floor and 50% margin floor (chapter 18).
+- The book’s own example: 2.75% + 3 EGP on a card, 5-10 EGP to collect cash, 10-15% of sales coming back at about 50 EGP each, and 80-150 EGP of ads for a shirt that sells at 500-800.
+- Your running costs spread over the shirts you expect to sell, the ad cost for one sale, the payment and cash fees, and what returns cost you. The book counts all of these inside the shirt’s cost, not off the profit.
+- Running costs a month (EGP)
+- Shirts you expect to sell a month
+- Ad cost to get one sale (EGP)
+- Payment fee (%)
+- Payment fee per order (EGP)
+- Cash collection per order (EGP)
+- Returns (%)
+- What one return costs you (EGP)
+- One shirt at a time
+- Mock Neck — White
+- Mock Neck — Grey
+- Mock Neck — Red
+- Mock Neck — Navy
+- Mock Neck — Black
+- Its fabric and making
+- The cloth and the making of this one shirt. Fabric carries the book’s 5% waste; the factory’s price is the CMT the book puts first.
+- Weight (gsm)
+- Roll width (cm)
+- Metres per shirt
+- Fabric price per metre (EGP)
+- Use the numbers from the Fabrics tab
+- · Per shirt
+- EGP 18
+- EGP 582
+- Margin 97%
+- Multiplier on landed cost
+- Fabric, with 5% waste
+- EGP 0
+- Your running costs
+- Returns allowance
+- Selling price
+- EGP 600
+- x4 and above: the book’s ideal
+- The suggested price
+- EGP 99
+- x5 · Margin 82%
+- EGP 81
+- Per shirt
+- The highest price in the book’s ladder that still keeps you above the 50% floor - the most you keep on each shirt. The ladder below shows what a lower or higher price would keep you.
+- The ladder stops at x5 on landed cost; the book calls x4 the ideal, so a price above that is your call.
+- Book, chapter 18: the multipliers, the 50% floor and the prices ending in 9. The book never names one price to sell at - picking the highest price that stays above the floor is your own rule, not the book’s.
+- What you keep at each price
+- Each line is a price for this shirt: the book’s multiplier on its landed cost, rounded to a price ending in 9 (chapter 18). Nothing is changed in the store.
+- EGP 59
+- EGP 41
+- EGP 69
+- EGP 51
+- EGP 79
+- EGP 61
+- EGP 89
+- EGP 71
+- above the floor
+- under the 50% floor
+- Every product at its current price
+
+## Documents - 40
+
+- Build a PDF with the TELEGANT logo on it, in Arabic or English: the manufacturing contract, an invoice, or any other document. Everything is made in this browser and nothing is uploaded. The details are kept on this device, so the next one takes a moment instead of typing.
+- Small (12% of the width)
+- Medium (18%)
+- Large (26%)
+- Cover the logo the document already has: a white box over that corner, so anything printed in that corner goes with it. Look at the preview below; turn it off to only add the logo and leave everything as it was.
+- Download the PDF with the logo
+- The contract
+- Contract number
+- Total value (EGP)
+- Term (days)
+- Final delivery date
+- Which terms go in the contract
+- Set of terms
+- The book's terms (chapter 11) - the default
+- His template, word for word
+- Mark which source each clause came from, so you can see what the book changed. Turn it off before sending the contract out.
+- First party - TELEGANT (the brand)
+- Second party - the factory
+- Factory name
+- Payments (annex 1)
+- Advance (EGP)
+- After first inspection (EGP)
+- Final, 25% or more (EGP)
+- Order lines (annex 1, up to 3)
+- Item 1
+- Item 2
+- Item 3
+- Fabric received (annex 2, up to 3)
+- Fabric 1
+- Fabric 2
+- Fabric 3
+- Trims (annex 2, up to 3)
+- Trim 1
+- Trim 2
+- Trim 3
+- Include the three annexes (specification, fabric receipt, quality)
+- PH:TELEGANT
+- PH:Mahmoud Yahya
+- PH:Managing Director
+- PH:S,M,L,XL,XXL,XXXL
+
+## Marketing - 113
+
+- Mock Neck — White - 600 EGP
+- Mock Neck — Grey - 600 EGP
+- Mock Neck — Red - 600 EGP
+- Mock Neck — Navy - 600 EGP
+- Mock Neck — Black - 600 EGP
+- Google Flow
+- Free: 50 credits a day, about five clips of up to eight seconds at 720p. The watermark is invisible in most countries. It can stop during peak hours, around 2 to 5 PM UTC.
+- Google Pomelli
+- Check its licence line for commercial use before you post a shot as an advert.
+- Gemini and ChatGPT
+- Picturesque AI
+- What the book on clothing brands says about selling and marketing, in its own order, with the chapter for each part. Every rule is marked. Nothing here is invented, and nothing here asks you to promise what you cannot deliver.
+- What the book says a clothes brand is now: a media company that sells clothes as the way it earns. This block says what to post and how, so the posts look like the platform instead of an advert.
+- The rule: the content has to look like the platform. TikTok wants spontaneous, fast, phone-shot video with trending sound. Instagram wants a cleaner look, good light, lifestyle.
+- A designed banner saying 20% off, posted to TikTok, gets nothing. The book's reason: people open TikTok to escape adverts.
+- Do not sell the product, sell the story around it.
+- The rule on rhythm: one video every day beats ten videos in one day and then silence.
+- Keep it 15 to 30 seconds, change the angle every 3 to 5 seconds, and use trending sound quietly under it. Watch time is what makes it spread.
+- The book breaks every successful video into three parts. This block is the shape to copy when you write a script in the video planner above.
+- First 3 seconds, the hook: the job is to stop the thumb. A visual hook is a sudden move, a bag being torn, the shirt thrown at the camera. A spoken hook is a line that provokes.
+- The book's own examples of a spoken hook: "Do not buy this hoodie unless...", "The secret brand shops hide from you", "I wore a 50 pound shirt and a 500 pound shirt, the result is a shock".
+- The middle, the value: the content itself, fast cuts, no dead air.
+- The end, one clear ask: "the link is in the bio to order", "send it to the friend who dresses wrong", "black or beige? tell us in the comments".
+- The book's answer to "I have no ideas": four subjects that cover a year of posts. Pick one per video.
+- Behind the scenes: the fabric being cut, the logo being embroidered close up, an order being packed. It proves the quality without saying a word.
+- Styling and teaching: three ways to wear the same piece, how to take a look from casual to smart, the burn test that shows cotton from polyester. It makes you the expert.
+- The founder's story: the factory that cheated you on the first 100 pieces and how you fixed it, the first time you saw someone in the street wearing your brand.
+- Sound and texture: the box opening, the steam of the iron on the fabric, a hand on the heavy fabric so its weight shows on screen.
+- What the book requires in a product photo, and the two edits it forbids. This is what keeps a photo honest and still sells.
+- Four photos per product: front, back, side while the model moves, and a macro of the fabric, the stitching or the logo. The macro is the one that answers the doubt.
+- Plain background only: white, light grey or beige. No busy background.
+- Allowed retouching: a spot on the model's face, the floor, the white balance.
+- Forbidden: changing the product's colour, or smoothing the fabric until it looks plastic. The book's reason: when the real piece arrives the customer calls it commercial fraud.
+- Before every shot: steam the piece on the model, pin the back so the front sits right, and keep the trousers and shoes plain so they do not steal the eye.
+- The book ties what you may claim to what the fabric actually is and to what the label states. Say only what the label can back.
+- 100% cotton: comfortable, healthy, absorbs sweat. Its faults, in the book's words: it shrinks and creases fast.
+- CVC blend, cotton higher, for example 60 cotton and 40 polyester: holds its shape, resists shrinking, keeps the colour. Good for uniforms and hard wear.
+- A blend where polyester is higher, the book calls it cheap, it causes sweat smell and feels plastic, and it says it is forbidden for a brand that wants respect.
+- The care label is compulsory: country of origin, fibre percentages, wash symbols. The book says without it the product may not be exported and it breaks the law in the local market.
+- So every fabric line in a caption has to match the label. If the label says a blend, the post says a blend.
+- What the book says a price has to cover before any discount is possible. This block is here because an offer you cannot afford is a promise you cannot keep.
+- Do not price as cost plus a bit. Use a multiplier on the landed cost: fabric, making, trims and transport to the store.
+- x2 on a 150 pound landed cost, 300 pounds, the book calls suicide for a direct brand: nothing is left for adverts or salaries.
+- x3, 450 pounds, is the minimum to survive, a thin 15 to 20% margin, for a brand living on volume.
+- x4, 600 pounds, is where the book wants a brand to be: of the 600, 150 making, 150 marketing and running, 150 kept for risk and future discounts, 150 profit.
+- That is why the book says a 20% Black Friday discount is safe at x4 and eats the margin below it. Check the price against the multiplier before you post an offer.
+- A high price with nothing behind it is cheating, a low price with high quality is stupidity, in the book's words.
+- The book's launch plan, in the order it gives it. Use it when a new piece or a new colour arrives.
+- 30 days before: a coming soon page that collects email and phone, with a reason to sign up, early access two hours before everyone and 10% off the first order.
+- 7 days before: show the lookbook, start explaining the fabric, send the influencers their boxes, and run a countdown.
+- The day: the list gets in first, then everyone, then a low stock story at night.
+- After: thank the buyers, and chase the cart that was left. The book's sequence is one hour, ten hours, twenty four hours, and the 24 hour email carries 5% off and recovers 10 to 15% of lost sales.
+- A caution on this page, not from the book: the book suggests holding stock back so the first drop sells out and looks wanted. Holding stock back is a real tactic; announcing sold out while pieces are on the shelf is a false claim and is not allowed here.
+- The book's numbers for running adverts on Facebook and Instagram, and the ones it says to ignore.
+- Goal: sales only. Traffic or engagement buys clicks from people who never buy.
+- Split the budget 70% to people who do not know you, 20% to people who visited or left a cart, 10% to people who already bought.
+- The numbers to watch: ROAS, what came back for every pound spent. The book's floor is 3. Break-even for clothes is about 1.8 to 2.0. A cost per order above the profit on one piece loses money.
+- Do not touch a campaign for three days, or until it has spent three times the expected cost of one sale. Early changes send the algorithm back to the start.
+- Trust the whole shop, not the platform: total site sales divided by total advert spend is the honest number when the platform under-reports.
+- If fewer than 20 in every 100 stop on the first three seconds, the opening is the problem, not the audience.
+- Who the book says to work with, how to check them before sending anything, and the deal it recommends.
+- Micro accounts, 10 thousand to 100 thousand followers, are the target: their audience trusts them like friends, the niche is clear, engagement is high, and they accept a free piece.
+- Nano accounts, under 10 thousand, are the book's hidden treasure and will work for one piece.
+- Check before you send: engagement under 1.5% is dead or bought, look for 3% and above on a micro account. Read the comments, real people ask about size and where to buy. If 40% of the audience is outside Egypt, walk away.
+- Start with a gift, no strings. Then move the ones who sold to a code: 10% off for their audience and 10% commission for them.
+- Agree reuse rights for six months, so their video can run as your own advert. The book says that video beats a studio advert ten times over.
+- Seed thirty boxes in the same week, not one a month, so the target customer sees the brand everywhere at once.
+- · What was left out, and why
+- So you know what you are not getting here. These subjects were looked for and the book does not cover them, so nothing was written rather than guessed.
+- Selling wholesale, or to shops and trade buyers: the book only covers the wholesale market as a place to buy fabric, not as a place to sell.
+- Email marketing beyond the abandoned cart, search adverts, and pricing by competitor: not covered.
+- Nothing on this page is invented. Every line above is the book's own advice, with its chapter.
+- Mock Necks
+- Mock Neck — White
+- Mock Neck — Grey
+- Mock Neck — Red
+- Mock Neck — Navy
+- Mock Neck — Black
+- How to wear it
+- 15s Reel: product showcase
+- 25s: how we get your fit
+- 20s: pick your colour
+- 20s: order tracking (trust)
+- Close-up of the mock neck collar, slow move
+- Text: Mock Neck — White
+- Model turns in the shirt, full body
+- Text: Made to your fit
+- Fabric detail: stitching, texture, stretch
+- Text: Premium fabric
+- Hand holds the tape measure against the chest
+- Text: S to XXL, or your exact measurements in cm
+- Logo, price and how to order
+- Text: 600 EGP · mahmoudyahya111.github.io/A-M
+- Voice: Meet Mock Neck — White. Premium fabric, cut to your exact fit. S to XXL, or your exact measurements in cm. 600 EGP, and you can track your order to your door. Order on our website mahmoudyahya111.github.io/A-M.
+- Nothing is sent to Meta, so there is no ad data to show: the orders below are counted from the store alone, and the numbers from Meta are not zeros, they do not exist. Save a Pixel ID in section 9 to switch it on.
+- orders in these campaigns came in on a tagged link.
+- First-order discount
+- 5% for new customers. Builds trust. Keep it below your margin.
+- Two-piece bundle
+- Small discount when someone buys two shirts (two colours). Raises the average order.
+- Last pieces
+- Post the remaining quantity when a colour is low in stock (the Stock column in Products shows it).
+- Restock alert
+- Ask followers to message you to be first when a sold-out colour returns.
+- Ramadan, Eid, Black Friday, back to university.
+- Refer a friend
+- Fixed discount for both when the friend mentions the previous customer.
+- DaVinci Resolve
+- Luma (Dream Machine)
+- invideo AI
+- The Facebook Pixel and the campaign link builder moved to the
+- PH:The fabric, if you know it (optional)
+- PH:DD/MM/YYYY
+
+## Pattern maker - 76
+
+- Pick a model and a size, or enter the finished garment measurements in cm (flat). You get a professional PDF for the manufacturer: tech spec, scaled overview of all pieces, and optional full-size sheets to print at 100%. Each model keeps its own collar height, neck drops, fabric and photo.
+- TG-10068 · Mock Neck — White · XXXL
+- TG-10067 · Mock Neck — Grey · XXXL
+- TG-10021 · Mock Neck — White · M
+- TG-10021 · Mock Neck — White · XXXL
+- TG-10020 · Mock Neck — Black · XXL
+- TG-10020 · Mock Neck — White · XXL
+- TG-10020 · Mock Neck — White · Custom
+- TG-10019 · Mock Neck — White · XXXL
+- TG-10019 · Mock Neck — White · L
+- TG-10019 · Mock Neck — Black · XXXL
+- TG-10017 · Mock Neck — Black · M
+- TG-10016 · Mock Neck — Black · L
+- TG-10016 · Mock Neck — White · L
+- TG-10015 · Mock Neck — White · L
+- TG-10015 · Mock Neck — Grey · XL
+- TG-10015 · Mock Neck — Navy · S
+- TG-10015 · Mock Neck — Navy · XL
+- TG-10015 · Mock Neck — Navy · M
+- TG-10015 · Mock Neck — Red · XL
+- TG-10014 · Mock Neck — Black · L
+- TG-10014 · Mock Neck — Grey · L
+- TG-10013 · Mock Neck — Red · M
+- TG-10012 · Mock Neck — Red · L
+- TG-10011 · Mock Neck — White · L
+- TG-10010 · Mock Neck — White · XL
+- TG-10009 · Mock Neck — Navy · L
+- TG-10008 · Mock Neck — Red · XL
+- TG-10007 · Mock Neck — Black · XL
+- TG-10006 · Mock Neck — Navy · XXL
+- TG-10005 · Mock Neck — Black · XXL
+- TG-10004 · Mock Neck — Grey · L
+- TG-10003 · Mock Neck — White · M
+- Chest width (flat)
+- Body length
+- Shoulder width
+- Sleeve length
+- Sleeve width (flat)
+- Neck width
+- Front neck drop
+- Back neck drop
+- Scale: chest width (flat) is
+- Scale: body length is
+- Scale: person's height is
+- InBody sheet (optional) height
+- body fat
+- date on it
+- Read measurements from the photo (AI)
+- Measure on the photo by hand
+- Pattern PDF (spec + overview)
+- Pattern PDF + full-size sheets (print at 100%)
+- Measurements PDF for the customer
+- Spec sheet the factory signs (book, chapter 9)
+- Shoulder step
+- 1 cm - chapter 9's text
+- 2 cm - chapter 9's own example table (default)
+- Shrinkage allowance
+- Exact - chapter 15 (70 cm becomes 73.5 at 5%)
+- Rounded up - chapter 8 (70 cm becomes 74)
+- Shrinkage in length (%)
+- Build the spec sheet
+- Copy it for the factory
+- Spec sheet
+- Graded size chart
+- Read the measurements in an AI you already use
+- Copy the prompt below, which already carries your scale, send it to any AI that can see images together with the photo, then paste its answer back here. Nothing is filled until all ten measurements are present and they add up.
+- Copy prompt
+- Rebuild the prompt from the scale above
+- The answer must be exactly this shape, numbers in cm:
+- {"chest":0,"length":0,"shoulder":0,"sleeve":0,"neckW":0,"frontDrop":0,"backDrop":0,"armhole":0,"collarH":0,"sleeveW":0,"confidence":"low|medium|high","assumptions":"short text"}
+- Check and fill the measurements
+- PH:Reference / order no.
+- PH:Fabric (e.g. cotton jersey 95/5, 190 gsm)
+- PH:Extra notes for the manufacturer
+- PH:chest width in cm
+- PH:DD/MM/YYYY
+
+## Settings - 145
+
+- Facebook Pixel
+- 9. Facebook (Meta) Pixel and campaign links
+- Enter your Pixel ID (digits only) from Events Manager to see whether campaigns work. It is not a secret. Once saved it loads on the store and sends PageView, ViewContent, AddToCart, InitiateCheckout, Purchase (EGP value) and Contact (WhatsApp or chat click).
+- Pixel ID
+- Save Pixel
+- Check status
+- How to test:
+- open Events Manager, then Test events, enter the store URL and it opens the store in a new window. Open a product and add it to the cart and the events appear within seconds.
+- Visitors may need a privacy notice and consent depending on your country or your audience, because the Pixel collects browsing data. Ask a professional if unsure.
+- Campaign link with UTM
+- Use this link in your ad. The source is saved with each order (orders.attribution) so you can measure the campaign.
+- Mock Neck — White - 600 EGP
+- Mock Neck — Grey - 600 EGP
+- Mock Neck — Red - 600 EGP
+- Mock Neck — Navy - 600 EGP
+- Mock Neck — Black - 600 EGP
+- Google Flow
+- Free: 50 credits a day, about five clips of up to eight seconds at 720p. The watermark is invisible in most countries. It can stop during peak hours, around 2 to 5 PM UTC.
+- Google Pomelli
+- Check its licence line for commercial use before you post a shot as an advert.
+- Gemini and ChatGPT
+- Picturesque AI
+- What the book on clothing brands says about selling and marketing, in its own order, with the chapter for each part. Every rule is marked. Nothing here is invented, and nothing here asks you to promise what you cannot deliver.
+- What the book says a clothes brand is now: a media company that sells clothes as the way it earns. This block says what to post and how, so the posts look like the platform instead of an advert.
+- The rule: the content has to look like the platform. TikTok wants spontaneous, fast, phone-shot video with trending sound. Instagram wants a cleaner look, good light, lifestyle.
+- A designed banner saying 20% off, posted to TikTok, gets nothing. The book's reason: people open TikTok to escape adverts.
+- Do not sell the product, sell the story around it.
+- The rule on rhythm: one video every day beats ten videos in one day and then silence.
+- Keep it 15 to 30 seconds, change the angle every 3 to 5 seconds, and use trending sound quietly under it. Watch time is what makes it spread.
+- The book breaks every successful video into three parts. This block is the shape to copy when you write a script in the video planner above.
+- First 3 seconds, the hook: the job is to stop the thumb. A visual hook is a sudden move, a bag being torn, the shirt thrown at the camera. A spoken hook is a line that provokes.
+- The book's own examples of a spoken hook: "Do not buy this hoodie unless...", "The secret brand shops hide from you", "I wore a 50 pound shirt and a 500 pound shirt, the result is a shock".
+- The middle, the value: the content itself, fast cuts, no dead air.
+- The end, one clear ask: "the link is in the bio to order", "send it to the friend who dresses wrong", "black or beige? tell us in the comments".
+- The book's answer to "I have no ideas": four subjects that cover a year of posts. Pick one per video.
+- Behind the scenes: the fabric being cut, the logo being embroidered close up, an order being packed. It proves the quality without saying a word.
+- Styling and teaching: three ways to wear the same piece, how to take a look from casual to smart, the burn test that shows cotton from polyester. It makes you the expert.
+- The founder's story: the factory that cheated you on the first 100 pieces and how you fixed it, the first time you saw someone in the street wearing your brand.
+- Sound and texture: the box opening, the steam of the iron on the fabric, a hand on the heavy fabric so its weight shows on screen.
+- What the book requires in a product photo, and the two edits it forbids. This is what keeps a photo honest and still sells.
+- Four photos per product: front, back, side while the model moves, and a macro of the fabric, the stitching or the logo. The macro is the one that answers the doubt.
+- Plain background only: white, light grey or beige. No busy background.
+- Allowed retouching: a spot on the model's face, the floor, the white balance.
+- Forbidden: changing the product's colour, or smoothing the fabric until it looks plastic. The book's reason: when the real piece arrives the customer calls it commercial fraud.
+- Before every shot: steam the piece on the model, pin the back so the front sits right, and keep the trousers and shoes plain so they do not steal the eye.
+- The book ties what you may claim to what the fabric actually is and to what the label states. Say only what the label can back.
+- 100% cotton: comfortable, healthy, absorbs sweat. Its faults, in the book's words: it shrinks and creases fast.
+- CVC blend, cotton higher, for example 60 cotton and 40 polyester: holds its shape, resists shrinking, keeps the colour. Good for uniforms and hard wear.
+- A blend where polyester is higher, the book calls it cheap, it causes sweat smell and feels plastic, and it says it is forbidden for a brand that wants respect.
+- The care label is compulsory: country of origin, fibre percentages, wash symbols. The book says without it the product may not be exported and it breaks the law in the local market.
+- So every fabric line in a caption has to match the label. If the label says a blend, the post says a blend.
+- What the book says a price has to cover before any discount is possible. This block is here because an offer you cannot afford is a promise you cannot keep.
+- Do not price as cost plus a bit. Use a multiplier on the landed cost: fabric, making, trims and transport to the store.
+- x2 on a 150 pound landed cost, 300 pounds, the book calls suicide for a direct brand: nothing is left for adverts or salaries.
+- x3, 450 pounds, is the minimum to survive, a thin 15 to 20% margin, for a brand living on volume.
+- x4, 600 pounds, is where the book wants a brand to be: of the 600, 150 making, 150 marketing and running, 150 kept for risk and future discounts, 150 profit.
+- That is why the book says a 20% Black Friday discount is safe at x4 and eats the margin below it. Check the price against the multiplier before you post an offer.
+- A high price with nothing behind it is cheating, a low price with high quality is stupidity, in the book's words.
+- The book's launch plan, in the order it gives it. Use it when a new piece or a new colour arrives.
+- 30 days before: a coming soon page that collects email and phone, with a reason to sign up, early access two hours before everyone and 10% off the first order.
+- 7 days before: show the lookbook, start explaining the fabric, send the influencers their boxes, and run a countdown.
+- The day: the list gets in first, then everyone, then a low stock story at night.
+- After: thank the buyers, and chase the cart that was left. The book's sequence is one hour, ten hours, twenty four hours, and the 24 hour email carries 5% off and recovers 10 to 15% of lost sales.
+- A caution on this page, not from the book: the book suggests holding stock back so the first drop sells out and looks wanted. Holding stock back is a real tactic; announcing sold out while pieces are on the shelf is a false claim and is not allowed here.
+- The book's numbers for running adverts on Facebook and Instagram, and the ones it says to ignore.
+- Goal: sales only. Traffic or engagement buys clicks from people who never buy.
+- Split the budget 70% to people who do not know you, 20% to people who visited or left a cart, 10% to people who already bought.
+- The numbers to watch: ROAS, what came back for every pound spent. The book's floor is 3. Break-even for clothes is about 1.8 to 2.0. A cost per order above the profit on one piece loses money.
+- Do not touch a campaign for three days, or until it has spent three times the expected cost of one sale. Early changes send the algorithm back to the start.
+- Trust the whole shop, not the platform: total site sales divided by total advert spend is the honest number when the platform under-reports.
+- If fewer than 20 in every 100 stop on the first three seconds, the opening is the problem, not the audience.
+- Who the book says to work with, how to check them before sending anything, and the deal it recommends.
+- Micro accounts, 10 thousand to 100 thousand followers, are the target: their audience trusts them like friends, the niche is clear, engagement is high, and they accept a free piece.
+- Nano accounts, under 10 thousand, are the book's hidden treasure and will work for one piece.
+- Check before you send: engagement under 1.5% is dead or bought, look for 3% and above on a micro account. Read the comments, real people ask about size and where to buy. If 40% of the audience is outside Egypt, walk away.
+- Start with a gift, no strings. Then move the ones who sold to a code: 10% off for their audience and 10% commission for them.
+- Agree reuse rights for six months, so their video can run as your own advert. The book says that video beats a studio advert ten times over.
+- Seed thirty boxes in the same week, not one a month, so the target customer sees the brand everywhere at once.
+- · What was left out, and why
+- So you know what you are not getting here. These subjects were looked for and the book does not cover them, so nothing was written rather than guessed.
+- Selling wholesale, or to shops and trade buyers: the book only covers the wholesale market as a place to buy fabric, not as a place to sell.
+- Email marketing beyond the abandoned cart, search adverts, and pricing by competitor: not covered.
+- Nothing on this page is invented. Every line above is the book's own advice, with its chapter.
+- Mock Necks
+- Mock Neck — White
+- Mock Neck — Grey
+- Mock Neck — Red
+- Mock Neck — Navy
+- Mock Neck — Black
+- How to wear it
+- 15s Reel: product showcase
+- 25s: how we get your fit
+- 20s: pick your colour
+- 20s: order tracking (trust)
+- Close-up of the mock neck collar, slow move
+- Text: Mock Neck — White
+- Model turns in the shirt, full body
+- Text: Made to your fit
+- Fabric detail: stitching, texture, stretch
+- Text: Premium fabric
+- Hand holds the tape measure against the chest
+- Text: S to XXL, or your exact measurements in cm
+- Logo, price and how to order
+- Text: 600 EGP · mahmoudyahya111.github.io/A-M
+- Voice: Meet Mock Neck — White. Premium fabric, cut to your exact fit. S to XXL, or your exact measurements in cm. 600 EGP, and you can track your order to your door. Order on our website mahmoudyahya111.github.io/A-M.
+- Nothing is sent to Meta, so there is no ad data to show: the orders below are counted from the store alone, and the numbers from Meta are not zeros, they do not exist. Save a Pixel ID in section 9 to switch it on.
+- orders in these campaigns came in on a tagged link.
+- First-order discount
+- 5% for new customers. Builds trust. Keep it below your margin.
+- Two-piece bundle
+- Small discount when someone buys two shirts (two colours). Raises the average order.
+- Last pieces
+- Post the remaining quantity when a colour is low in stock (the Stock column in Products shows it).
+- Restock alert
+- Ask followers to message you to be first when a sold-out colour returns.
+- Ramadan, Eid, Black Friday, back to university.
+- Refer a friend
+- Fixed discount for both when the friend mentions the previous customer.
+- DaVinci Resolve
+- Luma (Dream Machine)
+- invideo AI
+- Email alert for new chats
+- When a customer starts a new chat, owners and available support agents get one email (sent from TELEGANT's Gmail account). The Gmail app password is stored as a Supabase secret, never in this page. Sender address, name and provider are in
+- Order emails & sender
+- New-chat email alerts: ON
+- One sender for every email the store sends. Turn off any type you do not want sent (all are ON today, nothing changes until you switch one off). Manual emails you write to a customer are never blocked.
+- Gmail SMTP (current)
+- Resend (needs your own domain)
+- Sender name
+- Sender address (Resend only)
+- With Gmail the address is always the connected Gmail account (only the name changes). Resend sends from the address above once your domain is verified and its key is saved as a Supabase secret, never typed here. Until then Gmail is used.
+- Order confirmation (customer)
+- Status updates (customer)
+- Delivery code (customer)
+- Invoice on delivery (customer)
+- Payment received (customer)
+- Order cancelled (customer + team)
+- Refund (customer)
+- New chat alert (owner + support)
+- Chat survey (customer)
+- Save email settings
+- PH:eid-offer
+- PH:The fabric, if you know it (optional)
+- PH:DD/MM/YYYY
+- PH:orders@yourdomain.com
+
+## Staff speed - 31
+
+- Every order: 38 placed, 10 Oct – 19 Dec. Times are Cairo time. Everything below comes from the order timeline, nothing is estimated.
+- 11 orders · placed to ready for pickup
+- 8 orders · ready to in the driver’s hands
+- 10 orders · picked up to delivered
+- 22 orders · placed to delivered
+- 46 of the 133 step changes
+- in this range were pressed from your own owner account, not from the manufacturer or delivery login. Until staff press the steps themselves, these times measure your own clicking through the flow.
+- 17 Dec – 23 Dec
+- 10 Dec – 16 Dec
+- Placed → obtaining material
+- Obtaining material → cutting
+- Cutting → assembling
+- Assembling → adding photo
+- Adding photo → ready for pickup
+- Ready → collected by delivery
+- Collected → picked up
+- Picked up → on the way
+- On the way → at the customer
+- At the customer → delivered
+- Slow right now
+- No order is in progress at the moment, so nothing is waiting. This fills in as soon as a new order is placed.
+- What this page can and cannot know
+- Every figure is the gap between two status changes in the order timeline. Nothing is estimated or filled in.
+- The timeline records the
+- that pressed the step, not which person. Two drivers share one "delivery" figure, so it cannot rank staff against each other yet.
+- 20 orders delivered in this range: 9 carry a make time and 8 a delivery time. The rest were closed without the steps being pressed, so they are not in the averages.
+- 46 of the 133 step changes in this range were made by the owner account, not by the manufacturer or delivery login. Those measure your own clicking, so treat the averages as a test of the flow until staff use it.
+- A step with 0 orders was never used in this range. A cancelled order still counts in a step's average if it reached both ends of that step.
+- Delivery ends when the code is confirmed at the door. There is no separate record of the customer opening the door.
+- This page does not change anything. It only reads orders and their timeline, every time you open the tab, so with thousands of orders it will take a moment to load.
+- PH:DD/MM/YYYY
