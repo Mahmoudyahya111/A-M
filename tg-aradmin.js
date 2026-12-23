@@ -722,6 +722,11 @@ window.TGArAdmin = (function () {
     "Job": "الوظيفة",
     "Paste the AI's answer here": "الصق إجابة الذكاء الاصطناعي هنا",
     "Paste the AI’s answer here": "الصق إجابة الذكاء الاصطناعي هنا",
+    "Reference / order no.": "رقم المرجع أو الأوردر",
+    "Fabric (e.g. cotton jersey 95/5, 190 gsm)": "القماش (مثلاً جيرسي قطن 95/5، 190 جرام)",
+    "Extra notes for the manufacturer": "ملاحظات زيادة للمصنع",
+    "chest width in cm": "عرض الصدر بالسنتيمتر",
+    "DD/MM/YYYY": "يوم/شهر/سنة",
   };
 
 
