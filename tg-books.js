@@ -33,6 +33,18 @@ window.TGBooks = (function () {
     tab_vat: ['VAT', 'القيمة المضافة'],
     tab_manual: ['Manual entry', 'قيد يدوي'],
     tab_roles: ['Where money goes', 'أين يذهب المال'],
+    tab_cats: ['Expense accounts', 'حسابات بنود المصاريف'],
+    cats_lead: ['Every expense category that can post, and the book account it goes to. You set it; nothing here is filled in for you. A category with no account stays held back and says so.',
+                'كل بند مصروف ممكن يتسجّل، والحساب اللي بيروح عليه في الدفاتر. انت اللي تحدده، ومفيش حاجة متعبّاة عنك. والبند اللي من غير حساب بيفضل موقوف ومكتوب كده.'],
+    cats_note: ['Where it says not set, the money is recorded but not in the books yet. Set the account and the next post goes through. The payroll wage row is the salary cost itself, not each person.',
+                'لما مكتوب "مش محدد"، الفلوس متسجّلة بس لسه مش في الدفاتر. حدّد الحساب وبعدها التسجيل بيمشي. وسطر المرتبات ده تكلفة الأجور نفسها، مش كل شخص لوحده.'],
+    cat_not_set: ['not set', 'مش محدد'],
+    cat_payroll: ['Payroll wages', 'تكلفة المرتبات'],
+    cat_save: ['Save', 'حفظ'],
+    cat_saved: ['Saved. The next post will use it.', 'اتحفظ. التسجيل الجاي هيستخدمه.'],
+    cat_used: ['in use', 'مستخدم'],
+    cat_none_yet: ['No expense category has been recorded yet, so there is nothing to map. Add a purchase or an expense first.',
+                   'مفيش بند مصروفات متسجّل لسه، فمفيش حاجة تتربط. ضيف مشترى أو مصروف الأول.'],
     tab_periods: ['Months', 'الشهور'],
     roles_lead: ['Every posting in the books goes to an account. This page shows which account each one uses today, and lets you change it.', 'كل تسجيل في الدفاتر يذهب إلى حساب. هذه الصفحة تُظهر الحساب الذي يستخدمه كل تسجيل اليوم، وتتيح لك تغييره.'],
     roles_note: ['Changing one here affects what is posted from now on. Entries already posted stay where they are: a posted line remembers its own account, so nothing you have closed changes.', 'التغيير هنا يؤثر على ما يُسجَّل من الآن. أما القيود المسجّلة فتبقى كما هي: السطر المسجّل يتذكر حسابه، فلا يتغير شيء أغلقته.'],
@@ -210,7 +222,7 @@ window.TGBooks = (function () {
       '<details style="margin:0 0 10px"><summary style="font-size:12px;opacity:.7;cursor:pointer">' + t('more') + '</summary>' +
         '<p style="font-size:12px;opacity:.72;margin:6px 0 0">' + t('lead') + '</p></details>' +
       '<div class="row bk-tabs" id="bkTabs" style="gap:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:12px;padding-bottom:4px">' +
-        ['status', 'tb', 'pnl', 'bs', 'gl', 'vat', 'rec', 'manual', 'roles', 'periods'].map(function (k) {
+        ['status', 'tb', 'pnl', 'bs', 'gl', 'vat', 'rec', 'manual', 'roles', 'cats', 'periods'].map(function (k) {
           return '<button class="b' + (S.tab === k ? ' p' : '') + '" style="white-space:nowrap;flex:0 0 auto" data-bk="tab:' + k + '">' + t('tab_' + k) + '</button>';
         }).join('') +
       '</div>' +
@@ -251,6 +263,7 @@ window.TGBooks = (function () {
       return;
     }
     if (v === 'savecfg') { saveCfg(); return; }
+    if (v === 'savecat') { saveCat(el.getAttribute('data-cat')); return; }
     if (v.indexOf('tab:') === 0) { S.tab = v.slice(4); S.data = null; paint(); return; }
     if (v === 'range') {
       var f = document.getElementById('bkFrom'), to = document.getElementById('bkTo');
@@ -331,6 +344,7 @@ window.TGBooks = (function () {
     if (S.tab === 'rec') return paintRec(box);
     if (S.tab === 'manual') return paintManual(box);
     if (S.tab === 'roles') return paintRoles(box);
+    if (S.tab === 'cats') return paintCats(box);
     if (S.tab === 'periods') return paintPeriods(box);
   }
 
@@ -631,6 +645,88 @@ window.TGBooks = (function () {
 
   /* ---------------------------------------------------------------- months */
   /* ---------------------------------------------------------------- where money goes */
+  /* He asked for a place to set where each expense goes, himself, not us in code. One row per
+     category that can post, the account it goes to beside it, and the state on its face. Nothing
+     is pre-filled: a category with no account says "not set" until he chooses one. */
+  function paintCats(box) {
+    box.innerHTML = t('loading');
+    Promise.all([
+      sb().from('book_accounts').select('code,name_en,name_ar,type').eq('active', true).order('code'),
+      sb().from('book_cat_map').select('cat,code'),
+      sb().from('ledger').select('category').limit(1000),
+      sb().from('book_issues').select('kind,detail').eq('resolved', false)
+    ]).then(function (res) {
+      var accounts = (res[0] && res[0].data) || [];
+      var mapRows = (res[1] && res[1].data) || [];
+      var led = (res[2] && res[2].data) || [];
+      var iss = (res[3] && res[3].data) || [];
+      var ar = lang() === 'ar';
+      var acct = {};
+      accounts.forEach(function (a) { acct[a.code] = a; });
+      var map = {};
+      mapRows.forEach(function (m) { map[String(m.cat).toLowerCase()] = m.code; });
+      var cats = [], seen = {};
+      led.forEach(function (l) { if (l.category && !seen[String(l.category)]) { seen[String(l.category)] = 1; cats.push(String(l.category)); } });
+      cats.sort();
+      if (!cats.length) { box.innerHTML = card(esc(t('cat_none_yet'))); return; }
+      var held = {};
+      iss.forEach(function (i) { if (i.kind === 'unmapped_category' && i.detail) held[String(i.detail)] = 1; });
+      /* Only accounts that can carry an expense are offered; a category pointed at an income
+         account would post money to the wrong side of the books. */
+      var opts = function (sel) {
+        var h = '<option value="">— ' + esc(t('cat_not_set')) + ' —</option>';
+        accounts.filter(function (a) { return a.type === 'expense' || a.type === 'asset'; }).forEach(function (a) {
+          h += '<option value="' + esc(a.code) + '"' + (a.code === sel ? ' selected' : '') + '>' +
+            esc(a.code + ' · ' + (ar ? (a.name_ar || a.name_en) : a.name_en)) + '</option>';
+        });
+        return h;
+      };
+      var names = {};
+      accounts.forEach(function (a) { names[a.code] = a.code + ' · ' + (ar ? (a.name_ar || a.name_en) : a.name_en); });
+      var blocks = cats.map(function (c) {
+        var key = c.toLowerCase();
+        var code = map[key] || '';
+        var state = code ? (names[code] || code) : t('cat_not_set');
+        return '<div class="bk-role">' +
+          '<div class="bk-role-what">' + esc(c) +
+            (held[c] ? ' <span class="tag">' + esc(t('cat_used')) + '</span>' : '') + '</div>' +
+          '<div style="font-size:12px;opacity:.75;margin:2px 0 6px">' + esc(state) + '</div>' +
+          '<select class="catSel" data-cat="' + esc(c) + '" style="width:100%">' + opts(code) + '</select>' +
+          '<div style="margin-top:6px"><button class="b p" data-bk="savecat" data-cat="' + esc(c) + '">' + t('cat_save') + '</button></div>' +
+          '</div>';
+      }).join('');
+      /* The payroll wage cost is a posting of its own, not a category he typed, so it gets its own
+         row rather than hiding inside whatever he called the last salary entry. */
+      var payCode = map['payroll'] || '';
+      var payBlock = '<div class="bk-role">' +
+        '<div class="bk-role-what">' + esc(t('cat_payroll')) + '</div>' +
+        '<div style="font-size:12px;opacity:.75;margin:2px 0 6px">' + esc(payCode ? (names[payCode] || payCode) : t('cat_not_set')) + '</div>' +
+        '<select class="catSel" data-cat="payroll" style="width:100%">' + opts(payCode) + '</select>' +
+        '<div style="margin-top:6px"><button class="b p" data-bk="savecat" data-cat="payroll">' + t('cat_save') + '</button></div>' +
+        '</div>';
+      box.innerHTML = card('<h3>' + t('tab_cats') + '</h3>' + sub(t('cats_lead')) + payBlock + blocks) +
+        card(sub(t('cats_note')));
+    });
+  }
+
+  /* Saving one mapping: the row he chose, written to book_cat_map, and the held-back item for that
+     category released so it can post on the next run. Nothing else in the books is touched. */
+  function saveCat(cat) {
+    var sel = document.querySelector('.catSel[data-cat="' + (window.CSS && CSS.escape ? CSS.escape(cat) : cat) + '"]');
+    if (!sel) return;
+    var code = sel.value || '';
+    var key = String(cat).toLowerCase();
+    var q = code
+      ? sb().from('book_cat_map').upsert({ cat: key, code: code }, { onConflict: 'cat' })
+      : sb().from('book_cat_map').delete().eq('cat', key);
+    q.then(function (r) {
+      if (r && r.error) return alert(r.error.message);
+      if (!code) { alert(t('cat_saved')); paint(); return; }
+      sb().from('book_issues').update({ resolved: true })
+        .eq('kind', 'unmapped_category').eq('detail', cat).then(function () { paint(); });
+    });
+  }
+
   function paintRoles(box) {
     box.innerHTML = t('loading');
     Promise.all([
