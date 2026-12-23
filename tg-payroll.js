@@ -71,6 +71,7 @@ window.TGPayroll = (function () {
     sent_no: ['Not sent', 'لم تُرسل'],
     sent_fail: ['The last try failed', 'آخر محاولة فشلت'],
     email_dl: ['Download the payslip', 'تنزيل القسيمة'],
+    email_again: ['Send it again?', 'أبعتها تاني؟'],
     email_note: ['Nothing is sent from here. Your mail app opens with the message ready and the payslip downloads beside it; you attach it and press send.', 'لا شيء يُرسل من هنا. بريدك يفتح والرسالة جاهزة والقسيمة تُنزَّل بجانبها؛ ترفقها وتضغط إرسال.'],
     inv_wait: ['Invoice available once this month is approved', 'الفاتورة تظهر بعد اعتماد هذا الشهر'],
     draft_note: ['This month is still a draft. Approve it with the button above and each person\'s invoice becomes available to download or print.',
@@ -680,7 +681,9 @@ window.TGPayroll = (function () {
       var btn = this;
       if (!o.to) { alert(t('email_none')); return; }
       btn.disabled = true; btn.textContent = t('loading');
+      var b64cache = null;
       payslipPdf(o).then(function (b64) {
+        b64cache = b64;
         return window.TG.sb.functions.invoke('customer-mail', { body: {
           action: 'payslip', to: o.to, subject: o.subject, html: o.html, text: o.body,
           pdf: b64, filename: 'telegant-payslip-' + String(o.name || 'person').replace(/\s+/g, '-') + '-' + o.period + '.pdf',
@@ -690,6 +693,23 @@ window.TGPayroll = (function () {
         var res = r && r.data;
         btn.disabled = false; btn.textContent = t('email_send');
         if (res && res.ok) { close(); paint(); return; }
+        /* Already sent once: the function refuses a silent duplicate, so the second press asks
+           and then goes out marked as a resend rather than failing with nothing to do. */
+        if (res && res.already) {
+          if (!confirm((res.error || '') + '\n\n' + t('email_again'))) { paint(); return; }
+          btn.disabled = true; btn.textContent = t('loading');
+          window.TG.sb.functions.invoke('customer-mail', { body: {
+            action: 'payslip', to: o.to, subject: o.subject, html: o.html, text: o.body,
+            pdf: b64cache, filename: 'telegant-payslip-' + String(o.name || 'person').replace(/\s+/g, '-') + '-' + o.period + '.pdf',
+            run_id: o.runId, line_id: o.lineId, person_id: o.personId, lang: o.lang, resend: true
+          } }).then(function (r2) {
+            btn.disabled = false; btn.textContent = t('email_send');
+            var d2 = r2 && r2.data;
+            if (d2 && d2.ok) { close(); paint(); return; }
+            alert((d2 && d2.error) || 'The email did not go.'); paint();
+          });
+          return;
+        }
         alert((res && res.error) || (r && r.error && r.error.message) || 'The email did not go.');
         paint();
       }).catch(function (e) {
