@@ -713,6 +713,8 @@ window.TGArAdmin = (function () {
     "If you switch it on for yourself": "لو شغّلتها لنفسك",
     "These people are paid but have no account": "الناس دي بتتقبض بس ملهاش حساب",
     "step changes in this range were made by the owner account": "تغيير خطوة في الفترة دي اتعملوا من حساب المالك",
+    /* ---- sentences with markup inside them ---- */
+    "⟦1⟧ in this range were pressed from your own owner account, not from the manufacturer or delivery login. Until staff press the steps themselves, these times measure your own clicking through the flow.": "⟦1⟧ في الفترة دي اتعملوا من حسابك انت كمالك، مش من حساب المصنع ولا الدليفري. ولحد ما الموظفين يضغطوا الخطوات بنفسهم، المواعيد دي بتقيس ضغطك انت في الشاشات.",
   };
 
 
@@ -913,6 +915,41 @@ window.TGArAdmin = (function () {
       if (!pk || !T[pk]) continue;
       pe.textContent = T[pk];
       pe.setAttribute('data-ar', '1');
+      hits++;
+    }
+
+    /* A sentence with a bold word inside it is not one text node, so no key and no prefix can match
+       it: the tail reads "in this range were made by the owner account" with no subject. Translate
+       the container instead - swap each child element for a numbered token, translate the whole
+       sentence in one piece, then put the elements back. Any sentence with markup inside it (bold,
+       a link, a code, a number in a span) goes through this same path. */
+    var boxes = root.querySelectorAll('p:not([data-ar]),.note:not([data-ar]),li:not([data-ar]),small:not([data-ar]),div:not([data-ar]),td:not([data-ar])');
+    for (var bi = 0; bi < boxes.length; bi++) {
+      var bx = boxes[bi];
+      if (bx.getAttribute('data-ar') === '1') continue;
+      if (bx.closest && bx.closest('[data-tgx-keep]')) continue;
+      if (bx.querySelector('input,select,textarea,button,a')) continue;
+      var kids = bx.children;
+      if (!kids.length || kids.length > 6) continue;
+      var saved = [], flat = '';
+      for (var ci = 0; ci < bx.childNodes.length; ci++) {
+        var nd = bx.childNodes[ci];
+        if (nd.nodeType === 1) {
+          saved.push(nd.outerHTML);
+          flat += '\u27E6' + saved.length + '\u27E7';
+        } else {
+          flat += nd.nodeValue;
+        }
+      }
+      var fk = key(flat);
+      if (!fk || fk.length < 24) continue;
+      var fout = T[fk] || pat(fk);
+      if (!fout) continue;
+      var html = fout;
+      for (var si = 0; si < saved.length; si++) html = html.split('\u27E6' + (si + 1) + '\u27E7').join(saved[si]);
+      if (html.indexOf('\u27E6') >= 0) continue;          /* a token left over means a bad key: leave the sentence alone */
+      bx.innerHTML = html;
+      bx.setAttribute('data-ar', '1');
       hits++;
     }
 
