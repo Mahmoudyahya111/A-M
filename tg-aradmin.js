@@ -888,7 +888,11 @@ window.TGArAdmin = (function () {
   function key(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
 
   function pat(s) {
-    for (var i = 0; i < PATS.length; i++) if (PATS[i][0].test(s)) return s.replace(PATS[i][0], PATS[i][1]);
+    for (var i = 0; i < PATS.length; i++) {
+      if (!PATS[i][0].test(s)) continue;
+      var o = s.replace(PATS[i][0], PATS[i][1]);
+      if (o !== s) return o;          /* a rule that changes nothing must not block the rule that fits */
+    }
     return null;
   }
 
@@ -979,6 +983,21 @@ window.TGArAdmin = (function () {
        range, "Cash on delivery" written into an order when it was placed. Those are not sentences
        to look up, they are words to swap, and they are swapped where they are drawn - the stored
        order itself is never rewritten. */
+    /* A bold lead that sits inside a sentence already translated as a whole can be left behind:
+       the sentence key hides it behind a token. Translate the lead itself, by table or pattern. */
+    var leads = root.querySelectorAll('b,strong,i,em,small,span');
+    for (var li = 0; li < leads.length; li++) {
+      var le = leads[li];
+      if (le.children.length) continue;
+      if (le.closest && le.closest(SKIP)) continue;
+      var lk = key(le.textContent);
+      if (!lk || lk.length < 6) continue;
+      var lo = T[lk] || pat(lk);
+      if (!lo || lo === lk) continue;
+      le.textContent = lo;
+      hits++;
+    }
+
     var MON = { jan: 'يناير', feb: 'فبراير', mar: 'مارس', apr: 'أبريل', may: 'مايو', jun: 'يونيو',
                 jul: 'يوليو', aug: 'أغسطس', sep: 'سبتمبر', oct: 'أكتوبر', nov: 'نوفمبر', dec: 'ديسمبر' };
     var PAY = { 'Cash on delivery': 'دفع عند الاستلام',
