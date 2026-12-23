@@ -291,6 +291,20 @@ window.TGArAdmin = (function () {
       node.nodeValue = lead + out + trail;
       hits++;
     }
+    /* A paragraph that carries inline markup is split into several text nodes, so the exact
+       match never fires. Take the element as a whole: if its full text is in the table, the whole
+       paragraph becomes the Arabic sentence. Prose only - never a row or a cell with figures. */
+    var ps = root.querySelectorAll('p:not([data-ar]), .note:not([data-ar])');
+    for (var q = 0; q < ps.length; q++) {
+      var pe = ps[q];
+      if (pe.querySelector('input,select,textarea,button')) continue;
+      var pk = key(pe.textContent);
+      if (!pk || !T[pk]) continue;
+      pe.textContent = T[pk];
+      pe.setAttribute('data-ar', '1');
+      hits++;
+    }
+
     var els = root.querySelectorAll('input[placeholder],textarea[placeholder],[title],option');
     for (var j = 0; j < els.length; j++) {
       var el = els[j];
