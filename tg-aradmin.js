@@ -717,7 +717,11 @@ window.TGArAdmin = (function () {
     "⟦1⟧ in this range were pressed from your own owner account, not from the manufacturer or delivery login. Until staff press the steps themselves, these times measure your own clicking through the flow.": "⟦1⟧ في الفترة دي اتعملوا من حسابك انت كمالك، مش من حساب المصنع ولا الدليفري. ولحد ما الموظفين يضغطوا الخطوات بنفسهم، المواعيد دي بتقيس ضغطك انت في الشاشات.",
     "⟦1⟧ in this range were made by the owner account, not by the manufacturer or delivery login. Those measure your own clicking, so treat the averages as a test of the flow until staff use it.": "⟦1⟧ في الفترة دي اتعملوا من حساب المالك، مش من حساب المصنع ولا الدليفري. ودي بتقيس ضغطك انت، فخد المتوسطات كاختبار للنظام لحد ما الموظفين يشتغلوا عليه.",
     "⟦1⟧ in this range were pressed from your own owner account, not from the manufacturer or delivery login. Until staff press the steps themselves, these times measure your own clicking through the flow. ⟦2⟧": "⟦1⟧ في الفترة دي اتعملوا من حسابك انت كمالك، مش من حساب المصنع ولا الدليفري. ولحد ما الموظفين يضغطوا الخطوات بنفسهم، المواعيد دي بتقيس ضغطك انت في الشاشات. ⟦2⟧",
-    "46 of the 133 step changes in this range were made by the owner account, not by the manufacturer or delivery login. Those measure your own clicking, so treat the averages as a test of the flow until staff use it.": "46 من الـ133 تغيير خطوة في الفترة دي اتعملوا من حساب المالك، مش من حساب المصنع ولا الدليفري. ودي بتقيس ضغطك انت، فخد المتوسطات كاختبار للنظام لحد ما الموظفين يشتغلوا عليه."
+    "46 of the 133 step changes in this range were made by the owner account, not by the manufacturer or delivery login. Those measure your own clicking, so treat the averages as a test of the flow until staff use it.": "46 من الـ133 تغيير خطوة في الفترة دي اتعملوا من حساب المالك، مش من حساب المصنع ولا الدليفري. ودي بتقيس ضغطك انت، فخد المتوسطات كاختبار للنظام لحد ما الموظفين يشتغلوا عليه.",
+    "Balance": "الرصيد",
+    "Job": "الوظيفة",
+    "Paste the AI's answer here": "الصق إجابة الذكاء الاصطناعي هنا",
+    "Paste the AI’s answer here": "الصق إجابة الذكاء الاصطناعي هنا",
   };
 
 
@@ -956,8 +960,39 @@ window.TGArAdmin = (function () {
       for (var si = 0; si < saved.length; si++) html = html.split('\u27E6' + (si + 1) + '\u27E7').join(saved[si]);
       if (html.indexOf('\u27E6') >= 0) continue;          /* a token left over means a bad key: leave the sentence alone */
       bx.innerHTML = html;
+      /* The token puts the bold back, and the bold still holds English of its own: run the pass
+         over what we just restored before marking the container done. */
+      try { pass(bx); } catch (e2) {}
       bx.setAttribute('data-ar', '1');
       hits++;
+    }
+
+    /* Dates and stored text carry English inside an otherwise Arabic line: "Oct - 19 Dec" in a
+       range, "Cash on delivery" written into an order when it was placed. Those are not sentences
+       to look up, they are words to swap, and they are swapped where they are drawn - the stored
+       order itself is never rewritten. */
+    var MON = { jan: 'يناير', feb: 'فبراير', mar: 'مارس', apr: 'أبريل', may: 'مايو', jun: 'يونيو',
+                jul: 'يوليو', aug: 'أغسطس', sep: 'سبتمبر', oct: 'أكتوبر', nov: 'نوفمبر', dec: 'ديسمبر' };
+    var PAY = { 'Cash on delivery': 'دفع عند الاستلام',
+                'InstaPay (transfer before delivery)': 'إنستاباي (تحويل قبل التسليم)',
+                'Bank transfer': 'تحويل بنكي', 'Wallet': 'محفظة' };
+    var w2 = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n2, list2 = [];
+    while ((n2 = w2.nextNode())) list2.push(n2);
+    for (var qi = 0; qi < list2.length; qi++) {
+      var qn = list2[qi], qp = qn.parentNode;
+      if (!qp || (qp.closest && qp.closest(SKIP))) continue;
+      var qv = qn.nodeValue, changed = false, kk2;
+      for (kk2 in PAY) { if (qv.indexOf(kk2) >= 0) { qv = qv.split(kk2).join(PAY[kk2]); changed = true; } }
+      if (/[\u0600-\u06FF]/.test(qv)) {
+        var mm = qv.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/g);
+        if (mm) {
+          for (var mi = 0; mi < mm.length; mi++) {
+            var ar2 = MON[mm[mi].slice(0, 3).toLowerCase()];
+            if (ar2) { qv = qv.replace(new RegExp('\\b' + mm[mi] + '\\b'), ar2); changed = true; }
+          }
+        }
+      }
+      if (changed && qn.nodeValue !== qv) qn.nodeValue = qv;
     }
 
     var els = root.querySelectorAll('input[placeholder],textarea[placeholder],[title],option');
