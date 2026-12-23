@@ -35,20 +35,27 @@ window.TGReport = (function () {
       await new Promise(function (res, rej) { fr.onload = res; fr.onerror = rej; fr.srcdoc = html; });
       await new Promise(function (r) { setTimeout(r, 700); });
       var body = fr.contentDocument.body;
-      var canvas = await window.html2canvas(body, { scale: 2, backgroundColor: '#ffffff', windowWidth: 794, width: 794, scrollY: 0 });
+      /* The frame is as tall as the document, not as tall as a sheet: capturing a fixed 1123px
+         body leaves white space at the bottom, which then becomes a second, blank page. */
+      var docH = Math.max(fr.contentDocument.documentElement.scrollHeight, body.scrollHeight);
+      fr.style.height = docH + 'px';
+      await new Promise(function (r) { setTimeout(r, 200); });
+      var canvas = await window.html2canvas(body, { scale: 2, backgroundColor: '#ffffff', windowWidth: 794, width: 794, height: docH, scrollY: 0 });
       var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
       var pw = pdf.internal.pageSize.getWidth(), ph = pdf.internal.pageSize.getHeight();
       var pageH = Math.floor(canvas.width * ph / pw);
-      var y = 0;
-      while (y < canvas.height) {
+      var y = 0, first = true;
+      while (y < canvas.height - 1) {
         var h = Math.min(pageH, canvas.height - y);
+        if (h < 2) break;                       /* a remainder of nothing is not a page */
         var c = document.createElement('canvas');
         c.width = canvas.width; c.height = h;
         var g = c.getContext('2d');
         g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
         g.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
-        if (y > 0) pdf.addPage();
+        if (!first) pdf.addPage();
         pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pw, h * pw / canvas.width);
+        first = false;
         y += h;
       }
       var uri = pdf.output('datauristring');

@@ -56,6 +56,14 @@ window.TGPayInvoice = (function () {
   }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  /* The way he is paid prints as a label: Cash, Bank transfer, InstaPay, Wallet. */
+  function methodName(m, ar) {
+    var en = { cash: 'Cash', bank: 'Bank transfer', instapay: 'InstaPay', wallet: 'Wallet' };
+    var ar = { cash: '\u0646\u0642\u062f\u0627\u064b', bank: '\u062a\u062d\u0648\u064a\u0644 \u0628\u0646\u0643\u064a', instapay: '\u0625\u0646\u0633\u062a\u0627\u0628\u0627\u064a', wallet: '\u0645\u062d\u0641\u0638\u0629' };
+    var k = String(m || '').toLowerCase();
+    return (ar ? ar[k] : en[k]) || (m ? String(m).charAt(0).toUpperCase() + String(m).slice(1) : '-');
+  }
+
   function num(v) { var x = Number(v); return isFinite(x) ? x : 0; }
   /* A figure that rounds to zero prints as 0.00, never -0.00: a minus in front of nothing reads
      as a fault on a worker's payslip. */
@@ -241,7 +249,7 @@ window.TGPayInvoice = (function () {
         lang: lang || 'en', run: run, line: l, shop: shop, items: ir.data || [],
         issued: new Date().toISOString().slice(0, 10),
         startDate: p.start_date, endDate: p.end_date,
-        methodLabel: l.paid_method || p.pay_method, methodKey: l.paid_method || p.pay_method,
+        methodLabel: methodName(l.paid_method || p.pay_method, lang === 'ar'), methodKey: l.paid_method || p.pay_method,
         basisLabel: ({ monthly: 'Monthly salary', per_piece: 'Piece work', per_delivery: 'Deliveries', per_day: 'Day rate' })[l.basis] || l.basis
       });
       return { html: html, run: run, line: l, person: p };
