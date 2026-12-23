@@ -192,7 +192,16 @@ window.TGPayroll = (function () {
   };
   var S = { tab: 'people', period: null, lang: 'en', editing: null, run: null };
 
-  function lang() { try { return localStorage.getItem('tg_pay_lang') === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; } }
+  /* The admin's language switch is the source of truth here too; the button in this tab wins while
+     it is set, and the admin switch clears it. */
+  function lang() {
+    try {
+      var o = localStorage.getItem('tg_pay_lang');
+      if (o === 'ar' || o === 'en') return o;
+    } catch (e) {}
+    try { if (typeof admLang === 'function') return admLang(); } catch (e2) {}
+    return 'en';
+  }
   function t(k) { var v = L[k]; if (!v) return k; return lang() === 'ar' ? v[1] : v[0]; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function num(v) { var x = Number(v); return isFinite(x) ? x : 0; }

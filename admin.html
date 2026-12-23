@@ -121,7 +121,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-aradmin.js?v=16"></script>
 <script src="tg-books.js?v=24"></script>
 <script src="tg-payinvoice.js?v=8"></script>
-<script src="tg-payroll.js?v=27"></script>
+<script src="tg-payroll.js?v=28"></script>
 <script src="tg-materials.js?v=226a"></script>
 <script src="tg-cost.js?v=211a"></script>
 <script src="tg-factory.js?v=275a"></script>
@@ -1402,7 +1402,7 @@ $('#repLang').value=RL();$('#repLang').onchange=()=>localStorage.setItem('tg_rep
 $('#staffGo').onchange=e=>{if(e.target.value)location.href=e.target.value;};
 $('#th').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;localStorage.tg_theme=n};
 window.headDraw=headDraw;
-$('#admLang').onchange=e=>{localStorage.setItem('tg_adm_lang',e.target.value);try{localStorage.removeItem('tg_mk_lang')}catch(_){}try{localStorage.removeItem('tg_books_lang')}catch(_){}const cur=document.getElementById('v')&&document.getElementById('v').dataset.tab;if(window.navRelabel)window.navRelabel();if(window.hdrAr)window.hdrAr();if(cur){show(cur)}else{headDraw('Admin')}};
+$('#admLang').onchange=e=>{localStorage.setItem('tg_adm_lang',e.target.value);try{localStorage.removeItem('tg_mk_lang')}catch(_){}try{localStorage.removeItem('tg_books_lang')}catch(_){}try{localStorage.removeItem('tg_pay_lang')}catch(_){}const cur=document.getElementById('v')&&document.getElementById('v').dataset.tab;if(window.navRelabel)window.navRelabel();if(window.hdrAr)window.hdrAr();if(cur){show(cur)}else{headDraw('Admin')}};
 headDraw('Admin');
 $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.html'}};
 (async()=>{me=await TG.profile();
