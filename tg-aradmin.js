@@ -982,7 +982,9 @@ window.TGArAdmin = (function () {
       if (!qp || (qp.closest && qp.closest(SKIP))) continue;
       var qv = qn.nodeValue, changed = false, kk2;
       for (kk2 in PAY) { if (qv.indexOf(kk2) >= 0) { qv = qv.split(kk2).join(PAY[kk2]); changed = true; } }
-      if (/[\u0600-\u06FF]/.test(qv)) {
+      /* Month names are swapped on the whole page, not only in a line that already holds Arabic:
+         a date and its label sit in two cells, and the date's own cell has no Arabic in it. */
+      {
         var mm = qv.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/g);
         if (mm) {
           for (var mi = 0; mi < mm.length; mi++) {
