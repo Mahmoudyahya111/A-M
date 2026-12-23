@@ -701,6 +701,18 @@ window.TGArAdmin = (function () {
     "no_unit_cost": "منتج من غير تكلفة",
     "no_account": "من غير حساب",
     "What this tab does not do": "الصفحة دي مبتعملش إيه",
+    "A code takes money off the items in the cart": "الكود بينزّل من فلوس الحاجات اللي في السلة",
+    "One table the factory works to and signs": "جدول واحد المصنع بيشتغل عليه وبيوقّعه",
+    "Copy the prompt below": "انسخ البرومبت اللي تحت",
+    "The law's own figures": "أرقام القانون نفسه",
+    "sent to the customer": "اتبعت للعميل",
+    "resolved by hand": "اتحلّت بالإيد",
+    "If you employ people": "لو عندك ناس بتشتغل عندك",
+    "No one else has a page yet": "مفيش حد تاني له صفحة لسه",
+    "is for a lost or replaced phone": "دي للتليفون اللي ضاع أو اتغيّر",
+    "If you switch it on for yourself": "لو شغّلتها لنفسك",
+    "These people are paid but have no account": "الناس دي بتتقبض بس ملهاش حساب",
+    "step changes in this range were made by the owner account": "تغيير خطوة في الفترة دي اتعملوا من حساب المالك",
   };
 
 
