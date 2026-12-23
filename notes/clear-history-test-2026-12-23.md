@@ -85,3 +85,13 @@ unchanged from before the test.
 - It does not delete a user, a role, an access grant or an owner.
 - It does not delete a person on payroll, a product, a price, a setting, a category mapping or an account.
 - It cannot be undone from the page: the downloaded backup is the way back.
+
+## The page, checked on a live load
+
+Settings tab, cache-busted load, admin in English and in Arabic:
+
+- The card reads what is there before anything else: "What would go: 2 ledger · 38 orders · 1 pay runs · 0 pay items · 1 pay lines · 71 book lines · 19 book issues · 0 ledger docs · 30 book journal · 0 book periods · 2 order emails · 205 order events · 2 instapay links · 3 pay slip sends · 7 order deletions. Users, roles and access grants are not in that list and are not touched."
+- With the phrase typed but no backup downloaded, the clear button stays disabled.
+- Pressing "1. Download the backup" saves the JSON and turns the button on: "Backup saved. Keep that file: it is the only way back."
+- Clearing the phrase turns it off again.
+- The button was not pressed on the live database.
