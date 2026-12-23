@@ -57,7 +57,13 @@ window.TGPayInvoice = (function () {
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function num(v) { var x = Number(v); return isFinite(x) ? x : 0; }
-  function fm(v, d) { return num(v).toLocaleString('en-US', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }); }
+  /* A figure that rounds to zero prints as 0.00, never -0.00: a minus in front of nothing reads
+     as a fault on a worker's payslip. */
+  function fm(v, d) {
+    var n = num(v), dec = d == null ? 2 : d;
+    if (Math.abs(n) < 0.5 * Math.pow(10, -dec)) n = 0;
+    return n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
 
   var T = {
     en: {
@@ -165,8 +171,11 @@ window.TGPayInvoice = (function () {
 
   function css(ar) {
     return '@page{size:A4;margin:18mm 16mm}*{box-sizing:border-box}' +
-      'body{margin:0;background:#fff;color:#1b1a17;font:12.5px/1.5 "Segoe UI",system-ui,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-      '.sheet{width:178mm;margin:0 auto}' +
+      /* The page box is the same on screen, on paper and in the PDF drawn from this page: an 18mm
+         top margin and 16mm at the sides, so the header is never against the edge. */
+      'body{margin:0;padding:18mm 16mm;background:#fff;color:#1b1a17;font:12.5px/1.5 "Segoe UI",system-ui,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+      '.sheet{width:auto;max-width:178mm;margin:0 auto}' +
+      '@media print{body{padding:0}}' +
       '.head{display:flex;justify-content:space-between;gap:10mm;align-items:flex-start;padding-bottom:6mm;border-bottom:2px solid #b8892f}' +
       '.brand{display:flex;gap:4mm;align-items:flex-start}.logo{height:18mm;width:auto}' +
       '.logomark{font:700 18px Georgia,serif;letter-spacing:.12em;color:#b8892f}' +
