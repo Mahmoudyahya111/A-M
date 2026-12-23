@@ -618,7 +618,8 @@ window.TGArAdmin = (function () {
     "above the floor": "فوق الأرضية",
     "under the 50% floor": "تحت أرضية 50%",
     "Every product at its current price": "كل منتج بسعره الحالي",
-    "in this range were pressed from your own owner account, not from the manufacturer or delivery login. Until staff press the steps themselves, these times measure your own clicking through the flow.": "في الفترة دي اتعملوا من حسابك انت كمالك، مش من حساب المصنع ولا الدليفري. ولحد ما الموظفين يضغطوا الخطوات بنفسهم، المواعيد دي بتقيس ضغطك انت في الشاشات."
+    "in this range were pressed from your own owner account, not from the manufacturer or delivery login. Until staff press the steps themselves, these times measure your own clicking through the flow.": "في الفترة دي اتعملوا من حسابك انت كمالك، مش من حساب المصنع ولا الدليفري. ولحد ما الموظفين يضغطوا الخطوات بنفسهم، المواعيد دي بتقيس ضغطك انت في الشاشات.",
+    "Pick a model and a size, or enter the finished garment measurements in cm (flat). You get a professional PDF for the manufacturer: tech spec, scaled overview of all pieces, and optional full-size sheets to print at 100%. Each model keeps its own collar height, neck drops, fabric and photo.": "اختار موديل ومقاس، أو اكتب مقاسات القطعة النهائية بالسنتيمتر (مفروش). بتطلع PDF احترافي للمصنع: ورقة المواصفات، ونظرة عامة على كل القطع بمقياس مرسوم، وورق بالمقاس الكامل تطبعه 100% لو حبيت. وكل موديل بيفضل محتفظ بارتفاع رقبته ونزلاتها وقماشه وصورته."
   };
 
 
