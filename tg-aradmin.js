@@ -727,6 +727,8 @@ window.TGArAdmin = (function () {
     "Extra notes for the manufacturer": "ملاحظات زيادة للمصنع",
     "chest width in cm": "عرض الصدر بالسنتيمتر",
     "DD/MM/YYYY": "يوم/شهر/سنة",
+    "name@mail.com or 010xxxxxxxx": "name@mail.com أو 010xxxxxxxx",
+    "Section text": "نص القسم",
   };
 
 
