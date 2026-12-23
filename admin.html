@@ -118,7 +118,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-erp.js?v=289a"></script>
 <script src="tg-explain.js?v=19"></script>
 <script src="tg-explain-text.js?v=10"></script>
-<script src="tg-aradmin.js?v=45"></script>
+<script src="tg-aradmin.js?v=46"></script>
 <script src="tg-books.js?v=24"></script>
 <script src="tg-payinvoice.js?v=8"></script>
 <script src="tg-payroll.js?v=29"></script>
@@ -518,12 +518,17 @@ async function speedTab(){
   const del=R.filter(r=>r.o.status==='delivered'),withMake=del.filter(r=>r.make!=null).length,withRide=del.filter(r=>r.ride!=null).length;
   const allSteps=R.reduce((s,r)=>s+r.steps,0),ownerSteps=R.reduce((s,r)=>s+r.ownerSteps,0);
   const share=allSteps?ownerSteps/allSteps:0;
-  const ownerNote=ownerSteps&&share>=0.25?`<div class="card" style="border-color:#c0392b"><small><b>${ownerSteps} of the ${allSteps} step changes</b> in this range were pressed from your own owner account, not from the manufacturer or delivery login. Until staff press the steps themselves, these times measure your own clicking through the flow. <a href="#limits" style="color:inherit">What this page can and cannot know &darr;</a></small></div>`:'';
+  /* Written here, in the page's language, not translated afterwards: the bold lead inside this
+     sentence is part of the sentence, and a translation layer cannot reach into it reliably. */
+  const ARS=admLang()==='ar';
+  const ownerNote=ownerSteps&&share>=0.25?(ARS
+    ?`<div class="card" style="border-color:#c0392b"><small><b>${ownerSteps} من الـ${allSteps} تغيير خطوة</b> في الفترة دي اتعملوا من حسابك انت كمالك، مش من حساب المصنع ولا الدليفري. ولحد ما الموظفين يضغطوا الخطوات بنفسهم، المواعيد دي بتقيس ضغطك انت في الشاشات. <a href="#limits" style="color:inherit">الصفحة دي تعرف إيه ومتعرفش إيه &darr;</a></small></div>`
+    :`<div class="card" style="border-color:#c0392b"><small><b>${ownerSteps} of the ${allSteps} step changes</b> in this range were pressed from your own owner account, not from the manufacturer or delivery login. Until staff press the steps themselves, these times measure your own clicking through the flow. <a href="#limits" style="color:inherit">What this page can and cannot know &darr;</a></small></div>`):'';
   const limits=`<h3 id="limits" style="margin:18px 0 6px">What this page can and cannot know</h3><div class="card"><ul style="margin:0;padding-left:18px">
    <li>Every figure is the gap between two status changes in the order timeline. Nothing is estimated or filled in.</li>
    <li>The timeline records the <b>role</b> that pressed the step, not which person. Two drivers share one "delivery" figure, so it cannot rank staff against each other yet.</li>
    <li>${del.length} order${del.length===1?'':'s'} delivered in this range: ${withMake} carr${withMake===1?'ies':'y'} a make time and ${withRide} a delivery time. The rest were closed without the steps being pressed, so they are not in the averages.</li>
-   ${ownerSteps?`<li>${ownerSteps} of the ${allSteps} step changes in this range were made by the owner account, not by the manufacturer or delivery login. Those measure your own clicking, so treat the averages as a test of the flow until staff use it.</li>`:''}
+   ${ownerSteps?`<li>${ARS?`${ownerSteps} من الـ${allSteps} تغيير خطوة في الفترة دي اتعملوا من حساب المالك، مش من حساب المصنع ولا الدليفري. ودي بتقيس ضغطك انت، فخد المتوسطات كاختبار للنظام لحد ما الموظفين يشتغلوا عليه.`:`${ownerSteps} of the ${allSteps} step changes in this range were made by the owner account, not by the manufacturer or delivery login. Those measure your own clicking, so treat the averages as a test of the flow until staff use it.`}</li>`:''}
    <li>A step with 0 orders was never used in this range. A cancelled order still counts in a step's average if it reached both ends of that step.</li>
    <li>Delivery ends when the code is confirmed at the door. There is no separate record of the customer opening the door.</li>
    <li>This page does not change anything. It only reads orders and their timeline, every time you open the tab, so with thousands of orders it will take a moment to load.</li></ul></div>`;

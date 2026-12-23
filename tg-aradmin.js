@@ -712,12 +712,7 @@ window.TGArAdmin = (function () {
     "is for a lost or replaced phone": "دي للتليفون اللي ضاع أو اتغيّر",
     "If you switch it on for yourself": "لو شغّلتها لنفسك",
     "These people are paid but have no account": "الناس دي بتتقبض بس ملهاش حساب",
-    "step changes in this range were made by the owner account": "تغيير خطوة في الفترة دي اتعملوا من حساب المالك",
     /* ---- sentences with markup inside them ---- */
-    "⟦1⟧ in this range were pressed from your own owner account, not from the manufacturer or delivery login. Until staff press the steps themselves, these times measure your own clicking through the flow.": "⟦1⟧ في الفترة دي اتعملوا من حسابك انت كمالك، مش من حساب المصنع ولا الدليفري. ولحد ما الموظفين يضغطوا الخطوات بنفسهم، المواعيد دي بتقيس ضغطك انت في الشاشات.",
-    "⟦1⟧ in this range were made by the owner account, not by the manufacturer or delivery login. Those measure your own clicking, so treat the averages as a test of the flow until staff use it.": "⟦1⟧ في الفترة دي اتعملوا من حساب المالك، مش من حساب المصنع ولا الدليفري. ودي بتقيس ضغطك انت، فخد المتوسطات كاختبار للنظام لحد ما الموظفين يشتغلوا عليه.",
-    "⟦1⟧ in this range were pressed from your own owner account, not from the manufacturer or delivery login. Until staff press the steps themselves, these times measure your own clicking through the flow. ⟦2⟧": "⟦1⟧ في الفترة دي اتعملوا من حسابك انت كمالك، مش من حساب المصنع ولا الدليفري. ولحد ما الموظفين يضغطوا الخطوات بنفسهم، المواعيد دي بتقيس ضغطك انت في الشاشات. ⟦2⟧",
-    "46 of the 133 step changes in this range were made by the owner account, not by the manufacturer or delivery login. Those measure your own clicking, so treat the averages as a test of the flow until staff use it.": "46 من الـ133 تغيير خطوة في الفترة دي اتعملوا من حساب المالك، مش من حساب المصنع ولا الدليفري. ودي بتقيس ضغطك انت، فخد المتوسطات كاختبار للنظام لحد ما الموظفين يشتغلوا عليه.",
     "Balance": "الرصيد",
     "Job": "الوظيفة",
     "Paste the AI's answer here": "الصق إجابة الذكاء الاصطناعي هنا",
@@ -744,7 +739,6 @@ window.TGArAdmin = (function () {
       'معظم الخطط المجانية للاستخدام الشخصي. استخدام صورة من خطة مجانية في إعلان مدفوع ممكن يخالف شروطهم. لو سطر الترخيص مش واضح لك، اعتبر الناتج مسودة بس واستخدم صورة من عندك.'],
     [/^(\d+) of (\d+) orders placed in this period were cancelled$/, '$1 من $2 أوردر اتعملوا في الفترة دي اتلغوا'],
     [/^([\d,.]+) units$/, '$1 قطعة'],
-    [/^(\d+) of (\d+) step changes$/, '$1 من $2 تغيير خطوة'],
     [/^(\d+) orders · placed to ready for pickup$/, '$1 أوردر · من الأوردر لجاهز للاستلام'],
     [/^(\d+) orders · ready to in the driver’s hands$/, '$1 أوردر · من جاهز لإيد السواق'],
     [/^(\d+) orders · picked up to delivered$/, '$1 أوردر · من الاستلام للتسليم'],
@@ -753,8 +747,6 @@ window.TGArAdmin = (function () {
       'كل أوردر: $1 اتعملوا، $2. المواعيد بتوقيت القاهرة. وكل اللي تحت جاي من تايم لاين الأوردر، ومفيش حاجة متخيّلة.'],
     [/^(\d+) orders delivered in this range: (\d+) carry a make time and (\d+) a delivery time\..*$/,
       '$1 أوردر اتسلّموا في الفترة دي: $2 ليهم وقت تصنيع و$3 ليهم وقت تسليم. الباقي اتقفل من غير ما الخطوات تتضغط، فمش داخل في المتوسطات.'],
-    [/^(\d+) of (\d+) step changes in this range were made by the owner account.*$/,
-      '$1 من $2 تغيير خطوة في الفترة دي اتعملوا من حساب المالك، مش من حساب المصنع ولا الدليفري. ودي بتقيس ضغطك انت، فخد المتوسطات كاختبار للنظام مش تقييم للناس.'],
     [/^Build a PDF with the TELEGANT logo on it.*$/,
       'اعمل PDF عليه لوجو TELEGANT، بالعربي أو الإنجليزي: عقد التصنيع، أو فاتورة، أو أي مستند تاني. كل حاجة بتتعمل في المتصفح ده ومفيش حاجة بتترفع.'],
     [/^What one shirt really costs.*$/,
@@ -785,8 +777,6 @@ window.TGArAdmin = (function () {
       'غطّي اللوجو اللي في المستند: مربع أبيض على الركن ده، فأي حاجة مطبوعة في الركن تروح معاه. بص على المعاينة اللي تحت، واقفله لو عايز تضيف اللوجو بس وتسيب المستند زي ما هو.'],
     [/^If you switch it on for yourself, keep that phone safe.*$/,
       'لو شغّلتها لنفسك، خلي التليفون ده في مكان أمين - من غيره الشاشة دي تفضل مقفولة، والرجوع هو سطر واحد في إعدادات Supabase.'],
-    [/^(\d+) of (\d+) step changes.*were made by the owner account.*$/,
-      '$1 من $2 تغيير خطوة في الفترة دي اتعملوا من حساب المالك، مش من حساب المصنع ولا الدليفري. ودي بتقيس ضغطك انت، فخد المتوسطات كاختبار للنظام مش تقييم للناس.'],
     [/^% promoters minus % detractors.*$/,
       'نسبة اللي بيشكروا ناقص نسبة اللي بيذموا ("قد إيه تحب ترشحنا"، من 0 لـ10).'],
     [/^customer said the issue was resolved.*$/,
@@ -809,7 +799,6 @@ window.TGArAdmin = (function () {
     [/^About your order (TG-\d+)$/, 'بخصوص أوردرك $1'],
     [/^(\d+) not set$/, '$1 مش متظبط'],
     [/^([\d.]+)% of revenue$/, '$1% من الإيراد'],
-    [/^(\d+) of (\d+) step changes$/, '$1 من $2 تغيير خطوة'],
     [/^Not registered · Left before you must register: (.+)$/, 'مش مسجّل · فاضل قبل ما يلزمك التسجيل: $1'],
     [/^Material purchases: (.+)$/, 'مشتريات خامات: $1'],
     [/^Sales before those fees: (.+)$/, 'المبيعات قبل المصاريف دي: $1'],
@@ -841,8 +830,6 @@ window.TGArAdmin = (function () {
       'انسخ البرومبت اللي تحت، وهو شايل المقياس بتاعك، وابعته لأي ذكاء اصطناعي بيشوف الصور ومعاه الصورة، وبعدها الصق إجابته هنا. ومفيش حاجة بتتملى لحد ما العشر مقاسات كلهم يوصلوا.'],
     [/ · sent to the customer$/, ' · اتبعت للعميل'],
     [/ · resolved by hand$/, ' · اتحلّت بالإيد'],
-    [/^step changes in this range were made by the owner account.*$/,
-      'تغيير خطوة في الفترة دي اتعملوا من حساب المالك، مش من حساب المصنع ولا الدليفري. ودي بتقيس ضغطك انت، فخد المتوسطات كاختبار للنظام مش تقييم للناس.'],
     [/^is for a lost or replaced phone.*$/,
       'دي للتليفون اللي ضاع أو اتغيّر.'],
     [/^If you switch it on for yourself, keep that phone safe.*$/,
@@ -983,23 +970,6 @@ window.TGArAdmin = (function () {
        range, "Cash on delivery" written into an order when it was placed. Those are not sentences
        to look up, they are words to swap, and they are swapped where they are drawn - the stored
        order itself is never rewritten. */
-    /* A bold lead that sits inside a sentence already translated as a whole can be left behind:
-       the sentence key hides it behind a token. Translate the lead itself, by table or pattern. */
-    var leads = root.querySelectorAll('b,strong,i,em,small,span');
-    for (var li = 0; li < leads.length; li++) {
-      var le = leads[li];
-      if (le.children.length) continue;
-      if (le.closest && le.closest(SKIP)) continue;
-      var lk = key(le.textContent);
-      if (!lk || lk.length < 6) continue;
-      var lm = lk.match(/^([0-9]+) of ([0-9]+) step changes$/);
-      if (lm) { le.textContent = lm[1] + ' من الـ' + lm[2] + ' تغيير خطوة'; hits++; continue; }
-      var lo = T[lk] || pat(lk);
-      if (!lo || lo === lk) continue;
-      le.textContent = lo;
-      hits++;
-    }
-
     var MON = { jan: 'يناير', feb: 'فبراير', mar: 'مارس', apr: 'أبريل', may: 'مايو', jun: 'يونيو',
                 jul: 'يوليو', aug: 'أغسطس', sep: 'سبتمبر', oct: 'أكتوبر', nov: 'نوفمبر', dec: 'ديسمبر' };
     var PAY = { 'Cash on delivery': 'دفع عند الاستلام',
