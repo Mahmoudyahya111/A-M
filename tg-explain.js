@@ -73,6 +73,8 @@ window.TGExplain = (function () {
       more.type = 'button';
       more.className = 'tgx-q tgx-more';
       more.textContent = ar ? '\u0627\u0644\u0645\u0632\u064a\u062f' : 'More';
+      more.setAttribute('data-more', more.textContent);
+      more.setAttribute('data-less', ar ? '\u0623\u0642\u0644' : 'Less');
       more.onclick = function (e) {
         e.preventDefault(); e.stopPropagation();
         var on = d.classList.toggle('tgx-clamp');
@@ -81,6 +83,27 @@ window.TGExplain = (function () {
       d.appendChild(more);
     }
     return d;
+  }
+
+
+  /* Every fold is handled in one place, on the document: a page that re-draws its own markup
+     replaces the buttons, and a handler glued to each button dies with it - which is how a
+     "What that means" ended up doing nothing. */
+  var FOLD_BOUND = false;
+  function bindFolds() {
+    if (FOLD_BOUND || !document.addEventListener) return;
+    FOLD_BOUND = true;
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.tgx-more') : null;
+      if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      var host = b.closest('.tgx, .tgx-para') || b.parentNode;
+      if (!host) return;
+      var open;
+      if (host.classList.contains('tgx-para')) open = host.classList.toggle('tgx-open');
+      else open = !host.classList.toggle('tgx-clamp');
+      b.textContent = open ? (b.getAttribute('data-less') || 'Less') : (b.getAttribute('data-more') || 'More');
+    }, true);
   }
 
   var openPop = null;
@@ -111,6 +134,7 @@ window.TGExplain = (function () {
     root.setAttribute('data-tgx-busy', '1');
     try {
       css();
+      bindFolds();
       var m = map(L, D, ar), els, i, el, txt, d;
 
       /* A paragraph of prose is a wall: he said so about the trial balance and he will say it
@@ -137,6 +161,8 @@ window.TGExplain = (function () {
         open.type = 'button';
         open.className = 'tgx-q tgx-more';
         open.textContent = ar ? '\u0625\u064a\u0647 \u0645\u0639\u0646\u0627\u0647\u0627' : 'What that means';
+        open.setAttribute('data-more', open.textContent);
+        open.setAttribute('data-less', ar ? '\u0623\u0642\u0644' : 'Less');
         open.onclick = function (e) {
           e.preventDefault(); e.stopPropagation();
           var shown = this.parentNode.classList.toggle('tgx-open');
