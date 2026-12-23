@@ -247,6 +247,30 @@ window.TGArAdmin = (function () {
     'Fill from an order item...': 'املأ من بند أوردر...', 'Armhole depth': 'عمق الإبط', 'Collar height': 'ارتفاع الرقبة',
     'Photo of the item': 'صورة القطعة', 'PDF English': 'PDF إنجليزي', 'PDF عربي': 'PDF عربي',
     'Excel English': 'Excel إنجليزي', 'Excel عربي': 'Excel عربي'
+,
+
+    /* ---- the last pages ---- */
+    'Save the details': 'احفظ البيانات', 'Corner': 'الركن', 'Top right': 'فوق يمين', 'Top left': 'فوق شمال',
+    'Bottom right': 'تحت يمين', 'Bottom left': 'تحت شمال',
+    'Build a PDF with the TELEGANT logo on it, in Arabic or English: the manufacturing contract, an invoice, a sign-off or any other document.':
+      'اعمل PDF عليه لوجو TELEGANT، بالعربي أو الإنجليزي: عقد التصنيع أو فاتورة أو توقيع أو أي مستند تاني.',
+    'Orders in progress': 'أوردرات شغّالة', 'Avg days to deliver': 'متوسط أيام التسليم',
+    'Orders to cover expenses': 'أوردرات تغطي المصاريف', 'Stock value (at price)': 'قيمة المخزون بسعر البيع',
+    'Refunds paid': 'مرتجعات مدفوعة', 'essential': 'أساسية',
+    'Turn any page on or off. A hidden page shows "not available" to visitors, is hidden from the menu, and is not indexed. Nothing is deleted.':
+      'شغّل أو اقفل أي صفحة. الصفحة المخفية بتقول للزائر "غير متاح"، وبتختفي من المنيو، ومش بتتفهرس. ومفيش حاجة بتتمسح.',
+    'Counts people with a TELEGANT page open in the last 90 seconds. Updates every 15 seconds. It is a live headcount, not a total for the day.':
+      'بيعد الناس اللي عندهم صفحة من TELEGANT مفتوحة في آخر 90 ثانية. بيتحدث كل 15 ثانية. ده عدد لحظي، مش إجمالي اليوم.',
+    '"Engaged" = stayed 15s or scrolled. "Left without engaging" = viewed but did neither.':
+      '"تفاعلوا" = قعدوا 15 ثانية أو نزّلوا في الصفحة. "خرجوا بلا تفاعل" = شافوا الصفحة ومعملوش ولا واحد.',
+    'Every order: 38 placed, 10 Oct – 19 Dec. Times are Cairo time. Everything below comes from the order\'s own record of when each step happened.':
+      'كل أوردر: 38 اتعملوا من 10 أكتوبر لـ19 ديسمبر. المواعيد بتوقيت القاهرة. وكل اللي تحت جاي من سجل الأوردر نفسه عن وقت كل خطوة.',
+    'Pick a model and a size, or enter the finished garment measurements in cm (flat). You get a spec sheet the factory signs, and full-size sheets you print at 100%.':
+      'اختار موديل ومقاس، أو اكتب مقاسات التيشيرت النهائية بالسنتيمتر (مفروش). بتطلع ورقة مواصفات المصنع بيوقّعها، وورق بالمقاس الكامل تطبعه 100%.',
+    'Facebook': 'فيسبوك', 'Instagram': 'إنستجرام', 'TikTok': 'تيك توك', 'YouTube Shorts': 'يوتيوب شورتس',
+    'Google / Maps': 'جوجل / الخرايط', 'WhatsApp': 'واتساب',
+    'Book, chapter 17': 'الكتاب، فصل 17', 'Book, chapter 18': 'الكتاب، فصل 18',
+    'Paid by': 'يُدفع بـ', 'Cash': 'نقداً', 'Bank transfer': 'تحويل بنكي'
 
   };
 
@@ -254,6 +278,8 @@ window.TGArAdmin = (function () {
   /* Composed lines the pages build from data: the Arabic words around the numbers, the numbers
      themselves left exactly as they are so an amount or a date never changes meaning. */
   var PATS = [
+    [/^nothing was delivered between (.+) and (.+)$/, 'مفيش حاجة اتسلّمت بين $1 و$2'],
+    [/^(\d+) placed, (.+)$/, '$1 اتعملوا، $2'],
     [/^items ([\d,.]+)$/, 'منتجات $1'],
     [/^items ([\d,.]+) \+ shipping ([\d,.]+)$/, 'منتجات $1 + توصيل $2'],
     [/^Refunded ([\d,.]+ EGP)$/, 'مرتجع $1'],
