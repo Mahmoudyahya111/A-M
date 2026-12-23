@@ -266,6 +266,20 @@ window.TGArAdmin = (function () {
     [/^(\d+) x (.+) @ ([\d,.]+)$/, '$1 × $2 @ $3']
   ];
 
+
+  /* The lines written for the pages and for the columns are already English-Arabic pairs. They are
+     the same sentences that appear on the screen, so they go into this table too: a field line or a
+     fold body is translated by the work that wrote it, not written twice. */
+  (function () {
+    var X = window.TGExplain || {}, src = [X.PAGES || {}, X.HDR || {}], i, k, v;
+    for (i = 0; i < src.length; i++) {
+      for (k in src[i]) {
+        v = src[i][k];
+        if (v && v.length === 2 && typeof v[0] === 'string' && typeof v[1] === 'string' && !T[v[0]]) T[v[0]] = v[1];
+      }
+    }
+  })();
+
   var SKIP = 'script,style,.tgx,[data-tgx-keep],.tgx-hintrow';
 
   function key(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
