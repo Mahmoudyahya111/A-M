@@ -906,7 +906,11 @@ window.TGArAdmin = (function () {
       if (!par || (par.closest && par.closest(SKIP))) continue;
       var raw = node.nodeValue, k = key(raw);
       if (!k || k.length < 2) continue;
-      var out = T[k] || pat(k);
+      /* Table headers are drawn by the report modules, and the words a table header uses are the
+         same words the printed reports already translate. Fall back to that dictionary, and drop a
+         trailing info mark: "Reference (i)" is a header, not a sentence. */
+      var k2 = k.replace(/\s*[\u24D8\u2139\u24D8*]+$/, '');
+      var out = T[k] || pat(k) || (window.TGAr && TGAr.D && (TGAr.D[k] || TGAr.D[k2])) || null;
       if (!out) continue;
       var lead = raw.match(/^\s*/)[0], trail = raw.match(/\s*$/)[0];
       var next = lead + out + trail;
