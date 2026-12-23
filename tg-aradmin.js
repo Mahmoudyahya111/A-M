@@ -447,6 +447,7 @@ window.TGArAdmin = (function () {
     "New chat alert (owner + support)": "تنبيه شات جديد (للمالك والدعم)",
     "Chat survey (customer)": "استبيان الشات (للعميل)",
     "Save email settings": "احفظ إعدادات الإيميل",
+    'Facebook Pixel': 'بكسل فيسبوك'
   };
 
 
