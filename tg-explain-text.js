@@ -643,6 +643,28 @@
       'Three things the book says even experts forget': ['The three mistakes that come back most often, and how to stop each one.',
                                                          'التلات أخطاء اللي بتتكرر أكتر، وإزاي تمنع كل واحد.']
     }
+,
+    'Users': {
+      'Add user (manufacturer, delivery, support or another owner)': ['Adds an account for someone who works with the shop. They get an email and set their own password; no password is chosen here.',
+                                                                       'بيضيف حساب لحد بيشتغل مع المتجر. بيجيله إيميل ويعمل كلمة مروره بنفسه؛ ومفيش كلمة مرور بتتكتب هنا.'],
+      'Add user and email the link': ['Creates the account and sends the link. Until they set a password the account cannot sign in.',
+                                      'بيعمل الحساب ويبعت اللينك. لحد ما يعمل كلمة المرور الحساب مش بيدخل.'],
+      'Email': ['The address the account signs in with, and where every message about it goes.',
+                'العنوان اللي الحساب بيدخل بيه، واللي تروح له كل رسالة عنه.'],
+      'Name': ['The name shown beside this account. Typed here by you, so you can tell two people apart.',
+               'الاسم اللي يظهر جانب الحساب. بتكتبه انت، عشان تفرّق بين اتنين.'],
+      'Role': ['What this account may do: owner sees everything, and each other role is limited to its own pages.',
+               'الحساب ده يعمل إيه: المالك بيشوف كل حاجة، وكل دور تاني محدود بصفحاته.'],
+      'Status': ['Whether the account is approved and can sign in, waiting for your approval, or rejected.',
+                 'هل الحساب معتمد ويدخل، ولا مستني موافقتك، ولا مرفوض.'],
+      'Joined': ['The day the account was created.', 'اليوم اللي اتفتح فيه الحساب.'],
+      'Two-factor': ['Whether this person signs in with a code from their phone as well as a password.',
+                     'هل الشخص ده بيدخل بكود من تليفونه مع كلمة المرور.'],
+      'On the payroll, with no login': ['People you pay who have no account: no password, no login, no page in this admin. Adding one to the payroll only lists them.',
+                                        'ناس بتدفعلهم ومالهمش حساب: لا كلمة مرور ولا دخول ولا صفحة في الأدمن. إضافتهم في المرتبات بتسجلهم بس.'],
+      'On the payroll': ['Whether this person is paid by the shop. It is not a permission: it only says money goes to them.',
+                         'هل الشخص ده المتجر بيدفعه. وهي مش صلاحية: بتقول بس إن فلوس بتروح له.']
+    },
 
   };
 
