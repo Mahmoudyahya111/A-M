@@ -992,6 +992,8 @@ window.TGArAdmin = (function () {
       if (le.closest && le.closest(SKIP)) continue;
       var lk = key(le.textContent);
       if (!lk || lk.length < 6) continue;
+      var lm = lk.match(/^([0-9]+) of ([0-9]+) step changes$/);
+      if (lm) { le.textContent = lm[1] + ' من الـ' + lm[2] + ' تغيير خطوة'; hits++; continue; }
       var lo = T[lk] || pat(lk);
       if (!lo || lo === lk) continue;
       le.textContent = lo;
