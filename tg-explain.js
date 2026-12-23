@@ -12,6 +12,8 @@ window.TGExplain = (function () {
     '.tgx-thhint[hidden]{display:none!important}' +
     '.tgx.tgx-card{font-size:12px;opacity:.75;margin:0 0 8px}' +
     '.tgx-clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+    '.tgx-para{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+    '.tgx-para.tgx-open{display:block;overflow:visible;-webkit-line-clamp:unset}' +
     '.tgx.tgx-btn{flex-basis:100%;margin:2px 0 6px}' +
     '.tgx-q{background:none;border:0;padding:0 0 0 4px;font-size:11px;opacity:.55;cursor:pointer;line-height:1;color:inherit;display:inline;vertical-align:baseline}' +
     '.tgx-cellhost{position:relative;padding-inline-end:15px!important}' +
@@ -110,6 +112,28 @@ window.TGExplain = (function () {
     try {
       css();
       var m = map(L, D, ar), els, i, el, txt, d;
+
+      /* A paragraph of prose is a wall: he said so about the trial balance and he will say it
+         about any page. Long prose is folded to two drawn lines with one tap to open it, so the
+         page reads as a page of figures and short lines, not an essay. */
+      els = root.querySelectorAll('p:not([data-tgx]), .note:not([data-tgx])');
+      for (i = 0; i < els.length; i++) {
+        el = els[i]; el.setAttribute('data-tgx', '1');
+        if (el.closest && el.closest('.tgx-hintrow')) continue;
+        var full = (el.textContent || '').trim();
+        if (full.length < 140 || el.querySelector('input,select,textarea,button,a')) continue;
+        el.classList.add('tgx-para');
+        var open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'tgx-q tgx-more';
+        open.textContent = ar ? '\u0625\u064a\u0647 \u0645\u0639\u0646\u0627\u0647\u0627' : 'What that means';
+        open.onclick = function (e) {
+          e.preventDefault(); e.stopPropagation();
+          var shown = this.parentNode.classList.toggle('tgx-open');
+          this.textContent = shown ? (ar ? '\u0623\u0642\u0644' : 'Less') : (ar ? '\u0625\u064a\u0647 \u0645\u0639\u0646\u0627\u0647\u0627' : 'What that means');
+        };
+        el.parentNode.insertBefore(open, el.nextSibling);
+      }
 
       /* A field with no visible label explains itself from its placeholder: the same dictionary
          key, the line drawn under the box, so a page of bare boxes is not a page of guesses. */
