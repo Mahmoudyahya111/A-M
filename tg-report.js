@@ -2,7 +2,7 @@
    spec = { file, title, subtitle, landscape, kpis:[[label,value,note]], sections:[{ title, head:[...], rows:[[cell...]], fmt:['text','money','pct',...], widths:[...] }] }
    a cell is a value, or { v, c:'#hex' } to show a colour swatch */
 window.TGReport = (function () {
-  var LIB = { x: 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js', j: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', a: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js' }, P = {};
+  var LIB = { x: 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js', j: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', a: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', h: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js' }, P = {};
   /* the autotable plugin (a) must execute after jsPDF (j) or it never registers and doc.autoTable is undefined */
   function load(k) { return P[k] || (P[k] = (k === 'a' ? load('j') : Promise.resolve()).then(function () { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = LIB[k]; s.onload = res; s.onerror = function () { rej(new Error('Could not load the report library. Check your internet connection.')); }; document.head.appendChild(s); }); })); }
   LIB.f1 = 'https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-naskh-arabic@0.4.5/400Regular/NotoNaskhArabic_400Regular.ttf';
@@ -20,6 +20,42 @@ window.TGReport = (function () {
     return f === 'pct' ? (v * 100).toFixed(1) + '%' : f === 'dec1' ? v.toFixed(1) : Math.round(v).toLocaleString('en-US'); }
   var hex = function (h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; };
   function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+
+
+  /* A document that is already built as a page of HTML - the payroll invoice - becomes a PDF by
+     drawing that page, not by rebuilding it in another style. One document, four exits: the
+     preview, the download, the invoice button and the email attachment all carry the same page. */
+  async function htmlToPdf(html, file) {
+    await Promise.all([load('j'), load('h')]);
+    var fr = document.createElement('iframe');
+    fr.setAttribute('sandbox', 'allow-same-origin');
+    fr.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;height:1123px;border:0;background:#fff';
+    document.body.appendChild(fr);
+    try {
+      await new Promise(function (res, rej) { fr.onload = res; fr.onerror = rej; fr.srcdoc = html; });
+      await new Promise(function (r) { setTimeout(r, 700); });
+      var body = fr.contentDocument.body;
+      var canvas = await window.html2canvas(body, { scale: 2, backgroundColor: '#ffffff', windowWidth: 794, width: 794, scrollY: 0 });
+      var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      var pw = pdf.internal.pageSize.getWidth(), ph = pdf.internal.pageSize.getHeight();
+      var pageH = Math.floor(canvas.width * ph / pw);
+      var y = 0;
+      while (y < canvas.height) {
+        var h = Math.min(pageH, canvas.height - y);
+        var c = document.createElement('canvas');
+        c.width = canvas.width; c.height = h;
+        var g = c.getContext('2d');
+        g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+        if (y > 0) pdf.addPage();
+        pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pw, h * pw / canvas.width);
+        y += h;
+      }
+      var uri = pdf.output('datauristring');
+      var i = String(uri).indexOf('base64,');
+      return i < 0 ? String(uri) : String(uri).slice(i + 7);
+    } finally { fr.remove(); }
+  }
 
   async function pdf(spec) {
     var ar = spec.lang === 'ar'; if (ar) spec = window.TGAr.spec(spec);
@@ -87,5 +123,5 @@ window.TGReport = (function () {
     (spec.sections || []).forEach(function (s) { sheet(s.title, s.head, s.rows, s.fmt, s.widths); });
     var buf = await wb.xlsx.writeBuffer(); save(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), spec.file + '.xlsx');
   }
-  return { pdf: pdf, xlsx: xlsx, load: load, logo: logo, arabic: arabic };
+  return { pdf: pdf, htmlToPdf: htmlToPdf, xlsx: xlsx, load: load, logo: logo, arabic: arabic };
 })();
