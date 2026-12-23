@@ -120,7 +120,8 @@ window.TGPayInvoice = (function () {
     var money = function (v) { return '<span class="num" dir="ltr">' + fm(v) + ' <span class="cur">' + t.egp + '</span></span>'; };
     /* The sign stays in front of the digits in both languages: it sits inside the same
        left-to-right island as the number, so the mirror cannot move it to the end. */
-    var minus = function (v) { return '<span class="num" dir="ltr">\u2212' + fm(v) + ' <span class="cur">' + t.egp + '</span></span>'; };
+    /* A deduction of nothing prints as 0.00, with no minus in front of it. */
+    var minus = function (v) { var z = Math.abs(num(v)) < 0.005; return '<span class="num" dir="ltr">' + (z ? '' : '\u2212') + fm(v) + ' <span class="cur">' + t.egp + '</span></span>'; };
 
     var rows = '<tr><td class="d">' + esc(d.basisLabel || '') + '</td>' +
       '<td class="q">' + fm(qty, 0) + ' <span class="muted">' + qtyLabel + '</span></td>' +
