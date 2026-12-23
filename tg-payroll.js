@@ -74,8 +74,19 @@ window.TGPayroll = (function () {
     email_again: ['Send it again?', 'أبعتها تاني؟'],
     tab_file: ['Salary file', 'ملف المرتبات'],
     tab_bank: ['Bank connection', 'ربط البنك'],
-    f_lead: ['Load the bank\'s own salary transfer template once, say which of our fields each column carries, then export a file for a month in exactly that shape. Nothing is filled in for you, and nothing is sent anywhere: you take the file to the bank.',
-             'حمّل قالب تحويل المرتبات بتاع البنك مرة واحدة، وقول كل عمود فيه شايل أنهي بيانات عندنا، وبعدها نزّل ملف الشهر بنفس الشكل بالظبط. مفيش حاجة متعبّاة عنك، ومفيش حاجة بتتبعت في أي مكان: انت اللي بتاخد الملف للبنك.'],
+    f_lead: ['CIB gives you a spreadsheet for paying salaries. This takes that spreadsheet\'s shape, so the salary file we make can be uploaded to them without anyone retyping it.',
+             'CIB بيديك شيت إكسل لدفع المرتبات. الحتة دي بتاخد شكل الشيت بتاعهم، عشان ملف المرتبات اللي بنعمله يترفع عندهم من غير ما حد يعيد كتابته.'],
+    f_notyet: ['You cannot use this yet, and there is nothing to do here until you can.',
+               'لسه مش هينفع تستخدمها، ومفيش حاجة تعملها هنا لحد ما تبقى جاهزة.'],
+    f_notyet_lead: ['The spreadsheet comes from CIB when they set up Business Online for you with the payroll module. When it arrives, come back to this tab.',
+                    'الشيت بيجي من CIB لما يفتحولك Business Online ومعاه موديول المرتبات. لما يوصل، ارجع للتاب ده.'],
+    f_steps: ['When you have it: open the file they send, copy the top two lines - the headings and one example row - and paste them in the box. We then ask which column is which.',
+              'لما يوصلك: افتح الملف اللي بعتوه، وانسخ أول سطرين - العناوين وسطر مثال واحد - والصقهم في الخانة. وبعدها بنسألك كل عمود شايل إيه.'],
+    f_example: ['An example of what those two lines look like (not from CIB, only a shape):',
+                'مثال لشكل السطرين (مش من CIB، ده شكل بس):'],
+    f_more: ['What that means', 'إيه معناها'],
+    f_more_body: ['A template is just the spreadsheet CIB expects: a row of headings, then one row per person. Reading it here means we copy their headings exactly, in their order, so their system accepts the file we make. Nothing is uploaded and nothing is sent; you take the finished file to the bank yourself.',
+                  'القالب هو الشيت اللي CIB مستنيه: سطر عناوين، وبعده سطر لكل شخص. لما نقراه هنا بناخد عناوينهم زي ما هي وبنفس ترتيبها، عشان نظامهم يقبل الملف اللي بنعمله. ومفيش حاجة بتترفع ولا بتتبعت؛ انت اللي بتاخد الملف للبنك بنفسك.'],
     f_paste: ['Paste the template\'s first two lines (header, then one example row), separated by commas or tabs.',
               'الصق أول سطرين من القالب (العناوين، وبعدها سطر مثال)، بينهم فاصلة أو تاب.'],
     f_read: ['Read the template', 'اقرا القالب'],
@@ -108,13 +119,13 @@ window.TGPayroll = (function () {
     b_need: ['Not tested: these fields are still not set', 'مش متختبر: الحقول دي لسه مش متظبطة'],
     b_ready: ['Every required field is set. The test call goes out when the bank\'s specification is wired.',
               'كل الحقول المطلوبة متظبطة. الاتصال التجريبي بيتبعت لما مواصفات البنك تتوصل.'],
-    b_url_s: ['Base URL, sandbox', 'عنوان السيرفر للتجربة'], b_url_l: ['Base URL, live', 'عنوان السيرفر الحقيقي'],
-    b_comp: ['Company or organisation ID', 'كود الشركة أو المؤسسة'],
-    b_client: ['Client ID', 'كود العميل'], b_secret: ['Client secret', 'سر العميل'],
-    b_cert: ['Signing certificate or public key', 'شهادة التوقيع أو المفتاح العام'],
-    b_debit: ['Debit account (IBAN)', 'الحساب اللي بيتخصم منه (IBAN)'],
-    b_cb: ['Callback URL', 'لينك الرجوع'],
-    b_ver: ['API version', 'إصدار الـ API'],
+    b_url_s: ['Web address for testing (base URL, sandbox)', 'عنوان الموقع للتجربة (Base URL, sandbox)'], b_url_l: ['Web address for real payments (base URL, live)', 'عنوان الموقع للدفع الحقيقي (Base URL, live)'],
+    b_comp: ['Your company number with the bank (organisation ID)', 'رقم شركتك عند البنك (Organisation ID)'],
+    b_client: ['The name they give your program (client ID)', 'الاسم اللي بيدوه للبرنامج بتاعك (Client ID)'], b_secret: ['The password for that program (client secret)', 'الباسورد بتاع البرنامج ده (Client secret)'],
+    b_cert: ['The file that proves a message is from us (certificate)', 'الملف اللي بيثبت إن الرسالة مننا (شهادة التوقيع)'],
+    b_debit: ['The account the salaries leave from (IBAN)', 'الحساب اللي المرتبات بتخرج منه (IBAN)'],
+    b_cb: ['The address they call to tell us a transfer happened (callback URL)', 'العنوان اللي بينادوا عليه يقولولنا إن التحويل حصل (Callback URL)'],
+    b_ver: ['Which version of their system we talk to (API version)', 'إصدار نظامهم اللي بنكلمه (API version)'],
     b_hint: ['Ask CIB for this', 'اطلبه من CIB'],
     ask_head: ['What to ask CIB', 'تطلب إيه من CIB'],
     ask_lead: ['Take this list with you. Each line is one thing to ask for, and whatever they hand you goes in the boxes below.',
@@ -687,13 +698,22 @@ window.TGPayroll = (function () {
     ]).then(function (res) {
       var map = (res[0] && res[0].data) || [];
       var runs = (res[1] && res[1].data) || [];
-      var h = card('<h3>' + t('tab_file') + '</h3>' + sub(t('f_lead')));
-      h += card('<h3>' + t('f_paste') + '</h3>' +
-        '<textarea id="tplBox" rows="4" style="width:100%" dir="ltr" placeholder="Beneficiary Name,Account Number,Bank Code,Amount,Currency,Reference,Purpose"></textarea>' +
-        '<div style="margin-top:8px"><button class="b p" data-pay="readtpl">' + t('f_read') + '</button></div>');
+      var h = card('<h3>' + t('tab_file') + '</h3>' + sub(t('f_lead')) +
+        '<details style="margin-top:6px"><summary style="font-size:12px;opacity:.72;cursor:pointer">' + t('f_more') + '</summary>' +
+        '<p style="font-size:12px;opacity:.72;margin:6px 0 0">' + t('f_more_body') + '</p></details>');
+      var example = '<pre dir="ltr" style="font-size:11.5px;line-height:1.5;background:#f4efe3;border:1px solid var(--line);border-radius:8px;padding:8px;overflow-x:auto;margin:6px 0 0">' +
+        'Beneficiary Name,Account Number,Bank Code,Amount,Currency,Reference,Purpose\n' +
+        'Mahmoud Yahya,1000123456789012,CIB,16540.66,EGP,2026-12 · PAY-2026-12-001,SALARY</pre>';
       if (!map.length) {
-        h += card(sub(t('f_none')));
+        /* No file, no box: a person who has not been to the bank yet should read why and stop,
+           not stare at an input waiting for something they do not have. */
+        h += card('<h3>' + t('f_notyet') + '</h3>' + sub(t('f_notyet_lead')) +
+          '<div style="margin-top:8px;font-size:12px;opacity:.8">' + t('f_example') + '</div>' + example);
       } else {
+        h += card('<h3>' + t('f_steps') + '</h3>' +
+          '<textarea id="tplBox" rows="4" style="width:100%" dir="ltr" placeholder="Beneficiary Name,Account Number,Bank Code,Amount,Currency,Reference,Purpose"></textarea>' +
+          '<div style="margin-top:8px"><button class="b p" data-pay="readtpl">' + t('f_read') + '</button></div>' +
+          '<div style="margin-top:10px;font-size:12px;opacity:.8">' + t('f_example') + '</div>' + example);
         var rows = map.map(function (m) {
           var sel = '<select class="mapSel" data-col="' + esc(m.col) + '" style="width:100%">' +
             '<option value=""' + (!m.field ? ' selected' : '') + '>' + t('fl_none') + '</option>' +
@@ -863,7 +883,9 @@ window.TGPayroll = (function () {
         '<div class="row" style="gap:8px;margin-top:10px"><button class="b" data-pay="copyask">' + t('ask_copy') + '</button>' +
         '<button class="b" data-pay="dlasks">' + t('ask_dl') + '</button></div>');
       window.__tgAskText = askText;
-      box.innerHTML = askCard + card('<h3>' + t('tab_bank') + ' · CIB</h3>' + sub(t('b_lead')) + blocks +
+      var anySet = rows.some(function (x) { return x.set_at || (x.value && String(x.value).trim()); });
+      box.innerHTML = askCard + card('<h3>' + t('tab_bank') + ' · CIB</h3>' + sub(t('b_lead')) +
+        (anySet ? '' : '<p style="font-size:12px;opacity:.8;margin:0 0 8px">' + t('f_notyet_lead') + '</p>') + blocks +
         '<div class="row" style="gap:8px;margin-top:8px"><button class="b p" data-pay="savebank">' + t('b_save') + '</button>' +
         '<button class="b" data-pay="testbank">' + t('b_test') + '</button></div><div id="bankOut" style="margin-top:8px"></div>') +
         card(sub(t('b_secret_line'))) +
