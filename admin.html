@@ -1003,7 +1003,7 @@ async 'Staff speed'(){return await speedTab();},
    <small>The answer must be exactly this shape, numbers in cm: <code style="font-size:11px;word-break:break-all">{"chest":0,"length":0,"shoulder":0,"sleeve":0,"neckW":0,"frontDrop":0,"backDrop":0,"armhole":0,"collarH":0,"sleeveW":0,"confidence":"low|medium|high","assumptions":"short text"}</code></small>
    <textarea id="ptJson" placeholder="Paste the AI's answer here" style="${ta}"></textarea><div class="row" style="margin-top:8px"><button class="b p" data-pt="fill">Check and fill the measurements</button></div><p id="ptJsonMsg" class="note" style="margin:6px 0 0"></p></div>`;},
  async Marketing(){setTimeout(()=>window.TGMarketing.render().then(()=>{const p=document.querySelector('#mkroot details[data-s="pixel"]');if(p){const n=document.createElement('p');n.className='note';n.innerHTML=(admLang()==='ar'||(function(){try{return localStorage.getItem('tg_mk_lang')||(window.TG&&TG.lang&&TG.lang())||'en'}catch(e){return 'en'}})()==='ar')?'بيكسل فيسبوك ومولّد لينك الحملة انتقلوا لتبويب <b>الإعدادات</b>.':'The Facebook Pixel and the campaign link builder moved to the <b>Settings</b> tab.';p.replaceWith(n);}}).catch(e=>{$('#mkroot').innerHTML='<div class="card">Could not load Marketing: '+esc(e.message||e)+'</div>'}),0);return '<div id="mkroot">'+((function(){try{return localStorage.getItem('tg_mk_lang')||(window.TG&&TG.lang&&TG.lang())||'en'}catch(e){return 'en'}})()==='ar'?'بيتحمّل…':'Loading…')+'</div>'},
- async Settings(){const al=await sb.from('chat_alert_cfg').select('enabled').eq('id',1).maybeSingle();const alOn=!(al.data&&al.data.enabled===false);const mc=(await sb.from('order_mail_cfg').select('*').eq('id',1).maybeSingle()).data||{types:{},provider:'gmail',from_name:'TELEGANT',from_email:''};window._mc=mc;
+ async Settings(){setTimeout(clearHistInit,0);const al=await sb.from('chat_alert_cfg').select('enabled').eq('id',1).maybeSingle();const alOn=!(al.data&&al.data.enabled===false);const mc=(await sb.from('order_mail_cfg').select('*').eq('id',1).maybeSingle()).data||{types:{},provider:'gmail',from_name:'TELEGANT',from_email:''};window._mc=mc;
   setTimeout(()=>window.TGMarketing.render().then(()=>{const p=document.querySelector('#mkroot details[data-s="pixel"]'),h=document.getElementById('stPx');if(p&&h){p.open=true;h.appendChild(p);}}).catch(e=>{const h=document.getElementById('stPx');if(h)h.textContent='Could not load: '+(e.message||e);}),0);
   return `<h3 style="margin:6px 0">Facebook Pixel</h3><div id="stPx"></div><div id="mkroot" hidden>Loading…</div>
    <div class="card"><h3>Email alert for new chats</h3><p>When a customer starts a new chat, owners and available support agents get one email (sent from TELEGANT's Gmail account). The Gmail app password is stored as a Supabase secret, never in this page. Sender address, name and provider are in <b>Order emails &amp; sender</b> below.</p><div class="row"><button class="b ${alOn?'p':''}" id="alertSw" data-on="${alOn?1:0}">New-chat email alerts: ${alOn?'ON':'OFF'}</button></div></div>
@@ -1013,7 +1013,48 @@ async 'Staff speed'(){return await speedTab();},
     <p class="note">With Gmail the address is always the connected Gmail account (only the name changes). Resend sends from the address above once your domain is verified and its key is saved as a Supabase secret, never typed here. Until then Gmail is used.</p>
     <label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="confirm" ${mc.types['confirm']===false?'':'checked'}> Order confirmation (customer)</label><label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="status" ${mc.types['status']===false?'':'checked'}> Status updates (customer)</label><label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="code" ${mc.types['code']===false?'':'checked'}> Delivery code (customer)</label><label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="invoice" ${mc.types['invoice']===false?'':'checked'}> Invoice on delivery (customer)</label><label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="payment" ${mc.types['payment']===false?'':'checked'}> Payment received (customer)</label><label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="cancel" ${mc.types['cancel']===false?'':'checked'}> Order cancelled (customer + team)</label><label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="refund" ${mc.types['refund']===false?'':'checked'}> Refund (customer)</label><label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="chat_new" ${mc.types['chat_new']===false?'':'checked'}> New chat alert (owner + support)</label><label class="row" style="margin:4px 0"><input type="checkbox" class="omt" data-t="survey" ${mc.types['survey']===false?'':'checked'}> Chat survey (customer)</label>
     <div class="row"><button class="b p" id="omSave">Save email settings</button> <span id="omMsg" class="note"></span></div></div>
+   <div class="card" id="clrCard" style="border-color:#c0392b"><h3>Testing: clear order and payment history</h3>
+    <p>Removes every order and its history, every payment, every ledger entry, the books journal, payroll months and payslip sends. <b>Every user stays exactly as it is: every account, every role, every access grant. An owner account is never deleted, whatever happens.</b> People on payroll, products, prices, settings, category mappings and the chart of accounts are not touched.</p>
+    <div id="clrCounts" class="note">Reading what is here…</div>
+    <div class="row" style="margin:8px 0"><button class="b" id="clrBackup">1. Download the backup</button> <span id="clrBkMsg" class="note"></span></div>
+    <div class="row"><label>2. Type CLEAR HISTORY <input id="clrPhrase" placeholder="CLEAR HISTORY" autocomplete="off" style="min-width:180px"></label> <button class="b" id="clrGo" disabled>3. Clear history</button></div>
+    <p class="note" id="clrMsg">Nothing happens on its own and nothing schedules it. The button stays disabled until the backup is downloaded and the phrase is typed. The backup is the only way back.</p></div>
 `;},
+
+async function clearHistInit(){
+  const c=document.getElementById('clrCounts'); if(!c) return;
+  const r=await sb.rpc('clear_history_backup');
+  if(r.error){ c.textContent='Could not read what is here: '+r.error.message; return; }
+  window._clrBk=r.data;
+  const cnt=r.data.counts||{};
+  const parts=Object.keys(cnt).map(k=>'<b>'+cnt[k]+'</b> '+k.replace(/_/g,' '));
+  c.innerHTML='What would go: '+parts.join(' · ')+'.<br>Users, roles and access grants are not in that list and are not touched.';
+  const ph=document.getElementById('clrPhrase'), go=document.getElementById('clrGo');
+  const upd=function(){ go.disabled=!(window._clrFp && ph.value.trim()==='CLEAR HISTORY'); };
+  ph.oninput=upd;
+  document.getElementById('clrBackup').onclick=function(){
+    const b=new Blob([JSON.stringify(window._clrBk.data,null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(b);
+    a.download='telegant-history-backup-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.json';
+    a.click();
+    window._clrFp=window._clrBk.fingerprint;
+    document.getElementById('clrBkMsg').textContent='Backup saved. Keep that file: it is the only way back.';
+    upd();
+  };
+  go.onclick=async function(){
+    const go2=document.getElementById('clrGo'), msg=document.getElementById('clrMsg');
+    const ok=await TG.ask('This removes the orders, payments, the books journal and payroll months listed above. It cannot be undone from this page. Continue?');
+    if(!ok) return;
+    go2.disabled=true; msg.textContent='Clearing…';
+    const rr=await sb.rpc('owner_clear_history',{p_phrase:'CLEAR HISTORY',p_fingerprint:window._clrFp});
+    if(rr.error){ msg.textContent=rr.error.message; go2.disabled=false; return; }
+    const d=rr.data||{};
+    msg.innerHTML='Done. Users kept: <b>'+(d.users_kept==null?'-':d.users_kept)+'</b>, owner accounts kept: <b>'+(d.owners_kept==null?'-':d.owners_kept)+'</b>. Everything above now reads 0.';
+    document.getElementById('clrPhrase').value=''; window._clrFp=null; go2.disabled=true;
+    setTimeout(clearHistInit,400);
+  };
+  upd();
+}
 
  async Customers(){setTimeout(blList,0);
   return `<div class="card"><h3>Customer lookup</h3><p class="note">Enter an email or a phone number to see every order from that customer. Egyptian numbers match in any format (010, +20 or 0020).</p><div class="row"><input id="clq" dir="ltr" placeholder="name@mail.com or 010xxxxxxxx" style="min-width:240px"><button class="b p" id="clGo">Search</button></div></div><div id="clr"></div><div id="clmail"></div>
