@@ -1021,6 +1021,17 @@ async 'Staff speed'(){return await speedTab();},
     <p class="note" id="clrMsg">Nothing happens on its own and nothing schedules it. The button stays disabled until the backup is downloaded and the phrase is typed. The backup is the only way back.</p></div>
 `;},
 
+ async Customers(){setTimeout(blList,0);
+  return `<div class="card"><h3>Customer lookup</h3><p class="note">Enter an email or a phone number to see every order from that customer. Egyptian numbers match in any format (010, +20 or 0020).</p><div class="row"><input id="clq" dir="ltr" placeholder="name@mail.com or 010xxxxxxxx" style="min-width:240px"><button class="b p" id="clGo">Search</button></div></div><div id="clr"></div><div id="clmail"></div>
+  <div class="card"><h3>Blocked customers</h3><p class="note">A blocked customer cannot place a new order. This is enforced in the database, and the customer only sees a general message.</p><div id="blist">Loading…</div></div>`;},
+ async Messages(){return TGMail.tab();},
+ async Reviews(){const{data}=await sb.from('reviews').select('*').order('created_at',{ascending:false});
+  return `<div class="card"><h3>Add review</h3><div class="row"><input id="ra" placeholder="Name"><input id="rr" type="number" min="1" max="5" placeholder="Stars 1-5">
+   <input id="rb" placeholder="Review text" style="min-width:240px"><button class="b p" id="addR">Add</button></div></div>`+
+   tbl(['Type','Author','Rating','Text','Shown on site','Actions'],(data||[]).map(r=>[esc(r.kind),esc(r.author),r.rating||'',esc(r.body),r.visible?'yes':'no',
+   `<button class="b" data-rv="${r.id}|${r.visible?0:1}">${r.visible?'Hide':'Show'}</button> <button class="b" data-rd="${r.id}">Delete</button>`]));}
+};
+
 async function clearHistInit(){
   const c=document.getElementById('clrCounts'); if(!c) return;
   const r=await sb.rpc('clear_history_backup');
@@ -1055,17 +1066,6 @@ async function clearHistInit(){
   };
   upd();
 }
-
- async Customers(){setTimeout(blList,0);
-  return `<div class="card"><h3>Customer lookup</h3><p class="note">Enter an email or a phone number to see every order from that customer. Egyptian numbers match in any format (010, +20 or 0020).</p><div class="row"><input id="clq" dir="ltr" placeholder="name@mail.com or 010xxxxxxxx" style="min-width:240px"><button class="b p" id="clGo">Search</button></div></div><div id="clr"></div><div id="clmail"></div>
-  <div class="card"><h3>Blocked customers</h3><p class="note">A blocked customer cannot place a new order. This is enforced in the database, and the customer only sees a general message.</p><div id="blist">Loading…</div></div>`;},
- async Messages(){return TGMail.tab();},
- async Reviews(){const{data}=await sb.from('reviews').select('*').order('created_at',{ascending:false});
-  return `<div class="card"><h3>Add review</h3><div class="row"><input id="ra" placeholder="Name"><input id="rr" type="number" min="1" max="5" placeholder="Stars 1-5">
-   <input id="rb" placeholder="Review text" style="min-width:240px"><button class="b p" id="addR">Add</button></div></div>`+
-   tbl(['Type','Author','Rating','Text','Shown on site','Actions'],(data||[]).map(r=>[esc(r.kind),esc(r.author),r.rating||'',esc(r.body),r.visible?'yes':'no',
-   `<button class="b" data-rv="${r.id}|${r.visible?0:1}">${r.visible?'Hide':'Show'}</button> <button class="b" data-rd="${r.id}">Delete</button>`]));}
-};
 
 let CLAST=null;
 async function blList(){const b=document.getElementById('blist');if(!b)return;const r=await sb.from('blocked_contacts').select('*').order('created_at',{ascending:false});if(r.error){b.innerHTML='<small>'+esc(r.error.message)+'</small>';return;}
