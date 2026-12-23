@@ -271,6 +271,61 @@ window.TGArAdmin = (function () {
     'Google / Maps': 'جوجل / الخرايط', 'WhatsApp': 'واتساب',
     'Book, chapter 17': 'الكتاب، فصل 17', 'Book, chapter 18': 'الكتاب، فصل 18',
     'Paid by': 'يُدفع بـ', 'Cash': 'نقداً', 'Bank transfer': 'تحويل بنكي'
+,
+
+    /* ---- exact live strings, pages, marketing, analytics ---- */
+    'Page title': 'عنوان الصفحة', 'Title in Arabic (optional)': 'العنوان بالعربي (اختياري)',
+    'Section heading': 'عنوان القسم', 'Create page': 'اعمل صفحة', 'Remove section': 'امسح القسم',
+    '+ Add section': '+ ضيف قسم', '➕ New product': '➕ منتج جديد',
+    'Product page (single product)': 'صفحة منتج (منتج واحد)',
+    'About-style page': 'صفحة زي "عننا"', 'Terms & conditions-style page': 'صفحة زي الشروط والأحكام',
+    'Blank text page': 'صفحة نص فاضية', 'Show in the website menu': 'تظهر في منيو الموقع',
+    'Creates a category and a shop-style page for it. Next you add the products (price, stock, picture).':
+      'بيعمل قسم وصفحة متجر ليه. بعدها تضيف المنتجات (السعر، المخزون، الصورة).',
+    'Meta ads visitors per page': 'زوار إعلانات ميتا لكل صفحة',
+    'No data yet. Add your Pixel ID in Marketing and run ads with UTM links.':
+      'مفيش بيانات لسه. ضيف Pixel ID في التسويق وشغّل إعلانات بلينكات UTM.',
+    'No Pixel ID saved yet.': 'مفيش Pixel ID محفوظ لسه.', 'Size guide helper': 'مساعد دليل المقاسات',
+    'Last 30 days. Counts only: a size, whether the InBody figures were used, and the day. No visitor is identified or stored.':
+      'آخر 30 يوم. أعداد بس: المقاس، وهل اتستخدمت أرقام InBody، واليوم. مفيش زائر بيتعرّف عليه أو بيتخزن.',
+    'suggestions ·': 'اقتراحات ·', 'days with activity': 'أيام فيها نشاط',
+    'Counts people with a TELEGANT page open in the last 90 seconds. Updates every 15 seconds. It is a minimum: ad blockers and in-app browsers hide some visitors. Campaign names need UTM-tagged links.':
+      'بيعد الناس اللي عندهم صفحة من TELEGANT مفتوحة في آخر 90 ثانية. بيتحدث كل 15 ثانية. والعدد أقل من الحقيقة: مانع الإعلانات والمتصفح جوه التطبيقات بيخفوا زوار. وأسماء الحملات محتاجة لينكات عليها UTM.',
+    'Your idea, in your own words': 'فكرتك، بكلامك', 'Make the prompt': 'اعمل البرومبت',
+    'What it does': 'بيعمل إيه', 'What is free': 'المجاني فيه إيه',
+    'Turns a written prompt into short video clips.': 'بيحوّل الوصف المكتوب لمقاطع فيديو قصيرة.',
+    'Reads your site and turns a product photo into studio and lifestyle shots.':
+      'بيقرا موقعك ويحوّل صورة المنتج لصور ستوديو وصور استخدام.',
+    'The free plans also make product images from a written request.':
+      'الخطط المجانية كمان بتعمل صور منتجات من طلب مكتوب.',
+    'Product photos from a picture you already have.': 'صور منتجات من صورة عندك أصلاً.',
+    'Cleans up product photos and makes studio versions.': 'بينضّف صور المنتجات ويعمل نسخ ستوديو.',
+    'Pictures and upscaling from a prompt or a photo.': 'صور وتحسين جودة من وصف أو من صورة.',
+    'Free tier: check the licence line before using a clip in a paid advert.':
+      'الخطة المجانية: بص على سطر الترخيص قبل ما تستخدم مقطع في إعلان مدفوع.',
+    'Free. No credit card mentioned for the shots it makes.':
+      'مجاني. مفيش كلام عن كارت بنكي للصور اللي بيعملها.',
+    'Free plans, with limits that are not published.': 'خطط مجانية، بحدود مش منشورة.',
+    'Free plans are usually personal use. Read the terms before a paid advert.':
+      'الخطط المجانية عادةً للاستخدام الشخصي. اقرا الشروط قبل إعلان مدفوع.',
+    'Free: 15 credits a day, no card needed.': 'مجاني: 15 كريدت في اليوم، من غير كارت.',
+    'Free tier, personal use in most cases: check before an advert.':
+      'الخطة المجانية، غالباً للاستخدام الشخصي: اتأكد قبل إعلان.',
+    'Free: 50 credits.': 'مجاني: 50 كريدت.',
+    'Check the licence line on the free plan before commercial use.':
+      'بص على سطر الترخيص في الخطة المجانية قبل الاستخدام التجاري.',
+    'Free: 100 units a day, but the commercial licence sits on its paid plan.':
+      'مجاني: 100 وحدة في اليوم، بس الترخيص التجاري في الخطة المدفوعة.',
+    'Not commercially licensed on the free plan. Treat free output as a draft.':
+      'مش مرخّص تجارياً في الخطة المجانية. اعتبر الناتج المجاني مسودة.',
+    'The licence warning, and it is not optional.': 'تحذير الترخيص، وده مش اختياري.',
+    'Checked on 19 December 2026. Sources:': 'اتأكدنا في 19 ديسمبر 2026. المصادر:',
+    'the free AI video comparison': 'مقارنة فيديو الـAI المجاني',
+    '(video facts, checked 16 December 2026) and': '(معلومات الفيديو، اتأكدنا منها 16 ديسمبر 2026) و',
+    'the free product photo comparison': 'مقارنة صور المنتجات المجانية',
+    '. Free tiers change, so confirm on the app page before you rely on one.':
+      '. الخطط المجانية بتتغير، فاتأكد من صفحة التطبيق قبل ما تعتمد عليها.',
+    'From the book.': 'من الكتاب.'
 
   };
 
@@ -278,6 +333,13 @@ window.TGArAdmin = (function () {
   /* Composed lines the pages build from data: the Arabic words around the numbers, the numbers
      themselves left exactly as they are so an amount or a date never changes meaning. */
   var PATS = [
+    [/^Turn any page on or off\..*$/,
+      'شغّل أو اقفل أي صفحة. الصفحة المخفية بتقول للزائر "غير متاح"، وبتختفي من المنيو والفوتر، ومش بتظهر في جوجل. وزرار المسح بيمسح الصفحة نفسها بس، مش المنتجات ولا الأوردرات.'],
+    [/^Four questions, then a plan you can work from:.*$/,
+      'أربع أسئلة، وبعدها خطة تشتغل منها: الزاوية، والبوستات بتواريخها، والجملة اللي تبدأ بيها كل بوست، والمشاهد اللي تصورها، والكابشن بالعربي والإنجليزي، والهاشتاجات، والميزانية تروح فين.'],
+    [/^Most free tiers are for personal use\..*$/,
+      'معظم الخطط المجانية للاستخدام الشخصي. استخدام صورة من خطة مجانية في إعلان مدفوع ممكن يخالف شروطهم. لو سطر الترخيص مش واضح لك، اعتبر الناتج مسودة بس واستخدم صورة من عندك.'],
+    [/^with InBody figures \((\d+)%\) ·$/, 'بأرقام InBody ($1%) ·'],
     [/^nothing was delivered between (.+) and (.+)$/, 'مفيش حاجة اتسلّمت بين $1 و$2'],
     [/^(\d+) placed, (.+)$/, '$1 اتعملوا، $2'],
     [/^items ([\d,.]+)$/, 'منتجات $1'],
