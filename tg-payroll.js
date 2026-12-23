@@ -116,6 +116,14 @@ window.TGPayroll = (function () {
     b_cb: ['Callback URL', 'لينك الرجوع'],
     b_ver: ['API version', 'إصدار الـ API'],
     b_hint: ['Ask CIB for this', 'اطلبه من CIB'],
+    ask_head: ['What to ask CIB', 'تطلب إيه من CIB'],
+    ask_lead: ['Take this list with you. Each line is one thing to ask for, and whatever they hand you goes in the boxes below.',
+               'خد القايمة دي معاك. كل سطر حاجة تطلبها، وأي حاجة يدوهالك تحطها في الخانات اللي تحت.'],
+    ask_file_h: ['For the salary file route', 'لطريق ملف المرتبات'],
+    ask_api_h: ['For the API route', 'لطريق الـ API'],
+    ask_copy: ['Copy the list', 'انسخ القايمة'],
+    ask_dl: ['Download it as a text file', 'نزّلها ملف نصي'],
+    ask_copied: ['Copied.', 'اتنسخت.'],
     pp_bank_head: ['For the salary file (the bank needs these)', 'لملف المرتبات (البنك محتاجها)'],
     pp_iban: ['IBAN', 'الآيبان (IBAN)'], pp_acct: ['Account number', 'رقم الحساب'],
     pp_bankcode: ['Bank code', 'كود البنك'], pp_purpose: ['Purpose code', 'كود الغرض'],
@@ -250,6 +258,8 @@ window.TGPayroll = (function () {
     if (v === 'readtpl') { readTpl(); return; }
     if (v === 'savemap') { saveMap(); return; }
     if (v === 'showfile') { showFile(el.getAttribute('data-r')); return; }
+    if (v === 'copyask') { copyAsk(); return; }
+    if (v === 'dlasks') { dlAsk(); return; }
     if (v === 'savebank') { saveBank(); return; }
     if (v === 'testbank') { testBank(); return; }
     if (v === 'new') { S.editing = {}; paint(); return; }
@@ -626,6 +636,29 @@ window.TGPayroll = (function () {
   /* ------------------------------------------------------------------ salary file
      He brings the bank's own template; we never invent its columns. The mapping is his, the order
      is the template's, and the export refuses rather than writing a blank the bank would reject. */
+  /* The list he takes to the bank, on screen and in both languages, so he can open it at the
+     counter instead of scrolling a chat. */
+  var ASK = [
+    ["file", "Business Online access with the payroll and bulk payments module switched on.", "دخول Business Online ومعه موديول المرتبات والمدفوعات الجماعية مفتوح."],
+    ["file", "The salary transfer template file itself, and which file types they accept (xlsx, csv, txt).", "ملف قالب تحويل المرتبات نفسه، وأنهي أنواع ملفات بيقبلوها (xlsx أو csv أو txt)."],
+    ["file", "The column specification for that template: every column, its order, and which are mandatory.", "مواصفات أعمدة القالب: كل عمود وترتيبه وأنهي إلزامي."],
+    ["file", "Whether beneficiaries must be pre-registered before a file is accepted, and how long that takes.", "هل لازم المستفيدين يتسجلوا قبل ما الملف يتقبل، وده بياخد قد إيه."],
+    ["file", "The debit account for salaries, its IBAN, and the currency the file must be in.", "الحساب اللي المرتبات بتتخصم منه، والـ IBAN بتاعه، والعملة اللي الملف لازم يكون بيها."],
+    ["file", "The limits per file and per transfer, the daily cutoff time, and the fee per transfer.", "حدود الملف والتحويل الواحد، وميعاد آخر اليوم، والمصاريف على كل تحويل."],
+    ["file", "Who uploads the file and who authorizes it, and whether two people are required.", "مين يرفع الملف ومين يعتمده، وهل لازم اتنين."],
+    ["file", "Whether the same file can be sent by API instead of uploaded by hand.", "هل نفس الملف ينفع يتبعت بالـ API بدل ما يترفع بإيد."],
+    ["api", "Enrolment: how to register the company for the payments API.", "التسجيل: إزاي الشركة تتسجل في API المدفوعات."],
+    ["api", "Sandbox and production base URLs, and the API version they are on.", "عناوين السيرفر للتجربة والحقيقي، وإصدار الـ API اللي شغالين عليه."],
+    ["api", "Authentication method: OAuth client credentials or certificates, and what each needs.", "طريقة الدخول: OAuth بكود العميل والشهادة، وكل واحدة محتاجة إيه."],
+    ["api", "The company or organisation ID they will issue, and the debit account identifier they use.", "كود الشركة اللي هيدوه، ومعرّف الحساب اللي بيتخصم منه."],
+    ["api", "The payment endpoints: single transfer and bulk file, with the required fields for each.", "لينكات الدفع: تحويل واحد وملف جماعي، والحقول المطلوبة في كل واحد."],
+    ["api", "The beneficiary endpoint: how to add, check and remove a beneficiary.", "لينك المستفيدين: إضافة ومراجعة وإزالة مستفيد."],
+    ["api", "Callbacks: the URL they will call, and how they sign it so we can verify it came from them.", "الرجوع: اللينك اللي هينادوا عليه، وإزاي بيوقّعوه عشان نتأكد إنه منهم."],
+    ["api", "IP whitelisting: which addresses we must give them.", "تحديد الـ IP: أنهي عناوين لازم نديهالهم."],
+    ["api", "Sandbox credentials: client ID, client secret and a test certificate.", "بيانات التجربة: كود العميل، والسري، وشهادة تجربة."],
+    ["api", "Onboarding documents they need from the company, and any setup or monthly fees.", "الأوراق اللي محتاجينها من الشركة، وأي مصاريف تأسيس أو شهرية."],
+  ];
+
   var FIELDS = ['name', 'acct', 'bank', 'amt', 'cur', 'ref', 'purpose'];
 
   function fieldLabel(f) { return f ? t('fl_' + f) : t('fl_none'); }
@@ -805,11 +838,49 @@ window.TGPayroll = (function () {
           : '<input class="bankIn" data-k="' + key + '" value="' + esc(rec.value || '') + '" dir="ltr" style="width:100%" placeholder="' + esc(t('b_hint')) + '">';
         return '<div class="bk-role"><div class="bk-role-what">' + esc(t(lab)) + (req ? ' *' : '') + ' — ' + state + '</div>' + input + '</div>';
       }).join('');
-      box.innerHTML = card('<h3>' + t('tab_bank') + ' · CIB</h3>' + sub(t('b_lead')) + blocks +
+      var ar3 = lang() === 'ar';
+      var ask = function (kind) {
+        return ASK.filter(function (a) { return a[0] === kind; }).map(function (a) {
+          return '<li>' + esc(ar3 ? a[2] : a[1]) + '</li>';
+        }).join('');
+      };
+      var askText = function () {
+        return t('ask_file_h') + '\n' + ASK.filter(function (a) { return a[0] === 'file'; }).map(function (a, i) { return (i + 1) + '. ' + (ar3 ? a[2] : a[1]); }).join('\n') +
+               '\n\n' + t('ask_api_h') + '\n' + ASK.filter(function (a) { return a[0] === 'api'; }).map(function (a, i) { return (i + 1) + '. ' + (ar3 ? a[2] : a[1]); }).join('\n');
+      };
+      var askCard = card('<h3>' + t('ask_head') + '</h3>' + sub(t('ask_lead')) +
+        '<h4 style="margin:10px 0 4px">' + t('ask_file_h') + '</h4><ol style="margin:0;padding-inline-start:20px">' + ask('file') + '</ol>' +
+        '<h4 style="margin:12px 0 4px">' + t('ask_api_h') + '</h4><ol style="margin:0;padding-inline-start:20px">' + ask('api') + '</ol>' +
+        '<div class="row" style="gap:8px;margin-top:10px"><button class="b" data-pay="copyask">' + t('ask_copy') + '</button>' +
+        '<button class="b" data-pay="dlasks">' + t('ask_dl') + '</button></div>');
+      window.__tgAskText = askText;
+      box.innerHTML = askCard + card('<h3>' + t('tab_bank') + ' · CIB</h3>' + sub(t('b_lead')) + blocks +
         '<div class="row" style="gap:8px;margin-top:8px"><button class="b p" data-pay="savebank">' + t('b_save') + '</button>' +
         '<button class="b" data-pay="testbank">' + t('b_test') + '</button></div><div id="bankOut" style="margin-top:8px"></div>') +
-        card(sub(t('b_secret_line')));
+        card(sub(t('b_secret_line'))) +
+        '<div id="bankFileHost"></div>';
+      var host = document.getElementById('bankFileHost');
+      if (host) paintFile(host);
     });
+  }
+
+  function copyAsk() {
+    var txt = window.__tgAskText ? window.__tgAskText() : '';
+    var done = function () { alert(t('ask_copied')); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, done);
+    else {
+      var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove(); done();
+    }
+  }
+
+  function dlAsk() {
+    var txt = window.__tgAskText ? window.__tgAskText() : '';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'cib-what-to-ask-for.txt';
+    document.body.appendChild(a); a.click(); a.remove();
   }
 
   function saveBank() {
