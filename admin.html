@@ -1088,7 +1088,10 @@ async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!
        heading, a button, a total. One dictionary per page, and the line is drawn beside the
        thing it explains, so the same words can never mean two things on two pages. */
     TGExplain.watch($('#v'),function(){
-      var pg=(window.TGExplain.PAGES||{})[n]||{}, L={}, D={}, k;
+      /* Which page is on screen NOW, not which page happened to be open when the watcher was
+         installed: the watcher lives on the container for the whole session. */
+      var cur=$('#v').dataset.tab||n;
+      var pg=(window.TGExplain.PAGES||{})[cur]||{}, L={}, D={}, k;
       for(k in pg){ L[k]=[k,k]; D[k]=(pg[k] && pg[k].length===2 && typeof pg[k][1]==='string')?pg[k]:[pg[k],pg[k]]; }
       return {L:L,D:D,cards:null,CELLS:window.TGExplain.CELLSALL,lang:admLang()};
     });
