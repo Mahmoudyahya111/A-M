@@ -729,6 +729,7 @@ window.TGArAdmin = (function () {
     "DD/MM/YYYY": "يوم/شهر/سنة",
     "name@mail.com or 010xxxxxxxx": "name@mail.com أو 010xxxxxxxx",
     "Section text": "نص القسم",
+    "The fabric, if you know it (optional)": "القماش لو تعرفه (اختياري)",
   };
 
 
