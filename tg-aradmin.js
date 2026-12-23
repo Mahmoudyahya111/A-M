@@ -725,6 +725,7 @@ window.TGArAdmin = (function () {
     "name@mail.com or 010xxxxxxxx": "name@mail.com أو 010xxxxxxxx",
     "Section text": "نص القسم",
     "The fabric, if you know it (optional)": "القماش لو تعرفه (اختياري)",
+    "AHT": "متوسط وقت المعالجة AHT",
   };
 
 
