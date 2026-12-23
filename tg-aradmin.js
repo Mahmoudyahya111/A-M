@@ -838,8 +838,21 @@ window.TGArAdmin = (function () {
     return null;
   }
 
+  var WATCHED = false;
+  function armWatch(root) {
+    if (WATCHED || !root || !window.MutationObserver) return;
+    WATCHED = true;
+    var t = null;
+    var mo = new MutationObserver(function () {
+      if (t) clearTimeout(t);
+      t = setTimeout(function () { t = null; pass(root); }, 350);
+    });
+    mo.observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
   function pass(root) {
     if (!root) return 0;
+    armWatch(root);
     var hits = 0;
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
     while ((n = w.nextNode())) list.push(n);
@@ -851,7 +864,9 @@ window.TGArAdmin = (function () {
       var out = T[k] || pat(k);
       if (!out) continue;
       var lead = raw.match(/^\s*/)[0], trail = raw.match(/\s*$/)[0];
-      node.nodeValue = lead + out + trail;
+      var next = lead + out + trail;
+      if (node.nodeValue === next) continue;
+      node.nodeValue = next;
       hits++;
     }
     /* A paragraph that carries inline markup is split into several text nodes, so the exact
