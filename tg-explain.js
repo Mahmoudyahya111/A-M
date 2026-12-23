@@ -151,7 +151,14 @@ window.TGExplain = (function () {
     for (i = 0; i < list.length; i++) {
       d = list[i];
       if (!d.clientHeight) continue;
-      if (d.scrollHeight > d.clientHeight + 2) continue;
+      /* A line-clamped box reports scrollHeight equal to clientHeight in Chrome, so the two
+         cannot be compared while the clamp is on. Measure the natural height with the clamp
+         lifted, then put it back: only a block that really is taller keeps its control. */
+      var clamped = d.clientHeight;
+      d.classList.remove('tgx-clamp');
+      var natural = d.offsetHeight;
+      d.classList.add('tgx-clamp');
+      if (natural > clamped + 2) continue;
       for (j = 0; j < d.children.length; j++) {
         b = d.children[j];
         if (b.classList && b.classList.contains('tgx-more')) { d.removeChild(b); break; }
