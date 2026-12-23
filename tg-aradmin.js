@@ -715,6 +715,7 @@ window.TGArAdmin = (function () {
     "step changes in this range were made by the owner account": "تغيير خطوة في الفترة دي اتعملوا من حساب المالك",
     /* ---- sentences with markup inside them ---- */
     "⟦1⟧ in this range were pressed from your own owner account, not from the manufacturer or delivery login. Until staff press the steps themselves, these times measure your own clicking through the flow.": "⟦1⟧ في الفترة دي اتعملوا من حسابك انت كمالك، مش من حساب المصنع ولا الدليفري. ولحد ما الموظفين يضغطوا الخطوات بنفسهم، المواعيد دي بتقيس ضغطك انت في الشاشات.",
+    "⟦1⟧ in this range were made by the owner account, not by the manufacturer or delivery login. Those measure your own clicking, so treat the averages as a test of the flow until staff use it.": "⟦1⟧ في الفترة دي اتعملوا من حساب المالك، مش من حساب المصنع ولا الدليفري. ودي بتقيس ضغطك انت، فخد المتوسطات كاختبار للنظام لحد ما الموظفين يشتغلوا عليه."
   };
 
 
