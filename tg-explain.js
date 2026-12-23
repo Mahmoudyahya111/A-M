@@ -97,11 +97,23 @@ window.TGExplain = (function () {
       var b = e.target && e.target.closest ? e.target.closest('.tgx-more') : null;
       if (!b) return;
       e.preventDefault(); e.stopPropagation();
-      var host = b.closest('.tgx, .tgx-para') || b.parentNode;
-      if (!host) return;
+      /* The button sits next to the paragraph it folds, not inside it, so closest() from the
+         button finds nothing. Resolve the paragraph first; a fold that cannot find its target
+         does nothing. The old parentNode fallback toggled the card, which hid the input and the
+         Save button the paragraph was explaining. */
+      var para = null;
+      var prev = b.previousElementSibling;
+      if (prev && prev.classList && prev.classList.contains('tgx-para')) para = prev;
+      if (!para && b.parentNode && b.parentNode.classList && b.parentNode.classList.contains('tgx-para')) para = b.parentNode;
       var open;
-      if (host.classList.contains('tgx-para')) open = host.classList.toggle('tgx-open');
-      else open = !host.classList.toggle('tgx-clamp');
+      if (para) {
+        open = para.classList.toggle('tgx-open');
+      } else {
+        var host = b.closest('.tgx');
+        if (!host) return;
+        if (host.querySelector('input,select,textarea,button:not(.tgx-more)')) return;
+        open = !host.classList.toggle('tgx-clamp');
+      }
       b.textContent = open ? (b.getAttribute('data-less') || 'Less') : (b.getAttribute('data-more') || 'More');
     }, true);
   }
@@ -127,6 +139,25 @@ window.TGExplain = (function () {
       document.addEventListener('click', closePop, { once: true });
       window.addEventListener('scroll', closePop, { once: true });
     }, 0);
+  }
+
+  /* A "More" on text that is already fully visible does nothing when tapped: the label flips,
+     the height does not change. Character count cannot tell whether a line is clamped - only
+     layout can - so measure each clamped block after it is drawn and drop the control when
+     there is nothing hidden. */
+  function pruneFolds(root) {
+    if (!root || !root.querySelectorAll) return;
+    var list = root.querySelectorAll('.tgx-clamp'), i, d, b, j;
+    for (i = 0; i < list.length; i++) {
+      d = list[i];
+      if (!d.clientHeight) continue;
+      if (d.scrollHeight > d.clientHeight + 2) continue;
+      for (j = 0; j < d.children.length; j++) {
+        b = d.children[j];
+        if (b.classList && b.classList.contains('tgx-more')) { d.removeChild(b); break; }
+      }
+      d.classList.remove('tgx-clamp');
+    }
   }
 
   function apply(root, L, D, cards, ar, LONG, CELLS) {
@@ -169,6 +200,19 @@ window.TGExplain = (function () {
           this.textContent = shown ? (ar ? '\u0623\u0642\u0644' : 'Less') : (ar ? '\u0625\u064a\u0647 \u0645\u0639\u0646\u0627\u0647\u0627' : 'What that means');
         };
         el.parentNode.insertBefore(open, el.nextSibling);
+        /* Measure after layout: a paragraph that fits in two lines has nothing hidden, so the
+           control would say "More" and do nothing when tapped. Remove it in that case. */
+        (function (par, btn) {
+          var check = function () {
+            if (par.scrollHeight <= par.clientHeight + 2) {
+              if (btn.parentNode) btn.parentNode.removeChild(btn);
+              par.classList.remove('tgx-para');
+              par.removeAttribute('data-folded');
+            }
+          };
+          if (window.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(check); });
+          else setTimeout(check, 60);
+        })(el, open);
       }
 
       /* A field with no visible label explains itself from its placeholder: the same dictionary
@@ -229,11 +273,17 @@ window.TGExplain = (function () {
             row = document.createElement('tr');
             row.className = 'tgx-hintrow';
             var td = document.createElement('td');
-            td.colSpan = table.querySelectorAll('thead th').length || 4;
+            var head = table.querySelector('thead tr');
+            var firstRow = table.querySelector('tr');
+            td.colSpan = (head ? table.querySelectorAll('thead th').length : (firstRow ? firstRow.children.length : 4)) || 4;
             row.appendChild(td);
             row.hidden = true;
-            var head = table.querySelector('thead tr');
+            /* The admin builds most of its tables without a thead, so inserting after
+               thead tr left the explanation row detached: the mark carried its text but the
+               row never reached the page. Put it under the first row when there is no thead. */
             if (head && head.parentNode) head.parentNode.insertBefore(row, head.nextSibling);
+            else if (firstRow && firstRow.parentNode) firstRow.parentNode.insertBefore(row, firstRow.nextSibling);
+            else row = null;
             table.__tgxRow = row;
           }
           row = table.__tgxRow;
@@ -342,6 +392,11 @@ window.TGExplain = (function () {
          by the English text, so it runs last and never disturbs the matching. */
       if (ar && window.TGArAdmin) { try { window.TGArAdmin.pass(root); } catch (e) {} }
 
+      if (window.requestAnimationFrame) {
+        requestAnimationFrame(function () { requestAnimationFrame(function () { pruneFolds(root); }); });
+      } else {
+        setTimeout(function () { pruneFolds(root); }, 80);
+      }
     } finally {
       root.removeAttribute('data-tgx-busy');
     }
