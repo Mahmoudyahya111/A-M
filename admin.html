@@ -136,6 +136,41 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
   table.otbl .oc-em{margin-top:8px}
   table.otbl .oc-stw select{width:100%;margin:0;font-size:16px}
 }
+/* ---- Users on a phone: one card per person ------------------------------------------------
+   Same shape as the Orders cards, same reason: the table is 1053px wide on a 390px screen. Above
+   560px none of this applies. Below it each row is a card - the email and its status on top,
+   then the name, the role and the date joined - with Open for the two controls that change a
+   person's rights (the name field and the role picker), the two-factor switch, and the actions,
+   with Remove set apart from the harmless ones. */
+.utbl .u-pill,.utbl .u-open,.utbl .u-l,.utbl .u-role{display:none}
+.utbl .u-roleonly{display:inline}
+@media(max-width:560px){
+  table.utbl{display:block;width:100%;min-width:0;border-collapse:separate;border-spacing:0}
+  table.utbl>tbody{display:block}
+  table.utbl tr:first-child,table.utbl tr[hidden]{display:none}
+  table.utbl tr{display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:3px;
+    grid-template-areas:"mail pill" "who who" "role joined" "acts acts";
+    border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px;background:var(--cardSolid)}
+  table.utbl td{display:contents}
+  table.utbl td>br{display:none}
+  table.utbl .u-mail{grid-area:mail;font-weight:600;overflow-wrap:anywhere}
+  table.utbl .u-pill{grid-area:pill;justify-self:end;align-self:center;display:inline-block;font-size:11.5px;text-transform:capitalize}
+  table.utbl .u-who{grid-area:who;font-weight:600;overflow-wrap:anywhere}
+  table.utbl .u-role{grid-area:role;display:inline-block;font-size:12px;opacity:.8;text-transform:capitalize}
+  table.utbl .u-roleonly{grid-area:role;display:inline-block;font-size:12px;opacity:.8;text-transform:capitalize}
+  table.utbl .u-meta{grid-area:joined;justify-self:end;font-size:12px;opacity:.72}
+  table.utbl .u-st{display:none}
+  table.utbl .u-acts{grid-column:1/-1;order:9;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+  table.utbl .u-acts .u-open{display:block;width:100%;padding:11px 12px;font-weight:600}
+  table.utbl .u-d{display:none;grid-column:1/-1;order:1}
+  table.utbl tr.open .u-d{display:block}
+  table.utbl tr.open .u-l{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.5;margin:10px 0 2px}
+  table.utbl .u-namebox input{width:100%;box-sizing:border-box;margin:0;font-size:16px}
+  table.utbl .u-rolesel select{width:100%;margin:0;font-size:16px}
+  table.utbl .u-mfa{font-size:13px}
+  table.utbl tr.open .u-acts2{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  table.utbl tr.open .u-danger{margin-inline-start:auto;border-inline-start:1px solid var(--line);padding-inline-start:8px}
+}
 </style><style>/* A strip of tabs that runs past the edge should look like it continues, not like a word was
   cut: a soft fade at the outer edge and a snap so a tab lands whole when the thumb lets go. */
 .bk-tabs{scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 26px);mask-image:linear-gradient(to left,transparent 0,#000 26px)}
@@ -891,6 +926,26 @@ function oRow(o,noSel,proofs){
   const chk=noSel?'':`<input type="checkbox" class="osel oc-chk" data-id="${o.id}" data-num="${esc(o.order_number)}" data-total="${o.total}" aria-label="Select ${esc(o.order_number)}">`;
   return [chk,cOrd,cCust,cItems,cShip,cPay,cTot,cStat+refund+cActs+em];
 }
+/* The Users table, drawn as cards on a phone (see the .utbl rules). Above 560px the same markup
+   is the table it always was: the name field, the role picker and every button stay in their
+   columns, in the same order. */
+const utbl=(h,r)=>`<div class="card"><table class="utbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-label="${esc(h[i]||'')}">${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
+function uRow(u,mfaCell){
+  const mine=u.id===me.id;
+  const cMail=`<span class="u-mail">${esc(u.email)}</span><span class="tag u-pill">${esc(u.status)}</span>`;
+  const cName=`<span class="u-d u-namebox"><span class="u-l">Name</span><input data-nm="${u.id}" value="${esc(u.full_name||'')}" placeholder="Add name" style="width:150px"></span>`;
+  const cRole=`<span class="u-role${mine?' u-roleonly':''}">${esc(u.role)}</span>`+(mine?'':`<span class="u-d u-rolesel"><span class="u-l">Role</span><select data-role="${u.id}">${R.map(x=>`<option${x===u.role?' selected':''}>${x}</option>`).join('')}</select></span>`);
+  const cStatus=`<span class="tag u-st">${esc(u.status)}</span>`;
+  const cWhen=`<span class="u-meta">${new Date(u.created_at).toLocaleDateString()}</span>`;
+  const cMfa=`<span class="u-d u-mfa"><span class="u-l">Two-factor</span>${mfaCell(u)}</span>`;
+  const remove=mine?'':`<span class="u-danger"><button class="b" data-del="${u.id}">Remove</button></span>`;
+  const cActs=`<span class="u-acts"><button class="b p u-open" type="button" data-uo="1" aria-expanded="false">Open</button></span>`+
+    `<span class="u-d u-acts2"><span class="u-l">Actions</span>`+(mine?'(you) ':'')+
+    (u.id!==me.id&&u.status!=='approved'?`<button class="b" data-ap="${u.id}">Approve</button> `:'')+
+    (u.id!==me.id&&u.status==='pending'?`<button class="b" data-rj="${u.id}">Reject</button> `:'')+
+    `<button class="b" data-rs="${esc(u.email)}">Send set-password link</button> <button class="b" data-ad="${u.id}" data-who="${esc(u.full_name||u.email)}">Saved addresses</button>${remove?' '+remove:''}</span>`;
+  return [cMail,cName,cRole,cStatus,cWhen,cMfa,cActs];
+}
 const TABS={
  async 'Data analysis'(){if(!window.TGAn)return '<div class="card">The analysis page did not load. Reload the admin and try again.</div>';return await TGAn.render();},
  async 'Factory and receiving'(){return await TGFactory.render();},
@@ -948,12 +1003,7 @@ async 'Staff speed'(){return await speedTab();},
    <p class="note">The person is emailed a link and sets their own password. No password is chosen here and none is ever shown, so nobody but them knows it.</p><div class="row">
    <input id="ue" type="email" placeholder="Email">
    <select id="ur"><option>manufacturer</option><option>delivery</option><option>support</option><option>owner</option></select><button class="b p" id="addU">Add user and email the link</button></div></div>`+
-   tbl(['Email','Name','Role','Status','Joined','Two-factor','Actions'],(data||[]).map(u=>[esc(u.email),
-    `<input data-nm="${u.id}" value="${esc(u.full_name||'')}" placeholder="Add name" style="width:150px">`,
-    u.id===me.id?esc(u.role):`<select data-role="${u.id}">${R.map(x=>`<option${x===u.role?' selected':''}>${x}</option>`).join('')}</select>`,
-    `<span class="tag">${esc(u.status)}</span>`,new Date(u.created_at).toLocaleDateString(),mfaCell(u),
-    (u.id===me.id?'(you) ':'')+(u.id!==me.id&&u.status!=='approved'?`<button class="b" data-ap="${u.id}">Approve</button> `:'')+(u.id!==me.id&&u.status==='pending'?`<button class="b" data-rj="${u.id}">Reject</button> `:'')+
-    `<button class="b" data-rs="${esc(u.email)}">Send set-password link</button> <button class="b" data-ad="${u.id}" data-who="${esc(u.full_name||u.email)}">Saved addresses</button>`+(u.id!==me.id?` <button class="b" data-del="${u.id}">Remove</button>`:'')]))+payCard();},
+   utbl(['Email','Name','Role','Status','Joined','Two-factor','Actions'],(data||[]).map(u=>uRow(u,mfaCell)))+payCard();},
  async Products(){const[{data},{data:cats},{data:szRows}]=await Promise.all([sb.from('products').select('*').order('id'),sb.from('categories').select('*').order('name_en'),sb.from('product_sizes').select('product_id,size,stock')]);
   const SZM={};(szRows||[]).forEach(x=>{(SZM[x.product_id]=SZM[x.product_id]||{})[x.size]=Number(x.stock)||0;});
   /* stock is per size: six numbers, and the total under them follows what is typed */
@@ -1236,7 +1286,7 @@ async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!
    disabled and dimmed, with the reason in their tooltip, and the View only line sits at the top.
    What only reads, filters, opens or downloads is left alone. The database refuses the writes anyway;
    this is so nobody has to press a button to find out. */
-const RO_KEEP='[data-oo],[data-rp],[data-xl],[data-ostog],a[href],#osrch,#clq,#spf,#spt,#df,#dt,#applyD,#spApply,#spAll,#clGo,#tgaF,#tgaT,#tgaShow,[data-tga-pre]';
+const RO_KEEP='[data-oo],[data-uo],[data-rp],[data-xl],[data-ostog],a[href],#osrch,#clq,#spf,#spt,#df,#dt,#applyD,#spApply,#spAll,#clGo,#tgaF,#tgaT,#tgaShow,[data-tga-pre]';
 const RO_TEXT=/^(pdf|excel|copy|show|open|close|back|all orders|search|apply|download|view|history|sent|resolved|cancelled|everything|waiting|refresh|report)\b/i;
 function applyViewOnly(tab){
   if(CANEDIT(tab))return;
@@ -1331,6 +1381,7 @@ $('#v').addEventListener('change',async e=>{const t=e.target;
   if(t.id==='pfil'){PF=t.value;show('Products');}
   if(t.dataset.nm){const r=await sb.from('profiles').update({full_name:t.value.trim()}).eq('id',t.dataset.nm);if(r.error)alert(r.error.message);}});
 $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.closest('button'))return;
+  if('uo' in d){const tr=t.closest('tr');if(!tr)return;const open=tr.classList.toggle('open');t.textContent=open?'Close':'Open';t.setAttribute('aria-expanded',open?'true':'false');return;}
   if('oo' in d){const tr=t.closest('tr');if(!tr)return;const open=tr.classList.toggle('open');t.textContent=open?'Close':'Open';t.setAttribute('aria-expanded',open?'true':'false');return;}
   if(d.ib){const m=$('#ptIbMsg');
     if(d.ib==='use'&&PTIB){$('#ptSize').value=PTIB.size;ptFill(PTIB.size);if(m)m.textContent='Size set to '+TGSizes.chart[PTIB.size].label+' from the InBody figures, and the chart values are filled in. The photo numbers were not used.';}
