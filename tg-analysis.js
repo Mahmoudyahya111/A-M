@@ -427,7 +427,10 @@ window.TGAn = (function () {
   }
   function col(t, n) { return { t: t, n: !!n }; }
   function empty(msg) { return '<div class="tga-empty">' + msg + '</div>'; }
-  function note(msg) { return '<p class="tga-note">' + msg + '</p>'; }
+  /* data-folded tells the admin's shared explainer that this line is already as short as it is
+     meant to be. Without it the explainer wraps every long paragraph in a "What that means"
+     fold, and on a wide screen the line already fits, so the control does nothing when pressed. */
+  function note(msg) { return '<p class="tga-note" data-folded="1">' + msg + '</p>'; }
 
   /* A change against the previous period, in the shape the reference used: an arrow and a
      figure beside the headline number. Up is green and down is red, except on a measure where
@@ -453,7 +456,7 @@ window.TGAn = (function () {
       (basis ? '<small class="tga-basis">' + basis + '</small>' : '') + '</div>';
   }
   function sec(title, lede, body) {
-    return '<section class="tga-sec"><h3>' + esc(title) + '</h3><p class="tga-lede">' + lede + '</p>' + body + '</section>';
+    return '<section class="tga-sec"><h3>' + esc(title) + '</h3><p class="tga-lede" data-folded="1">' + lede + '</p>' + body + '</section>';
   }
   function span() { return prettyDay(R.f) + ' to ' + prettyDay(R.t); }
 
@@ -461,7 +464,7 @@ window.TGAn = (function () {
     var pre = [['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['month', 'This month'], ['all', 'All time']];
     return '<div class="tga-card">' +
       '<h3>The period these numbers cover</h3>' +
-      '<p class="tga-lede">Every figure on this page reads these two dates' +
+      '<p class="tga-lede" data-folded="1">Every figure on this page reads these two dates' +
         (R.preset === 'all' ? ', and there is no period before all time, so no card carries a change.' :
           ', and the change beside each headline figure is measured against the period of the same length straight before them (' + prettyDay(a.prevF) + ' to ' + prettyDay(a.prevT) + ').') + '</p>' +
       '<div class="tga-presets">' + pre.map(function (p) {
