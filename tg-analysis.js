@@ -782,7 +782,7 @@ window.TGAn = (function () {
       body += '<div class="tga-card">' + await metaAds() + '</div>';
     } catch (e) { body += note('The Meta figures could not be read: ' + esc(e.message || e)); }
     body += '<div class="tga-card"><h3>What this page cannot see about advertising</h3>' +
-      '<p class="tga-lede">Meta spend, clicks, reach and cost per result need two things that do not exist yet: your Pixel ID saved in Marketing, and a connection to your ads account. ' +
+      '<p class="tga-lede" data-folded="1">Meta spend, clicks, reach and cost per result need two things that do not exist yet: your Pixel ID saved in Marketing, and a connection to your ads account. ' +
       'Neither is there, so this page shows what the shop sees for itself and does not estimate the rest.</p>' +
       note('To fill it: save the Pixel ID in Marketing and send me the ads account details. Until then a campaign link with a tag still tells you how many people it brought, which is the part the shop can see on its own.') +
       '</div>';
@@ -829,7 +829,7 @@ window.TGAn = (function () {
       d = await load();
       a = analyse(d);
     } catch (e) {
-      return '<div class="tga" data-tgx-keep><div class="tga-card"><h3>This page could not read the records</h3><p class="tga-lede">' +
+      return '<div class="tga" data-tgx-keep><div class="tga-card"><h3>This page could not read the records</h3><p class="tga-lede" data-folded="1">' +
         esc(e.message || e) + '</p><p class="tga-note">Nothing was changed. Reload the page; if it keeps saying this, the database refused the read and the reason above is the message it gave.</p></div></div>';
     }
     /* the last delivery ever, so an empty range can point at when there was one */
