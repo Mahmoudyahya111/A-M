@@ -105,8 +105,8 @@ window.TGAn = (function () {
       '.tga th,.tga td{padding:7px 6px;font-size:12.5px;vertical-align:top;overflow-wrap:anywhere}',
       '.tga th{font-weight:600;opacity:.85;white-space:normal}',
       '.tga td.n,.tga th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}',
-      '.tga .tga-bars{display:flex;align-items:flex-end;gap:1px;height:120px;margin:6px 0 4px;border-bottom:1px solid var(--line);overflow:hidden}',
-      '.tga .tga-bar{flex:1 1 0;min-width:0;background:var(--gold);opacity:.85;border-radius:2px 2px 0 0;min-height:1px}',
+      '.tga .tga-bars{display:flex;align-items:flex-end;justify-content:space-between;gap:1px;height:120px;margin:6px 0 4px;border-bottom:1px solid var(--line);overflow:hidden}',
+      '.tga .tga-bar{flex:1 1 0;min-width:0;max-width:56px;background:var(--gold);opacity:.85;border-radius:2px 2px 0 0;min-height:1px}',
       '.tga .tga-bar.zero{opacity:.22}',
       '.tga .tga-axis{display:flex;justify-content:space-between;font-size:11px;opacity:.7;gap:8px}',
       '.tga .tga-empty{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:12.5px;line-height:1.5;opacity:.9}',
@@ -117,6 +117,12 @@ window.TGAn = (function () {
       '.tga .tga-flag{color:#b3261e;font-weight:600}',
       'html[data-theme=dark] .tga .tga-flag,html[data-tg-theme=dark] .tga .tga-flag{color:#ff8f85}',
       '.tga .tga-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;min-width:0}',
+      '.tga .tga-phone{display:none}',
+      '.tga .tga-prow{border-top:1px solid var(--line);padding:10px 0 2px;font-size:12.5px;line-height:1.55}',
+      '.tga .tga-prow:first-child{border-top:0;padding-top:2px}',
+      '.tga .tga-prow b{display:block;font-size:13px}',
+      '.tga .tga-prow span{opacity:.85}',
+      '@media(max-width:600px){.tga .tga-wide{display:none}.tga .tga-phone{display:block}}',
       '@media(max-width:520px){.tga .tga-k>b{font-size:20px}.tga th,.tga td{padding:6px 4px;font-size:12px}}'
     ].join('');
     document.head.appendChild(s);
@@ -578,9 +584,16 @@ window.TGAn = (function () {
     if (!a.products.length) {
       body += empty('No product sold between ' + prettyDay(R.f) + ' and ' + prettyDay(R.t) + '. This table fills from the items on delivered orders, so it needs one delivered order to say anything.');
     } else {
-      body += table([col('Product'), col('Units', 1), col('Revenue', 1), col('Unit cost', 1), col('InstaPay fee', 1), col('Margin', 1), col('Margin %', 1), col('In stock', 1)], rows);
+      body += '<div class="tga-wide">' + table([col('Product'), col('Units', 1), col('Revenue', 1), col('Unit cost', 1), col('InstaPay fee', 1), col('Margin', 1), col('Margin %', 1), col('In stock', 1)], rows) + '</div>';
+      body += '<div class="tga-phone"><div class="tga-card">' + a.products.map(function (p) {
+        return '<div class="tga-prow"><b>' + esc(p.name) + '</b>' +
+          '<span>' + n1(p.units, 'shirt') + ' · ' + money(p.rev) + ' EGP' + (p.stock == null ? '' : ' · ' + fm(p.stock) + ' in stock') + '</span><br>' +
+          '<span>Unit cost: ' + (p.unitCost == null ? '<span class="tga-flag">not set</span>' : money(p.unitCost)) +
+          ' · Margin: ' + (p.margin == null ? '<span class="tga-flag">cannot work it out</span>' : money(p.margin) + ' EGP (' + pct(p.marginPct) + ')') +
+          (p.fee ? ' · InstaPay fee ' + money(p.fee) + ' EGP' : '') + '</span></div>';
+      }).join('') + '</div></div>';
       if (missing.length) {
-        body += note('<span class="tga-flag">' + missing.length + ' of ' + a.products.length + ' product' + (a.products.length === 1 ? '' : 's') + ' has no unit cost set</span>, so the margin on ' + (missing.length === 1 ? 'that row' : 'those rows') + ' says so instead of showing a number that would be wrong. ' +
+        body += note('<span class="tga-flag">' + missing.length + ' of ' + a.products.length + ' product' + (a.products.length === 1 ? '' : 's') + ' ' + (missing.length === 1 ? 'has' : 'have') + ' no unit cost set</span>, so the margin on ' + (missing.length === 1 ? 'that row says' : 'those rows say') + ' so instead of showing a number that would be wrong. ' +
           'Put what one shirt costs you in ERP, Costs and margin, and the margin fills in here on the next load.');
       }
       body += note('Revenue on these rows is what the items were priced at on the order. The InstaPay fee is split across the items by what each was worth, because the store covers it on the whole order. ' +
