@@ -48,7 +48,7 @@ window.TGERP = (function () {
       h_stockval: 'Stock value (cost)', h_size: 'Size', h_share: 'Share', size_mix: 'Size mix (90 days)',
       st_out: 'Out', st_low: 'Low', st_ok: 'OK', st_heavy: 'Overstocked',
       stock_note: 'Stock is counted per size, one number for each size of each product; the product total is the six added up. Days of cover = stock divided by the average daily sales of the last 90 days.',
-      h_sizes: 'Stock by size', h_total: 'Total', out_sizes: 'Out:', size_sheet: 'Stock by size',
+      h_sizes: 'Stock by size', h_total: 'Total', out_sizes: 'Out:', size_sheet: 'Stock by size', k_open_btn: 'Open', k_close_btn: 'Close',
       k_purch30: 'Purchases (30 days)', k_purch90: 'Purchases (90 days)', k_suppliers: 'Suppliers',
       k_costunit: 'Material cost per unit sold (90 days)', sup_table: 'Suppliers',
       sup_name: 'Supplier', sup_count: 'Purchases', sup_amount: 'Amount', sup_last: 'Last purchase',
@@ -98,7 +98,7 @@ window.TGERP = (function () {
       h_stockval: 'قيمة المخزون (بالتكلفة)', h_size: 'المقاس', h_share: 'الحصة', size_mix: 'توزيع المقاسات (90 يوماً)',
       st_out: 'نفد', st_low: 'منخفض', st_ok: 'جيد', st_heavy: 'مخزون زائد',
       stock_note: 'المخزون محسوب لكل مقاس: رقم لكل مقاس من مقاسات كل منتج، وإجمالي المنتج هو مجموع الستة. أيام التغطية = المخزون مقسوماً على متوسط المبيعات اليومية لآخر 90 يوماً.',
-      h_sizes: 'المخزون بالمقاس', h_total: 'الإجمالي', out_sizes: 'نفد:', size_sheet: 'المخزون بالمقاس',
+      h_sizes: 'المخزون بالمقاس', h_total: 'الإجمالي', out_sizes: 'نفد:', size_sheet: 'المخزون بالمقاس', k_open_btn: 'افتح', k_close_btn: 'إغلاق',
       k_purch30: 'المشتريات (30 يوماً)', k_purch90: 'المشتريات (90 يوماً)', k_suppliers: 'الموردون',
       k_costunit: 'تكلفة المواد لكل وحدة مباعة (90 يوماً)', sup_table: 'الموردون',
       sup_name: 'المورد', sup_count: 'عدد المشتريات', sup_amount: 'المبلغ', sup_last: 'آخر شراء',
@@ -349,6 +349,15 @@ window.TGERP = (function () {
       : '<tr><td colspan="' + head.length + '">' + t('none') + '</td></tr>';
     return '<div class="card"><table>' + h + b + '</table></div>';
   }
+  /* The same table with every cell carrying its column name, for the one table that becomes cards
+     on a phone (the stock list). Each cell keeps its words in data-label and the card also draws
+     them as real elements, so the Arabic pass reaches them. */
+  function ktbl(head, rows) {
+    var h = '<tr>' + head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>';
+    var b = rows.length ? rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td data-label="' + esc(head[i] || '') + '">' + c + '</td>'; }).join('') + '</tr>'; }).join('')
+      : '<tr><td colspan="' + head.length + '">' + t('none') + '</td></tr>';
+    return '<div class="card"><table class="ktbl">' + h + b + '</table></div>';
+  }
   function kpi(label, value, note) {
     return '<div class="card erp-kpi"><small>' + label + '</small><h3 style="margin:4px 0 0">' + value + '</h3>' +
       (note ? '<small>' + note + '</small>' : '') + '</div>';
@@ -416,15 +425,26 @@ window.TGERP = (function () {
     var rows = a.rows.slice().sort(function (x, y) { return (x.cover == null ? 99999 : x.cover) - (y.cover == null ? 99999 : y.cover); }).map(function (r) {
       var out = r.sizeOut && r.sizeOut.length && r.sizeOut.length < SZ.length
         ? '<div style="font-size:11px;opacity:.75;margin-top:2px">' + t('out_sizes') + ' ' + r.sizeOut.map(szLabel).join(' ') + '</div>' : '';
-      return ['<b>' + esc(r.name) + '</b>' + out,
-        sizeCell(r),
-        r.u30, r.u90, n1(r.vel), r.cover == null ? '-' : fm(r.cover), stTag(r.st),
-        r.costVal == null ? '-' : money(r.costVal)];
+      /* On a phone this row is a card in the same frame as the order cards: the product on one
+         line with its stock status at the far end of it, then how many pieces are in the shop and
+         how many days that covers, then Open. Behind Open: the six size boxes with their total and
+         Save, what sold in 30 and 90 days, the daily rate, the stock value and the sizes that ran
+         out - the detail he works from when he decides what to make. Above 560px every wrapper is
+         display:contents and the Open button does not exist. */
+      return ['<span class="k-name"><b>' + esc(r.name) + '</b></span>' + (out ? '<span class="k-d">' + out + '</span>' : '') +
+          '<span class="k-acts"><button class="b k-open" type="button" data-erp="kopen:' + r.id + '" aria-expanded="false">' + t('k_open_btn') + '</button></span>',
+        '<span class="k-units"><span class="k-n">' + fm(r.stock) + '</span><span class="k-l">' + t('h_stock') + '</span></span><span class="k-d">' + sizeCell(r) + '</span>',
+        '<span class="k-d"><span class="k-l">' + t('h_sold30') + '</span><span class="k-v">' + r.u30 + '</span></span>',
+        '<span class="k-d"><span class="k-l">' + t('h_sold90') + '</span><span class="k-v">' + r.u90 + '</span></span>',
+        '<span class="k-d"><span class="k-l">' + t('h_perday') + '</span><span class="k-v">' + n1(r.vel) + '</span></span>',
+        '<span class="k-cover"><span class="k-n">' + (r.cover == null ? '-' : fm(r.cover)) + '</span><span class="k-l">' + t('h_cover') + '</span></span>',
+        '<span class="k-pill">' + stTag(r.st) + '</span>',
+        '<span class="k-d"><span class="k-l">' + t('h_stockval') + '</span><span class="k-v">' + (r.costVal == null ? '-' : money(r.costVal)) + '</span></span>'];
     });
     var sizeRows = a.sizeRows.map(function (s) { return [esc(s), a.sizes[s], pct(a.sizeTotal ? a.sizes[s] / a.sizeTotal : null)]; });
     var catRows = a.catRows.map(function (c) { return [esc(c.name), c.n, fm(c.u), (c.v ? money(c.v) : '-') + (c.missing ? ' <small>(' + c.missing + ' ' + t('no_cost') + ')</small>' : '')]; });
     var orphan = a.orphan.map(function (o) { return [esc(o.name), o.u, money(o.r)]; });
-    return tbl([t('h_product'), t('h_stock'), t('h_sold30'), t('h_sold90'), t('h_perday'), t('h_cover'), t('h_status'), t('h_stockval')], rows) +
+    return ktbl([t('h_product'), t('h_stock'), t('h_sold30'), t('h_sold90'), t('h_perday'), t('h_cover'), t('h_status'), t('h_stockval')], rows) +
       tbl([t('h_size'), t('h_units'), t('h_share')], sizeRows) +
       tbl([t('category'), t('n_products'), t('h_units'), t('h_stockval')], catRows) +
       (orphan.length ? tbl([t('h_product'), t('h_units'), t('h_revenue')], orphan) : '') +
@@ -709,6 +729,7 @@ window.TGERP = (function () {
       if (v === 'pdf') { runExport('pdf'); return; }
       if (v === 'xlsx') { runExport('xlsx'); return; }
       if (v === 'purchase') { addPurchase(); return; }
+      if (v.indexOf('kopen:') === 0) { var kt = el.closest('tr'); if (!kt) return; var kopen = kt.classList.toggle('open'); el.textContent = kopen ? t('k_close_btn') : t('k_open_btn'); el.setAttribute('aria-expanded', kopen ? 'true' : 'false'); return; }
       if (v.indexOf('sizes:') === 0) { saveSizes(v.slice(6)); return; }
       if (v.indexOf('cost:') === 0) { saveCost(v.slice(5)); return; }
     });

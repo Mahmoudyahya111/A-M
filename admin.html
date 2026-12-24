@@ -284,6 +284,38 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
   table.kc .k-acts2{display:none}
   table.kc tr.open .k-acts2{display:flex;flex-wrap:wrap;gap:6px}
 }
+/* ---- ERP stock list on a phone: one card per product (drawn in tg-erp.js) -------------------
+   The stock table is 965px wide on a 390px screen: the six size boxes are why. Above 560px none
+   of this applies - every wrapper is display:contents and the Open button does not exist - so the
+   table is the table it was. Below it each product is a card in the same frame as the order
+   cards: the product on one line with its stock status at the far end, then the pieces in the
+   shop and the days of cover, then Open. Behind Open: the six size boxes with their total and
+   Save, what sold in 30 and 90 days, the daily rate, the stock value and the sizes that ran out.
+   Buying, costs and margin keep their grids: those are money tables, not order lists. */
+.ktbl .k-acts,.ktbl .k-units,.ktbl .k-l{display:none}
+.ktbl .k-name,.ktbl .k-cover,.ktbl .k-pill,.ktbl .k-d,.ktbl .k-n,.ktbl .k-v{display:contents}
+@media(max-width:560px){
+  table.ktbl{display:block;width:100%;min-width:0;border-collapse:separate;border-spacing:0}
+  table.ktbl>tbody{display:block}
+  table.ktbl tr:first-child,table.ktbl tr[hidden]{display:none}
+  table.ktbl tr{display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:8px;
+    border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px;background:var(--cardSolid)}
+  table.ktbl td{display:contents}
+  table.ktbl td>br{display:none}
+  table.ktbl .k-name{display:block;order:1;font-weight:600;overflow-wrap:anywhere}
+  table.ktbl .k-pill{display:block;order:2;justify-self:end;align-self:center;font-size:11.5px}
+  table.ktbl .k-units{display:block;order:3;min-width:0}
+  table.ktbl .k-cover{display:block;order:4;justify-self:end;text-align:end;min-width:0}
+  table.ktbl .k-n{display:block;font:600 17px Georgia,serif}
+  table.ktbl .k-l{display:block;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;opacity:.55;margin-top:2px}
+  table.ktbl .k-d{display:none;order:5;grid-column:1/-1;min-width:0}
+  table.ktbl tr.open .k-d{display:block}
+  table.ktbl tr.open .k-d .k-l{margin:10px 0 2px}
+  table.ktbl tr.open .k-d .k-v{display:block;font-weight:600}
+  table.ktbl .k-d>div{max-width:100%}
+  table.ktbl .k-acts{display:block;order:9;grid-column:1/-1;margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+  table.ktbl .k-acts .k-open{display:block;width:100%;padding:11px 12px;font-weight:600}
+}
 </style><style>/* A strip of tabs that runs past the edge should look like it continues, not like a word was
   cut: a soft fade at the outer edge and a snap so a tab lands whole when the thumb lets go. */
 .bk-tabs{scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 26px);mask-image:linear-gradient(to left,transparent 0,#000 26px)}
