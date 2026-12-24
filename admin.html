@@ -149,13 +149,12 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
   table.utbl>tbody{display:block}
   table.utbl tr:first-child,table.utbl tr[hidden]{display:none}
   table.utbl tr{display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:3px;
-    grid-template-areas:"mail pill" "who who" "role joined";
+    grid-template-areas:"mail pill" "role joined";
     border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px;background:var(--cardSolid)}
   table.utbl td{display:contents}
   table.utbl td>br{display:none}
   table.utbl .u-mail{grid-area:mail;font-weight:600;overflow-wrap:anywhere}
   table.utbl .u-pill{grid-area:pill;justify-self:end;align-self:center;display:inline-block;font-size:11.5px;text-transform:capitalize}
-  table.utbl .u-who{grid-area:who;font-weight:600;overflow-wrap:anywhere}
   table.utbl .u-role{grid-area:role;display:inline-block;font-size:12px;opacity:.8;text-transform:capitalize}
   table.utbl .u-roleonly{grid-area:role;display:inline-block;font-size:12px;opacity:.8;text-transform:capitalize}
   table.utbl .u-meta{grid-area:joined;justify-self:end;font-size:12px;opacity:.72}
