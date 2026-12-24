@@ -70,7 +70,7 @@ window.TGArAdmin = (function () {
     'Refund': 'مرتجع', 'Cancel order': 'إلغاء الأوردر', 'Restore': 'رجّع', 'Open': 'افتح',
     'Waiting for you to confirm the money': 'مستني تأكيد الفلوس',
     'Cash on delivery': 'دفع عند الاستلام', 'InstaPay': 'إنستاباي', 'Card': 'كارت', 'Wallet': 'محفظة',
-    'Refund due': 'مرتجع مستحق', 'Deleted': 'محذوف', 'Phone, email, address': 'التليفون والإيميل والعنوان', 'Refund note': 'ملاحظة الاسترجاع', 'Cancelled by': 'اتلغى بواسطة', 'Deleted by': 'اتمحى بواسطة', 'Transfer': 'تحويل', 'Transfer ref:': 'مرجع التحويل:',
+    'Refund due': 'مرتجع مستحق', 'Deleted': 'محذوف', 'Phone, email, address': 'التليفون والإيميل والعنوان', 'Refund note': 'ملاحظة الاسترجاع', 'Transfer': 'تحويل', 'Transfer ref:': 'مرجع التحويل:',
     'Delivered': 'اتسلّم', 'Cancelled': 'اتلغى', 'Manufacturing': 'في التصنيع', 'With the driver': 'مع الدليفري',
     'New': 'جديد', 'Processing': 'بيتجهّز', 'Shipped': 'خرج', 'Returned': 'رجع',
 
