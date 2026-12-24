@@ -91,6 +91,51 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 .mform>button[hidden]{display:none}
 .mform>.note{display:block;margin:0;font-size:12.5px;line-height:1.5}
 .mform>div{min-width:0}
+/* ---- Orders on a phone: one card per order ------------------------------------------------
+   Above 560px not one line of this applies, so the laptop and desktop table is the table it
+   always was. Below it each row becomes a card: the order number and its status at the top,
+   then the customer, the date, the payment state and the total, then Open, with Cancel and
+   Refund set apart from it behind a rule. Open shows the rest of the row in place - items,
+   address, phone, payment, and the control that changes the status - so nothing leaves the
+   page and no dialog is taller than the screen. Every cell keeps its column name in
+   data-label, so a card always says which column a figure came from. */
+.otbl .oc-pill,.otbl .oc-open{display:none}
+@media(max-width:560px){
+  table.otbl{display:block;width:100%;min-width:0;border-collapse:separate;border-spacing:0}
+  table.otbl>tbody{display:block}
+  table.otbl tr:first-child,table.otbl tr[hidden]{display:none}
+  table.otbl tr{display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:3px;
+    grid-template-areas:"chk pill" "num num" "name name" "date date" "pay pay" "total total" "refund refund";
+    border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px;background:var(--cardSolid)}
+  table.otbl td{display:contents}
+  table.otbl td>br,table.otbl .oc-when>br{display:none}
+  table.otbl .oc-when{display:contents}
+  table.otbl .oc-chk{grid-area:chk;width:20px;height:20px;margin:0;align-self:center}
+  html[data-theme=dark] table.otbl .oc-chk{color-scheme:dark}
+  table.otbl .oc-pill{grid-area:pill;justify-self:end;align-self:center;display:inline-block;font-size:11.5px;text-transform:capitalize}
+  table.otbl .oc-pill-red{border-color:#c0392b;color:#c0392b}
+  table.otbl .oc-num{grid-area:num;font:600 17px Georgia,serif;overflow-wrap:anywhere}
+  table.otbl .oc-name{grid-area:name;font-weight:600;overflow-wrap:anywhere}
+  table.otbl .oc-date{grid-area:date;font-size:12px;opacity:.72}
+  table.otbl .oc-pstate{grid-area:pay;justify-self:start;font-size:11.5px;max-width:100%;margin-top:1px}
+  table.otbl .oc-pstate .tag{display:inline-block;border-radius:8px}
+  table.otbl .oc-total{grid-area:total;font:600 18px Georgia,serif;margin-top:4px}
+  table.otbl .oc-refund{grid-area:refund;justify-self:start;margin-top:2px;border-color:#c0392b;color:#c0392b}
+  table.otbl .oc-acts{grid-column:1/-1;order:9;display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+  table.otbl .oc-acts .oc-open{display:block;padding:11px 12px;font-weight:600}
+  table.otbl .oc-danger{display:flex;gap:6px;align-items:center;border-inline-start:1px solid var(--line);padding-inline-start:8px}
+  table.otbl .oc-danger br{display:none}
+  table.otbl .oc-danger .b{padding:11px 10px}
+  /* everything else waits behind Open */
+  table.otbl .oc-d{display:none;grid-column:1/-1;order:1}
+  table.otbl tr.open .oc-d{display:block}
+  table.otbl tr.open .oc-d[data-label]::before{content:attr(data-label);display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.5;margin:10px 0 2px}
+  table.otbl .oc-st{display:none}
+  table.otbl tr.open .oc-del{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+  table.otbl .oc-style{margin-top:6px}
+  table.otbl .oc-em{margin-top:8px}
+  table.otbl .oc-stw select{width:100%;margin:0;font-size:16px}
+}
 </style><style>/* A strip of tabs that runs past the edge should look like it continues, not like a word was
   cut: a soft fade at the outer edge and a snap so a tab lands whole when the thumb lets go. */
 .bk-tabs{scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 26px);mask-image:linear-gradient(to left,transparent 0,#000 26px)}
@@ -254,12 +299,6 @@ async function styleSpec(id,lang){const I=lang==='ar'?1:0;const o=(await sb.from
   return{file:'telegant-styling-'+o.order_number,title:'Styling Guide',subtitle:'Order '+o.order_number+' · '+(o.customer_name||''),kpis:[['Order',o.order_number],['Customer',o.customer_name||'-'],['Shirts',String(its.reduce((s,x)=>s+(+x.qty||1),0))]],sections:sec};}
 async function specFor(k,id,lang){if(k==='biz'){const{B,P}=bizPair(window.__bd);return bizSpec(B,P);}return k==='stmt'?stmtSpec():k==='svc'?svcSpec():k==='agents'?agentSpec():styleSpec(id,lang);}
 
-function statusCell(o,aw){
-  const refund=o.refund_status==='refunded'?`<br><span class="tag">Refunded ${fm(o.refund_amount)} EGP</span><br><small>${esc(o.refund_reason||'')}</small>`:o.refund_status==='due'?`<br><span class="tag" style="border-color:#c0392b;color:#c0392b">Refund due</span>`:'';
-  const em=`<br><button class="b" data-em="${o.id}">Email customer</button>`,canRefund=o.refund_status!=='refunded'&&(o.status==='cancelled'?o.payment_status==='received':(o.status==='delivered'||o.payment_status==='received'));
-  if(o.status==='cancelled')return `<span class="tag" style="border-color:#c0392b;color:#c0392b">Cancelled</span><br><small>by ${esc(o.cancelled_by||'')} · ${o.cancelled_at?new Date(o.cancelled_at).toLocaleDateString():''}<br>Reason: ${esc(o.cancel_reason||'-')}</small>${refund}${canRefund?`<br><button class="b" data-orf="${o.id}">Refund</button>`:''}${em}`;
-  return `<select data-st="${o.id}"${aw?' data-aw="1"':''}>${ST.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select>`+(aw?'<br><small>On hold: manufacturer cannot see it until payment is confirmed</small>':'')+refund+
-    (o.status==='delivered'?'':`<br><button class="b" data-oc="${o.id}">Cancel order</button>`)+(canRefund?` <button class="b" data-orf="${o.id}">Refund</button>`:'')+em;}
 const PTK=['chest','length','shoulder','sleeve','neckW','frontDrop','backDrop','armhole','collarH','sleeveW'];
 /* payment cell: paid or not paid, the transfer reference, and the customer's own screenshot */
 function proofThumb(o,proofs,size){
@@ -273,20 +312,6 @@ function proofThumb(o,proofs,size){
   return url
     ? `<a href="${esc(url)}" target="_blank" rel="noopener" style="display:inline-block"><img src="${esc(url)}" alt="Transfer receipt" style="width:${px}px;height:${px}px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block"></a>`
     : `<button class="b" data-pf="${esc(o.payment_proof)}">View transfer receipt</button>`;
-}
-function payCell(o,proofs){
-  const aw=o.payment_status==='awaiting';
-  const head=aw?`<span class="tag" style="border-color:#c0392b;color:#c0392b">Not paid yet - waiting for you</span>`
-    :o.payment_status==='received'?`<span class="tag" style="border-color:#27ae60;color:#27ae60">Paid - confirmed</span>`
-    :o.payment_method==='instapay_delivery'?`<span class="tag">InstaPay at delivery</span>`
-    :`<span class="tag">Cash on delivery</span>`;
-  const ref=o.payment_ref?`<br><small>Transfer ref: <b>${esc(o.payment_ref)}</b></small>`:'';
-  const proof=o.payment_proof?`<br>${proofThumb(o,proofs)}<br><small>Transfer receipt</small>`:'';
-  /* what to expect on the screenshot: the reduced transfer, and the round total as an accepted alternative */
-  const ipd=+o.instapay_fee_discount||0, ipm=o.payment_method==='instapay_now'||o.payment_method==='instapay_delivery';
-  const expect=ipm?`<br><small>Transfer <b>${fm2(o.total)} EGP</b>${ipd>0?` (we covered ${fm2(ipd)})<br>${fm2(+o.total+ipd)} EGP is also fine`:''}</small>`:'';
-  const confirm=aw?`<br><button class="b p" data-cp="${o.id}">Confirm payment received</button>`:'';
-  return esc(PM[o.payment_method]||o.payment_method)+'<br>'+head+ref+proof+expect+confirm;
 }
 let PTMODEL='mock-neck';
 let PTL={sig:'',json:null};                                   // last AI answer, so the same photo and scale is not paid for twice
@@ -819,6 +844,53 @@ function accessWire(){
     const r=await sb.rpc('admin_tab_revoke_all',{p_email:em});
     if(r.error)alert(r.error.message);show('Access');});
 }
+/* ---- The Orders table, and the same rows as cards on a phone --------------------------------
+   otbl() is tbl() with each cell carrying its column name in data-label, so a card can always
+   say which column a figure came from. oRow() wraps every part of a row in a class; above
+   560px those classes do nothing and the markup renders the table it always did. Below 560px
+   the stylesheet turns the row into a card (see the .otbl rules), Open shows the rest of the
+   row in place, and Cancel and Refund sit apart from it. */
+const otbl=(h,r)=>`<div class="card"><table class="otbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-label="${esc(h[i]||'')}">${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
+function oRow(o,noSel,proofs){
+  const aw=o.payment_status==='awaiting';
+  /* the order number, with the status beside it on a phone */
+  const pill=o.deleted_at?'Deleted':o.status;
+  const red=o.deleted_at||o.status==='cancelled';
+  const cOrd=`<b class="oc-num">${esc(o.order_number)}</b><span class="tag oc-pill${red?' oc-pill-red':''}">${esc(pill)}</span><br><small class="oc-when"><span class="oc-date">${new Date(o.created_at).toLocaleString()}</span><br><span class="oc-d oc-del">Deliver by ${esc(o.delivery_date||'-')}</span></small>`;
+  const cCust=`<span class="oc-name">${esc(o.customer_name)}</span><br><small class="oc-d oc-cust" data-label="Phone, email, address">${esc(o.phone)}<br>${esc(o.email||'')}<br>${esc(o.address||'')}</small>`;
+  const cItems=`<span class="oc-d oc-items" data-label="Items">${itemParts(o.items).map(esc).join('<br>')||'-'}</span><br><span class="oc-d oc-style"><button class="b" data-rp="style" data-id="${o.id}" data-fmt="pdf">Styling PDF</button> <button class="b" data-rp="style" data-id="${o.id}" data-fmt="xlsx">Styling Excel</button></span>`;
+  const cShip=`<span class="oc-d oc-ship" data-label="Shipping">${o.express?`<span class="tag">Express</span><br><small>+${fm(o.delivery_fee)} EGP</small>`:'Standard<br><small>no fee</small>'}</span>`;
+  /* payment: the state stays on the card, the method and the receipt sit behind Open */
+  const payTag=aw?`<span class="tag" style="border-color:#c0392b;color:#c0392b">Not paid yet - waiting for you</span>`
+    :o.payment_status==='received'?`<span class="tag" style="border-color:#27ae60;color:#27ae60">Paid - confirmed</span>`
+    :o.payment_method==='instapay_delivery'?`<span class="tag">InstaPay at delivery</span>`
+    :`<span class="tag">Cash on delivery</span>`;
+  const payRef=o.payment_ref?`<br><small>Transfer ref: <b>${esc(o.payment_ref)}</b></small>`:'';
+  const payProof=o.payment_proof?`<br>${proofThumb(o,proofs)}<br><small>Transfer receipt</small>`:'';
+  const ipd=+o.instapay_fee_discount||0, ipm=o.payment_method==='instapay_now'||o.payment_method==='instapay_delivery';
+  const payExp=ipm?`<br><small>Transfer <b>${fm2(o.total)} EGP</b>${ipd>0?` (we covered ${fm2(ipd)})<br>${fm2(+o.total+ipd)} EGP is also fine`:''}</small>`:'';
+  const payConf=aw?`<br><button class="b p" data-cp="${o.id}">Confirm payment received</button>`:'';
+  const cPay=`<span class="oc-d oc-pm" data-label="Payment">${esc(PM[o.payment_method]||o.payment_method)}</span><br><span class="oc-pstate">${payTag}</span><span class="oc-d oc-pdet">${payRef}${payProof}${payExp}${payConf}</span>`;
+  const cTot=`<b class="oc-total">${fm2(o.total)} EGP</b><br><small class="oc-d oc-tbrk" data-label="Total">items ${fm(o.subtotal??o.total)}${+o.discount_amount?' &minus; code '+esc(o.discount_code||'')+' '+fm(o.discount_amount):''}${+o.instapay_fee_discount?' &minus; InstaPay fee '+fm2(o.instapay_fee_discount):''}${+o.delivery_fee?' + shipping '+fm(o.delivery_fee):''}</small>`;
+  /* status: the pill carries it on the card, the control that changes it sits behind Open */
+  const cStat=o.deleted_at
+    ?`<span class="tag oc-st" style="border-color:#c0392b;color:#c0392b">Deleted</span><br><small class="oc-d oc-sc" data-label="Deleted by">by ${esc(o.deleted_by||'')} · ${new Date(o.deleted_at).toLocaleDateString()}</small>`
+    :o.status==='cancelled'
+    ?`<span class="tag oc-st" style="border-color:#c0392b;color:#c0392b">Cancelled</span><br><small class="oc-d oc-sc" data-label="Cancelled by">by ${esc(o.cancelled_by||'')} · ${o.cancelled_at?new Date(o.cancelled_at).toLocaleDateString():''}<br>Reason: ${esc(o.cancel_reason||'-')}</small>`
+    :`<span class="oc-d oc-stw" data-label="Status"><select data-st="${o.id}"${aw?' data-aw="1"':''}>${ST.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select>${aw?'<br><small>On hold: manufacturer cannot see it until payment is confirmed</small>':''}</span>`;
+  const refund=o.refund_status==='refunded'
+    ?`<br><span class="tag oc-refund">Refunded ${fm(o.refund_amount)} EGP</span><br><small class="oc-d oc-rr" data-label="Refund note">${esc(o.refund_reason||'')}</small>`
+    :o.refund_status==='due'?`<br><span class="tag oc-refund" style="border-color:#c0392b;color:#c0392b">Refund due</span>`:'';
+  const canRefund=o.refund_status!=='refunded'&&(o.status==='cancelled'?o.payment_status==='received':(o.status==='delivered'||o.payment_status==='received'));
+  let acts='';
+  if(o.deleted_at)acts=`<br><button class="b" data-orest="${o.id}">Restore</button>`;
+  else if(o.status==='cancelled')acts=canRefund?`<br><button class="b" data-orf="${o.id}">Refund</button>`:'';
+  else acts=(o.status==='delivered'?'':`<br><button class="b" data-oc="${o.id}">Cancel order</button>`)+(canRefund?` <button class="b" data-orf="${o.id}">Refund</button>`:'');
+  const cActs=`<span class="oc-acts"><button class="b p oc-open" type="button" data-oo="1" aria-expanded="false">Open</button>${acts?`<span class="oc-danger">${acts}</span>`:''}</span>`;
+  const em=`<br><button class="b oc-d oc-em" data-em="${o.id}">Email customer</button>`;
+  const chk=noSel?'':`<input type="checkbox" class="osel oc-chk" data-id="${o.id}" data-num="${esc(o.order_number)}" data-total="${o.total}" aria-label="Select ${esc(o.order_number)}">`;
+  return [chk,cOrd,cCust,cItems,cShip,cPay,cTot,cStat+refund+cActs+em];
+}
 const TABS={
  async 'Data analysis'(){if(!window.TGAn)return '<div class="card">The analysis page did not load. Reload the admin and try again.</div>';return await TGAn.render();},
  async 'Factory and receiving'(){return await TGFactory.render();},
@@ -847,15 +919,7 @@ async 'Staff speed'(){return await speedTab();},
   const waitCard=waiting?`<div class="card" style="border-color:#c0392b"><h3 style="color:#c0392b">${waiting.length} InstaPay order${waiting.length>1?'s':''} waiting for you to confirm the money</h3><p><small>Nothing goes to manufacturing or delivery until you press "Confirm payment received". Check the transfer screenshot against the amount, then confirm. The amount to expect is the transfer figure - the customer may also have sent the round total before the InstaPay fee was taken off, and either is correct.</small></p>${waiting.map(o=>`<div class="row" style="gap:14px;border-top:1px solid var(--line);padding:12px 0;align-items:flex-start"><div style="min-width:150px"><b>${esc(o.order_number)}</b><br><small>${esc(o.customer_name||'')}</small><br><b>${fm2(o.total)} EGP</b><br><small>${+o.instapay_fee_discount?'transfer this (we covered '+fm2(o.instapay_fee_discount)+' EGP)<br>'+fm2(+o.total+ +o.instapay_fee_discount)+' EGP also fine':'transfer this'}</small><br><small>Ref: ${esc(o.payment_ref||'-')}</small></div>${o.payment_proof?`<div>${proofThumb(o,proofs,84)}<br><small>Transfer receipt</small></div>`:'<div><small>No receipt yet</small></div>'}<div><button class="b" data-ipsend="${o.id}">${!links[o.id]||!links[o.id].sent_at?'Email transfer instructions':(linkDead(o)?'Send a new link':'Email instructions again')}</button><br><small>${esc(linkLine(o))}</small></div><div><button class="b p" data-cp="${o.id}">Confirm payment received</button></div></div>`).join('')}<button class="b" data-oswait="1">Show only these in the table</button></div>`:'';
   IPP.fp=JSON.stringify([waiting.map(o=>[o.id,o.payment_proof||'',o.payment_ref||'']).sort(),(il&&il.data||[]).map(l=>[l.order_id,l.sent_at,l.last_upload_at]).sort()]);
   IPP.at=Date.now();
-  return ipCard+waitCard+`<div class="card"><div class="row"><input id="osrch" placeholder="Search by order number, name, phone or email" style="min-width:260px"><button class="b" type="button" data-ostog="1">${OSDEL?'Show live orders':'Show deleted ('+gone.length+')'}</button></div>${OSDEL?'<p><small>Deleted orders are out of every total, the staff queues and the customer\'s own list. Restore puts one back exactly as it was.</small></p>':'<p><small>Deleting takes an order out of every total, the staff queues and the customer\'s own list, and keeps a full record of it. Every deletion emails you that record, and you can restore the order from "Show deleted" at any time.</small></p>'}</div>`+tbl([(OSDEL||!ISOWNER)?'':'✓','Order','Customer','Items','Shipping','Payment','Total','Status'],view.map(o=>{const aw=o.payment_status==='awaiting';
-   return [(OSDEL||!ISOWNER)?'':`<input type="checkbox" class="osel" data-id="${o.id}" data-num="${esc(o.order_number)}" data-total="${o.total}" aria-label="Select ${esc(o.order_number)}">`,
-   `<b>${esc(o.order_number)}</b><br><small>${new Date(o.created_at).toLocaleString()}<br>Deliver by ${esc(o.delivery_date||'-')}</small>`,
-   `${esc(o.customer_name)}<br><small>${esc(o.phone)}<br>${esc(o.email||'')}<br>${esc(o.address||'')}</small>`,
-   (itemParts(o.items).map(esc).join('<br>')||'-')+`<br><button class="b" data-rp="style" data-id="${o.id}" data-fmt="pdf">Styling PDF</button> <button class="b" data-rp="style" data-id="${o.id}" data-fmt="xlsx">Styling Excel</button>`,
-   o.express?`<span class="tag">Express</span><br><small>+${fm(o.delivery_fee)} EGP</small>`:'Standard<br><small>no fee</small>',
-   payCell(o,proofs),
-   `<b>${fm2(o.total)} EGP</b><br><small>items ${fm(o.subtotal??o.total)}${+o.discount_amount?' &minus; code '+esc(o.discount_code||'')+' '+fm(o.discount_amount):''}${+o.instapay_fee_discount?' &minus; InstaPay fee '+fm2(o.instapay_fee_discount):''}${+o.delivery_fee?' + shipping '+fm(o.delivery_fee):''}</small>`,
-   o.deleted_at?`<span class="tag" style="border-color:#c0392b;color:#c0392b">Deleted</span><br><small>by ${esc(o.deleted_by||'')} · ${new Date(o.deleted_at).toLocaleDateString()}</small><br><button class="b" data-orest="${o.id}">Restore</button>`:statusCell(o,aw)];}))
+  return ipCard+waitCard+`<div class="card"><div class="row"><input id="osrch" placeholder="Search by order number, name, phone or email" style="min-width:260px"><button class="b" type="button" data-ostog="1">${OSDEL?'Show live orders':'Show deleted ('+gone.length+')'}</button></div>${OSDEL?'<p><small>Deleted orders are out of every total, the staff queues and the customer\'s own list. Restore puts one back exactly as it was.</small></p>':'<p><small>Deleting takes an order out of every total, the staff queues and the customer\'s own list, and keeps a full record of it. Every deletion emails you that record, and you can restore the order from "Show deleted" at any time.</small></p>'}</div>`+otbl([(OSDEL||!ISOWNER)?'':'✓','Order','Customer','Items','Shipping','Payment','Total','Status'],view.map(o=>oRow(o,OSDEL||!ISOWNER,proofs)))
    +((OSDEL||!ISOWNER)?'':`<div class="card"><div class="row"><b id="oselCount">0 selected</b><button class="b" type="button" id="oselPreview" disabled>Preview deletion</button><button class="b" type="button" id="oselDelete" disabled>Delete selected</button></div><p><small>At most 100 at a time. The record of what was removed is saved before the order leaves, and the same record is emailed to you; if the email fails the order is still deleted and the record is kept, so nothing is ever lost.</small></p></div>`);},
  async Discounts(){const h=await window.TGDISC.render();setTimeout(()=>window.TGDISC.wire(),0);return h;},
  async Access(){return await accessTab();},
@@ -1172,7 +1236,7 @@ async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!
    disabled and dimmed, with the reason in their tooltip, and the View only line sits at the top.
    What only reads, filters, opens or downloads is left alone. The database refuses the writes anyway;
    this is so nobody has to press a button to find out. */
-const RO_KEEP='[data-rp],[data-xl],[data-ostog],a[href],#osrch,#clq,#spf,#spt,#df,#dt,#applyD,#spApply,#spAll,#clGo,#tgaF,#tgaT,#tgaShow,[data-tga-pre]';
+const RO_KEEP='[data-oo],[data-rp],[data-xl],[data-ostog],a[href],#osrch,#clq,#spf,#spt,#df,#dt,#applyD,#spApply,#spAll,#clGo,#tgaF,#tgaT,#tgaShow,[data-tga-pre]';
 const RO_TEXT=/^(pdf|excel|copy|show|open|close|back|all orders|search|apply|download|view|history|sent|resolved|cancelled|everything|waiting|refresh|report)\b/i;
 function applyViewOnly(tab){
   if(CANEDIT(tab))return;
@@ -1267,6 +1331,7 @@ $('#v').addEventListener('change',async e=>{const t=e.target;
   if(t.id==='pfil'){PF=t.value;show('Products');}
   if(t.dataset.nm){const r=await sb.from('profiles').update({full_name:t.value.trim()}).eq('id',t.dataset.nm);if(r.error)alert(r.error.message);}});
 $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.closest('button'))return;
+  if('oo' in d){const tr=t.closest('tr');if(!tr)return;const open=tr.classList.toggle('open');t.textContent=open?'Close':'Open';t.setAttribute('aria-expanded',open?'true':'false');return;}
   if(d.ib){const m=$('#ptIbMsg');
     if(d.ib==='use'&&PTIB){$('#ptSize').value=PTIB.size;ptFill(PTIB.size);if(m)m.textContent='Size set to '+TGSizes.chart[PTIB.size].label+' from the InBody figures, and the chart values are filled in. The photo numbers were not used.';}
     if(d.ib==='keep'&&PTIB&&m)m.textContent='Keeping the photo numbers. The InBody said '+TGSizes.chart[PTIB.size].label+' (garment chest '+PTIB.flat.toFixed(1)+' cm flat).';
