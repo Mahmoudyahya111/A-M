@@ -87,45 +87,100 @@ window.TGAn = (function () {
     var s = document.createElement('style');
     s.id = 'tgaCss';
     s.textContent = [
-      '.tga{min-width:0}',
-      '.tga .tga-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;margin:0 0 6px}',
-      '.tga .tga-k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0;overflow-wrap:anywhere}',
-      '.tga .tga-k>small.tga-lab{display:block;font-size:11.5px;letter-spacing:.02em;opacity:.72;text-transform:none}',
-      '.tga .tga-k>b{display:block;font:600 22px/1.15 Georgia,serif;margin:6px 0 2px;overflow-wrap:anywhere}',
+      /* The surface: soft, rounded, slightly translucent cards over the admin's own background, and
+         one warm glow behind the top of the page. Colours come from the admin's own tokens, so the
+         dark theme looks like the reference and the light theme is the same layout in his cream. */
+      '.tga{min-width:0;--tga-r:14px}',
+      '.tga .tga-hero{position:relative;border-radius:14px;padding:16px;margin:0 0 14px;',
+      'background:var(--card);border:1px solid var(--line)}',
+      '.tga .tga-heroIn{position:relative;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between}',
+      '.tga .tga-hi{font:600 22px/1.2 Georgia,serif}',
+      '.tga .tga-sub{font-size:12.5px;opacity:.75;margin-top:5px}',
+      '.tga .tga-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--tga-r);padding:15px;margin:0 0 12px;min-width:0}',
+      '.tga .tga-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px;margin:0 0 14px}',
+      '.tga .tga-k{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--tga-r);padding:13px;min-width:0;overflow-wrap:anywhere}',
+      '.tga .tga-kTop{display:flex;align-items:center;gap:8px;margin:0 0 8px;min-width:0}',
+      '.tga .tga-ico{flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;',
+      'background:rgba(201,162,75,.16);border:1px solid rgba(201,162,75,.30);color:var(--gold)}',
+      '.tga .tga-ico svg{width:15px;height:15px;display:block;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}',
+      '.tga .tga-k>small.tga-lab{font-size:11.5px;opacity:.72;line-height:1.25}',
+      '.tga .tga-k>b{display:block;font:600 23px/1.15 Georgia,serif;margin:0 0 2px;overflow-wrap:anywhere}',
       '.tga .tga-chg{display:inline-block;font-size:12px;font-weight:600;margin:2px 0 0}',
-      '.tga .tga-basis{display:block;font-size:11.5px;line-height:1.4;opacity:.72;margin:6px 0 0}',
+      '.tga .tga-basis{display:block;font-size:11.5px;line-height:1.4;opacity:.7;margin:6px 0 0}',
       '.tga .tga-up{color:#1e7d46}.tga .tga-dn{color:#b3261e}.tga .tga-flat{opacity:.7}',
-      'html[data-theme=dark] .tga .tga-up,html[data-tg-theme=dark] .tga .tga-up{color:#63d18d}',
-      'html[data-theme=dark] .tga .tga-dn,html[data-tg-theme=dark] .tga .tga-dn{color:#ff8f85}',
-      '.tga .tga-sec{margin:0 0 18px}',
+      'html[data-tg-theme=dark] .tga .tga-up,html[data-theme=dark] .tga .tga-up{color:#63d18d}',
+      'html[data-tg-theme=dark] .tga .tga-dn,html[data-theme=dark] .tga .tga-dn{color:#ff8f85}',
+      '.tga .tga-sec{margin:0 0 14px}',
+      '.tga .tga-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;margin:0 0 14px;align-items:start;min-width:0}',
+      '.tga .tga-grid .tga-sec{margin:0;min-width:0}',
+      '@media(max-width:900px){.tga .tga-grid{grid-template-columns:1fr}}',
       '.tga .tga-sec>h3{margin:0 0 4px;font:600 16px Georgia,serif}',
       '.tga .tga-lede{margin:0 0 10px;font-size:12.5px;line-height:1.5;opacity:.8;max-width:92ch}',
-      '.tga .tga-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px;min-width:0}',
+      '.tga .tga-cardHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 4px}',
+      '.tga .tga-cardHead h3{margin:0}',
+      '.tga .tga-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:11.5px;line-height:1.4;',
+      'border:1px solid var(--line);background:rgba(201,162,75,.10);white-space:nowrap}',
+      '.tga .tga-pill.bad{border-color:rgba(179,38,30,.45);background:rgba(179,38,30,.10);color:#b3261e}',
+      '.tga .tga-pill.warn{border-color:rgba(201,162,75,.55);background:rgba(201,162,75,.16)}',
+      'html[data-tg-theme=dark] .tga .tga-pill.bad,html[data-theme=dark] .tga .tga-pill.bad{color:#ff8f85;border-color:rgba(255,143,133,.45);background:rgba(255,143,133,.10)}',
       '.tga table{width:100%;min-width:0;border-collapse:collapse}',
-      '.tga th,.tga td{padding:7px 6px;font-size:12.5px;vertical-align:top;overflow-wrap:anywhere}',
-      '.tga th{font-weight:600;opacity:.85;white-space:normal}',
+      '.tga th,.tga td{padding:8px 6px;font-size:12.5px;vertical-align:top;overflow-wrap:anywhere}',
+      '.tga th{font-weight:600;opacity:.8;white-space:normal;font-size:11.5px}',
+      '.tga tbody tr{border-top:1px solid var(--line)}',
       '.tga td.n,.tga th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}',
-      '.tga .tga-bars{display:flex;align-items:flex-end;justify-content:space-between;gap:1px;height:120px;margin:6px 0 4px;border-bottom:1px solid var(--line);overflow:hidden}',
-      '.tga .tga-bar{flex:1 1 0;min-width:0;max-width:56px;background:var(--gold);opacity:.85;border-radius:2px 2px 0 0;min-height:1px}',
-      '.tga .tga-bar.zero{opacity:.22}',
-      '.tga .tga-axis{display:flex;justify-content:space-between;font-size:11px;opacity:.7;gap:8px}',
-      '.tga .tga-empty{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:12.5px;line-height:1.5;opacity:.9}',
-      '.tga .tga-note{font-size:11.5px;line-height:1.5;opacity:.75;margin:8px 0 0}',
-      '.tga .tga-presets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}',
-      '.tga .tga-presets button{padding:6px 10px;border:1px solid var(--line);background:none;border-radius:8px;cursor:pointer;font-size:12.5px}',
-      '.tga .tga-presets button.on{background:var(--gold);color:#16110a;border-color:var(--gold)}',
+      '.tga .tga-chart{position:relative;margin:6px 0 2px;min-width:0}',
+      '.tga .tga-chart svg{display:block;width:100%;height:auto}',
+      '.tga .tga-chartFoot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:11.5px;opacity:.78;margin:6px 0 0}',
+      '.tga .tga-key{display:inline-flex;align-items:center;gap:6px}',
+      '.tga .tga-key i{display:block;width:16px;height:3px;border-radius:2px;background:var(--gold)}',
+      '.tga .tga-key i.dash{background:none;border-top:2px dotted currentColor;opacity:.55}',
+      '.tga .tga-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:0 0 14px;min-width:0}',
+      '.tga .tga-donut{display:flex;gap:14px;align-items:center;flex-wrap:wrap}',
+      '.tga .tga-donut svg{width:118px;height:118px;flex:0 0 auto}',
+      '.tga .tga-legend{display:flex;flex-direction:column;gap:8px;min-width:140px;flex:1 1 140px}',
+      '.tga .tga-legendRow{display:flex;align-items:center;gap:8px;font-size:12.5px;min-width:0}',
+      '.tga .tga-legendRow i{width:9px;height:9px;border-radius:3px;flex:0 0 auto;background:var(--gold)}',
+      '.tga .tga-legendRow span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.tga .tga-legendRow b{font-variant-numeric:tabular-nums}',
+      '.tga .tga-hbar{display:grid;grid-template-columns:minmax(90px,42%) 1fr auto;gap:9px;align-items:center;margin:7px 0;font-size:12.5px}',
+      '.tga .tga-hbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.tga .tga-hbar i{display:block;height:10px;border-radius:6px;background:var(--gold);opacity:.85}',
+      '.tga .tga-hbar b{font-variant-numeric:tabular-nums}',
+      '.tga .tga-empty{border:1px dashed var(--line);border-radius:var(--tga-r);padding:13px 15px;margin:0 0 12px;font-size:12.5px;line-height:1.5;opacity:.9;background:rgba(201,162,75,.04)}',
+      '.tga .tga-note{font-size:11.5px;line-height:1.5;opacity:.72;margin:8px 0 0}',
+      '.tga .tga-presets{display:flex;flex-wrap:wrap;gap:6px;margin:0}',
+      '.tga .tga-presets button{padding:6px 11px;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:99px;cursor:pointer;font-size:12px}',
+      '.tga .tga-presets button.on{background:var(--gold);color:#16110a;border-color:var(--gold);font-weight:600}',
+      '.tga .tga-dates{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:10px 0 0}',
+      '.tga .tga-dates label{font-size:11.5px;opacity:.8}',
       '.tga .tga-flag{color:#b3261e;font-weight:600}',
-      'html[data-theme=dark] .tga .tga-flag,html[data-tg-theme=dark] .tga .tga-flag{color:#ff8f85}',
-      '.tga .tga-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;min-width:0}',
+      'html[data-tg-theme=dark] .tga .tga-flag,html[data-theme=dark] .tga .tga-flag{color:#ff8f85}',
       '.tga .tga-phone{display:none}',
       '.tga .tga-prow{border-top:1px solid var(--line);padding:10px 0 2px;font-size:12.5px;line-height:1.55}',
       '.tga .tga-prow:first-child{border-top:0;padding-top:2px}',
       '.tga .tga-prow b{display:block;font-size:13px}',
       '.tga .tga-prow span{opacity:.85}',
-      '@media(max-width:600px){.tga .tga-wide{display:none}.tga .tga-phone{display:block}}',
-      '@media(max-width:520px){.tga .tga-k>b{font-size:20px}.tga th,.tga td{padding:6px 4px;font-size:12px}}'
+      '@media(max-width:600px){.tga .tga-wide{display:none}.tga .tga-phone{display:block}',
+      '.tga .tga-hero{border-radius:12px;padding:13px}.tga .tga-hi{font-size:19px}',
+      '.tga .tga-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}',
+      '.tga .tga-k{padding:12px}.tga .tga-k>b{font-size:19px}',
+      '.tga th,.tga td{padding:6px 4px;font-size:12px}}',
+      '@media(prefers-reduced-motion:reduce){.tga *{transition:none!important;animation:none!important}}'
     ].join('');
     document.head.appendChild(s);
+  }
+
+  /* one small line icon per tile, drawn here so nothing is fetched from anywhere */
+  var ICON = {
+    money: '<path d="M3 7h18v10H3z"/><path d="M12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"/><path d="M6 7v10M18 7v10"/>',
+    box: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+    trend: '<path d="M3 17l5-5 4 3 6-7"/><path d="M15 8h5v5"/>',
+    cart: '<circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/><path d="M3 4h2l2.4 10.2h9.9L20 7H6"/>',
+    percent: '<path d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2.4"/><circle cx="16.5" cy="16.5" r="2.4"/>',
+    eye: '<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/>'
+  };
+  function icon(name) {
+    return '<span class="tga-ico" aria-hidden="true"><svg viewBox="0 0 24 24">' + (ICON[name] || ICON.box) + '</svg></span>';
   }
 
   /* ---------- what the page loads ---------- */
@@ -451,8 +506,9 @@ window.TGAn = (function () {
     var up = d > 0, good = invert ? !up : up;
     return '<span class="tga-chg ' + (good ? 'tga-up' : 'tga-dn') + '">' + (up ? '▲' : '▼') + ' ' + Math.abs(d).toFixed(1) + ' points vs the period before</span>';
   }
-  function kcard(label, value, chipHtml, basis) {
-    return '<div class="tga-k"><small class="tga-lab">' + esc(label) + '</small><b>' + value + '</b>' + (chipHtml || '') +
+  function kcard(label, value, chipHtml, basis, ico) {
+    return '<div class="tga-k"><div class="tga-kTop">' + icon(ico || 'box') + '<small class="tga-lab">' + esc(label) + '</small></div>' +
+      '<b>' + value + '</b>' + (chipHtml || '') +
       (basis ? '<small class="tga-basis">' + basis + '</small>' : '') + '</div>';
   }
   function sec(title, lede, body) {
@@ -460,22 +516,26 @@ window.TGAn = (function () {
   }
   function span() { return prettyDay(R.f) + ' to ' + prettyDay(R.t); }
 
+  /* The top of the page: the title, the two dates, and the control that moves them. The soft
+     glow behind it is the one decorative thing on this page; it sits inside the panel and never
+     touches the admin's own header. */
   function rangeCard(a) {
     var pre = [['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['month', 'This month'], ['all', 'All time']];
-    return '<div class="tga-card">' +
-      '<h3>The period these numbers cover</h3>' +
-      '<p class="tga-lede" data-folded="1">Every figure on this page reads these two dates' +
-        (R.preset === 'all' ? ', and there is no period before all time, so no card carries a change.' :
-          ', and the change beside each headline figure is measured against the period of the same length straight before them (' + prettyDay(a.prevF) + ' to ' + prettyDay(a.prevT) + ').') + '</p>' +
+    return '<div class="tga-hero">' +
+      '<div class="tga-heroIn">' +
+      '<div style="min-width:0"><div class="tga-hi">How the shop is doing</div>' +
+      '<div class="tga-sub">' + span() + ' · ' + a.days + ' day' + (a.days === 1 ? '' : 's') +
+      (R.preset === 'all' ? ' · all time, so no change is shown' : ' · compared with ' + prettyDay(a.prevF) + ' to ' + prettyDay(a.prevT)) + '</div></div>' +
       '<div class="tga-presets">' + pre.map(function (p) {
         return '<button type="button" data-tga-pre="' + p[0] + '"' + (R.preset === p[0] ? ' class="on"' : '') + '>' + p[1] + '</button>';
       }).join('') + '</div>' +
-      '<div class="row" style="gap:10px;align-items:flex-end">' +
+      '</div>' +
+      '<div class="tga-dates">' +
       '<label>From ' + TGDate.html({ id: 'tgaF', value: R.f }) + '</label>' +
       '<label>To ' + TGDate.html({ id: 'tgaT', value: R.t }) + '</label>' +
       '<button class="b p" type="button" id="tgaShow">Show</button>' +
       '</div>' +
-      note('Showing ' + span() + ', ' + a.days + ' day' + (a.days === 1 ? '' : 's') + '. A day here is the Cairo day, so an order counts on the day it happened where you are. ' +
+      note('Every figure on this page reads these two dates. A day here is the Cairo day, so an order counts on the day it happened where you are. ' +
         'This page is in English only, as you asked; the rest of the admin still switches to Arabic with the language box at the top.') +
       '</div>';
   }
@@ -485,85 +545,119 @@ window.TGAn = (function () {
     var noDel = B.del.length === 0;
     return '<div class="tga-kpis">' +
       kcard('Revenue', noDel ? 'No orders delivered' : egp(B.rev), noDel ? '' : chip(B.rev, P.rev),
-        noDel ? 'nothing was delivered in this range' : n1(B.del.length, 'order') + ' delivered, at the total the customer paid') +
+        noDel ? 'nothing was delivered in this range' : n1(B.del.length, 'order') + ' delivered, at the total the customer paid', 'money') +
       kcard('Orders delivered', fm(B.del.length), chip(B.del.length, P.n),
-        n1(B.placed.length, 'order') + ' placed in this range, ' + B.canc.length + ' cancelled') +
+        n1(B.placed.length, 'order') + ' placed in this range, ' + B.canc.length + ' cancelled', 'box') +
       kcard('Net profit', noDel ? 'No orders delivered' : egp(B.net), noDel ? '' : chip(B.net, P.net),
-        noDel ? 'nothing came in, so there is nothing to take costs off' : 'revenue, less materials, expenses and refunds') +
+        noDel ? 'nothing came in, so there is nothing to take costs off' : 'revenue, less materials, expenses and refunds', 'trend') +
       kcard('Average order value', noDel ? '-' : egp(B.aov), noDel ? '' : chip(B.aov, P.aov),
-        noDel ? 'needs at least one delivered order' : 'revenue divided by the orders delivered') +
+        noDel ? 'needs at least one delivered order' : 'revenue divided by the orders delivered', 'cart') +
       kcard('Net margin', noDel ? '-' : pct(B.nm), noDel ? '' : chipPP(B.nm, P.nm),
-        noDel ? 'needs at least one delivered order' : 'what is left of each 100 EGP, after everything') +
+        noDel ? 'needs at least one delivered order' : 'what is left of each 100 EGP, after everything', 'percent') +
       kcard('Orders per 100 visits', a.conv == null ? 'No visits recorded' : (a.conv * 100).toFixed(1), a.conv == null ? '' : chipPP(a.conv, P.conv),
-        a.conv == null ? 'the store recorded no visits in this range' : n1(B.placed.length, 'order') + ' placed, ' + n1(a.T.sessions, 'visit') + ' recorded by the store itself') +
+        a.conv == null ? 'the store recorded no visits in this range' : n1(B.placed.length, 'order') + ' placed, ' + n1(a.T.sessions, 'visit') + ' recorded by the store itself', 'eye') +
       '</div>';
   }
 
   /* 1. what sold, and when */
-  function secSales(a) {
-    var B = a.B, byDay = a.days <= 45, byMonth = a.days > 400;
-    var buckets = [], i;
-    if (byDay) {
-      for (i = 0; i < a.days; i++) { buckets.push({ k: addDays(R.f, i), label: prettyShort(addDays(R.f, i)), rev: 0, n: 0, fee: 0, out: 0 }); }
-    } else if (byMonth) {
-      var d = new Date(R.f + 'T12:00:00');
-      d.setDate(1);
-      while (isoOf(d) <= R.t) {
-        var mk = isoOf(d).slice(0, 7);
+  /* One bucket builder for the chosen range and for the period before it, so the two lines on the
+     chart are drawn on the same footing. Day, week or month, by how long the range is. */
+  function bucketSeries(f, t, days, del, led) {
+    var unit = days <= 45 ? 'day' : days > 400 ? 'month' : 'week';
+    var list = [], i;
+    if (unit === 'day') {
+      for (i = 0; i < days; i++) { var k1 = addDays(f, i); list.push({ k: k1, e: k1, label: prettyShort(k1), rev: 0, n: 0, fee: 0, out: 0 }); }
+    } else if (unit === 'month') {
+      var d = new Date(f + 'T12:00:00'); d.setDate(1);
+      while (isoOf(d) <= t) {
         var end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
-        buckets.push({ k: mk, e: isoOf(end), label: d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }), rev: 0, n: 0, fee: 0, out: 0 });
+        list.push({ k: isoOf(d).slice(0, 7), e: isoOf(end), label: d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }), rev: 0, n: 0, fee: 0, out: 0 });
         d.setMonth(d.getMonth() + 1);
       }
     } else {
-      var step = 7;
-      for (i = 0; i < a.days; i += step) {
-        var s = addDays(R.f, i), e = addDays(R.f, Math.min(i + step - 1, a.days - 1));
-        buckets.push({ k: s, e: e, label: prettyShort(s), rev: 0, n: 0, fee: 0, out: 0 });
+      for (i = 0; i < days; i += 7) {
+        var s2 = addDays(f, i), e2 = addDays(f, Math.min(i + 6, days - 1));
+        list.push({ k: s2, e: e2, label: prettyShort(s2), rev: 0, n: 0, fee: 0, out: 0 });
       }
     }
-    var idx = {};
-    buckets.forEach(function (b) { idx[b.k] = b; });
-    function bucketOf(k) {
-      if (byDay) return idx[k] || null;
-      if (byMonth) return idx[String(k).slice(0, 7)] || null;
-      var best = null;
-      buckets.forEach(function (b) { if (k >= b.k && k <= b.e) best = b; });
-      return best;
+    var byKey = {};
+    list.forEach(function (b) { byKey[b.k] = b; });
+    function at(k) {
+      if (!k) return null;
+      if (unit === 'day') return byKey[k] || null;
+      if (unit === 'month') return byKey[String(k).slice(0, 7)] || null;
+      for (var j = 0; j < list.length; j++) { if (k >= list[j].k && k <= list[j].e) return list[j]; }
+      return null;
     }
-    B.del.forEach(function (o) {
-      var b = bucketOf(dayOf(o.delivered_at || o.created_at));
+    (del || []).forEach(function (o) {
+      var b = at(dayOf(o.delivered_at || o.created_at));
       if (!b) return;
       b.rev += num(o.total); b.n += 1; b.fee += num(o.instapay_fee_discount);
     });
-    B.led.forEach(function (l) {
+    (led || []).forEach(function (l) {
       if (l.kind === 'other_income') return;
-      var b = bucketOf(String(l.entry_date || '').slice(0, 10));
+      var b = at(String(l.entry_date || '').slice(0, 10));
       if (b) b.out += num(l.amount);
     });
-    var max = Math.max.apply(null, buckets.map(function (b) { return b.rev; }).concat([0]));
+    return { unit: unit, list: list };
+  }
+
+  function secSales(a) {
+    var B = a.B;
+    var cur = bucketSeries(R.f, R.t, a.days, B.del, B.led);
+    var prev = bucketSeries(a.prevF, a.prevT, a.days, a.P.del, a.P.led);
+    var unit = cur.unit, buckets = cur.list;
+    var prevByIndex = prev.list.map(function (b) { return b.rev; });
+    var max = Math.max.apply(null, buckets.map(function (b) { return b.rev; }).concat(prevByIndex).concat([0]));
     var best = buckets.slice().sort(function (x, y) { return y.rev - x.rev; })[0];
     var any = max > 0;
-    var unit = byDay ? 'day' : byMonth ? 'month' : 'week';
-    var bars = any ? '<div class="tga-bars" role="img" aria-label="Revenue per ' + unit + '">' +
-      buckets.map(function (b) {
-        var h = max ? Math.max(2, Math.round(b.rev / max * 100)) : 2;
-        return '<div class="tga-bar' + (b.rev ? '' : ' zero') + '" style="height:' + h + '%" title="' + esc(b.label + ': ' + egp(b.rev)) + '"></div>';
-      }).join('') + '</div>' +
-      '<div class="tga-axis"><span>' + esc(buckets[0].label) + '</span><span>' + esc(buckets[buckets.length - 1].label) + '</span></div>' : '';
-    var rows = buckets.filter(function (b) { return b.rev || b.n || b.out; }).map(function (b) {
-      return [esc(b.label + (b.e ? ' to ' + prettyShort(b.e) : '')), fm(b.n), money(b.rev), b.fee ? money(b.fee) : '-', b.out ? money(b.out) : '-'];
-    });
     var body = '';
     if (!any) {
       body += empty('Nothing was delivered between ' + prettyDay(R.f) + ' and ' + prettyDay(R.t) + ', so there is no sales line to draw. ' +
         'This fills as soon as an order is marked delivered. ' + (a.lastDelivery ? 'Your last delivery was on ' + prettyDay(a.lastDelivery) + '.' : ''));
     } else {
-      body += '<div class="tga-card">' + bars +
-        note('Bars are revenue on delivered orders, by ' + unit + '. The best ' + unit + ' in this range was ' + esc(best.label) + ' with ' + egp(best.rev) + '. The table below has the exact figures, including the InstaPay fee you covered and the money that went out.') +
+      var series = {
+        unit: unit,
+        labels: buckets.map(function (b) { return b.label; }),
+        cur: buckets.map(function (b) { return Math.round(b.rev * 100) / 100; }),
+        prev: prevByIndex.slice(0, buckets.length)
+      };
+      body += '<div class="tga-card"><div class="tga-cardHead"><h3>Revenue over the period</h3><span class="tga-pill">by ' + unit + '</span></div>' +
+        '<div class="tga-chart" id="tgaChart" data-series="' + esc(JSON.stringify(series)) + '"></div>' +
+        '<div class="tga-chartFoot">' +
+        '<span class="tga-key"><i></i> this period, ' + egp(B.rev) + '</span>' +
+        '<span class="tga-key"><i class="dash"></i> the period before, ' + egp(a.P.rev) + '</span>' +
+        '</div>' +
+        note('The best ' + unit + ' in this range was ' + esc(best.label) + ' with ' + egp(best.rev) + '. The table below has the exact figures, including the InstaPay fee you covered and the money that went out.') +
         '</div>';
+      var pay = {};
+      B.del.forEach(function (o) {
+        var k = PM[o.payment_method] || o.payment_method || 'Not recorded';
+        pay[k] = (pay[k] || 0) + num(o.total);
+      });
+      var payRows = Object.keys(pay).map(function (k) { return { label: k, value: pay[k] }; }).sort(function (x, y) { return y.value - x.value; });
+      var shades = ['var(--gold)', 'rgba(201,162,75,.62)', 'rgba(201,162,75,.34)', 'rgba(160,150,130,.30)'];
+      body += '<div class="tga-two">' +
+        '<div class="tga-card"><div class="tga-cardHead"><h3>How they paid</h3></div>' +
+        '<div class="tga-donut">' + donut(payRows, shades, B.rev) +
+        '<div class="tga-legend">' + payRows.map(function (r, i) {
+          return '<div class="tga-legendRow"><i style="background:' + shades[i % shades.length] + '"></i><span>' + esc(r.label) + '</span><b>' + (B.rev ? pct(r.value / B.rev) : '-') + '</b></div>';
+        }).join('') + '</div></div>' +
+        note('The total the customer paid on delivered orders, split by how it was paid. The InstaPay fee is already off each of those orders, so it is not taken off again here.') +
+        '</div>' +
+        '<div class="tga-card"><div class="tga-cardHead"><h3>What sold most</h3></div>' +
+        (a.products.length ? a.products.slice(0, 5).map(function (p) {
+          var w = a.products[0].rev ? Math.max(2, Math.round(p.rev / a.products[0].rev * 100)) : 2;
+          return '<div class="tga-hbar"><span>' + esc(p.name) + '</span><i style="width:' + w + '%"></i><b>' + money(p.rev) + '</b></div>';
+        }).join('') : '<p class="tga-note">No product sold in this range.</p>') +
+        note('By what the items were priced at on delivered orders. The full table, with cost and margin, is in the next section.') +
+        '</div></div>';
     }
+    var rows = buckets.filter(function (b) { return b.rev || b.n || b.out; }).map(function (b) {
+      return [esc(b.label + (unit === 'day' ? '' : ' to ' + prettyShort(b.e))), fm(b.n), money(b.rev), b.fee ? money(b.fee) : '-', b.out ? money(b.out) : '-'];
+    });
     if (rows.length) {
-      body += table([col(byDay ? 'Day' : byMonth ? 'Month' : 'Week'), col('Orders', 1), col('Revenue', 1), col('InstaPay fee', 1), col('Money out', 1)], rows);
+      body += table([col(unit === 'day' ? 'Day' : unit === 'month' ? 'Month' : 'Week'), col('Orders', 1), col('Revenue', 1), col('InstaPay fee', 1), col('Money out', 1)], rows);
     } else if (any) {
       body += empty('No day in this range had a delivery or a payment recorded.');
     }
@@ -711,8 +805,8 @@ window.TGAn = (function () {
     } else {
       body += table([col('Product'), col('Size'), col('In stock', 1), col('Sold in range', 1), col('Days of cover', 1), col('What to do')],
         risky.map(function (c) {
-          var act = c.stock === 0 ? (c.sold ? '<span class="tga-flag">Sold out, and it was selling</span>' : 'Sold out, no sales in range') :
-            (c.cover == null ? 'No sales in range' : '<span class="tga-flag">Make more</span>');
+          var act = c.stock === 0 ? (c.sold ? '<span class="tga-pill bad">Sold out, and it was selling</span>' : '<span class="tga-pill">Sold out, no sales in range</span>') :
+            (c.cover == null ? '<span class="tga-pill">No sales in range</span>' : '<span class="tga-pill warn">Make more</span>');
           return [esc(c.product), esc(c.size), c.stock == null ? '-' : fm(c.stock), fm(c.sold), c.cover == null ? '-' : c.cover.toFixed(1), act];
         }));
       body += note('Days of cover is the stock on hand divided by how many of that size sold per day in this range. Under 21 days is called out here. ' +
@@ -742,7 +836,9 @@ window.TGAn = (function () {
     } else {
       body += table([col('Order'), col('When'), col('What'), col('Amount', 1), col('By'), col('Reason')],
         rows.slice(0, 40).map(function (r) {
-          return [esc(r.num), esc(r.when), esc(r.kind), money(r.amount), esc(r.who), esc(r.why)];
+          return [esc(r.num), esc(r.when),
+            r.kind === 'Cancelled' ? '<span class="tga-pill bad">Cancelled</span>' : '<span class="tga-pill warn">Refunded</span>',
+            money(r.amount), esc(r.who), esc(r.why)];
         }));
       if (rows.length > 40) body += note('Showing the 40 most recent of ' + rows.length + '.');
       body += note('The reason is exactly what was typed on the order, and whether the shirt came back is written there too when it did. ' +
@@ -787,6 +883,64 @@ window.TGAn = (function () {
       note('To fill it: save the Pixel ID in Marketing and send me the ads account details. Until then a campaign link with a tag still tells you how many people it brought, which is the part the shop can see on its own.') +
       '</div>';
     return sec('Marketing: what brought people here', 'Visits, the pages they opened, and where they came from. This is the shop\u2019s own count, and it says plainly what it cannot see.', body);
+  }
+
+  /* A donut for a real split. No slice is invented: an empty total draws an empty ring. */
+  function donut(rows, shades, total) {
+    var r0 = 44, C = 2 * Math.PI * r0, acc = 0, segs = '';
+    var base = '<circle cx="59" cy="59" r="' + r0 + '" fill="none" stroke="var(--line)" stroke-width="14" opacity=".35"/>';
+    if (!rows.length || !total) return '<svg viewBox="0 0 118 118" role="img" aria-label="Nothing to split">' + base + '</svg>';
+    rows.forEach(function (r, i) {
+      var len = Math.max(0, (total ? r.value / total : 0) * C);
+      segs += '<circle cx="59" cy="59" r="' + r0 + '" fill="none" stroke="' + shades[i % shades.length] + '" stroke-width="14" ' +
+        'stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-acc).toFixed(2) + '" ' +
+        'transform="rotate(-90 59 59)"/>';
+      acc += len;
+    });
+    return '<svg viewBox="0 0 118 118" role="img" aria-label="Split of what was paid">' + base + segs + '</svg>';
+  }
+
+  /* The area chart: a gold line with a soft fill under it, and the period before as a dotted
+     line. Drawn at the width it will actually be shown at, so the labels keep their size on a
+     phone instead of shrinking with the picture. */
+  function drawChart() {
+    var host = document.getElementById('tgaChart');
+    if (!host) return;
+    var d;
+    try { d = JSON.parse(host.getAttribute('data-series') || ''); } catch (e) { return; }
+    if (!d || !d.cur || !d.cur.length) return;
+    var W = Math.max(260, Math.floor(host.clientWidth || 300)), H = 200;
+    var padL = 54, padR = 10, padT = 12, padB = 26;
+    var iw = W - padL - padR, ih = H - padT - padB, n = d.cur.length;
+    var all = d.cur.concat(d.prev || []), mx = Math.max.apply(null, all.concat([0]));
+    if (!(mx > 0)) mx = 1;
+    function x(i) { return padL + (n === 1 ? iw / 2 : iw * i / (n - 1)); }
+    function y(v) { return padT + ih - (v / mx) * ih; }
+    function path(a) {
+      var out = '';
+      for (var i = 0; i < a.length; i++) out += (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(a[i]).toFixed(1);
+      return out;
+    }
+    var area = path(d.cur) + 'L' + x(n - 1).toFixed(1) + ' ' + (padT + ih) + 'L' + x(0).toFixed(1) + ' ' + (padT + ih) + 'Z';
+    var grid = [0, 0.5, 1].map(function (f) {
+      var v = mx * f, yy = y(v);
+      return '<line x1="' + padL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yy.toFixed(1) + '" stroke="currentColor" stroke-opacity=".12"/>' +
+        '<text x="' + (padL - 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-size="10" fill="currentColor" opacity=".55">' + fm(Math.round(v)) + '</text>';
+    }).join('');
+    var step = Math.max(1, Math.ceil(n / 4)), xs = '';
+    for (var i = 0; i < n; i += step) {
+      xs += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + (i === 0 ? 'start' : 'middle') + '" font-size="10" fill="currentColor" opacity=".55">' + esc(d.labels[i] || '') + '</text>';
+    }
+    var dots = '';
+    d.cur.forEach(function (v, i) { if (v > 0) dots += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="2.4" fill="var(--gold)"/>'; });
+    host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Revenue by ' + esc(d.unit) + '">' +
+      '<defs><linearGradient id="tgaGrad" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="var(--gold)" stop-opacity=".42"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>' +
+      grid +
+      ((d.prev && d.prev.length) ? '<path d="' + path(d.prev) + '" fill="none" stroke="currentColor" stroke-opacity=".42" stroke-width="1.6" stroke-dasharray="3 4"/>' : '') +
+      '<path d="' + area + '" fill="url(#tgaGrad)"/>' +
+      '<path d="' + path(d.cur) + '" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      dots + xs + '</svg>';
   }
 
   /* where every number comes from */
@@ -841,8 +995,8 @@ window.TGAn = (function () {
     });
     a.lastDelivery = last;
     var html = '<div class="tga" data-tgx-keep id="tga">' +
-      rangeCard(a) + kpis(a) + secSales(a) + secProducts(a) + secCustomers(a) +
-      secDiscounts(a) + secInstapay(a) + secFlow(a) + secStock(a) + secBad(a);
+      rangeCard(a) + kpis(a) + secSales(a) + secProducts(a) +
+      '<div class="tga-grid">' + secCustomers(a) + secDiscounts(a) + secInstapay(a) + secFlow(a) + secStock(a) + secBad(a) + '</div>';
     try { html += await secMarketing(a); } catch (e) { html += sec('Marketing: what brought people here', 'Visits and where they came from.', empty('The marketing figures could not be read: ' + esc(e.message || e))); }
     html += sources() + '</div>';
     return html;
@@ -894,6 +1048,15 @@ window.TGAn = (function () {
       var tab = v && v.dataset.tab;
       if (typeof window.show === 'function' && tab) { window.show(tab); setTimeout(function () { BUSY = false; }, 400); }
       else BUSY = false;
+    }
+    drawChart();
+    if (!window._tgaResize) {
+      var tmr = null;
+      window._tgaResize = true;
+      window.addEventListener('resize', function () {
+        if (tmr) clearTimeout(tmr);
+        tmr = setTimeout(function () { if (document.getElementById('tga')) drawChart(); }, 250);
+      });
     }
     if (window.TGExplain && TGExplain.apply) {
       try { TGExplain.apply(root, L, D, null, false, TGExplain.LONG, {}); } catch (e) { }

@@ -88,3 +88,34 @@ Read with the Supabase management API before the build, to know what the page wo
 what it needs. Applied to the live database on 24 December 2026 (policies confirmed present).
 Undo: `sql/data-analysis-read-undo.sql`. No write is granted and no existing policy was dropped or
 rewritten.
+
+
+## The restyle (#436), 24 December 2026
+
+He sent a 21-second screen recording of a dashboard he liked and said "Want the analytics to be
+like this", then corrected the framing: "Want theme to be telegants but the idea i mean is whats
+wanted".
+
+Taken from the reference, and it is all arrangement:
+
+- A row of compact tiles, each with a small line icon, a label, one big figure and the change
+  beside it, instead of six wide cards.
+- The sales figure as an area chart: a gold line with a soft gradient fill under it, the period
+  before as a dotted line, three gridlines with money labels, and the chart drawn at the width it
+  is actually shown at, so a 390px phone keeps 10px labels instead of shrinking them.
+- The payment split as a donut beside the top five products as bars, in a two-up row under the
+  chart.
+- Status pills on the rows where a state matters: Cancelled, Refunded, Make more, Sold out.
+- The middle six sections (customers, discounts, the InstaPay fee, the flow, stock, what went
+  wrong) in a two-column board above 900px, one column below, so the page reads as one dashboard
+  instead of a long stack.
+
+Not taken from the reference, and deliberately: its palette, its glassy translucent dark surface,
+its fonts, its brand, its header glow. The first pass had a radial glow behind the page header,
+`backdrop-filter` on the cards and heavier shadows; all three were removed before anything was
+pushed, because his theme is not part of the idea. Every surface is `var(--card)` with a
+`var(--line)` border and the same 14px radius, the chart and the donut are `var(--gold)`, and both
+themes follow his own tokens.
+
+Real data only, unchanged: the donut draws an empty ring when there is nothing to split, the chart
+is not drawn at all when nothing was delivered, and every empty state still names what fills it.
