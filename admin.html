@@ -206,6 +206,32 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
   table.ptbl tr.open .p-acts2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   table.ptbl tr.open .p-danger{margin-inline-start:auto;border-inline-start:1px solid var(--line);padding-inline-start:8px}
 }
+/* ---- Messages on a phone: one card per sent email (the table is drawn in tg-mail.js) --------
+   Above 560px none of this applies. Below it each row is a card: who it went to and the subject
+   on top, when it went under that, then Open for the order it was about, the file and who sent
+   it. Read stays on the card because it only opens what was sent. */
+.mtbl .m-open{display:none}
+/* on a laptop these wrappers must not exist at all: display:contents removes their box, so the
+   table lays out exactly as it did before the wrappers were added */
+.mtbl .m-to,.mtbl .m-sub,.mtbl .m-when,.mtbl .m-d,.mtbl .m-acts{display:contents}
+@media(max-width:560px){
+  table.mtbl{display:block;width:100%;min-width:0;border-collapse:separate;border-spacing:0}
+  table.mtbl>tbody{display:block}
+  table.mtbl tr:first-child,table.mtbl tr[hidden]{display:none}
+  table.mtbl tr{display:grid;grid-template-columns:1fr;gap:3px;
+    border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px;background:var(--cardSolid)}
+  table.mtbl td{display:contents}
+  table.mtbl td>br{display:none}
+  table.mtbl .m-to{display:block;order:1;font-weight:600;overflow-wrap:anywhere}
+  table.mtbl .m-sub{display:block;order:2;overflow-wrap:anywhere}
+  table.mtbl .m-when{display:block;order:3;font-size:12px;opacity:.72}
+  table.mtbl .m-acts{order:9;display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+  table.mtbl .m-acts .m-open{display:block;flex:1 1 auto;padding:11px 12px;font-weight:600}
+  table.mtbl .m-acts .b{min-width:96px}
+  table.mtbl .m-d{display:none;order:4}
+  table.mtbl tr.open .m-d{display:block}
+  table.mtbl tr.open .m-d[data-label]::before{content:attr(data-label);display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.5;margin:10px 0 2px}
+}
 </style><style>/* A strip of tabs that runs past the edge should look like it continues, not like a word was
   cut: a soft fade at the outer edge and a snap so a tab lands whole when the thumb lets go. */
 .bk-tabs{scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 26px);mask-image:linear-gradient(to left,transparent 0,#000 26px)}

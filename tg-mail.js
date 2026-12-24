@@ -198,21 +198,38 @@ window.TGMail = (function () {
     }
   }
 
+  var mtbl = function (h, r) {
+    return '<div class="card"><table class="mtbl"><tr>' + h.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' +
+      r.map(function (x) { return '<tr>' + x.map(function (c, i) { return '<td data-label="' + esc(h[i] || '') + '">' + c + '</td>'; }).join('') + '</tr>'; }).join('') +
+      (r.length ? '' : '<tr><td colspan="' + h.length + '">Nothing yet.</td></tr>') + '</table></div>';
+  };
   async function log() {
     var box = document.getElementById('mLog'); if (!box) return;
     var r = await sb.from('customer_messages').select('*').order('created_at', { ascending: false }).limit(60);
     if (r.error) { box.innerHTML = '<div class="card">' + esc(r.error.message) + '</div>'; return; }
     var rows = r.data || [];
     if (!rows.length) { box.innerHTML = '<div class="card"><p style="margin:0">Nothing sent yet. Every email you send from here is listed with what went and when.</p></div>'; return; }
-    box.innerHTML = tbl(['When', 'To', 'About', 'Subject', 'File', 'Sent by', ''],
+    /* On a phone each sent email is a card (see the .mtbl rules in admin.html): who it went to
+       and what about on the card, the order, the file and who sent it behind Open. Above 560px
+       the same markup is the table it always was. */
+    box.innerHTML = mtbl(['When', 'To', 'About', 'Subject', 'File', 'Sent by', ''],
       rows.map(function (m) {
-        return [when(m.sent_at || m.created_at), '<span dir="ltr">' + esc(m.email) + '</span>',
-          esc(m.order_number || (m.size_request_id ? 'size request' : '-')),
-          esc(m.subject) + (m.status === 'failed' ? '<br><small style="color:#c0392b">did not go: ' + esc(m.error || '') + '</small>' : ''),
-          m.attachment_name ? esc(m.attachment_name) + '<br><small>' + kb(m.attachment_bytes) + '</small>' : '-',
-          '<small>' + esc(m.sent_by_email || '') + '</small>',
-          '<button class="b" data-read="' + m.id + '">Read</button>'];
+        return ['<span class="m-when">' + when(m.sent_at || m.created_at) + '</span>',
+          '<span class="m-to" dir="ltr">' + esc(m.email) + '</span>',
+          '<span class="m-d" data-label="About">' + esc(m.order_number || (m.size_request_id ? 'size request' : '-')) + '</span>',
+          '<span class="m-sub">' + esc(m.subject) + (m.status === 'failed' ? '<br><small style="color:#c0392b">did not go: ' + esc(m.error || '') + '</small>' : '') + '</span>',
+          '<span class="m-d" data-label="File">' + (m.attachment_name ? esc(m.attachment_name) + '<br><small>' + kb(m.attachment_bytes) + '</small>' : '-') + '</span>',
+          '<span class="m-d" data-label="Sent by">' + esc(m.sent_by_email || '') + '</span>',
+          '<span class="m-acts"><button class="b p m-open" type="button" data-mo="1" aria-expanded="false">Open</button><button class="b" data-read="' + m.id + '">Read</button></span>'];
       }));
+    box.querySelectorAll('[data-mo]').forEach(function (b) {
+      b.onclick = function () {
+        var tr = b.closest('tr'); if (!tr) return;
+        var open = tr.classList.toggle('open');
+        b.textContent = open ? 'Close' : 'Open';
+        b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+    });
     box.querySelectorAll('[data-read]').forEach(function (b) {
       b.onclick = function () {
         var m = rows.filter(function (x) { return String(x.id) === b.dataset.read; })[0];
