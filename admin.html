@@ -99,7 +99,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
    address, phone, payment, and the control that changes the status - so nothing leaves the
    page and no dialog is taller than the screen. Every cell keeps its column name in
    data-label, so a card always says which column a figure came from. */
-.otbl .oc-pill,.otbl .oc-open{display:none}
+.otbl .oc-pill,.otbl .oc-open,.otbl .oc-l{display:none}
 @media(max-width:560px){
   table.otbl{display:block;width:100%;min-width:0;border-collapse:separate;border-spacing:0}
   table.otbl>tbody{display:block}
@@ -129,7 +129,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
   /* everything else waits behind Open */
   table.otbl .oc-d{display:none;grid-column:1/-1;order:1}
   table.otbl tr.open .oc-d{display:block}
-  table.otbl tr.open .oc-d[data-label]::before{content:attr(data-label);display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.5;margin:10px 0 2px}
+  table.otbl tr.open .oc-l{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.5;margin:10px 0 2px}
   table.otbl .oc-st{display:none}
   table.otbl tr.open .oc-del{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
   table.otbl .oc-style{margin-top:6px}
@@ -857,9 +857,9 @@ function oRow(o,noSel,proofs){
   const pill=o.deleted_at?'Deleted':o.status;
   const red=o.deleted_at||o.status==='cancelled';
   const cOrd=`<b class="oc-num">${esc(o.order_number)}</b><span class="tag oc-pill${red?' oc-pill-red':''}">${esc(pill)}</span><br><small class="oc-when"><span class="oc-date">${new Date(o.created_at).toLocaleString()}</span><br><span class="oc-d oc-del">Deliver by ${esc(o.delivery_date||'-')}</span></small>`;
-  const cCust=`<span class="oc-name">${esc(o.customer_name)}</span><br><small class="oc-d oc-cust" data-label="Phone, email, address">${esc(o.phone)}<br>${esc(o.email||'')}<br>${esc(o.address||'')}</small>`;
-  const cItems=`<span class="oc-d oc-items" data-label="Items">${itemParts(o.items).map(esc).join('<br>')||'-'}</span><br><span class="oc-d oc-style"><button class="b" data-rp="style" data-id="${o.id}" data-fmt="pdf">Styling PDF</button> <button class="b" data-rp="style" data-id="${o.id}" data-fmt="xlsx">Styling Excel</button></span>`;
-  const cShip=`<span class="oc-d oc-ship" data-label="Shipping">${o.express?`<span class="tag">Express</span><br><small>+${fm(o.delivery_fee)} EGP</small>`:'Standard<br><small>no fee</small>'}</span>`;
+  const cCust=`<span class="oc-name">${esc(o.customer_name)}</span><br><small class="oc-d oc-cust" data-label="Phone, email, address"><span class="oc-l">Phone, email, address</span>${esc(o.phone)}<br>${esc(o.email||'')}<br>${esc(o.address||'')}</small>`;
+  const cItems=`<span class="oc-d oc-items" data-label="Items"><span class="oc-l">Items</span>${itemParts(o.items).map(esc).join('<br>')||'-'}</span><br><span class="oc-d oc-style"><button class="b" data-rp="style" data-id="${o.id}" data-fmt="pdf">Styling PDF</button> <button class="b" data-rp="style" data-id="${o.id}" data-fmt="xlsx">Styling Excel</button></span>`;
+  const cShip=`<span class="oc-d oc-ship" data-label="Shipping"><span class="oc-l">Shipping</span>${o.express?`<span class="tag">Express</span><br><small>+${fm(o.delivery_fee)} EGP</small>`:'Standard<br><small>no fee</small>'}</span>`;
   /* payment: the state stays on the card, the method and the receipt sit behind Open */
   const payTag=aw?`<span class="tag" style="border-color:#c0392b;color:#c0392b">Not paid yet - waiting for you</span>`
     :o.payment_status==='received'?`<span class="tag" style="border-color:#27ae60;color:#27ae60">Paid - confirmed</span>`
@@ -870,16 +870,16 @@ function oRow(o,noSel,proofs){
   const ipd=+o.instapay_fee_discount||0, ipm=o.payment_method==='instapay_now'||o.payment_method==='instapay_delivery';
   const payExp=ipm?`<br><small>Transfer <b>${fm2(o.total)} EGP</b>${ipd>0?` (we covered ${fm2(ipd)})<br>${fm2(+o.total+ipd)} EGP is also fine`:''}</small>`:'';
   const payConf=aw?`<br><button class="b p" data-cp="${o.id}">Confirm payment received</button>`:'';
-  const cPay=`<span class="oc-d oc-pm" data-label="Payment">${esc(PM[o.payment_method]||o.payment_method)}</span><br><span class="oc-pstate">${payTag}</span><span class="oc-d oc-pdet">${payRef}${payProof}${payExp}${payConf}</span>`;
-  const cTot=`<b class="oc-total">${fm2(o.total)} EGP</b><br><small class="oc-d oc-tbrk" data-label="Total">items ${fm(o.subtotal??o.total)}${+o.discount_amount?' &minus; code '+esc(o.discount_code||'')+' '+fm(o.discount_amount):''}${+o.instapay_fee_discount?' &minus; InstaPay fee '+fm2(o.instapay_fee_discount):''}${+o.delivery_fee?' + shipping '+fm(o.delivery_fee):''}</small>`;
+  const cPay=`<span class="oc-d oc-pm" data-label="Payment"><span class="oc-l">Payment</span>${esc(PM[o.payment_method]||o.payment_method)}</span><br><span class="oc-pstate">${payTag}</span><span class="oc-d oc-pdet">${payRef}${payProof}${payExp}${payConf}</span>`;
+  const cTot=`<b class="oc-total">${fm2(o.total)} EGP</b><br><small class="oc-d oc-tbrk" data-label="Total"><span class="oc-l">Total</span>items ${fm(o.subtotal??o.total)}${+o.discount_amount?' &minus; code '+esc(o.discount_code||'')+' '+fm(o.discount_amount):''}${+o.instapay_fee_discount?' &minus; InstaPay fee '+fm2(o.instapay_fee_discount):''}${+o.delivery_fee?' + shipping '+fm(o.delivery_fee):''}</small>`;
   /* status: the pill carries it on the card, the control that changes it sits behind Open */
   const cStat=o.deleted_at
-    ?`<span class="tag oc-st" style="border-color:#c0392b;color:#c0392b">Deleted</span><br><small class="oc-d oc-sc" data-label="Deleted by">by ${esc(o.deleted_by||'')} · ${new Date(o.deleted_at).toLocaleDateString()}</small>`
+    ?`<span class="tag oc-st" style="border-color:#c0392b;color:#c0392b">Deleted</span><br><small class="oc-d oc-sc" data-label="Deleted by"><span class="oc-l">Deleted by</span>by ${esc(o.deleted_by||'')} · ${new Date(o.deleted_at).toLocaleDateString()}</small>`
     :o.status==='cancelled'
-    ?`<span class="tag oc-st" style="border-color:#c0392b;color:#c0392b">Cancelled</span><br><small class="oc-d oc-sc" data-label="Cancelled by">by ${esc(o.cancelled_by||'')} · ${o.cancelled_at?new Date(o.cancelled_at).toLocaleDateString():''}<br>Reason: ${esc(o.cancel_reason||'-')}</small>`
-    :`<span class="oc-d oc-stw" data-label="Status"><select data-st="${o.id}"${aw?' data-aw="1"':''}>${ST.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select>${aw?'<br><small>On hold: manufacturer cannot see it until payment is confirmed</small>':''}</span>`;
+    ?`<span class="tag oc-st" style="border-color:#c0392b;color:#c0392b">Cancelled</span><br><small class="oc-d oc-sc" data-label="Cancelled by"><span class="oc-l">Cancelled by</span>by ${esc(o.cancelled_by||'')} · ${o.cancelled_at?new Date(o.cancelled_at).toLocaleDateString():''}<br>Reason: ${esc(o.cancel_reason||'-')}</small>`
+    :`<span class="oc-d oc-stw" data-label="Status"><span class="oc-l">Status</span><select data-st="${o.id}"${aw?' data-aw="1"':''}>${ST.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select>${aw?'<br><small>On hold: manufacturer cannot see it until payment is confirmed</small>':''}</span>`;
   const refund=o.refund_status==='refunded'
-    ?`<br><span class="tag oc-refund">Refunded ${fm(o.refund_amount)} EGP</span><br><small class="oc-d oc-rr" data-label="Refund note">${esc(o.refund_reason||'')}</small>`
+    ?`<br><span class="tag oc-refund">Refunded ${fm(o.refund_amount)} EGP</span><br><small class="oc-d oc-rr" data-label="Refund note"><span class="oc-l">Refund note</span>${esc(o.refund_reason||'')}</small>`
     :o.refund_status==='due'?`<br><span class="tag oc-refund" style="border-color:#c0392b;color:#c0392b">Refund due</span>`:'';
   const canRefund=o.refund_status!=='refunded'&&(o.status==='cancelled'?o.payment_status==='received':(o.status==='delivered'||o.payment_status==='received'));
   let acts='';

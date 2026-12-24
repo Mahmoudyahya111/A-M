@@ -70,6 +70,7 @@ window.TGArAdmin = (function () {
     'Refund': 'مرتجع', 'Cancel order': 'إلغاء الأوردر', 'Restore': 'رجّع', 'Open': 'افتح',
     'Waiting for you to confirm the money': 'مستني تأكيد الفلوس',
     'Cash on delivery': 'دفع عند الاستلام', 'InstaPay': 'إنستاباي', 'Card': 'كارت', 'Wallet': 'محفظة',
+    'Refund due': 'مرتجع مستحق', 'Deleted': 'محذوف', 'Phone, email, address': 'التليفون والإيميل والعنوان', 'Refund note': 'ملاحظة الاسترجاع', 'Cancelled by': 'اتلغى بواسطة', 'Deleted by': 'اتمحى بواسطة', 'Transfer': 'تحويل', 'Transfer ref:': 'مرجع التحويل:',
     'Delivered': 'اتسلّم', 'Cancelled': 'اتلغى', 'Manufacturing': 'في التصنيع', 'With the driver': 'مع الدليفري',
     'New': 'جديد', 'Processing': 'بيتجهّز', 'Shipped': 'خرج', 'Returned': 'رجع',
 
@@ -844,13 +845,14 @@ window.TGArAdmin = (function () {
     [/^(\d+) placed, (.+)$/, '$1 اتعملوا، $2'],
     [/^items ([\d,.]+)$/, 'منتجات $1'],
     [/^items ([\d,.]+) \+ shipping ([\d,.]+)$/, 'منتجات $1 + توصيل $2'],
-    [/^Refunded ([\d,.]+ EGP)$/, 'مرتجع $1'],
+    [/^Refunded ([\d,.]+) EGP$/, 'مرتجع $1 جنيه'],
     [/^Deliver by (.+)$/, 'التسليم قبل $1'],
     [/^by owner · (.+)$/, 'بواسطة المالك · $1'],
     [/^by customer · (.+)$/, 'بواسطة العميل · $1'],
     [/^by · (.+)$/, 'بواسطة · $1'],
     [/^Reason: (.+)$/, 'السبب: $1'],
     [/^([\d,.]+) EGP$/, '$1 جنيه'],
+    [/^([\d,.]+) EGP is also fine$/, '$1 جنيه كمان مقبول'],
     [/^(\d+) x (.+) @ ([\d,.]+)$/, '$1 × $2 @ $3']
   ];
 
