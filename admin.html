@@ -210,7 +210,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
    Above 560px none of this applies. Below it each row is a card: who it went to and the subject
    on top, when it went under that, then Open for the order it was about, the file and who sent
    it. Read stays on the card because it only opens what was sent. */
-.mtbl .m-open{display:none}
+.mtbl .m-open,.mtbl .m-l{display:none}
 /* on a laptop these wrappers must not exist at all: display:contents removes their box, so the
    table lays out exactly as it did before the wrappers were added */
 .mtbl .m-to,.mtbl .m-sub,.mtbl .m-when,.mtbl .m-d,.mtbl .m-acts{display:contents}
@@ -230,7 +230,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
   table.mtbl .m-acts .b{min-width:96px}
   table.mtbl .m-d{display:none;order:4}
   table.mtbl tr.open .m-d{display:block}
-  table.mtbl tr.open .m-d[data-label]::before{content:attr(data-label);display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.5;margin:10px 0 2px}
+  table.mtbl tr.open .m-l{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.5;margin:10px 0 2px}
 }
 </style><style>/* A strip of tabs that runs past the edge should look like it continues, not like a word was
   cut: a soft fade at the outer edge and a snap so a tab lands whole when the thumb lets go. */

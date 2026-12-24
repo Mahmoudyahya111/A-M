@@ -216,10 +216,10 @@ window.TGMail = (function () {
       rows.map(function (m) {
         return ['<span class="m-when">' + when(m.sent_at || m.created_at) + '</span>',
           '<span class="m-to" dir="ltr">' + esc(m.email) + '</span>',
-          '<span class="m-d" data-label="About">' + esc(m.order_number || (m.size_request_id ? 'size request' : '-')) + '</span>',
+          '<span class="m-d" data-label="About"><span class="m-l">About</span>' + esc(m.order_number || (m.size_request_id ? 'size request' : '-')) + '</span>',
           '<span class="m-sub">' + esc(m.subject) + (m.status === 'failed' ? '<br><small style="color:#c0392b">did not go: ' + esc(m.error || '') + '</small>' : '') + '</span>',
-          '<span class="m-d" data-label="File">' + (m.attachment_name ? esc(m.attachment_name) + '<br><small>' + kb(m.attachment_bytes) + '</small>' : '-') + '</span>',
-          '<span class="m-d" data-label="Sent by">' + esc(m.sent_by_email || '') + '</span>',
+          '<span class="m-d" data-label="File"><span class="m-l">File</span>' + (m.attachment_name ? esc(m.attachment_name) + '<br><small>' + kb(m.attachment_bytes) + '</small>' : '-') + '</span>',
+          '<span class="m-d" data-label="Sent by"><span class="m-l">Sent by</span>' + esc(m.sent_by_email || '') + '</span>',
           '<span class="m-acts"><button class="b p m-open" type="button" data-mo="1" aria-expanded="false">Open</button><button class="b" data-read="' + m.id + '">Read</button></span>'];
       }));
     box.querySelectorAll('[data-mo]').forEach(function (b) {
