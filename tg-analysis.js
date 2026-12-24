@@ -165,7 +165,9 @@ window.TGAn = (function () {
       '.tga .tga-hero{border-radius:12px;padding:13px}.tga .tga-hi{font-size:19px}',
       '.tga .tga-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}',
       '.tga .tga-k{padding:12px}.tga .tga-k>b{font-size:19px}',
-      '.tga th,.tga td{padding:6px 4px;font-size:12px}}',
+      '.tga th,.tga td{padding:6px 4px;font-size:12px}',
+      '.tga .tga-pill{white-space:normal}',
+      '.tga td.n,.tga th.n{white-space:normal}}',
       '@media(prefers-reduced-motion:reduce){.tga *{transition:none!important;animation:none!important}}'
     ].join('');
     document.head.appendChild(s);
