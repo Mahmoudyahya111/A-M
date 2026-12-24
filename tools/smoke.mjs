@@ -337,12 +337,15 @@ async function runPage(cdp, page, deployedBuild) {
         const de = document.documentElement;
         const wide = [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > de.clientWidth + 1 && getComputedStyle(e).position !== 'fixed'; }).slice(0, 5).map(e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + (e.className || '').toString().split(' ')[0]));
         const small = [...document.querySelectorAll('button,a,input,select')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.width < 28 || r.height < 28); }).length;
-        return JSON.stringify({ scrollW: de.scrollWidth, clientW: de.clientWidth, overflowX: de.scrollWidth > de.clientWidth + 1, wide, small });
+        const bottom = [...document.body.children].reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom + window.scrollY), 0);
+        const emptyScroll = de.scrollHeight > window.innerHeight + 4 && bottom <= window.innerHeight + 4;
+        return JSON.stringify({ scrollW: de.scrollWidth, clientW: de.clientWidth, overflowX: de.scrollWidth > de.clientWidth + 1, wide, small,
+          scrollH: de.scrollHeight, viewH: window.innerHeight, contentBottom: Math.round(bottom), emptyScroll });
       })()` }, S);
       let v = {}; try { v = JSON.parse(m.result.value); } catch (e) {}
       result.views = result.views || [];
       result.views.push({ width: w, ...v });
-      if (v.overflowX || v.small > 6) { result.ok = false; }
+      if (v.overflowX || v.small > 6 || v.emptyScroll) { result.ok = false; }
     }
     await cdp.send('Emulation.clearDeviceMetricsOverride', {}, S);
   }
@@ -457,7 +460,7 @@ async function freshness(path) {
     for (const e of r.consoleErrors) lines.push(`        console:   ${e}`);
     for (const w of r.blockedWrites) lines.push(`        blocked:   ${w}`);
     for (const n of r.notes) if (/differ|build/.test(n)) lines.push(`        note:      ${n}`);
-    if (r.views) lines.push('        widths:    ' + r.views.map(v => `${v.width}px ${v.overflowX ? 'SIDEWAYS(' + (v.wide || []).join(',') + ')' : 'ok'}${v.small > 6 ? ' small-taps:' + v.small : ''}`).join(' | '));
+    if (r.views) lines.push('        widths:    ' + r.views.map(v => `${v.width}px ${v.overflowX ? 'SIDEWAYS(' + (v.wide || []).join(',') + ')' : 'ok'}${v.small > 6 ? ' small-taps:' + v.small : ''}${v.emptyScroll ? ' EMPTY-SCROLL ' + v.scrollH + '>' + v.viewH + ' content ends ' + v.contentBottom : ''}`).join(' | '));
     if (r.finalUrl !== r.url) lines.push(`        went to:   ${r.finalUrl}`);
   }
   const blocked = results.reduce((n, r) => n + r.blockedWrites.length, 0);
