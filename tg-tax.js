@@ -79,7 +79,7 @@ window.TGTax = (function () {
     retry: ['Try again', 'حاول مرة أخرى'], save: ['Save', 'حفظ'], saved: ['Saved', 'تم الحفظ'], none: ['Nothing yet.', 'لا يوجد.'],
     yes: ['Yes', 'نعم'], no: ['No', 'لا'], source: ['Source', 'المصدر'], amount: ['Amount', 'المبلغ'], law: ['Law', 'السند'],
     status: ['Status', 'الحالة'], of: ['of', 'من'], today: ['today', 'اليوم'],
-    k_sales: ['Sales this fiscal year', 'المبيعات هذه السنة المالية'], k_profit: ['Net profit', 'صافي الربح'],
+    k_sales: ['Sales this fiscal year (delivered, after refunds)', 'المبيعات هذه السنة المالية (بعد المرتجعات)'], k_profit: ['Net profit', 'صافي الربح'],
     k_income: ['Income tax', 'ضريبة الدخل'], k_vat: ['VAT payable', 'ضريبة القيمة المضافة المستحقة'],
     k_total: ['Total tax and levies', 'إجمالي الضرائب والرسوم'],
     sum_title: ['What you owe this fiscal year', 'المستحق عليك هذه السنة المالية'],

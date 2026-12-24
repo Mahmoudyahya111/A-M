@@ -546,7 +546,7 @@ window.TGAn = (function () {
     var B = a.B, P = a.C;
     var noDel = B.del.length === 0;
     return '<div class="tga-kpis">' +
-      kcard('Revenue', noDel ? 'No orders delivered' : egp(B.rev), noDel ? '' : chip(B.rev, P.rev),
+      kcard('Revenue (delivered, before refunds)', noDel ? 'No orders delivered' : egp(B.rev), noDel ? '' : chip(B.rev, P.rev),
         noDel ? 'nothing was delivered in this range' : n1(B.del.length, 'order') + ' delivered, at the total the customer paid', 'money') +
       kcard('Orders delivered', fm(B.del.length), chip(B.del.length, P.n),
         n1(B.placed.length, 'order') + ' placed in this range, ' + B.canc.length + ' cancelled', 'box') +
