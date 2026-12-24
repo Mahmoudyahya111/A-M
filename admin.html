@@ -133,6 +133,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-kyb.js?v=5"></script>
 <script src="tg-invdoc.js?v=2"></script>
 <script src="tg-discounts.js?v=235a"></script>
+<script src="tg-analysis.js?v=1"></script>
 <script>
 /* Excel export is the only thing on this page that needs the 861 KB xlsx library, so it is fetched the
    first time an export button is pressed instead of on every admin open. */
@@ -819,6 +820,7 @@ function accessWire(){
     if(r.error)alert(r.error.message);show('Access');});
 }
 const TABS={
+ async 'Data analysis'(){if(!window.TGAn)return '<div class="card">The analysis page did not load. Reload the admin and try again.</div>';return await TGAn.render();},
  async 'Factory and receiving'(){return await TGFactory.render();},
  async 'Tools and rescue'(){const h=window.TGTools.render();setTimeout(()=>window.TGTools.wire(),0);return h;},
  async Documents(){return TGDocs.render();},
@@ -1121,6 +1123,7 @@ const TABHELP={
 'Cost and price':['What one piece costs you and what you sell it for, with the book floor kept in view: profit stays above 50%.','القطعة بتكلفك كام وتبيعها بكام، وحد الكتاب قدامك: الربح يفضل فوق 50%.'],
 'Tools and rescue':['The book\'s tools for the factory file and for the day the goods arrive wrong: which file to send and at what level, the pre-send checklist with the logo rule and the Pantone codes, the rescue tools for oil spots and needle holes, and the factory tactics from chapter 16. Every step says what to do next, what to check, and what goes wrong if you skip it.','أدوات الكتاب لملف المصنع ولليوم اللي البضاعة توصل فيه غلط: تبعت أنهي ملف وعلى أنهي مستوى، وقائمة المراجعة قبل الإرسال بقاعدة اللوجو وأكواد البانتون، وأدوات إنقاذ البقع وثقوب الإبرة، وتكتيكات المصنع من فصل 16. كل خطوة بتقول تعمل إيه بعدها، وتراجع إيه، وإيه اللي بيبوظ لو فوّتتها.'],
 'Factory and receiving':['One file per factory: what it does, its price, its lead time and what it pays you if it is late. Then the golden sample it signed, and the receiving sheet that measures each delivery against it.','ملف لكل مصنع: بيعمل إيه، وبكام، وبياخد قد إيه، ويدفع لك كام لو اتأخر. وبعده العينة الذهبية اللي وقّعها، وشيت الاستلام اللي بيقيس كل شحنة عليها.'],
+'Data analysis':['How the whole shop is doing on one set of dates: sales, each product, customers, discounts, the InstaPay fee, delivery speed, what to make next, refunds and marketing. English only, as you asked.','How the whole shop is doing on one set of dates: sales, each product, customers, discounts, the InstaPay fee, delivery speed, what to make next, refunds and marketing. English only, as you asked.'],
 'Analytics':['How the shop is doing: visits, orders, what sells and what does not.','المتجر ماشي إزاي: الزيارات والطلبات، وإيه اللي بيتباع وإيه اللي واقف.'],
 'Marketing':['Posts and campaigns: write them, put them on a calendar, and see what each campaign brought back.','البوستات والحملات: تكتبها، تحطها على تقويم، وتشوف كل حملة رجّعت إيه.'],
 'Staff speed':['How fast orders move: how long each one took to be made, to be handed over and to arrive.','الطلبات بتتحرك بسرعة قد إيه: كل طلب خد قد إيه في التجهيز والتسليم والوصول.'],
@@ -1147,7 +1150,7 @@ async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!
   if($('#scrim'))$('#scrim').classList.remove('on');
   /* The same small mark beside every column on every page, drawn by the one file that draws it in
      Books and Payroll: one control, one behaviour, every table. Nothing is written per page here. */
-  if(window.TGExplain&&TGExplain.watch&&n!=='Books'&&n!=='Payroll'){try{
+  if(window.TGExplain&&TGExplain.watch&&n!=='Books'&&n!=='Payroll'&&n!=='Data analysis'){try{
     /* The page's own words, keyed by the exact text on the screen: a field label, a column
        heading, a button, a total. One dictionary per page, and the line is drawn beside the
        thing it explains, so the same words can never mean two things on two pages. */
@@ -1160,12 +1163,12 @@ async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!
       return {L:L,D:D,cards:null,CELLS:window.TGExplain.CELLSALL,lang:admLang()};
     });
   }catch(e){}}
-  $('#v').innerHTML=(!CANEDIT(n)?`<div class="card" style="border-color:#c9a24b"><b>View only.</b> You can see everything on this page but nothing on it can be saved. Ask the owner if you need to change something here.</div>`:'')+await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Accounting')ledgerBooksFill();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptSpecCardRender();ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Messages')TGMail.wire();if(n==='Size')sizeWire();if(n==='Factory and receiving')TGFactory.wire();if(n==='Access')accessWire();applyViewOnly(n);setTimeout(()=>{if($('#v').dataset.tab===n)applyViewOnly(n);},700);if(typeof tgUrlPush==='function')tgUrlPush(n);}
+  $('#v').innerHTML=(!CANEDIT(n)?`<div class="card" style="border-color:#c9a24b"><b>View only.</b> You can see everything on this page but nothing on it can be saved. Ask the owner if you need to change something here.</div>`:'')+await TABS[n]();$('#v').dataset.tab=n;if(n==='Orders')ipStart();if(n==='Accounting')ledgerBooksFill();if(n==='Pages')pgToggle();if(n==='Pattern maker'){ptSpecCardRender();ptModelSet(PTMODEL);ptIb();ptPromptSync();}if(n==='Documents')TGDocs.wire();if(n==='Messages')TGMail.wire();if(n==='Size')sizeWire();if(n==='Factory and receiving')TGFactory.wire();if(n==='Data analysis')TGAn.wire();if(n==='Access')accessWire();applyViewOnly(n);setTimeout(()=>{if($('#v').dataset.tab===n)applyViewOnly(n);},700);if(typeof tgUrlPush==='function')tgUrlPush(n);}
 /* A view-only page must read honestly at a glance: the controls that would save something are
    disabled and dimmed, with the reason in their tooltip, and the View only line sits at the top.
    What only reads, filters, opens or downloads is left alone. The database refuses the writes anyway;
    this is so nobody has to press a button to find out. */
-const RO_KEEP='[data-rp],[data-xl],[data-ostog],a[href],#osrch,#clq,#spf,#spt,#df,#dt,#applyD,#spApply,#spAll,#clGo';
+const RO_KEEP='[data-rp],[data-xl],[data-ostog],a[href],#osrch,#clq,#spf,#spt,#df,#dt,#applyD,#spApply,#spAll,#clGo,#tgaF,#tgaT,#tgaShow,[data-tga-pre]';
 const RO_TEXT=/^(pdf|excel|copy|show|open|close|back|all orders|search|apply|download|view|history|sent|resolved|cancelled|everything|waiting|refresh|report)\b/i;
 function applyViewOnly(tab){
   if(CANEDIT(tab))return;
@@ -1480,7 +1483,7 @@ $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.
     ['Money',['Accounting','Books','ERP','Payroll','Tax']],
     ['Making',['Pattern maker','Size','Shrinkage lab']],
     ['Book',['Fabrics','Cost and price','Factory and receiving','Tools and rescue']],
-    ['Growth',['Analytics','Marketing','Staff speed','Service KPIs','Agents','Chat']],
+    ['Growth',['Data analysis','Analytics','Marketing','Staff speed','Service KPIs','Agents','Chat']],
     ['System',['Users','Access','Settings','Documents']]];
   const placed={};GROUPS.forEach(g=>g[1].forEach(n=>{placed[n]=1;}));
   const rest=names.filter(n=>!placed[n]);
