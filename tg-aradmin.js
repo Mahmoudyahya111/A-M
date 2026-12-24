@@ -925,6 +925,10 @@ window.TGArAdmin = (function () {
     var ps = root.querySelectorAll('p:not([data-ar]), .note:not([data-ar])');
     for (var q = 0; q < ps.length; q++) {
       var pe = ps[q];
+      /* A page that asks to be left in English (data-tgx-keep) must be left whole. This loop
+         replaces a paragraph by its exact dictionary match, and it did not ask the marker first,
+         so one sentence of a kept page came back in Arabic while the rest stayed English. */
+      if (pe.closest && pe.closest(SKIP)) continue;
       if (pe.querySelector('input,select,textarea,button')) continue;
       var pk = key(pe.textContent);
       if (!pk || !T[pk]) continue;
@@ -1005,6 +1009,7 @@ window.TGArAdmin = (function () {
     for (var j = 0; j < els.length; j++) {
       var el = els[j];
       if (el.getAttribute('data-ar') === '1') continue;
+      if (el.closest && el.closest(SKIP)) continue;
       var kk = el.tagName === 'OPTION' ? key(el.textContent) : key(el.getAttribute(el.tagName === 'OPTION' ? 'value' : 'placeholder') || el.getAttribute('title'));
       if (el.tagName === 'OPTION') kk = key(el.textContent);
       else if (el.hasAttribute('placeholder')) kk = key(el.getAttribute('placeholder'));

@@ -56,6 +56,7 @@ window.TGAn = (function () {
     return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2;
   }
   function avg(a) { return a && a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; }
+  function n1(n, word) { return fm(n) + ' ' + word + (Number(n) === 1 ? '' : 's'); }
   function items(o) { return Array.isArray(o.items) ? o.items : []; }
   function unitCount(o) { return items(o).reduce(function (s, x) { return s + num(x.qty || 1); }, 0); }
   function itemValue(o) { return items(o).reduce(function (s, x) { return s + num(x.qty || 1) * num(x.price); }, 0); }
@@ -104,8 +105,8 @@ window.TGAn = (function () {
       '.tga th,.tga td{padding:7px 6px;font-size:12.5px;vertical-align:top;overflow-wrap:anywhere}',
       '.tga th{font-weight:600;opacity:.85;white-space:normal}',
       '.tga td.n,.tga th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}',
-      '.tga .tga-bars{display:flex;align-items:flex-end;gap:2px;height:120px;margin:6px 0 4px;border-bottom:1px solid var(--line)}',
-      '.tga .tga-bar{flex:1 1 0;min-width:2px;background:var(--gold);opacity:.85;border-radius:3px 3px 0 0;min-height:2px}',
+      '.tga .tga-bars{display:flex;align-items:flex-end;gap:1px;height:120px;margin:6px 0 4px;border-bottom:1px solid var(--line);overflow:hidden}',
+      '.tga .tga-bar{flex:1 1 0;min-width:0;background:var(--gold);opacity:.85;border-radius:2px 2px 0 0;min-height:1px}',
       '.tga .tga-bar.zero{opacity:.22}',
       '.tga .tga-axis{display:flex;justify-content:space-between;font-size:11px;opacity:.7;gap:8px}',
       '.tga .tga-empty{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:12.5px;line-height:1.5;opacity:.9}',
@@ -426,7 +427,7 @@ window.TGAn = (function () {
      figure beside the headline number. Up is green and down is red, except on a measure where
      up is the bad direction (cancellations, refunds, waiting time); those pass invert. */
   function chip(cur, prev, invert) {
-    if (cur == null || prev == null) return '<span class="tga-chg tga-flat">nothing to compare with yet</span>';
+    if (cur == null || prev == null) return '';
     var g = prev === 0 ? (cur === 0 ? 0 : null) : (cur - prev) / Math.abs(prev);
     if (g === null) return '<span class="tga-chg ' + (invert ? 'tga-dn' : 'tga-up') + '">' + (invert ? '▲' : '▲') + ' new, the period before was zero</span>';
     if (g === 0) return '<span class="tga-chg tga-flat">no change on the period before</span>';
@@ -434,7 +435,7 @@ window.TGAn = (function () {
     return '<span class="tga-chg ' + (good ? 'tga-up' : 'tga-dn') + '">' + (up ? '▲' : '▼') + ' ' + Math.abs(g * 100).toFixed(Math.abs(g) < 0.1 ? 1 : 0) + '% vs the period before</span>';
   }
   function chipPP(cur, prev, invert) {
-    if (cur == null || prev == null) return '<span class="tga-chg tga-flat">nothing to compare with yet</span>';
+    if (cur == null || prev == null) return '';
     var d = (cur - prev) * 100;
     if (!isFinite(d)) return '';
     if (Math.abs(d) < 0.05) return '<span class="tga-chg tga-flat">no change on the period before</span>';
@@ -454,7 +455,9 @@ window.TGAn = (function () {
     var pre = [['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['month', 'This month'], ['all', 'All time']];
     return '<div class="tga-card">' +
       '<h3>The period these numbers cover</h3>' +
-      '<p class="tga-lede">Every figure on this page reads these two dates, and the change beside each headline figure is measured against the period of the same length straight before them (' + prettyDay(a.prevF) + ' to ' + prettyDay(a.prevT) + ').</p>' +
+      '<p class="tga-lede">Every figure on this page reads these two dates' +
+        (R.preset === 'all' ? ', and there is no period before all time, so no card carries a change.' :
+          ', and the change beside each headline figure is measured against the period of the same length straight before them (' + prettyDay(a.prevF) + ' to ' + prettyDay(a.prevT) + ').') + '</p>' +
       '<div class="tga-presets">' + pre.map(function (p) {
         return '<button type="button" data-tga-pre="' + p[0] + '"' + (R.preset === p[0] ? ' class="on"' : '') + '>' + p[1] + '</button>';
       }).join('') + '</div>' +
@@ -473,9 +476,9 @@ window.TGAn = (function () {
     var noDel = B.del.length === 0;
     return '<div class="tga-kpis">' +
       kcard('Revenue', noDel ? 'No orders delivered' : egp(B.rev), noDel ? '' : chip(B.rev, P.rev),
-        noDel ? 'nothing was delivered in this range' : B.del.length + ' order' + (B.del.length === 1 ? '' : 's') + ' delivered, at the total the customer paid') +
+        noDel ? 'nothing was delivered in this range' : n1(B.del.length, 'order') + ' delivered, at the total the customer paid') +
       kcard('Orders delivered', fm(B.del.length), chip(B.del.length, P.n),
-        B.placed.length + ' order' + (B.placed.length === 1 ? '' : 's') + ' placed in this range, ' + B.canc.length + ' cancelled') +
+        n1(B.placed.length, 'order') + ' placed in this range, ' + B.canc.length + ' cancelled') +
       kcard('Net profit', noDel ? 'No orders delivered' : egp(B.net), noDel ? '' : chip(B.net, P.net),
         noDel ? 'nothing came in, so there is nothing to take costs off' : 'revenue, less materials, expenses and refunds') +
       kcard('Average order value', noDel ? '-' : egp(B.aov), noDel ? '' : chip(B.aov, P.aov),
@@ -483,16 +486,25 @@ window.TGAn = (function () {
       kcard('Net margin', noDel ? '-' : pct(B.nm), noDel ? '' : chipPP(B.nm, P.nm),
         noDel ? 'needs at least one delivered order' : 'what is left of each 100 EGP, after everything') +
       kcard('Orders per 100 visits', a.conv == null ? 'No visits recorded' : (a.conv * 100).toFixed(1), a.conv == null ? '' : chipPP(a.conv, P.conv),
-        a.conv == null ? 'the store recorded no visits in this range' : fm(B.placed.length) + ' orders placed, ' + fm(a.T.sessions) + ' visits recorded by the store itself') +
+        a.conv == null ? 'the store recorded no visits in this range' : n1(B.placed.length, 'order') + ' placed, ' + n1(a.T.sessions, 'visit') + ' recorded by the store itself') +
       '</div>';
   }
 
   /* 1. what sold, and when */
   function secSales(a) {
-    var B = a.B, byDay = a.days <= 45;
-    var buckets = [], i, cur = R.f;
+    var B = a.B, byDay = a.days <= 45, byMonth = a.days > 400;
+    var buckets = [], i;
     if (byDay) {
       for (i = 0; i < a.days; i++) { buckets.push({ k: addDays(R.f, i), label: prettyShort(addDays(R.f, i)), rev: 0, n: 0, fee: 0, out: 0 }); }
+    } else if (byMonth) {
+      var d = new Date(R.f + 'T12:00:00');
+      d.setDate(1);
+      while (isoOf(d) <= R.t) {
+        var mk = isoOf(d).slice(0, 7);
+        var end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+        buckets.push({ k: mk, e: isoOf(end), label: d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }), rev: 0, n: 0, fee: 0, out: 0 });
+        d.setMonth(d.getMonth() + 1);
+      }
     } else {
       var step = 7;
       for (i = 0; i < a.days; i += step) {
@@ -504,6 +516,7 @@ window.TGAn = (function () {
     buckets.forEach(function (b) { idx[b.k] = b; });
     function bucketOf(k) {
       if (byDay) return idx[k] || null;
+      if (byMonth) return idx[String(k).slice(0, 7)] || null;
       var best = null;
       buckets.forEach(function (b) { if (k >= b.k && k <= b.e) best = b; });
       return best;
@@ -521,7 +534,8 @@ window.TGAn = (function () {
     var max = Math.max.apply(null, buckets.map(function (b) { return b.rev; }).concat([0]));
     var best = buckets.slice().sort(function (x, y) { return y.rev - x.rev; })[0];
     var any = max > 0;
-    var bars = any ? '<div class="tga-bars" role="img" aria-label="Revenue per ' + (byDay ? 'day' : 'week') + '">' +
+    var unit = byDay ? 'day' : byMonth ? 'month' : 'week';
+    var bars = any ? '<div class="tga-bars" role="img" aria-label="Revenue per ' + unit + '">' +
       buckets.map(function (b) {
         var h = max ? Math.max(2, Math.round(b.rev / max * 100)) : 2;
         return '<div class="tga-bar' + (b.rev ? '' : ' zero') + '" style="height:' + h + '%" title="' + esc(b.label + ': ' + egp(b.rev)) + '"></div>';
@@ -536,11 +550,11 @@ window.TGAn = (function () {
         'This fills as soon as an order is marked delivered. ' + (a.lastDelivery ? 'Your last delivery was on ' + prettyDay(a.lastDelivery) + '.' : ''));
     } else {
       body += '<div class="tga-card">' + bars +
-        note('Bars are revenue on delivered orders, by ' + (byDay ? 'day' : 'week') + '. The best ' + (byDay ? 'day' : 'week') + ' in this range was ' + esc(best.label) + ' with ' + egp(best.rev) + '. The table below has the exact figures, including the InstaPay fee you covered and the money that went out.') +
+        note('Bars are revenue on delivered orders, by ' + unit + '. The best ' + unit + ' in this range was ' + esc(best.label) + ' with ' + egp(best.rev) + '. The table below has the exact figures, including the InstaPay fee you covered and the money that went out.') +
         '</div>';
     }
     if (rows.length) {
-      body += table([col(byDay ? 'Day' : 'Week'), col('Orders', 1), col('Revenue', 1), col('InstaPay fee', 1), col('Money out', 1)], rows);
+      body += table([col(byDay ? 'Day' : byMonth ? 'Month' : 'Week'), col('Orders', 1), col('Revenue', 1), col('InstaPay fee', 1), col('Money out', 1)], rows);
     } else if (any) {
       body += empty('No day in this range had a delivery or a payment recorded.');
     }

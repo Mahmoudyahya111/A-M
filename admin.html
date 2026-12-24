@@ -118,7 +118,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-erp.js?v=289a"></script>
 <script src="tg-explain.js?v=19"></script>
 <script src="tg-explain-text.js?v=10"></script>
-<script src="tg-aradmin.js?v=49"></script>
+<script src="tg-aradmin.js?v=50"></script>
 <script src="tg-books.js?v=24"></script>
 <script src="tg-payinvoice.js?v=8"></script>
 <script src="tg-payroll.js?v=30"></script>
@@ -133,7 +133,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
 <script src="tg-kyb.js?v=5"></script>
 <script src="tg-invdoc.js?v=2"></script>
 <script src="tg-discounts.js?v=235a"></script>
-<script src="tg-analysis.js?v=1"></script>
+<script src="tg-analysis.js?v=3"></script>
 <script>
 /* Excel export is the only thing on this page that needs the 861 KB xlsx library, so it is fetched the
    first time an export button is pressed instead of on every admin open. */
@@ -1139,7 +1139,11 @@ const TABAR={'Orders':'الطلبات','Products':'المنتجات','Categories
 function admLang(){try{const l=localStorage.getItem('tg_adm_lang');if(l==='ar'||l==='en')return l}catch(e){}return 'en'}
 function headDraw(n){const ar=admLang()==='ar';const t=$('#pageTitle'),s2=$('#pageSub'),hd=$('#pageHead');if(hd)hd.setAttribute('dir',ar?'rtl':'ltr');
   if(t){t.textContent=(ar&&TABAR[n])?TABAR[n]:n;t.setAttribute('dir',ar?'rtl':'ltr');}
-  if(s2){const h=TABHELP[n];s2.innerHTML=h?(ar?('<span dir="rtl">'+esc(h[1])+'</span>'):('<span>'+esc(h[0])+'</span>')):'';s2.setAttribute('dir',ar?'rtl':'ltr');}
+  if(s2){const h=TABHELP[n];s2.innerHTML=h?(ar?('<span dir="rtl">'+esc(h[1])+'</span>'):('<span>'+esc(h[0])+'</span>')):'';s2.setAttribute('dir',ar?'rtl':'ltr');
+    /* the Data analysis page is English only, so its one line reads left to right even while the
+       admin around it is Arabic: a right-aligned English sentence is the same half-translation
+       this page exists to avoid. */
+    if(n==='Data analysis')s2.setAttribute('dir','ltr');}
   const sel=$('#admLang');if(sel)sel.value=admLang();}
 async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!=='Orders')ipStop();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',(b.getAttribute('data-tab')||b.textContent)===n));
   headDraw(n);
