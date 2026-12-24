@@ -255,6 +255,35 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
   table.atbl .a-n{display:block;font:600 17px Georgia,serif;overflow-wrap:anywhere}
   table.atbl .a-l{display:block;font-size:10.5px;line-height:1.3;letter-spacing:.04em;text-transform:uppercase;opacity:.55;margin-top:2px}
 }
+/* ---- Marketing content calendar on a phone: one card per post (drawn in tg-marketing.js) -----
+   The calendar table is 520px wide on a 390px screen. Above 560px none of this applies: every
+   wrapper is display:contents and the Open button does not exist, so the table is the table it
+   was. Below it each post is a card in the same frame as the order cards - the date with the
+   channel at the far end of the same line, the status pill and its chips under that, the first
+   lines of the caption, then Open. Behind Open: the whole caption and the three buttons, so a
+   thumb cannot change a post by accident. */
+.kc .k-open,.kc .k-full{display:none}
+.kc .k-date,.kc .k-chan,.kc .k-stat,.kc .k-prev,.kc .k-acts,.kc .k-acts2{display:contents}
+@media(max-width:560px){
+  #mkroot table.kc{display:block;width:100%;min-width:0;border-collapse:separate;border-spacing:0}
+  table.kc>tbody{display:block}
+  table.kc tr:first-child,table.kc tr[hidden]{display:none}
+  table.kc tr{display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:7px;
+    border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px;background:var(--cardSolid)}
+  table.kc td{display:contents}
+  table.kc .k-date{display:block;grid-column:1;font:600 15px Georgia,serif}
+  table.kc .k-chan{display:block;grid-column:2;justify-self:end;align-self:center;font-size:12px;opacity:.72}
+  table.kc .k-stat{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  table.kc .k-prev{grid-column:1/-1;display:block;font-size:13.5px;line-height:1.45;opacity:.9;overflow-wrap:anywhere}
+  table.kc .k-full{grid-column:1/-1;display:none;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+  table.kc tr.open .k-full{display:block}
+  table.kc tr.open .k-prev{display:none}
+  table.kc .uchip{grid-column:1/-1;justify-self:start}
+  table.kc .k-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;padding-top:10px;border-top:1px solid var(--line)}
+  table.kc .k-acts .k-open{display:block;flex:1 1 100%;padding:11px 12px;font-weight:600}
+  table.kc .k-acts2{display:none}
+  table.kc tr.open .k-acts2{display:flex;flex-wrap:wrap;gap:6px}
+}
 </style><style>/* A strip of tabs that runs past the edge should look like it continues, not like a word was
   cut: a soft fade at the outer edge and a snap so a tab lands whole when the thumb lets go. */
 .bk-tabs{scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 26px);mask-image:linear-gradient(to left,transparent 0,#000 26px)}
