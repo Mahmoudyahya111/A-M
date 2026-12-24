@@ -40,3 +40,42 @@ fix, same conditions.
   and leaving dead controls, and a failed profile read says the service could not be reached.
 
 Nothing in the sign-in flow changed: same calls, same redirects, same two-factor step.
+
+
+## The second half: the page that came back was the old page (#438)
+
+His screenshot settles it: no tab row at all, not two empty pills. That is the login page from
+before the Sign in / Create account tabs existed, so his phone was painting a cached copy.
+
+GitHub Pages answers `cache-control: max-age=600` for `login.html` (checked on the live file), with
+an ETag. Ten minutes of stale HTML per URL is enough for an installed app to show the old page and
+then catch up.
+
+### The mechanism
+
+- `build.json` at the repo root: `{"build":"2026-12-24.437"}`.
+- The same string is in the page as `BUILD`, and the page writes it to `<html data-build="...">` so
+  which copy rendered is visible in the DOM.
+- A small check in the head asks for `build.json` with a cache-busting query. If the deployed build
+  is different, it reloads once to `login.html?b=<build>`. A URL the browser has never seen cannot
+  be answered from its cache, so the fresh copy is what renders.
+- It cannot loop: the reload carries `?b=`, which stops the check on the fresh copy, and a second
+  attempt in the same session is refused through sessionStorage.
+- The one static link to the page (my-orders.html) carries the build, so a tap from there lands on
+  the current page even while the old one is still cached.
+
+### Proof, on a local server that sends the same max-age=600
+
+1. Deploy build A, load the page in a browser profile that keeps its cache: the DOM says
+   `data-build="A-old"`.
+2. Deploy build B without touching the browser. Load the same URL again: the DOM says
+   `data-build="B-new"`, and "Create account" is on the page. The cached A page detected B and
+   reloaded once.
+3. Control, with the check switched off and the same two steps: the second load still says
+   `data-build="C-old"` after D was deployed. That is the fault he saw, reproduced.
+
+### The one thing this cannot do
+
+A page cached *before* this build has no code in it to run the check, so the very first stale load
+after this deploy cannot heal itself; it heals when the ten-minute cache expires, or on the next
+reload. From this build onward it cannot happen again.
