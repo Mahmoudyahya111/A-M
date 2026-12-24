@@ -79,3 +79,25 @@ then catch up.
 A page cached *before* this build has no code in it to run the check, so the very first stale load
 after this deploy cannot heal itself; it heals when the ten-minute cache expires, or on the next
 reload. From this build onward it cannot happen again.
+
+
+## The regression I caused (#439)
+
+#437 put every word of the card in the markup and, at the same time, wrapped the page's inline
+script in a `try` so a failed library would not leave a blank page. The closing brace for that `try`
+was missing: the `}` after `signed=p;panel(p);` closed the `if(p.status==='approved')` block, and
+the parser died on `catch`. One unclosed brace, and the entire inline script - tab switching, Sign
+in, Create account, Show, Forgot password, Continue without signing in, العربية, Light/dark - was
+never parsed, so no handler existed. Because the words now live in the markup, the page still looked
+complete. That is exactly why it was not caught: #437's own proof was a screenshot, and a screenshot
+cannot press a button.
+
+Checks now run before pushing a change to this page:
+- `node --check` on every inline script of every page in the repo. Only `ld+json` blocks are skipped.
+  At the time of the fix this was the only failing page in the repo.
+- On the live page in a browser: `#go.onclick` and `#tabs.onclick` are functions, clicking the theme
+  button flips the theme, clicking Create account changes the title, `#msg` is empty, and the console
+  has no exception.
+
+The cache guard from #438 is not implicated: the page never reloaded, and the failure is identical
+with the guard removed.

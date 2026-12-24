@@ -8,7 +8,7 @@
    build that is actually deployed and reloads once when they differ. It cannot loop: the reload
    carries ?b=<build>, and a second attempt in the same session is refused. */
 (function () {
-  var BUILD = '2026-12-24.437';
+  var BUILD = '2026-12-24.439';
   try { document.documentElement.setAttribute('data-build', BUILD); } catch (e) {}
   try {
     var q = new URLSearchParams(location.search);
@@ -148,5 +148,5 @@ function panel(p){['#ttl','#tabs','#chips','#nm','#em','.pwrap','#note','#go','#
   if(location.hash.includes('type=recovery'))return;const p=await TG.profile();
   if(p&&p.status==='approved'){
     if(p.mfa_required&&p.role!=='customer'&&await TGMFA.level()!=='aal2'){hideForm();return TGMFA.start({el:$('#mfa'),onDone:()=>route(p),onAbort:async()=>{await TG.signOut();location.reload();}});}
-    signed=p;panel(p);}catch(e){msg('',1,'Could not reach the sign-in service. Check the connection and reload the page.');}})();
+    signed=p;panel(p);}}catch(e){msg('',1,'Could not reach the sign-in service. Check the connection and reload the page.');}})();
 </script><script src="tg-aurora.js?v=7"></script></body></html>
