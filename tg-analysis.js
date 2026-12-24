@@ -93,7 +93,8 @@ window.TGAn = (function () {
       '.tga{min-width:0;--tga-r:14px}',
       '.tga .tga-hero{position:relative;border-radius:14px;padding:16px;margin:0 0 14px;',
       'background:var(--card);border:1px solid var(--line)}',
-      '.tga .tga-heroIn{position:relative;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between}',
+      '.tga .tga-bar{position:relative;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:12px 0 0}',
+      '.tga .tga-dates{margin:0}',
       '.tga .tga-hi{font:600 22px/1.2 Georgia,serif}',
       '.tga .tga-sub{font-size:12.5px;opacity:.75;margin-top:5px}',
       '.tga .tga-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--tga-r);padding:15px;margin:0 0 12px;min-width:0}',
@@ -111,7 +112,7 @@ window.TGAn = (function () {
       'html[data-tg-theme=dark] .tga .tga-up,html[data-theme=dark] .tga .tga-up{color:#63d18d}',
       'html[data-tg-theme=dark] .tga .tga-dn,html[data-theme=dark] .tga .tga-dn{color:#ff8f85}',
       '.tga .tga-sec{margin:0 0 14px}',
-      '.tga .tga-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;margin:0 0 14px;align-items:start;min-width:0}',
+      '.tga .tga-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:14px;margin:0 0 14px;align-items:start;min-width:0}',
       '.tga .tga-grid .tga-sec{margin:0;min-width:0}',
       '@media(max-width:900px){.tga .tga-grid{grid-template-columns:1fr}}',
       '.tga .tga-sec>h3{margin:0 0 4px;font:600 16px Georgia,serif}',
@@ -151,7 +152,7 @@ window.TGAn = (function () {
       '.tga .tga-presets{display:flex;flex-wrap:wrap;gap:6px;margin:0}',
       '.tga .tga-presets button{padding:6px 11px;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:99px;cursor:pointer;font-size:12px}',
       '.tga .tga-presets button.on{background:var(--gold);color:#16110a;border-color:var(--gold);font-weight:600}',
-      '.tga .tga-dates{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:10px 0 0}',
+      '.tga .tga-dates{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}',
       '.tga .tga-dates label{font-size:11.5px;opacity:.8}',
       '.tga .tga-flag{color:#b3261e;font-weight:600}',
       'html[data-tg-theme=dark] .tga .tga-flag,html[data-theme=dark] .tga .tga-flag{color:#ff8f85}',
@@ -522,19 +523,18 @@ window.TGAn = (function () {
   function rangeCard(a) {
     var pre = [['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['month', 'This month'], ['all', 'All time']];
     return '<div class="tga-hero">' +
-      '<div class="tga-heroIn">' +
       '<div style="min-width:0"><div class="tga-hi">How the shop is doing</div>' +
       '<div class="tga-sub">' + span() + ' · ' + a.days + ' day' + (a.days === 1 ? '' : 's') +
       (R.preset === 'all' ? ' · all time, so no change is shown' : ' · compared with ' + prettyDay(a.prevF) + ' to ' + prettyDay(a.prevT)) + '</div></div>' +
+      '<div class="tga-bar">' +
       '<div class="tga-presets">' + pre.map(function (p) {
         return '<button type="button" data-tga-pre="' + p[0] + '"' + (R.preset === p[0] ? ' class="on"' : '') + '>' + p[1] + '</button>';
       }).join('') + '</div>' +
-      '</div>' +
       '<div class="tga-dates">' +
       '<label>From ' + TGDate.html({ id: 'tgaF', value: R.f }) + '</label>' +
       '<label>To ' + TGDate.html({ id: 'tgaT', value: R.t }) + '</label>' +
       '<button class="b p" type="button" id="tgaShow">Show</button>' +
-      '</div>' +
+      '</div></div>' +
       note('Every figure on this page reads these two dates. A day here is the Cairo day, so an order counts on the day it happened where you are. ' +
         'This page is in English only, as you asked; the rest of the admin still switches to Arabic with the language box at the top.') +
       '</div>';
@@ -766,7 +766,8 @@ window.TGAn = (function () {
     } else {
       body += table([col('Month'), col('Orders', 1), col('Fee covered', 1), col('Revenue', 1), col('Share of revenue', 1)],
         a.months.map(function (m) {
-          return [esc(m.m), fm(m.orders), money(m.fee), money(m.rev), m.rev ? pct(m.fee / m.rev) : '-'];
+          var ml = (function () { var d2 = new Date(m.m + '-01T12:00:00'); return isNaN(d2) ? m.m : d2.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); })();
+          return [esc(ml), fm(m.orders), money(m.fee), money(m.rev), m.rev ? pct(m.fee / m.rev) : '-'];
         }));
       body += note('The fee is already off the revenue: an InstaPay order is charged at the total after the fee was taken off. It is a payment cost, not a promotion, so it is kept apart from discount codes. ' +
         'Cash-on-delivery orders carry none.');

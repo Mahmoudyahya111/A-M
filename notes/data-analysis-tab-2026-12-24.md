@@ -119,3 +119,20 @@ themes follow his own tokens.
 
 Real data only, unchanged: the donut draws an empty ring when there is nothing to split, the chart
 is not drawn at all when nothing was delivered, and every empty state still names what fills it.
+
+## The filter bar and the board (#436b)
+
+After his second clarification ("the idea that looks to be the same but with elegance theme and the
+data analytics filters"), two adjustments:
+
+- The range controls sit together in one bar: the five presets on the left, the two dates and Show
+  on the right, wrapping onto their own lines on a phone. No segment filter was invented: the only
+  slice the store can honestly filter by today is the dates, so nothing dead was drawn.
+- The middle six sections sit on a board of two columns above 900px and one column below, so the
+  page reads as a dashboard rather than a stack. The month names in the InstaPay table read
+  "October 2026" instead of "2026-10".
+
+Verified by rendering the real `tg-analysis.js` in a local harness (the admin's own tokens, his
+`tg-theme.css`, his `<style>` block) at 1500px and 390px, in both themes. The harness used fixture
+rows only to exercise the chart, the donut and the pills; it is not in the repo and nothing from it
+is on the site.
