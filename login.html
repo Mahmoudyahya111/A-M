@@ -30,16 +30,17 @@ small{display:block;opacity:.75;margin:-4px 0 12px;font-size:12px}.h{display:non
 </head><body>
 <div class="box">
   <a href="index.html" aria-label="TELEGANT home"><img src="MEBG-GOLDEN.png" alt="TELEGANT"></a>
-  <h1 id="ttl"></h1>
-  <div class="tabs" id="tabs"><button data-m="in" class="on" data-k="t_in"></button><button data-m="up" data-k="t_up"></button></div>
-  <input id="nm" class="h" data-p="p_name" autocomplete="name">
-  <input id="em" type="email" data-p="p_email" autocomplete="email">
-  <div class="pwrap"><input id="pw" type="password" data-p="p_pw" autocomplete="current-password"><button type="button" id="eye"></button></div>
-  <button class="go" id="go"></button><p class="msg" id="msg"></p>
+  <h1 id="ttl">Sign in</h1>
+  <div class="tabs" id="tabs"><button data-m="in" class="on" data-k="t_in">Sign in</button><button data-m="up" data-k="t_up">Create account</button></div>
+  <input id="nm" class="h" data-p="p_name" autocomplete="name" placeholder="Full name">
+  <input id="em" type="email" data-p="p_email" autocomplete="email" placeholder="Email">
+  <div class="pwrap"><input id="pw" type="password" data-p="p_pw" autocomplete="current-password" placeholder="Password"><button type="button" id="eye">Show</button></div>
+  <button class="go" id="go">Sign in</button><p class="msg" id="msg"></p>
   <div id="mfa" class="h"></div>
-  <button class="lnk" id="fg" data-k="forgot"></button><button class="lnk" id="bk" data-k="back"></button>
-  <button class="lnk" id="lg"></button><button class="lnk" id="th" data-k="theme"></button>
+  <button class="lnk" id="fg" data-k="forgot">Forgot password / owner: set password</button><button class="lnk" id="bk" data-k="back">Continue without signing in</button>
+  <button class="lnk" id="lg">العربية</button><button class="lnk" id="th" data-k="theme">Light / dark</button>
 </div>
+<noscript><p class="msg">Signing in needs JavaScript. Turn it on, or continue without signing in from the shop.</p></noscript>
 <script src="supabase.min.js?v=2.45.4"></script>
 <script src="tg-core.js?v=627c374b"></script><script src="tg-ui.js?v=849733e0"></script><script src="tg-mfa.js?v=4"></script>
 <script>
@@ -109,8 +110,13 @@ function panel(p){['#ttl','#tabs','#chips','#nm','#em','.pwrap','#note','#go','#
   d.innerHTML='<h1></h1><p id="who"></p><p id="lk"></p><button class="lnk" id="so"></button>';d.querySelector('h1').textContent=T('signed');$('#who').textContent=p.email+' ('+p.role+')';
   const L=[];if(p.role==='owner')L.push(['admin.html',T('admin')]);if(p.role==='support')L.push(['chat-admin.html',T('chat')]);if(p.role==='manufacturer'||p.role==='delivery')L.push(['staff.html',T('staff')]);if(p.role==='customer')L.push(['my-orders.html',T('orders')],['shop.html',T('shop')]);
   $('#lk').innerHTML=L.map(x=>'<a href="'+x[0]+'">'+x[1]+'</a>').join(' &nbsp; ');$('#so').textContent=T('so');$('#so').onclick=async()=>{await TG.signOut();location.reload()};}
-(async()=>{view('in');if(location.hash.includes('type=recovery'))return;const p=await TG.profile();
+/* The card is drawn before this runs, so a slow or failed library can no longer leave the page
+   looking broken: the words are in the markup and this only fills in the rest. */
+(async()=>{try{view('in');}catch(e){}
+  if(!window.TG||!TG.sb){msg('',1,'The sign-in library did not load. Check the connection and reload the page.');return;}
+  try{
+  if(location.hash.includes('type=recovery'))return;const p=await TG.profile();
   if(p&&p.status==='approved'){
     if(p.mfa_required&&p.role!=='customer'&&await TGMFA.level()!=='aal2'){hideForm();return TGMFA.start({el:$('#mfa'),onDone:()=>route(p),onAbort:async()=>{await TG.signOut();location.reload();}});}
-    signed=p;panel(p);}})();
+    signed=p;panel(p);}catch(e){msg('',1,'Could not reach the sign-in service. Check the connection and reload the page.');}})();
 </script><script src="tg-aurora.js?v=7"></script></body></html>
