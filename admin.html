@@ -170,6 +170,42 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
   table.utbl tr.open .u-acts2{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
   table.utbl tr.open .u-danger{margin-inline-start:auto;border-inline-start:1px solid var(--line);padding-inline-start:8px}
 }
+/* ---- Products on a phone: one card per product ---------------------------------------------
+   The table is 981px wide on a 390px screen and the six size boxes are why: they cannot be
+   squeezed. Above 560px none of this applies. Below it each row is a card - the name and its
+   tags on top, the price and the total stock under it - with Open for the category picker, the
+   price field, the six size boxes, the offer fields, the picture and Save / Remove offer /
+   Archive. The two boxes a thumb can hit by accident, price and stock, are behind Open and away
+   from Archive. */
+.ptbl .p-price,.ptbl .p-stock,.ptbl .p-cat,.ptbl .p-open,.ptbl .p-l{display:none}
+@media(max-width:560px){
+  table.ptbl{display:block;width:100%;min-width:0;border-collapse:separate;border-spacing:0}
+  table.ptbl>tbody{display:block}
+  table.ptbl tr:first-child,table.ptbl tr[hidden]{display:none}
+  table.ptbl tr{display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:4px;
+    grid-template-areas:"name name" "price stock";
+    border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px;background:var(--cardSolid)}
+  table.ptbl td{display:contents}
+  table.ptbl td>br{display:none}
+  table.ptbl .p-name{grid-area:name;font:600 16px Georgia,serif;overflow-wrap:anywhere}
+  table.ptbl .p-price{grid-area:price;display:block;font-weight:600}
+  table.ptbl .p-stock{grid-area:stock;display:block;justify-self:end;font-size:12px;opacity:.75}
+  table.ptbl .p-cat{display:inline-block;font-size:12px;opacity:.8}
+  table.ptbl .p-acts{grid-column:1/-1;order:9;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+  table.ptbl .p-acts .p-open{display:block;width:100%;padding:11px 12px;font-weight:600}
+  table.ptbl .p-d{display:none;grid-column:1/-1;order:1}
+  table.ptbl tr.open .p-d{display:block}
+  table.ptbl tr.open .p-l{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.5;margin:10px 0 2px}
+  table.ptbl .p-pricebox input,table.ptbl .p-catbox select{width:100%;box-sizing:border-box;margin:0;font-size:16px}
+  table.ptbl .p-offer input{width:100%;box-sizing:border-box;font-size:16px}
+  table.ptbl .p-sizebox>div{width:100%!important}
+  table.ptbl .p-sizebox input{width:100%!important;font-size:16px}
+  table.ptbl .p-sizebox label{font-size:11px!important}
+  table.ptbl .p-pic img{width:96px;height:96px}
+  table.ptbl .p-pic input[type=file]{width:100%;box-sizing:border-box}
+  table.ptbl tr.open .p-acts2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  table.ptbl tr.open .p-danger{margin-inline-start:auto;border-inline-start:1px solid var(--line);padding-inline-start:8px}
+}
 </style><style>/* A strip of tabs that runs past the edge should look like it continues, not like a word was
   cut: a soft fade at the outer edge and a snap so a tab lands whole when the thumb lets go. */
 .bk-tabs{scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 26px);mask-image:linear-gradient(to left,transparent 0,#000 26px)}
@@ -945,6 +981,7 @@ function uRow(u,mfaCell){
     `<button class="b" data-rs="${esc(u.email)}">Send set-password link</button> <button class="b" data-ad="${u.id}" data-who="${esc(u.full_name||u.email)}">Saved addresses</button>${remove?' '+remove:''}</span>`;
   return [cMail,cName,cRole,cStatus,cWhen,cMfa,cActs];
 }
+const ptbl=(h,r)=>`<div class="card"><table class="ptbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-label="${esc(h[i]||'')}">${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
 const TABS={
  async 'Data analysis'(){if(!window.TGAn)return '<div class="card">The analysis page did not load. Reload the admin and try again.</div>';return await TGAn.render();},
  async 'Factory and receiving'(){return await TGFactory.render();},
@@ -1012,11 +1049,17 @@ async 'Staff speed'(){return await speedTab();},
   return `<div class="card"><div class="row"><label>Show products in <select id="pfil"><option value="">All categories</option>${(cats||[]).slice().sort((x,y)=>clabel(x,cats).localeCompare(clabel(y,cats))).map(c=>`<option value="${c.id}"${String(c.id)===PF?' selected':''}>${esc(clabel(c,cats))}</option>`).join('')}</select></label></div></div><div class="card"><h3>Add product</h3><div class="row"><input id="pn" placeholder="Name (EN)"><input id="pa" placeholder="Name (AR)">
    <input id="pp" type="number" placeholder="Price EGP"><input id="ps" type="number" min="0" placeholder="Stock (total, split across sizes)"><select id="pc">${co(PF)}</select><input id="pi" placeholder="Image URL (or upload after adding)"><button class="b p" id="addP">Add</button></div></div>`+
    `<p>Pick a new picture and press Save to replace the current one. Offer = fill the offer price (lower than the price), then Save. Remove offer clears it.</p>`+
-   tbl(['Product','Category','Price (EGP)','Stock by size','Offer','Picture','Actions'],(data||[]).filter(p=>!PF||String(p.category_id)===PF).map(p=>[`<b>${esc(p.name_en)}</b>${p.name_ar?`<br><small>${esc(p.name_ar)}</small>`:''}${p.archived?'<br><span class="tag">archived</span>':''}${p.stock<=0?'<br><span class="tag">out of stock</span>':''}`,
-   `<select name="cat">${co(p.category_id)}</select>`,`<input name="price" type="number" min="0" value="${esc(p.price)}">`,sizeCell(p),
-   `<input name="sale" type="number" min="0" placeholder="Offer price" value="${esc(p.sale_price??'')}"><br><input name="label" placeholder="Label e.g. -15%" value="${esc(p.offer_label||'')}"><br>${TGDate.html({name:'ends',value:p.offer_ends_at||'',width:'140px'})}`,
-   `<img src="${esc(p.image_url||'')}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px;display:block;margin-bottom:6px"><input name="file" type="file" accept="image/*" style="width:150px">`,
-   `<span data-pid="${p.id}"><button class="b p" data-pu>Save</button> <button class="b" data-ro>Remove offer</button> <button class="b" data-pr="${p.archived?0:1}">${p.archived?'Restore':'Archive'}</button></span>`]));},
+   ptbl(['Product','Category','Price (EGP)','Stock by size','Offer','Picture','Actions'],(data||[]).filter(p=>!PF||String(p.category_id)===PF).map(p=>{
+   const catName=(cats||[]).find(c=>String(c.id)===String(p.category_id));
+   return [`<b class="p-name">${esc(p.name_en)}</b>${p.name_ar?`<br><small class="p-d p-ar" data-label="Name in Arabic">${esc(p.name_ar)}</small>`:''}${p.archived?'<br><span class="tag">archived</span>':''}${p.stock<=0?'<br><span class="tag">out of stock</span>':''}`,
+   `<span class="p-cat">${catName?esc(clabel(catName,cats)):'No category'}</span><span class="p-d p-catbox"><span class="p-l">Category</span><select name="cat">${co(p.category_id)}</select></span>`,
+   `<span class="p-price">${fm(p.price)} EGP</span><span class="p-d p-pricebox"><span class="p-l">Price (EGP)</span><input name="price" type="number" min="0" value="${esc(p.price)}"></span>`,
+   `<span class="p-stock">${esc(p.stock)} in stock</span><span class="p-d p-sizebox"><span class="p-l">Stock by size</span>${sizeCell(p)}</span>`,
+   `<span class="p-d p-offer"><span class="p-l">Offer</span><input name="sale" type="number" min="0" placeholder="Offer price" value="${esc(p.sale_price??'')}"><br><input name="label" placeholder="Label e.g. -15%" value="${esc(p.offer_label||'')}"><br>${TGDate.html({name:'ends',value:p.offer_ends_at||'',width:'140px'})}</span>`,
+   `<span class="p-d p-pic"><span class="p-l">Picture</span><img src="${esc(p.image_url||'')}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px;display:block;margin-bottom:6px"><input name="file" type="file" accept="image/*" style="width:150px"></span>`,
+   `<span class="p-acts"><button class="b p p-open" type="button" data-po="1" aria-expanded="false">Open</button></span><span class="p-d p-acts2"><span data-pid="${p.id}"><button class="b p" data-pu>Save</button> <button class="b" data-ro>Remove offer</button> <span class="p-danger"><button class="b" data-pr="${p.archived?0:1}">${p.archived?'Restore':'Archive'}</button></span></span></span>`];
+  }));},
+
  async Accounting(){const d=await bizLoad();window.__bd=d;/* which entries are already in the journal, read once for the table */let booked={};try{const bq=await sb.from('book_journal').select('source_id').eq('source','ledger').eq('void',false);(bq.data||[]).forEach(x=>{booked[x.source_id]=1;});}catch(e){}/* the invoice document behind each entry, read once for the whole table: the rows carry no file, only the path record */let docsBy={};if(ISOWNER){try{const r=await sb.from('ledger_docs').select('id,ledger_id,name,size');(r.data||[]).forEach(x=>{docsBy[x.ledger_id]=x;});}catch(e){}}const{B,P}=bizPair(d),stm=await stmtSection(),led=d.ls.slice().sort((x,y)=>String(y.entry_date).localeCompare(String(x.entry_date))).slice(0,200);
   const rb=(k,n)=>`<button class="b p" data-rp="${k}" data-fmt="pdf">${n} PDF</button><button class="b" data-rp="${k}" data-fmt="xlsx">${n} Excel</button>`;
   const noDel=B.n===0,arA=admLang()==='ar';
@@ -1285,7 +1328,7 @@ async function show(n){if(!TABS[n]||(!ISOWNER&&MYTABS.indexOf(n)<0))return;if(n!
    disabled and dimmed, with the reason in their tooltip, and the View only line sits at the top.
    What only reads, filters, opens or downloads is left alone. The database refuses the writes anyway;
    this is so nobody has to press a button to find out. */
-const RO_KEEP='[data-oo],[data-uo],[data-rp],[data-xl],[data-ostog],a[href],#osrch,#clq,#spf,#spt,#df,#dt,#applyD,#spApply,#spAll,#clGo,#tgaF,#tgaT,#tgaShow,[data-tga-pre]';
+const RO_KEEP='[data-oo],[data-uo],[data-po],[data-rp],[data-xl],[data-ostog],a[href],#osrch,#clq,#spf,#spt,#df,#dt,#applyD,#spApply,#spAll,#clGo,#tgaF,#tgaT,#tgaShow,[data-tga-pre]';
 const RO_TEXT=/^(pdf|excel|copy|show|open|close|back|all orders|search|apply|download|view|history|sent|resolved|cancelled|everything|waiting|refresh|report)\b/i;
 function applyViewOnly(tab){
   if(CANEDIT(tab))return;
@@ -1380,6 +1423,7 @@ $('#v').addEventListener('change',async e=>{const t=e.target;
   if(t.id==='pfil'){PF=t.value;show('Products');}
   if(t.dataset.nm){const r=await sb.from('profiles').update({full_name:t.value.trim()}).eq('id',t.dataset.nm);if(r.error)alert(r.error.message);}});
 $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.closest('button'))return;
+  if('po' in d){const tr=t.closest('tr');if(!tr)return;const open=tr.classList.toggle('open');t.textContent=open?'Close':'Open';t.setAttribute('aria-expanded',open?'true':'false');return;}
   if('uo' in d){const tr=t.closest('tr');if(!tr)return;const open=tr.classList.toggle('open');t.textContent=open?'Close':'Open';t.setAttribute('aria-expanded',open?'true':'false');return;}
   if('oo' in d){const tr=t.closest('tr');if(!tr)return;const open=tr.classList.toggle('open');t.textContent=open?'Close':'Open';t.setAttribute('aria-expanded',open?'true':'false');return;}
   if(d.ib){const m=$('#ptIbMsg');
