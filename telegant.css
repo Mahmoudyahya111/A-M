@@ -381,7 +381,7 @@ main{display:block;}
 @media (max-width:820px){
   .hamburger{display:block;}
   .nav-menu-panel{
-    position:fixed; right:0; left:auto; top:0; height:100vh; width:min(80vw,320px);
+    position:fixed; right:0; left:auto; top:0; height:100vh;height:100dvh; width:min(80vw,320px);
     background:var(--bg-elevated); flex-direction:column; align-items:stretch; justify-content:flex-start;
     padding:90px 28px 28px; transform:translateX(100%); transition:transform var(--transition); gap:26px;
     box-shadow:var(--shadow); z-index:99; overflow-y:auto;
