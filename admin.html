@@ -232,6 +232,29 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
   table.mtbl tr.open .m-d{display:block}
   table.mtbl tr.open .m-l{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.5;margin:10px 0 2px}
 }
+/* ---- Analytics on a phone: one card per page, campaign or line -------------------------------
+   Same frame as the Orders card - one border, one radius, one padding, one background - because
+   this is the same admin on the same phone. Three tables on this tab each run past a 390px
+   screen (620px, 620px and 727px wide), so below 560px each row is a card: the page or campaign
+   name on its own line, then every figure under it with its own small label in the same style as
+   the labels behind Open on the other cards. Nothing on this tab is pressable, so no card has
+   Open: a figure is not an action. Above 560px not one line of this applies - the wrappers are
+   display:contents, so the table lays out exactly as it did before they were added. */
+.atbl .a-l{display:none}
+.atbl .a-fig,.atbl .a-name{display:contents}
+@media(max-width:560px){
+  table.atbl{display:block;width:100%;min-width:0;border-collapse:separate;border-spacing:0}
+  table.atbl>tbody{display:block}
+  table.atbl tr:first-child,table.atbl tr[hidden]{display:none}
+  table.atbl tr{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;row-gap:11px;
+    border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px;background:var(--cardSolid)}
+  table.atbl td{display:contents}
+  table.atbl td>br{display:none}
+  table.atbl .a-name{display:block;grid-column:1/-1;font-weight:600;overflow-wrap:anywhere}
+  table.atbl .a-fig{display:block;min-width:0}
+  table.atbl .a-n{display:block;font:600 17px Georgia,serif;overflow-wrap:anywhere}
+  table.atbl .a-l{display:block;font-size:10.5px;line-height:1.3;letter-spacing:.04em;text-transform:uppercase;opacity:.55;margin-top:2px}
+}
 </style><style>/* A strip of tabs that runs past the edge should look like it continues, not like a word was
   cut: a soft fade at the outer edge and a snap so a tab lands whole when the thumb lets go. */
 .bk-tabs{scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 26px);mask-image:linear-gradient(to left,transparent 0,#000 26px)}
@@ -546,8 +569,8 @@ async function liveHtml(){
  if(error)return '<div class="card">Could not load live visitors: '+esc(error.message)+'</div>';
  const pages=L.pages||[],camps=L.campaigns||[];
  return '<div class="row">'+kpi('Visitors right now',L.now)+kpi('From Meta ads',L.ads)+kpi('Organic / direct / other',L.organic)+'</div>'+
-  '<h3 style="margin:14px 0 6px">Live per page</h3>'+tbl(['Page','Visitors now','From Meta ads'],pages.map(r=>[esc(r.path),r.visitors,r.ads]))+
-  '<h3 style="margin:14px 0 6px">Live campaigns</h3>'+tbl(['Campaign','Platform','Visitors now'],camps.map(c=>[esc(c.campaign),esc(c.platform||'-'),c.visitors]))+
+  '<h3 style="margin:14px 0 6px">Live per page</h3>'+atbl(['Page','Visitors now','From Meta ads'],pages.map(r=>[esc(r.path),r.visitors,r.ads]))+
+  '<h3 style="margin:14px 0 6px">Live campaigns</h3>'+atbl(['Campaign','Platform','Visitors now'],camps.map(c=>[esc(c.campaign),esc(c.platform||'-'),c.visitors]))+
   '<p><small>Counts people with a TELEGANT page open in the last 90 seconds. Updates every 15 seconds. It is a minimum: ad blockers and in-app browsers hide some visitors. Campaign names need UTM-tagged links.</small></p>';
 }
 async function liveBlock(){
@@ -1007,6 +1030,11 @@ function uRow(u,mfaCell){
     `<button class="b" data-rs="${esc(u.email)}">Send set-password link</button> <button class="b" data-ad="${u.id}" data-who="${esc(u.full_name||u.email)}">Saved addresses</button>${remove?' '+remove:''}</span>`;
   return [cMail,cName,cRole,cStatus,cWhen,cMfa,cActs];
 }
+/* The Analytics tables: the same card shape as the orders, with the name on its own line and
+   every figure under it carrying its own small label. Nothing on this tab is pressable, so no
+   card has Open - a figure is not an action. The labels are real elements, so the Arabic pass
+   reaches them. */
+const atbl=(h,r)=>`<div class="card"><table class="atbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-label="${esc(h[i]||'')}">${i?`<span class="a-fig"><span class="a-n">${c}</span><span class="a-l">${esc(h[i]||'')}</span></span>`:`<span class="a-name">${c}</span>`}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
 const ptbl=(h,r)=>`<div class="card"><table class="ptbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-label="${esc(h[i]||'')}">${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
 const TABS={
  async 'Data analysis'(){if(!window.TGAn)return '<div class="card">The analysis page did not load. Reload the admin and try again.</div>';return await TGAn.render();},
@@ -1016,7 +1044,7 @@ const TABS={
  async Size(){return await sizeTab();},
  async Analytics(){const{data}=await sb.from('page_stats').select('*').order('views',{ascending:false});
   return await liveBlock()+`<h3 style="margin:18px 0 6px">Last 30 days</h3><p> "Engaged" = stayed 15s or scrolled. "Left without engaging" = viewed but did neither.</p>`+
-   tbl(['Page','Views','Unique visitors','Engaged','Left without engaging','Clicked out of site'],
+   atbl(['Page','Views','Unique visitors','Engaged','Left without engaging','Clicked out of site'],
    (data||[]).map(r=>[esc(r.page),r.views,r.visitors,r.engaged,Math.max(r.sessions-r.engaged,0),r.exits]))+await metaAds()+await sizeStatsBlock();},
 async 'Staff speed'(){return await speedTab();},
  async Orders(){const[{data},ip,il]=await Promise.all([sb.from('orders').select('*').order('created_at',{ascending:false}).limit(300),sb.from('site_settings').select('value').eq('key','instapay').maybeSingle(),sb.from('instapay_links').select('order_id,sent_at,uploads,last_upload_at,expires_at,created_at')]);
