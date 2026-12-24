@@ -30,6 +30,7 @@ const BASE = String(opt('base', 'https://mahmoudyahya111.github.io/A-M/')).repla
 const OUT = String(opt('out', 'smoke-report.txt'));
 const ONLY = opt('only', '') ? String(opt('only', '')).split(',').map((s) => s.trim()) : null;
 const VERBOSE = !!opt('verbose', false);
+const VISUAL = !!opt('visual', false);
 const SETTLE_MS = Number(opt('settle', 1200));
 const PAGE_TIMEOUT = Number(opt('timeout', 20000));
 
@@ -327,6 +328,25 @@ async function runPage(cdp, page, deployedBuild) {
   });
 
   await cdp.send('Page.enable', {}, S);
+  if (VISUAL) {
+    // every width a person actually uses, phone first
+    for (const w of [360, 390, 768, 1440]) {
+      await cdp.send('Emulation.setDeviceMetricsOverride', { width: w, height: 800, deviceScaleFactor: 2, mobile: w < 500 }, S);
+      await sleep(600);
+      const m = await cdp.send('Runtime.evaluate', { returnByValue: true, expression: `(() => {
+        const de = document.documentElement;
+        const wide = [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > de.clientWidth + 1 && getComputedStyle(e).position !== 'fixed'; }).slice(0, 5).map(e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + (e.className || '').toString().split(' ')[0]));
+        const small = [...document.querySelectorAll('button,a,input,select')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.width < 28 || r.height < 28); }).length;
+        return JSON.stringify({ scrollW: de.scrollWidth, clientW: de.clientWidth, overflowX: de.scrollWidth > de.clientWidth + 1, wide, small });
+      })()` }, S);
+      let v = {}; try { v = JSON.parse(m.result.value); } catch (e) {}
+      result.views = result.views || [];
+      result.views.push({ width: w, ...v });
+      if (v.overflowX || v.small > 6) { result.ok = false; }
+    }
+    await cdp.send('Emulation.clearDeviceMetricsOverride', {}, S);
+  }
+  await cdp.send('Page.enable', {}, S);
   await cdp.send('Runtime.enable', {}, S);
   await cdp.send('Log.enable', {}, S);
   await cdp.send('Network.enable', {}, S);
@@ -437,6 +457,7 @@ async function freshness(path) {
     for (const e of r.consoleErrors) lines.push(`        console:   ${e}`);
     for (const w of r.blockedWrites) lines.push(`        blocked:   ${w}`);
     for (const n of r.notes) if (/differ|build/.test(n)) lines.push(`        note:      ${n}`);
+    if (r.views) lines.push('        widths:    ' + r.views.map(v => `${v.width}px ${v.overflowX ? 'SIDEWAYS(' + (v.wide || []).join(',') + ')' : 'ok'}${v.small > 6 ? ' small-taps:' + v.small : ''}`).join(' | '));
     if (r.finalUrl !== r.url) lines.push(`        went to:   ${r.finalUrl}`);
   }
   const blocked = results.reduce((n, r) => n + r.blockedWrites.length, 0);
