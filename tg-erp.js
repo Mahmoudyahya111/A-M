@@ -404,8 +404,10 @@ window.TGERP = (function () {
       (att.length ? '<table style="min-width:0">' + att.map(function (r) {
         return '<tr><td style="border:0;padding:6px 8px 6px 0;width:auto">' + r[0] + '</td><td style="border:0;padding:6px 8px;width:1%;white-space:nowrap"><b>' + r[1] + '</b></td><td style="border:0;padding:6px 0;font-size:12px;opacity:.8">' + r[2] + '</td></tr>';
       }).join('') + '</table>' : '<p>' + t('all_good') + '</p>')) +
-      card('<h3>' + t('top_sellers') + '</h3><table><tr><th>' + t('h_product') + '</th><th>' + t('h_units') + '</th><th>' + t('h_revenue') + '</th></tr>' +
-        (top.length ? top.map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td>' + r.u30 + '</td><td>' + money(r.r30) + '</td></tr>'; }).join('') : '<tr><td colspan="3">' + t('none') + '</td></tr>') + '</table>');
+      /* One card per product on a phone: each cell carries its column name, and the shared rule in
+         admin.html draws the rows as cards below 560px. Above it this is the table it always was. */
+      card('<h3>' + t('top_sellers') + '</h3><table class="tgc"><tr><th>' + t('h_product') + '</th><th>' + t('h_units') + '</th><th>' + t('h_revenue') + '</th></tr>' +
+        (top.length ? top.map(function (r) { return '<tr><td data-label="' + esc(t('h_product')) + '">' + esc(r.name) + '</td><td data-label="' + esc(t('h_units')) + '">' + r.u30 + '</td><td data-label="' + esc(t('h_revenue')) + '">' + money(r.r30) + '</td></tr>'; }).join('') : '<tr><td colspan="3">' + t('none') + '</td></tr>') + '</table>');
   }
 
   /* six numbers, one per size, and the total worked out from them - the same shape the product
