@@ -15,6 +15,14 @@
     new_survey: ['New survey', 'استبيان جديد'],
     no_surveys: ['No surveys yet. Write the first one with "New survey".', 'مفيش استبيانات لسه. اكتب أول واحد بـ"استبيان جديد".'],
     name: ['Survey title', 'عنوان الاستبيان'],
+    name_en: ['Title (English)', 'العنوان (إنجليزي)'],
+    name_ar: ['Title (Arabic)', 'العنوان (عربي)'],
+    intro_en: ['Opening words (English)', 'الكلمة الأولى (إنجليزي)'],
+    intro_ar: ['Opening words (Arabic)', 'الكلمة الأولى (عربي)'],
+    ar_note: ['The Arabic side is what an Arabic customer sees. Leave it empty and they get the English.', 'الجانب العربي هو اللي العميل العربي بيشوفه. لو سيبته فاضي هيشوف الإنجليزي.'],
+    opt_en: ['Option (English)', 'الاختيار (إنجليزي)'],
+    opt_ar: ['Option (Arabic)', 'الاختيار (عربي)'],
+    add_opt: ['Add an option', 'أضف اختيار'],
     name_ph: ['e.g. How was your order?', 'مثال: الأوردر كان إزاي؟'],
     intro: ['Opening words (optional)', 'كلمة في الأول (اختياري)'],
     intro_ph: ['What the customer reads above the questions.', 'اللي العميل بيقراه فوق الأسئلة.'],
@@ -65,6 +73,10 @@
   function note(s) { return '<p class="note" style="font-size:12.5px;line-height:1.5;opacity:.75;margin:6px 0 0">' + s + '</p>'; }
   function btn(label, attrs, cls) { return '<button class="b' + (cls ? ' ' + cls : '') + '" type="button" ' + attrs + '>' + label + '</button>'; }
 
+  /* what a reader sees: their own language, and the English one when that side is empty */
+  function titleOf(s) { if (!s) return ''; var ar = lang() === 'ar'; return (ar && s.title_ar) ? s.title_ar : (s.title_en || s.title || ''); }
+  function introOf(s) { if (!s) return ''; var ar = lang() === 'ar'; return (ar && s.intro_ar) ? s.intro_ar : (s.intro_en || s.intro || ''); }
+
   function token() {
     var a = new Uint8Array(16);
     (window.crypto || window.msCrypto).getRandomValues(a);
@@ -78,7 +90,7 @@
     h += '<div class="card"><table class="tgc"><tr><th>' + t('name') + '</th><th>' + t('questions') + '</th><th>' + t('sent') + '</th><th>' + t('answered') + '</th><th></th></tr>';
     surveys.forEach(function (s) {
       var c = counts[s.id] || { sent: 0, answered: 0 };
-      h += '<tr><td data-label="' + t('name') + '"><b>' + esc(s.title) + '</b>' + (s.active ? '' : ' <span class="tag">' + t('archive') + '</span>') + '</td>' +
+      h += '<tr><td data-label="' + t('name') + '"><b>' + esc(titleOf(s)) + '</b>' + (s.active ? '' : ' <span class="tag">' + t('archive') + '</span>') + '</td>' +
         '<td data-label="' + t('questions') + '">' + (s.qcount || 0) + '</td>' +
         '<td data-label="' + t('sent') + '">' + c.sent + '</td>' +
         '<td data-label="' + t('answered') + '">' + c.answered + '</td>' +
@@ -96,10 +108,14 @@
     var qs = S.questions;
     var h = card('<h3 style="margin:0 0 6px">' + (s && s.id ? t('edit') : t('new_survey')) + '</h3>' +
       '<div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">' +
-      '<label style="font-size:12px">' + t('name') + '<br><input id="svTitle" value="' + esc(s ? s.title : '') + '" placeholder="' + t('name_ph') + '" style="min-width:240px"></label>' +
+      '<label style="font-size:12px;flex:1 1 240px">' + t('name_en') + '<br><input id="svTitleEn" value="' + esc(s ? (s.title_en || s.title || '') : '') + '" placeholder="' + t('name_ph') + '" style="width:100%;box-sizing:border-box"></label>' +
+      '<label style="font-size:12px;flex:1 1 240px">' + t('name_ar') + '<br><input id="svTitleAr" dir="rtl" value="' + esc(s ? (s.title_ar || '') : '') + '" style="width:100%;box-sizing:border-box"></label>' +
       '</div>' +
-      '<label style="display:block;font-size:12px;margin-top:10px">' + t('intro') + '<br><textarea id="svIntro" rows="2" style="width:100%;box-sizing:border-box">' + esc(s ? (s.intro || '') : '') + '</textarea></label>' +
-      note(t('intro_ph')));
+      '<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px">' +
+      '<label style="font-size:12px;flex:1 1 240px">' + t('intro_en') + '<br><textarea id="svIntroEn" rows="2" style="width:100%;box-sizing:border-box">' + esc(s ? (s.intro_en || s.intro || '') : '') + '</textarea></label>' +
+      '<label style="font-size:12px;flex:1 1 240px">' + t('intro_ar') + '<br><textarea id="svIntroAr" dir="rtl" rows="2" style="width:100%;box-sizing:border-box">' + esc(s ? (s.intro_ar || '') : '') + '</textarea></label>' +
+      '</div>' +
+      note(t('ar_note')));
     h += '<div class="card"><h3 style="margin:0 0 8px">' + t('questions') + '</h3>';
     if (!qs.length) h += '<p class="note" style="margin:0 0 10px">' + t('no_questions') + '</p>';
     qs.forEach(function (q, i) {
@@ -115,8 +131,16 @@
         '<label style="font-size:12px;flex:1 1 220px">' + t('prompt_en') + '<br><input data-svqe="' + i + '" value="' + esc(q.prompt_en || '') + '" style="width:100%;box-sizing:border-box"></label>' +
         '<label style="font-size:12px;flex:1 1 220px">' + t('prompt_ar') + '<br><input data-svqa="' + i + '" dir="rtl" value="' + esc(q.prompt_ar || '') + '" style="width:100%;box-sizing:border-box"></label>' +
         '</div>' +
-        (q.kind === 'choice' ? '<label style="display:block;font-size:12px;margin-top:6px">' + t('choices') + '<br><textarea data-svqc="' + i + '" rows="3" style="width:100%;box-sizing:border-box">' +
-          esc((q.choices || []).map(function (c) { return (c && (c.en || c.ar)) ? (c.en || c.ar) : c; }).join('\n')) + '</textarea></label>' : '') +
+        (q.kind === 'choice' ? '<div style="margin-top:6px"><small>' + t('choices') + '</small>' +
+          (q.choices || []).map(function (c, j) {
+            var en = (c && c.en) ? c.en : (typeof c === 'string' ? c : '');
+            var ar = (c && c.ar) ? c.ar : '';
+            return '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">' +
+              '<input data-svce="' + i + ':' + j + '" value="' + esc(en) + '" placeholder="' + t('opt_en') + '" style="flex:1 1 150px">' +
+              '<input data-svca="' + i + ':' + j + '" dir="rtl" value="' + esc(ar) + '" placeholder="' + t('opt_ar') + '" style="flex:1 1 150px">' +
+              btn(t('remove'), 'data-svdelo="' + i + ':' + j + '"') + '</div>';
+          }).join('') +
+          '<div class="row" style="margin-top:6px">' + btn(t('add_opt'), 'data-svaddo="' + i + '"') + '</div></div>' : '') +
         '</div>';
     });
     h += note(lang() === 'ar'
@@ -128,7 +152,7 @@
 
   /* ------------------------------------------------------------------ preview */
   function previewHtml(s) {
-    var h = card('<h3 style="margin:0 0 4px">' + esc(s.title) + '</h3>' + (s.intro ? '<p style="margin:0 0 8px">' + esc(s.intro) + '</p>' : '') + note(t('preview_hint')));
+    var h = card('<h3 style="margin:0 0 4px">' + esc(titleOf(s)) + '</h3>' + (introOf(s) ? '<p style="margin:0 0 8px">' + esc(introOf(s)) + '</p>' : '') + note(t('preview_hint')));
     h += '<div class="card">';
     S.questions.forEach(function (q, i) {
       var ar = lang() === 'ar';
@@ -150,7 +174,7 @@
       seen[o.email] = 1;
       opts += '<option value="' + esc(o.email) + '" data-n="' + esc(o.customer_name || '') + '" data-o="' + o.id + '">' + esc(o.email) + ' \u00b7 ' + esc(o.customer_name || '') + ' \u00b7 ' + esc(o.order_number) + '</option>';
     });
-    return card('<h3 style="margin:0 0 6px">' + t('send') + ' \u2014 ' + esc(s.title) + '</h3>' +
+    return card('<h3 style="margin:0 0 6px">' + t('send') + ' \u2014 ' + esc(titleOf(s)) + '</h3>' +
       '<div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">' +
       '<label style="font-size:12px">' + t('pick_from_order') + '<br><select id="svTo"><option value="">' + t('or_email') + '</option>' + opts + '</select></label>' +
       '<label style="font-size:12px">' + t('or_email') + '<br><input id="svEmail" type="email" placeholder="name@example.com" style="min-width:220px"></label>' +
@@ -165,7 +189,7 @@
     var answered = (responses || []).length;
     var rated = (responses || []).filter(function (r) { return r.rating_avg != null; });
     var avg = rated.length ? (rated.reduce(function (a, r) { return a + Number(r.rating_avg); }, 0) / rated.length) : null;
-    var h = card('<h3 style="margin:0 0 6px">' + t('answers_title') + ' \u2014 ' + esc(s.title) + '</h3>' +
+    var h = card('<h3 style="margin:0 0 6px">' + t('answers_title') + ' \u2014 ' + esc(titleOf(s)) + '</h3>' +
       '<div class="row" style="gap:22px;flex-wrap:wrap">' +
       '<div><small>' + t('sent') + '</small><div style="font:600 18px Georgia,serif">' + (sends || []).length + '</div></div>' +
       '<div><small>' + t('answered') + '</small><div style="font:600 18px Georgia,serif">' + answered + '</div></div>' +
@@ -242,7 +266,7 @@
     if (WIRED) return;   /* the tab can be opened many times; the listeners are attached once */
     WIRED = true;
     document.addEventListener('click', async function (e) {
-      var t2 = e.target.closest ? e.target.closest('[data-sv],[data-svedit],[data-svprev],[data-svsend],[data-svres],[data-svact],[data-svaddq],[data-svdelq],[data-svsave],[data-svdo],[data-svclose],[data-svrev]') : null;
+      var t2 = e.target.closest ? e.target.closest('[data-sv],[data-svedit],[data-svprev],[data-svsend],[data-svres],[data-svact],[data-svaddq],[data-svdelq],[data-svaddo],[data-svdelo],[data-svsave],[data-svdo],[data-svclose],[data-svrev]') : null;
       if (!t2) return;
       var d = t2.dataset;
 
@@ -263,14 +287,24 @@
         return repaint();
       }
       if (d.svdelq) { S.questions.splice(+d.svdelq, 1); return repaint(); }
+      if (d.svaddo != null) { var qq2 = S.questions[+d.svaddo]; qq2.choices = (qq2.choices || []).concat([{ en: '', ar: '' }]); return repaint(); }
+      if (d.svdelo != null) { var pp = d.svdelo.split(':'); var qq3 = S.questions[+pp[0]]; if (qq3 && qq3.choices) { qq3.choices.splice(+pp[1], 1); } return repaint(); }
       if (d.svsave) {
-        var title = ((document.getElementById('svTitle') || {}).value || (S.survey && S.survey.title) || '');
-        var intro = ((document.getElementById('svIntro') || {}).value || (S.survey && S.survey.intro) || '');
+        var tv = function (id, fallback) { var el = document.getElementById(id); return el ? el.value : (fallback || ''); };
+        var titleEn = tv('svTitleEn', S.survey && (S.survey.title_en || S.survey.title));
+        var titleAr = tv('svTitleAr', S.survey && S.survey.title_ar);
+        var introEn = tv('svIntroEn', S.survey && (S.survey.intro_en || S.survey.intro));
+        var introAr = tv('svIntroAr', S.survey && S.survey.intro_ar);
+        var title = titleEn || titleAr;
+        var intro = introEn || introAr;
         if (!title.trim()) return alert(t('name'));
         if (!S.questions.length) return alert(t('no_questions'));
         var s = S.survey && S.survey.id ? S.survey : null;
-        var r1 = s ? await sb().from('surveys').update({ title: title.trim(), intro: intro.trim() }).eq('id', s.id)
-                   : await sb().from('surveys').insert({ title: title.trim(), intro: intro.trim(), active: true }).select().single();
+        var row = { title: (title || '').trim(), intro: (intro || '').trim(),
+                    title_en: (titleEn || '').trim() || null, title_ar: (titleAr || '').trim() || null,
+                    intro_en: (introEn || '').trim() || null, intro_ar: (introAr || '').trim() || null };
+        var r1 = s ? await sb().from('surveys').update(row).eq('id', s.id)
+                   : await sb().from('surveys').insert(Object.assign({ active: true }, row)).select().single();
         if (r1.error) return alert(r1.error.message);
         var sid = s ? s.id : (r1.data && r1.data.id);
         await sb().from('survey_questions').delete().eq('survey_id', sid);
@@ -349,8 +383,22 @@
       var t2 = e.target;
       /* the title and the opening words are kept as they are typed: adding or removing a question
          redraws the editor from this state, and anything only in the input would be lost */
-      if (t2.id === 'svTitle' && S.survey) { S.survey.title = t2.value; return; }
-      if (t2.id === 'svIntro' && S.survey) { S.survey.intro = t2.value; return; }
+      if (t2.id === 'svTitleEn' && S.survey) { S.survey.title_en = t2.value; return; }
+      if (t2.id === 'svTitleAr' && S.survey) { S.survey.title_ar = t2.value; return; }
+      if (t2.id === 'svIntroEn' && S.survey) { S.survey.intro_en = t2.value; return; }
+      if (t2.id === 'svIntroAr' && S.survey) { S.survey.intro_ar = t2.value; return; }
+      if (t2.dataset.svce != null || t2.dataset.svca != null) {
+        var key = t2.dataset.svce != null ? t2.dataset.svce : t2.dataset.svca;
+        var parts = key.split(':'), qq = S.questions[+parts[0]];
+        if (qq) {
+          qq.choices = qq.choices || [];
+          var opt = qq.choices[+parts[1]] || { en: '', ar: '' };
+          if (typeof opt === 'string') opt = { en: opt, ar: '' };
+          if (t2.dataset.svce != null) opt.en = t2.value; else opt.ar = t2.value;
+          qq.choices[+parts[1]] = opt;
+        }
+        return;
+      }
       if (t2.dataset.svqe != null) { S.questions[+t2.dataset.svqe].prompt_en = t2.value; return; }
       if (t2.dataset.svqa != null) { S.questions[+t2.dataset.svqa].prompt_ar = t2.value; return; }
       if (t2.dataset.svqc != null) {

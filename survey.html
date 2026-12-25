@@ -62,7 +62,12 @@
     var ar = data.lang === 'ar';
     document.documentElement.lang = ar ? 'ar' : 'en';
     document.documentElement.dir = ar ? 'rtl' : 'ltr';
-    var h = '<h1>' + esc(data.title) + '</h1>' + (data.intro ? '<p class="intro">' + esc(data.intro) + '</p>' : '');
+    /* the language of the send decides which wording is read; an empty Arabic side falls back to
+       the English one rather than showing a blank heading */
+    var title = ar ? (data.title_ar || data.title_en || data.title) : (data.title_en || data.title);
+    var intro = ar ? (data.intro_ar || data.intro_en || data.intro) : (data.intro_en || data.intro);
+    document.title = 'TELEGANT | ' + (title || 'Survey');
+    var h = '<h1>' + esc(title) + '</h1>' + (intro ? '<p class="intro">' + esc(intro) + '</p>' : '');
     (data.questions || []).forEach(function (q) {
       var label = (ar && q.prompt_ar) ? q.prompt_ar : q.prompt_en;
       h += '<div class="q" data-q="' + q.id + '"><b>' + esc(label) + (q.required ? ' <span style="color:#e07a5f">*</span>' : '') + '</b>';
