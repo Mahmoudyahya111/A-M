@@ -8,7 +8,7 @@
    build that is actually deployed and reloads once when they differ. It cannot loop: the reload
    carries ?b=<build>, and a second attempt in the same session is refused. */
 (function () {
-  var BUILD = '2026-12-24.439';
+  var BUILD = '2026-12-25.476';
   try { document.documentElement.setAttribute('data-build', BUILD); } catch (e) {}
   try {
     var q = new URLSearchParams(location.search);
@@ -135,7 +135,10 @@ async function afterPassword(){
   }
   route(p);
 }
-function panel(p){['#ttl','#tabs','#chips','#nm','#em','.pwrap','#note','#go','#msg','#fg','#bk'].forEach(s=>$(s).classList.add('h'));
+/* Every element in this list is optional: the login page has no #chips and no #note, and a bare
+   $(s).classList threw on the first one it could not find - after the title and the tabs were
+   already hidden, so a signed-in visitor got a blank page and a message blaming the connection. */
+function panel(p){['#ttl','#tabs','#chips','#nm','#em','.pwrap','#note','#go','#msg','#fg','#bk'].forEach(s=>{const e=$(s);if(e)e.classList.add('h')});
   let d=document.getElementById('sp');if(!d){d=document.createElement('div');d.id='sp';d.style.textAlign='center';$('.box').insertBefore(d,$('#lg'));}
   d.innerHTML='<h1></h1><p id="who"></p><p id="lk"></p><button class="lnk" id="so"></button>';d.querySelector('h1').textContent=T('signed');$('#who').textContent=p.email+' ('+p.role+')';
   const L=[];if(p.role==='owner')L.push(['admin.html',T('admin')]);if(p.role==='support')L.push(['chat-admin.html',T('chat')]);if(p.role==='manufacturer'||p.role==='delivery')L.push(['staff.html',T('staff')]);if(p.role==='customer')L.push(['my-orders.html',T('orders')],['shop.html',T('shop')]);
@@ -148,5 +151,7 @@ function panel(p){['#ttl','#tabs','#chips','#nm','#em','.pwrap','#note','#go','#
   if(location.hash.includes('type=recovery'))return;const p=await TG.profile();
   if(p&&p.status==='approved'){
     if(p.mfa_required&&p.role!=='customer'&&await TGMFA.level()!=='aal2'){hideForm();return TGMFA.start({el:$('#mfa'),onDone:()=>route(p),onAbort:async()=>{await TG.signOut();location.reload();}});}
-    signed=p;panel(p);}}catch(e){msg('',1,'Could not reach the sign-in service. Check the connection and reload the page.');}})();
+    signed=p;panel(p);}}catch(e){/* Whatever failed, the visitor gets a page with a form on it rather than a blank screen
+    with a message about the connection: the form is put back before the message is shown. */
+    try{view('in');}catch(e2){}msg('',1,'Could not reach the sign-in service. Check the connection and reload the page.');}})();
 </script><script src="tg-aurora.js?v=7"></script></body></html>
