@@ -47,7 +47,7 @@
     unarchive: ['Bring back', 'رجّعه'],
     q_count: ['questions', 'سؤال'],
     sent: ['sent', 'اتبعت'],
-    answered: ['answered', 'اتجاوب'],
+    answered: ['answered', 'الردود'],
     pick_customer: ['Customer', 'العميل'],
     pick_from_order: ['Pick from orders', 'اختار من الأوردرات'],
     or_email: ['or type an email', 'أو اكتب إيميل'],
@@ -201,10 +201,17 @@
     h += '<div class="card"><table class="tgc"><tr><th>' + t('pick_customer') + '</th><th>' + t('avg') + '</th><th>' + t('answers_title') + '</th><th></th></tr>';
     (responses || []).forEach(function (r) {
       var ans = '';
+      var arUI = lang() === 'ar';
       Object.keys(r.answers || {}).forEach(function (k) {
         var q = qById[k]; if (!q) return;
         var v = r.answers[k];
-        ans += '<div style="margin:0 0 4px"><small style="opacity:.6">' + esc(q.prompt_en) + '</small><br>' + esc(typeof v === 'object' ? JSON.stringify(v) : v) + '</div>';
+        /* the question in the language this admin is being read in; the other wording, which is
+           what a customer in that language saw, sits under it in small type */
+        var main = (arUI && q.prompt_ar) ? q.prompt_ar : (q.prompt_en || q.prompt_ar || '');
+        var other = (arUI && q.prompt_ar && q.prompt_en) ? q.prompt_en : (!arUI && q.prompt_ar ? q.prompt_ar : '');
+        ans += '<div style="margin:0 0 6px"><small style="opacity:.6">' + esc(main) + '</small>' +
+          (other ? '<br><small style="opacity:.38;font-size:11px">' + esc(other) + '</small>' : '') +
+          '<br>' + esc(typeof v === 'object' ? JSON.stringify(v) : v) + '</div>';
       });
       h += '<tr><td data-label="' + t('pick_customer') + '">' + esc(r.email || '') + '<br><small style="opacity:.6">' + new Date(r.created_at).toLocaleString() + '</small></td>' +
         '<td data-label="' + t('avg') + '">' + (r.rating_avg == null ? '\u2014' : Number(r.rating_avg).toFixed(1)) + '</td>' +
