@@ -380,12 +380,12 @@ html:not([data-adm-lang="ar"]) .tfar{display:none}
 <script src="tg-ar.js"></script>
 <script src="tg-sizes.js?v=295e986d"></script>
 <script src="tg-mail.js?v=211"></script>
-<script src="tg-pattern.js?v=210a"></script>
+<script src="tg-pattern.js?v=209a"></script>
 <script src="tg-marketing.js?v=102"></script>
 <script src="tg-erp.js?v=291"></script>
 <script src="tg-explain.js?v=20"></script>
 <script src="tg-explain-text.js?v=10"></script>
-<script src="tg-aradmin.js?v=51"></script>
+<script src="tg-aradmin.js?v=52"></script>
 <script src="tg-books.js?v=25"></script>
 <script src="tg-payinvoice.js?v=8"></script>
 <script src="tg-payroll.js?v=31"></script>
@@ -395,7 +395,7 @@ html:not([data-adm-lang="ar"]) .tfar{display:none}
 <script src="tg-factory.js?v=275a"></script>
 <script src="tg-bookpdf.js?v=306a"></script>
 <script src="tg-tools.js?v=309a"></script>
-<script src="tg-docs.js?v=9"></script>
+<script src="tg-docs.js?v=8a"></script>
 <script src="tg-tax.js?v=9"></script>
 <script src="tg-reg.js?v=5"></script>
 <script src="tg-kyb.js?v=5"></script>
@@ -449,7 +449,7 @@ async function bizLoad(){const[os,ls,ps]=await Promise.all([all('orders',q=>q.is
 function biz(d,f,t){
   const inR=x=>{const k=iso(x);return k>=f&&k<=t;},del=d.os.filter(o=>o.status==='delivered'&&inR(o.delivered_at||o.created_at)),placed=d.os.filter(o=>inR(o.created_at)),led=d.ls.filter(l=>inR(l.entry_date));
   const purchases=sum(led.filter(l=>l.kind==='purchase'),'amount'),expenses=sum(led.filter(l=>l.kind==='expense'),'amount'),other=sum(led.filter(l=>l.kind==='other_income'),'amount');
-  const rev=sum(del,'total'),n=del.length,items=o=>Array.isArray(o.items)?o.items:[],units=del.reduce((s,o)=>s+items(o).reduce((a,x)=>a+(+x.qty||1),0),0),ship=sum(del,'delivery_fee'),gross=rev-purchases,refunds=sum(d.os.filter(o=>o.refund_status==='refunded'&&o.refunded_at&&inR(o.refunded_at)),'refund_amount'),net=gross-expenses+other-refunds;
+  const rev=sum(del,'total'),n=del.length,items=o=>Array.isArray(o.items)?o.items:[],units=del.reduce((s,o)=>s+items(o).reduce((a,x)=>a+(+x.qty||1),0),0),ship=sum(del,'delivery_fee'),gross=rev-purchases,refunds=sum(d.os.filter(o=>o.refund_status==='refunded'&&o.refunded_at&&inR(o.refunded_at)),'refund_amount'),paidCancelled=sum(d.os.filter(o=>o.status!=='delivered'&&o.payment_status==='received'&&o.paid_at&&inR(o.paid_at)),'total'),net=gross+paidCancelled-expenses+other-refunds;
   /* the InstaPay transfer fee we covered. It is a payment cost, not a promotion: it is already out of
      `rev` (rev is money actually received), so it is reported as its own figure and never subtracted twice. */
   const ipf=sum(del,'instapay_fee_discount'),ipfN=del.filter(o=>+o.instapay_fee_discount>0).length;
@@ -464,7 +464,7 @@ function biz(d,f,t){
   const cat={};led.filter(l=>l.kind!=='other_income').forEach(l=>{const k=(l.category||'Uncategorised')+'|'+l.kind,p=cat[k]=cat[k]||{c:l.category||'Uncategorised',kind:l.kind==='purchase'?'Purchase':'Expense',a:0};p.a+=+l.amount;});
   const live=d.ps.filter(p=>!p.archived),gpo=n?gross/n:0;
   return {f,t,refunds,canc:d.os.filter(o=>o.status==='cancelled'&&o.cancelled_at&&inR(o.cancelled_at)),rev,net,gross,n,units,ship,purchases,expenses,other,aov:n?rev/n:0,cpo:n?(purchases+expenses)/n:0,nm:rev?net/rev:null,gm:rev?gross/rev:null,placed:placed.length,cancelled,cr:placed.length?cancelled/placed.length:null,
-   ipf,ipfN,sales:rev+ipf,ipfPct:rev?ipf/rev:null,
+   ipf,ipfN,paidCancelled,ipfPlaced:d.os.filter(o=>inR(o.created_at)&&String(o.payment_method||'').indexOf('instapay')===0).length,sales:rev+ipf,ipfPct:rev?ipf/rev:null,
    open:open.length,cod:sum(open.filter(o=>o.payment_status!=='awaiting'&&o.payment_status!=='received'),'total'),awaiting:sum(open.filter(o=>o.payment_status==='awaiting'),'total'),fulfil,repeat,buyers:buyers.length,
    be:gpo>0?Math.ceil(expenses/gpo):null,invUnits:sum(live,'stock'),invValue:live.reduce((s,p)=>s+(+p.stock||0)*(+p.price||0),0),
    months:Object.values(mo).sort((x,y)=>x.m.localeCompare(y.m)),prods:Object.values(prod).sort((x,y)=>y.r-x.r),pay:Object.values(pay).sort((x,y)=>y.r-x.r),cats:Object.values(cat).sort((x,y)=>y.a-x.a),
@@ -488,7 +488,7 @@ function bizHtml(B,P){const dl=(a,b)=>{const g=gr(a,b);return g==null?'':`<small
    R(k2('Orders delivered',B.n,noO?naS:dl(B.n,P.n)),k2('Average order value',noO?NA:E(B.aov),noO?naS:dl(B.aov,P.aov)),k2('Units sold',noO?NA:B.units,noO?naS:''),k2('Cost per order',noO?NA:E(B.cpo),noO?naS:''))+
    R(k2('Cash to collect on delivery',E(B.cod),'<small>orders in progress</small>'),k2('Awaiting InstaPay confirmation',E(B.awaiting)),k2('Orders in progress',B.open),noP?k2('Cancellation rate','No orders placed',`<small>nothing was placed between ${dm(B.f)} and ${dm(B.t)}</small>`):k2('Cancellation rate',B.cr==null?'-':pct(B.cr),'<small>'+B.cancelled+' of '+B.placed+' orders placed in this period were cancelled</small>'))+
    R(k2('Avg days to deliver',noO?NA:(B.fulfil==null?'-':B.fulfil.toFixed(1)),noO?naS:''),k2('Repeat customers',noO?NA:(B.repeat==null?'-':pct(B.repeat)),noO?naS:''),k2('Orders to cover expenses',noO?NA:(B.be==null?'-':B.be),noO?naS:''),k2('Stock value (at price)',E(B.invValue),`<small>${fm(B.invUnits)} units</small>`))+
-   R(k2('Refunds paid',E(B.refunds)),k2('Cancelled orders',B.canc.length),k2('InstaPay fees covered',E2(B.ipf),'<small>'+(B.ipfN?B.ipfN+' order'+(B.ipfN>1?'s':'')+' · '+(B.rev?pct(B.ipf/B.rev):'-')+' of revenue':'no InstaPay orders in this period')+'</small>'),k2('Sales before InstaPay fees',noO?NA:E2(B.sales),noO?naS:AL('<small>what the orders were worth before we covered the fee</small>','<small>قيمة الأوردرات قبل ما نغطي المصاريف</small>')))+
+   R(k2('Refunds paid',E(B.refunds)),k2('Cancelled orders',B.canc.length),k2('InstaPay fees covered',E2(B.ipf),'<small>'+(B.ipfN?B.ipfN+' order'+(B.ipfN>1?'s':'')+' · '+(B.rev?pct(B.ipf/B.rev):'-')+' of revenue':(B.ipfPlaced?'no delivered InstaPay orders in this period ('+B.ipfPlaced+' placed)':'no InstaPay orders in this period'))+'</small>'),k2('Sales before InstaPay fees',noO?NA:E2(B.sales),noO?naS:AL('<small>what the orders were worth before we covered the fee</small>','<small>قيمة الأوردرات قبل ما نغطي المصاريف</small>')))+
    `<div class="card"><h3>InstaPay fees you covered</h3><p><small>Customers who pay by InstaPay have the transfer fee covered: 0.1% of the order, capped at 20 EGP. In this period that came to <b>${E2(B.ipf)}</b>${B.ipfN?' across '+B.ipfN+' order'+(B.ipfN>1?'s':''):''}. Revenue above is the money that actually arrived, so this fee is <b>already out of it</b> and is not taken off profit a second time. It is a payment cost, not a promotion, so it is kept apart from discount codes.</small></p></div>`+`<div class="card"><h3>Are we heading the right way?</h3><small>Guide thresholds, compared with the previous period of the same length.</small>${noO?'<p><small>Nothing was delivered in this period, so every indicator here reads n/a rather than a made-up score.</small></p>':''}${direction(B,P).map(x=>`<p style="margin:8px 0"><span style="color:${SC[x.s][0]}">●</span> <b>${x.k}</b>: ${x.val} <small>(${SCL(x.s)} · ${x.guide})</small></p>`).join('')}</div>`+
    tbl(['Month','Revenue','InstaPay fees','Purchases','Expenses','Net profit'],B.months.map(m=>[m.m,fm(m.rev),m.ipf?fm2(m.ipf):'-',fm(m.pur),fm(m.exp),fm(m.rev-m.pur-m.exp)]))+
    tbl(['Product','Units','Revenue','Share'],B.prods.map(p=>[esc(p.name),p.u,fm(p.r),B.rev?pct(p.r/B.rev):'-']))+
@@ -1259,7 +1259,7 @@ async 'Staff speed'(){return await speedTab();},
      ledger grid further down is not filtered by that period, so it carries its own label saying
      what it is; two labelled things that cannot be mistaken for each other. */
   const stmSum=(function(){const L=STM.last||{},f=L.f,t=L.t;
-    const d=x=>new Date(x+'T12:00:00').toLocaleDateString(arA?'ar-EG-u-nu-latn':'en-GB',{day:'numeric',month:'long'});
+    const d=x=>new Date(x+'T12:00:00').toLocaleDateString(arA?'ar-EG':'en-GB',{day:'numeric',month:'long'});
     const per=(f&&t)?(arA?'من '+d(f)+' إلى '+d(t):d(f)+' to '+d(t)):f?(arA?'من '+d(f):'from '+d(f)):t?(arA?'حتى '+d(t):'up to '+d(t)):(arA?'كل الفترة':'all time');
     const box=(lab,val)=>`<div><small>${lab}</small><div style="font:600 18px Georgia,serif;margin-top:2px">${val}</div></div>`;
     return `<div class="card"><h3 style="margin:0 0 8px">${arA?'الفلوس في الفترة دي':'Money in this period'} <small style="font-weight:400">· ${arA?'فترة كشف الحساب':'statement period'}: ${per}</small></h3>`+

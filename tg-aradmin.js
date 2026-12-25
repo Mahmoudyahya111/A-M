@@ -21,7 +21,7 @@ window.TGArAdmin = (function () {
     'Price': 'السعر', 'Stock': 'المخزون', 'Payment': 'الدفع', 'Shipping': 'التوصيل', 'Items': 'المنتجات',
     'Item': 'البند', 'Quantity': 'العدد', 'Role': 'الصلاحية', 'Joined': 'تاريخ الانضمام', 'Active': 'نشط',
     'Archived': 'مؤرشف', 'Draft': 'مسودة', 'Sent': 'اتبعت', 'Failed': 'فشل', 'Pending': 'مستني',
-    'Live': 'مباشر', 'Today': 'النهاردة', 'Yesterday': 'امبارح', 'Never': 'أبداً', 'Nothing yet.': 'لسه مفيش حاجة.',
+    'Live': 'مباشر', 'Today': 'النهاردة', 'Yesterday': 'امبارح', 'Never': 'أبداً', 'never': 'مش بينتهي', 'Turn off': 'وقّفه', 'Turn on': 'شغّله', 'Nothing yet.': 'لسه مفيش حاجة.',
     'Loading...': 'بيحمّل...', 'Read': 'اقرأ', 'Reply': 'رد', 'Send': 'إرسال', 'Sent by': 'اتبعت من',
     'Subject': 'الموضوع', 'Message': 'الرسالة', 'Language': 'اللغة', 'English': 'إنجليزي', 'Arabic': 'عربي',
     'Free': 'ببلاش', 'Paid': 'مدفوع', 'File': 'الملف', 'Picture': 'الصورة', 'Offer': 'العرض',
@@ -738,6 +738,10 @@ window.TGArAdmin = (function () {
   /* Composed lines the pages build from data: the Arabic words around the numbers, the numbers
      themselves left exactly as they are so an amount or a date never changes meaning. */
   var PATS = [
+    [/^(\d+) of (\d+)$/, '$1 من $2'],
+    [/^(\d+) \(no limit\)$/, '$1 (بلا حد)'],
+    [/^([\d.,]+) EGP given away$/, '$1 جنيه اتخصموا'],
+    [/^no delivered InstaPay orders in this period \((\d+) placed\)$/, 'مفيش أوردرات إنستاباي اتسلّمت في الفترة دي ($1 اتعملوا)'],
     [/^Turn any page on or off\..*$/,
       'شغّل أو اقفل أي صفحة. الصفحة المخفية بتقول للزائر "غير متاح"، وبتختفي من المنيو والفوتر، ومش بتظهر في جوجل. وزرار المسح بيمسح الصفحة نفسها بس، مش المنتجات ولا الأوردرات.'],
     [/^Four questions, then a plan you can work from:.*$/,
@@ -887,8 +891,10 @@ window.TGArAdmin = (function () {
     for (var i = 0; i < PATS.length; i++) {
       if (!PATS[i][0].test(s)) continue;
       var o = s.replace(PATS[i][0], PATS[i][1]);
-      if (o !== s) return o;          /* a rule that changes nothing must not block the rule that fits */
+      if (o !== s) return o.replace(/ EGP\b/g, ' جنيه');   /* the currency word follows the admin's language; the figures stay as they are */
     }
+    /* a figure with EGP in it that no rule above owns still reads English in an Arabic screen */
+    if (/ EGP\b/.test(s)) return s.replace(/ EGP\b/g, ' جنيه');
     return null;
   }
 
