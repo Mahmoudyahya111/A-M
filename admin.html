@@ -1586,7 +1586,12 @@ $('#v').addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.szk!=
   const o=document.querySelector('#v [data-sztotal="'+id+'"]');if(o)o.textContent=tot;return;}
   if(e.target.id!=='osrch')return;const q=e.target.value.trim().toLowerCase();const tb=[...document.querySelectorAll('#v table')].pop();if(!tb)return;[...tb.rows].slice(1).forEach(r=>{r.style.display=!q||r.textContent.toLowerCase().includes(q)?'':'none';});});
 $('#v').addEventListener('change',async e=>{const id=e.target.dataset.st;
-  if(id){const code=stCode(e.target.value);if(!code){if(window.TG&&TG.say)TG.say('That is not a status an order can take, so nothing was changed.');show('Orders');return;}if(e.target.dataset.aw&&!await TG.ask('Payment is not confirmed yet. Move this order anyway?')){show('Orders');return;}const r=await sb.rpc('set_order_status',{p_order:+id,p_status:code});if(!r.error)sb.functions.invoke('swift-action',{body:{action:'status',order_id:+id}});done(r);}});
+  if(id){const code=stCode(e.target.value);if(!code){if(window.TG&&TG.say)TG.say('That is not a status an order can take, so nothing was changed.');show('Orders');return;}if(e.target.dataset.aw&&!await TG.ask('Payment is not confirmed yet. Move this order anyway?')){show('Orders');return;}
+   const r=await sb.rpc('set_order_status',{p_order:+id,p_status:code});
+   /* the column refuses anything that is not a code (check constraint, SQLSTATE 23514). Postgres'
+      own sentence is not something a shopkeeper should have to read. */
+   if(r.error&&(r.error.code==='23514'||/orders_status_is_code/.test(String(r.error.message||'')))){if(window.TG&&TG.say)TG.say('That status was not saved: it is not a status an order can take.');show('Orders');return;}
+   if(!r.error)sb.functions.invoke('swift-action',{body:{action:'status',order_id:+id}});done(r);}});
 /* the supplier invoice state and number, set on the entry's own row in Accounting */
 $('#v').addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.lis){const st=t.value||null;
