@@ -137,6 +137,7 @@ window.TELEGANT_I18N = {
       <div><label data-i18n="lbl_chest">Chest (cm)</label><input type="number" id="custom-chest" min="1"></div>
       <div><label data-i18n="lbl_length">Length (cm)</label><input type="number" id="custom-length" min="1"></div>
       <div><label data-i18n="lbl_shoulder">Shoulder (cm)</label><input type="number" id="custom-shoulder" min="1"></div>
+    <div id="rev-slot" hidden></div>
     </div>
     <div class="modal-actions">
       <button class="btn-gold" id="add-to-cart-btn" data-i18n="add_to_cart">Add to Cart</button>
@@ -335,6 +336,8 @@ window.TELEGANT_I18N = {
       if (window.TG && TG.stockFor) TG.stockFor(currentProduct.color).then(function (sizes) { currentSizes = sizes; if (window.TG && TG.stockPaint) TG.stockPaint(optionsWrap, sizes, chart); });
       customFields.classList.remove('show');
       optionsWrap.querySelectorAll('.size-option').forEach(el => { el.classList.remove('selected'); const i = el.querySelector('input'); if (i) i.checked = false; });
+      /* this piece's reviews, where the customer is looking at it; silent when none are published */
+      if (window.TGReviews && window.TGReviews.into) window.TGReviews.into(document.getElementById('rev-slot'), currentProduct.color);
       tgOpenModal();
   });
 
@@ -472,5 +475,6 @@ window.TELEGANT_I18N = {
 </script>
 <script src="tg-cats.js?v=80a8bf19"></script>
 <script src="tg-buy.js?v=b816bae7"></script>
+<script src="tg-reviews.js?v=3"></script>
 </body>
 </html>

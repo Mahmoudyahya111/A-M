@@ -29,7 +29,9 @@
     '.tgrev-stars.tgrev-solid{color:#d4af37}' +
     '.tgrev-body{margin:6px 0 0;font-size:14px;line-height:1.55;opacity:.9;overflow-wrap:anywhere}' +
     'html[dir=rtl] .tgrev-who{direction:rtl}' +
-    '@media(max-width:560px){.tgrev{margin-top:32px;padding:0 16px}.tgrev-list{grid-template-columns:1fr}}';
+    '.tgrev-badge{display:inline-flex;align-items:center;gap:5px;margin:2px 0 8px;font-size:12.5px;line-height:1.2;color:#c9a24b;font-weight:600;letter-spacing:.01em}' +
+    '.tgrev-badge i{font-style:normal;font-size:13px}' +
+    '@media(max-width:560px){.tgrev{margin-top:32px;padding:0 16px}.tgrev-list{grid-template-columns:1fr}.tgrev-badge{font-size:11.5px}}';
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function isAr() { return document.documentElement.getAttribute('lang') === 'ar'; }
@@ -109,7 +111,7 @@
 
   /* redraw when the page language changes: the toggle sets lang/dir on <html> */
   try {
-    new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    new MutationObserver(function () { draw(); if (typeof badges === 'function') badges(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   } catch (e) {}
 
   /* Draw one product's reviews into a box that already exists - the size picker on the shop page,
@@ -117,19 +119,52 @@
      slug is resolved to the product id once and cached. Nothing renders when there is nothing
      published for it: no empty box, no heading. */
   var bySlug = {};
+  async function idFor(slug) {
+    if (slug in bySlug) return bySlug[slug];
+    try {
+      var p = await TG.sb.from('products').select('id,slug').eq('slug', slug).maybeSingle();
+      bySlug[slug] = p && p.data ? p.data.id : null;
+    } catch (e) { bySlug[slug] = null; }
+    return bySlug[slug];
+  }
+
+  /* A piece's rating on its own card, in the page's language, so a review of a piece is visible on
+     the grid itself and not only after pressing Buy Now - which is where he looked and saw nothing.
+     Silent for a piece with nothing published, and it never shows a hidden review. */
+  async function badges() {
+    if (!window.TG || !TG.sb) return;
+    var cards = [].slice.call(document.querySelectorAll('.product-card[data-color]'));
+    if (!cards.length) return;
+    style();
+    if (!rows.length) await load();
+    var ar = isAr();
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i], slug = card.dataset.color, info = card.querySelector('.product-info');
+      if (!slug || !info) continue;
+      var id = await idFor(slug);
+      var old = info.querySelector('.tgrev-badge');
+      var mine = id == null ? [] : rows.filter(function (r) { return String(r.product_id) === String(id); });
+      if (!mine.length) { if (old) old.remove(); continue; }
+      var rated = mine.filter(function (r) { return r.rating != null && +r.rating > 0; });
+      var avg = rated.length ? rated.reduce(function (a, r) { return a + +r.rating; }, 0) / rated.length : null;
+      var n = mine.length, word = ar ? (n === 1 ? '\u062a\u0642\u064a\u064a\u0645' : (n === 2 ? '\u062a\u0642\u064a\u064a\u0645\u0627\u0646' : '\u062a\u0642\u064a\u064a\u0645\u0627\u062a')) : (n === 1 ? 'review' : 'reviews');
+      var html = (avg != null ? '<i>\u2605</i>' + avg.toFixed(1) + ' \u00b7 ' : '') + n + ' ' + word;
+      if (!old) {
+        old = document.createElement('div');
+        old.className = 'tgrev-badge';
+        var btn = info.querySelector('[name="buy-now"]');
+        info.insertBefore(old, btn || null);
+      }
+      if (old.innerHTML !== html) old.innerHTML = html;
+      old.title = ar ? '\u0622\u0631\u0627\u0621 \u0639\u0645\u0644\u0627\u0621 \u0627\u0634\u062a\u0631\u0648\u0627 \u0627\u0644\u0642\u0637\u0639\u0629 \u062f\u064a' : 'What customers said about this piece';
+    }
+  }
+
   async function into(el, slugOrId) {
     if (!el || !window.TG || !TG.sb) return;
     style();
     var id = slugOrId;
-    if (typeof slugOrId === 'string') {
-      if (!(slugOrId in bySlug)) {
-        try {
-          var p = await TG.sb.from('products').select('id,slug').eq('slug', slugOrId).maybeSingle();
-          bySlug[slugOrId] = p && p.data ? p.data.id : null;
-        } catch (e) { bySlug[slugOrId] = null; }
-      }
-      id = bySlug[slugOrId];
-    }
+    if (typeof slugOrId === 'string') { id = await idFor(slugOrId); }
     if (id == null) { el.innerHTML = ''; el.hidden = true; return; }
     if (!rows.length) { await load(); }
     var mine = rows.filter(function (r) { return String(r.product_id) === String(id); });
@@ -152,7 +187,14 @@
     el.hidden = false;
   }
 
-  window.TGReviews = { mount: mount, load: load, into: into };
-  document.addEventListener('DOMContentLoaded', function () { mount({ productId: null }); load(); });
-  if (document.readyState !== 'loading') { mount({ productId: null }); load(); }
+  window.TGReviews = { mount: mount, load: load, into: into, badges: badges };
+  var bt = null;
+  function badgesSoon() { clearTimeout(bt); bt = setTimeout(function () { badges(); }, 120); }
+  document.addEventListener('DOMContentLoaded', function () { mount({ productId: null }); load().then(badgesSoon); badgesSoon(); });
+  if (document.readyState !== 'loading') { mount({ productId: null }); load().then(badgesSoon); badgesSoon(); }
+  /* the catalogue paints its cards in chunks as the customer scrolls, so the cards are watched
+     rather than counted once at load */
+  try {
+    new MutationObserver(badgesSoon).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
 })();
