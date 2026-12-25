@@ -73,7 +73,7 @@
     h += '<ul class="tgrev-list">';
     mine.forEach(function (r) {
       var when = '';
-      try { when = new Date(r.created_at).toLocaleDateString(ar ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { when = ''; }
+      try { when = new Date(r.created_at).toLocaleDateString(ar ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { when = ''; }
       h += '<li class="tgrev-item"><div class="tgrev-who"><span class="tgrev-name">' + esc(r.author || (ar ? '\u0639\u0645\u064a\u0644' : 'Customer')) + '</span>' +
         '<span class="tgrev-date">' + esc(when) + '</span></div>' +
         (r.rating ? '<div class="tgrev-stars tgrev-solid" aria-label="' + (+r.rating) + ' / 5">' + starsOf(r.rating) + '</div>' : '') +
@@ -177,7 +177,7 @@
       (avg != null ? ' \u00b7 ' + avg.toFixed(1) + ' / 5' : '') + '</p><ul class="tgrev-list" style="grid-template-columns:1fr">';
     mine.forEach(function (r) {
       var when = '';
-      try { when = new Date(r.created_at).toLocaleDateString(ar ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) {}
+      try { when = new Date(r.created_at).toLocaleDateString(ar ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) {}
       h += '<li class="tgrev-item"><div class="tgrev-who"><span class="tgrev-name">' + esc(r.author || (ar ? '\u0639\u0645\u064a\u0644' : 'Customer')) + '</span>' +
         '<span class="tgrev-date">' + esc(when) + '</span></div>' +
         (r.rating ? '<div class="tgrev-stars tgrev-solid">' + starsOf(r.rating) + '</div>' : '') +

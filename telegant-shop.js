@@ -119,7 +119,7 @@ window.TelegantShop = (function () {
         out.push({
           date: key,
           label: d.toLocaleDateString(
-            (function () { try { return (localStorage.getItem('telegant-lang') || document.documentElement.lang) === 'ar' ? 'ar-EG' : 'en-GB'; } catch (e) { return 'en-GB'; } })(),
+            (function () { try { return (localStorage.getItem('telegant-lang') || document.documentElement.lang) === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB'; } catch (e) { return 'en-GB'; } })(),
             { weekday: 'short', month: 'short', day: 'numeric' }),
           count,
           full: count > DAILY_CAP

@@ -182,7 +182,7 @@
     var expEl = document.getElementById('expNote');
     if (expEl) {
       var at = current && current.ok && current.expires_at ? new Date(current.expires_at) : null;
-      expEl.textContent = at && !isNaN(at) ? t().exp_note.replace('{t}', at.toLocaleString(lang === 'ar' ? 'ar-EG' : undefined, { dateStyle: 'medium', timeStyle: 'short' })) : '';
+      expEl.textContent = at && !isNaN(at) ? t().exp_note.replace('{t}', at.toLocaleString(lang === 'ar' ? 'ar-EG-u-nu-latn' : undefined, { dateStyle: 'medium', timeStyle: 'short' })) : '';
     }
   }
   function msg(text, kind) {

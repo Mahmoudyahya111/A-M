@@ -1250,7 +1250,7 @@ async 'Staff speed'(){return await speedTab();},
      ledger grid further down is not filtered by that period, so it carries its own label saying
      what it is; two labelled things that cannot be mistaken for each other. */
   const stmSum=(function(){const L=STM.last||{},f=L.f,t=L.t;
-    const d=x=>new Date(x+'T12:00:00').toLocaleDateString(arA?'ar-EG':'en-GB',{day:'numeric',month:'long'});
+    const d=x=>new Date(x+'T12:00:00').toLocaleDateString(arA?'ar-EG-u-nu-latn':'en-GB',{day:'numeric',month:'long'});
     const per=(f&&t)?(arA?'من '+d(f)+' إلى '+d(t):d(f)+' to '+d(t)):f?(arA?'من '+d(f):'from '+d(f)):t?(arA?'حتى '+d(t):'up to '+d(t)):(arA?'كل الفترة':'all time');
     const box=(lab,val)=>`<div><small>${lab}</small><div style="font:600 18px Georgia,serif;margin-top:2px">${val}</div></div>`;
     return `<div class="card"><h3 style="margin:0 0 8px">${arA?'الفلوس في الفترة دي':'Money in this period'} <small style="font-weight:400">· ${arA?'فترة كشف الحساب':'statement period'}: ${per}</small></h3>`+

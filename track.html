@@ -190,7 +190,7 @@ window.TELEGANT_I18N = {
     (function(){var raw=order.deliveryDate,el=document.getElementById('tr-date'),ar=document.documentElement.lang==='ar';
       var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(raw||''));
       if(!m){el.textContent=raw;return;}
-      try{el.textContent=new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(ar?'ar-EG':'en-GB',{weekday:'long',day:'numeric',month:'long'});}
+      try{el.textContent=new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(ar?'ar-EG-u-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'long'});}
       catch(e){el.textContent=raw;}})();
     document.getElementById('tr-items').textContent = order.items.map(it => it.name + ' (' + it.size + ') x' + it.qty).join(', ');
 
