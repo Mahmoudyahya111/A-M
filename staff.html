@@ -27,7 +27,7 @@ window.TELEGANT_I18N = {
     pv_title:"Owner preview", pv_del:"Delivery view", pv_manu:"Manufacturing view",
     pv_note:"This is the staff screen exactly as they see it. Changes are made in the admin.",
     pv_back:"Back to admin",
-    ik_size:"Size", ik_color:"Colour", ik_qty:"Qty", ik_fit:"Fit", ik_fabric:"Fabric", ik_length:"Length",
+    ik_size:"Size", ik_color:"Colour", ik_qty:"Qty", ik_fit:"Fit", ik_fabric:"Fabric", ik_length:"Length", ik_name:"Model", measure:"Measurements", m_chest:"Chest width", m_length:"Body length", m_shoulder:"Shoulder", m_cm:"cm",
     c_navy:"navy", c_black:"black", c_white:"white", c_red:"red", c_grey:"grey", c_beige:"beige",
     c_green:"green", c_blue:"blue", c_brown:"brown", c_cream:"cream", c_gold:"gold", c_pink:"pink",
     p_cod:"Cash on delivery", p_instapay_now:"InstaPay (pay before delivery)", p_instapay_delivery:"InstaPay (at delivery)", p_instapay:"InstaPay",
@@ -59,7 +59,7 @@ window.TELEGANT_I18N = {
     pv_title:"معاينة المالك", pv_del:"واجهة التوصيل", pv_manu:"واجهة التصنيع",
     pv_note:"هذه شاشة الموظف كما يراها. التعديلات تتم من لوحة التحكم.",
     pv_back:"رجوع إلى لوحة التحكم",
-    ik_size:"المقاس", ik_color:"اللون", ik_qty:"الكمية", ik_fit:"القَصّة", ik_fabric:"القماش", ik_length:"الطول",
+    ik_size:"المقاس", ik_color:"اللون", ik_qty:"الكمية", ik_fit:"القَصّة", ik_fabric:"القماش", ik_length:"الطول", ik_name:"الموديل", measure:"القياسات", m_chest:"عرض الصدر", m_length:"الطول", m_shoulder:"عرض الكتف", m_cm:"سم",
     c_navy:"كحلي", c_black:"أسود", c_white:"أبيض", c_red:"أحمر", c_grey:"رمادي", c_beige:"بيج",
     c_green:"أخضر", c_blue:"أزرق", c_brown:"بني", c_cream:"كريمي", c_gold:"ذهبي", c_pink:"وردي",
     p_cod:"الدفع عند الاستلام", p_instapay_now:"إنستاباي (دفع قبل التسليم)", p_instapay_delivery:"إنستاباي (عند التسليم)", p_instapay:"إنستاباي",
@@ -162,7 +162,7 @@ let me,rows=[],loading=false,lang='en',view='',owner=false;
 /* ---- language ---- */
 const LK='telegant-lang';
 const T=k=>{const d=TELEGANT_I18N[lang]||TELEGANT_I18N.en;return d[k]!==undefined?d[k]:(TELEGANT_I18N.en[k]!==undefined?TELEGANT_I18N.en[k]:k);};
-const SK={size:'ik_size',color:'ik_color',qty:'ik_qty',quantity:'ik_qty',fit:'ik_fit',fabric:'ik_fabric',length:'ik_length'};
+const SK={size:'ik_size',color:'ik_color',qty:'ik_qty',quantity:'ik_qty',fit:'ik_fit',fabric:'ik_fabric',length:'ik_length',name:'ik_name'};
 const CK={navy:'c_navy',black:'c_black',white:'c_white',red:'c_red',grey:'c_grey',gray:'c_grey',beige:'c_beige',green:'c_green',blue:'c_blue',brown:'c_brown',cream:'c_cream',gold:'c_gold',pink:'c_pink'};
 const PK={cod:'p_cod',instapay_now:'p_instapay_now',instapay_delivery:'p_instapay_delivery',instapay:'p_instapay',card:'p_card',visa:'p_visa',paid:'p_paid',wallet:'p_wallet'};
 /* what the money line may claim: cash on delivery is collected here; any InstaPay order is never cash, and this screen cannot see whether the transfer landed, so it does not claim it did */
@@ -212,8 +212,8 @@ function itemLine(x){
   /* the measurements used to be printed as raw JSON and ran off the card; they read as a size line now */
   const sd=x&&x.sizeDetail;
   if(sd&&typeof sd==='object'){
-    const mm=[['chest',T('chest')||'chest'],['length',T('length')||'length'],['shoulder',T('shoulder')||'shoulder']].filter(([k])=>sd[k]!=null).map(([k,l])=>l+' '+sd[k]);
-    if(mm.length)parts.push('<span class="k">'+esc(T('size'))+'</span> '+esc(mm.join(', ')+' cm'));
+    const mm=[['chest',T('m_chest')||'chest'],['length',T('m_length')||'length'],['shoulder',T('m_shoulder')||'shoulder']].filter(([k])=>sd[k]!=null).map(([k,l])=>l+' '+sd[k]);
+    if(mm.length)parts.push('<span class="k">'+esc(T('measure'))+'</span> '+esc(mm.join(lang==='ar'?'، ':', ')+' '+T('m_cm')));
   }
   return parts.length?'<div class="line">'+parts.join(' · ')+'</div>':'<div class="line">'+esc(T('items_none'))+'</div>';
 }
