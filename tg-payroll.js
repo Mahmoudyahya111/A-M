@@ -31,6 +31,10 @@ window.TGPayroll = (function () {
     p_cash: ['Cash', 'نقداً'], p_instapay: ['InstaPay', 'إنستاباي'], p_bank: ['Bank', 'بنك'], p_wallet: ['Wallet', 'محفظة'],
     insured: ['Registered for social insurance', 'مسجّل في التأمينات'], si_wage: ['Insured wage (EGP)', 'الأجر التأميني (جنيه)'],
     taxed: ['Registered for payroll tax', 'مسجّل في ضريبة المرتبات'],
+    head_title: ['This period', 'الفترة دي'],
+    head_gross: ['Gross', 'الإجمالي'],
+    head_ded: ['Deductions', 'الخصومات'],
+    head_net: ['Net pay', 'الصافي'],
     save: ['Save', 'حفظ'], saved: ['Saved', 'تم الحفظ'], cancel: ['Cancel', 'إلغاء'], edit: ['Edit', 'تعديل'], archive: ['Archive', 'أرشفة'],
     no_people: ['Nobody is on the payroll yet. Add the first person above.', 'لا أحد على المرتبات بعد. أضف أول شخص بالأعلى.'],
     month: ['Month', 'الشهر'], build: ['Build this month', 'جهّز هذا الشهر'], rebuild: ['Rebuild', 'إعادة التجهيز'],
@@ -244,6 +248,7 @@ window.TGPayroll = (function () {
         '<h2 style="margin:0">' + t('title') + '</h2>' +
         '<button class="b" data-pay="lang">' + (ar ? 'English' : 'العربية') + '</button></div>' +
       sub(t('lead')) +
+      '<div id="payHead"></div>' +
       '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">' +
         ['people', 'run', 'past', 'file', 'bank'].map(function (k) {
           return '<button class="b' + (S.tab === k ? ' p' : '') + '" data-pay="tab:' + k + '">' + t('tab_' + k) + '</button>';
@@ -251,6 +256,32 @@ window.TGPayroll = (function () {
       '</div><div id="payBody">' + t('loading') + '</div>';
   }
   function wire() { paint(); }
+
+  /* The month's money at the top of the tab, from the run that is actually on this period - never
+     from an older month, and never guessed. If there is no run for the period it says so and
+     shows no figures at all, because a number with no run behind it is a number nobody can check. */
+  function paintHead() {
+    var host = document.getElementById('payHead');
+    if (!host) return;
+    host.innerHTML = card(t('loading'));
+    sb().from('pay_runs').select('*').eq('period', S.period).in('status', ['draft', 'approved', 'paid']).maybeSingle().then(function (r) {
+      var ar = lang() === 'ar', run = r && r.data;
+      if (!run) {
+        host.innerHTML = card('<h3 style="margin:0 0 6px">' + t('head_title') + '</h3><p style="margin:0"><small>' +
+          (ar ? 'لا يوجد شهر مرتبات مجهّز للفترة دي لسه، فمفيش أرقام تتعرض. اعمل الشهر من تبويب الشهر.' : 'No run has been made for this period yet, so there are no figures to show. Build the month on the Run tab.') +
+          '</small></p>');
+        return;
+      }
+      var gross = Number(run.gross) || 0, net = Number(run.net) || 0, ded = gross - net;
+      var st = run.status === 'paid' ? (ar ? 'مدفوع' : 'paid') : run.status === 'approved' ? (ar ? 'معتمد' : 'approved') : (ar ? 'مسودة' : 'draft');
+      var box = function (lab, val, strong) {
+        return '<div><small>' + lab + '</small><div style="font:600 ' + (strong ? '19' : '16') + 'px Georgia,serif;margin-top:2px">' + fm(val) + ' EGP</div></div>';
+      };
+      host.innerHTML = card('<h3 style="margin:0 0 8px">' + t('head_title') + ' <small style="font-weight:400">· ' + esc(S.period) + ' · ' + esc(st) + '</small></h3>' +
+        '<div class="row" style="gap:22px;flex-wrap:wrap">' + box(t('head_gross'), gross) + box(t('head_ded'), ded) + box(t('head_net'), net, true) + '</div>' +
+        '<p style="margin:10px 0 0"><small>' + (ar ? 'أرقام الشهر ده زي ما هي متسجلة في الشهر نفسه. أي تعديل بيتعمل في تبويب الشهر، والرقم ده بيتغير معاه.' : 'This month\'s own figures, as the run holds them. A change is made on the Run tab and this line follows it.') + '</small></p>');
+    }, function () { host.innerHTML = card(t('err')); });
+  }
   document.addEventListener('click', onClick);
 
   document.addEventListener('change', function (e) {
@@ -337,6 +368,8 @@ window.TGPayroll = (function () {
     syncTabs();
     var box = document.getElementById('payBody');
     if (!box) return;
+    /* the head line follows whatever period the screen is on, including after Build or a month change */
+    paintHead();
     if (window.TGExplain) TGExplain.watch(box, function () {
       return { L: L, D: TGExplain.D.payroll, cards: TGExplain.C.payroll, CELLS: (TGExplain.CELLS||{}).payroll, lang: lang() };
     });
