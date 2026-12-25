@@ -189,7 +189,7 @@ window.TGAn = (function () {
   /* ---------- what the page loads ---------- */
   var ORDER_COLS = 'id,order_number,user_id,customer_name,email,phone,payment_method,items,total,subtotal,delivery_fee,' +
     'discount_code,discount_amount,instapay_fee_discount,status,created_at,delivered_at,cancelled_at,cancelled_by,cancel_reason,' +
-    'refund_status,refund_amount,refund_reason,refunded_at,deleted_at,express';
+    'refund_status,refund_amount,refund_reason,refunded_at,deleted_at,express,payment_status,paid_at';
 
   async function page(table, cols, from, orderCol) {
     var out = [], i = 0;
@@ -249,7 +249,11 @@ window.TGAn = (function () {
       var expenses = led.filter(function (l) { return l.kind === 'expense'; }).reduce(function (s, l) { return s + num(l.amount); }, 0);
       var other = led.filter(function (l) { return l.kind === 'other_income'; }).reduce(function (s, l) { return s + num(l.amount); }, 0);
       var refunded = refunds.reduce(function (s, o) { return s + num(o.refund_amount); }, 0);
-      var net = rev - purchases - expenses + other - refunded;
+      /* a refund on an order that was cancelled returns money that never counted as revenue; the statement
+         credits the payment it cancels, so the profit here does the same or the two pages disagree */
+      var paidCancelled = live.filter(function (o) { return o.status !== 'delivered' && o.payment_status === 'received' && o.refund_status === 'refunded' && o.paid_at && inR(dayOf(o.paid_at), a, b); })
+        .reduce(function (s, o) { return s + num(o.total); }, 0);
+      var net = rev + paidCancelled - purchases - expenses + other - refunded;
       var fee = del.reduce(function (s, o) { return s + num(o.instapay_fee_discount); }, 0);
       var units = del.reduce(function (s, o) { return s + unitCount(o); }, 0);
       return {
