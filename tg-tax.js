@@ -80,6 +80,7 @@ window.TGTax = (function () {
     yes: ['Yes', 'نعم'], no: ['No', 'لا'], source: ['Source', 'المصدر'], amount: ['Amount', 'المبلغ'], law: ['Law', 'السند'],
     status: ['Status', 'الحالة'], of: ['of', 'من'], today: ['today', 'اليوم'],
     k_sales: ['Sales this fiscal year (delivered, after refunds)', 'المبيعات هذه السنة المالية (بعد المرتجعات)'], k_profit: ['Net profit', 'صافي الربح'],
+    profit_note: ['This is the figure for tax: sales after refunds, less the cost of goods at the cost sheet price per piece and the expenses you recorded. It does not count money received on cancelled orders, so it is not the profit on Accounting - the two answer different questions.', 'ده رقم الضريبة: المبيعات بعد المرتجعات، ناقص تكلفة البضاعة بسعر القطعة في شيت التكلفة والمصروفات اللي سجلتها. ومش بيحسب الفلوس اللي وصلت على أوردرات اتلغت، فمش هو نفسه الربح اللي في الحسابات - الاتنين بيجاوبوا على سؤالين مختلفين.'],
     k_income: ['Income tax', 'ضريبة الدخل'], k_vat: ['VAT payable', 'ضريبة القيمة المضافة المستحقة'],
     k_total: ['Total tax and levies', 'إجمالي الضرائب والرسوم'],
     sum_title: ['What you owe this fiscal year', 'المستحق عليك هذه السنة المالية'],
@@ -519,7 +520,7 @@ window.TGTax = (function () {
       kpi(t('k_profit'), money(a.profit), pct(a.sales ? a.profit / a.sales : 0) + ' ' + t('margin')),
       kpi(t('k_income'), money(a.income), c.regime === 'simplified' ? t('cfg_simp') : t('cfg_std')),
       kpi(t('k_total'), money(a.total), a.fy + ' → ' + a.fyEnd)
-    ) + card(h3(t('sum_title')) + tbl([t('th_tax'), t('amount'), t('th_how'), t('source'), t('status')], rows) + note(t('sum_note')) + accBlock());
+    ) + note(t('profit_note')) + card(h3(t('sum_title')) + tbl([t('th_tax'), t('amount'), t('th_how'), t('source'), t('status')], rows) + note(t('sum_note')) + accBlock());
   }
 
   function accBlock() {

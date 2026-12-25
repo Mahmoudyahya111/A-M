@@ -37,6 +37,7 @@ window.TGERP = (function () {
       none30: 'No orders were delivered in the last 30 days, so the 30-day sales figures here are zero because nothing sold in that window, not because they failed to load.',
       k_open: 'Orders in progress', k_collect: 'Cash to collect', k_stockval: 'Stock value at cost',
       k_stockunits: 'Units in stock', k_gm: 'Gross margin, real (90 days)',
+      margin_vs_profit: 'Margin here is the price minus the unit cost of one piece, not the profit of a period. Accounting answers the other question - money in and out over two dates - so the two numbers beside each other are not the same measure.',
       attention: 'Needs attention', a_late: 'Orders past their delivery date',
       a_await: 'Orders awaiting payment confirmation', a_out: 'Products out of stock that sold recently',
       a_low: 'Products with under 14 days of cover', a_nocost: 'Products with no unit cost set',
@@ -87,6 +88,7 @@ window.TGERP = (function () {
       none30: 'مفيش طلبات اتسلّمت في آخر 30 يوم، فأرقام البيع لآخر 30 يوم صفر لأن مفيش بيع في الفترة دي، مش لأن الأرقام ما وصلتش.',
       k_open: 'طلبات قيد التنفيذ', k_collect: 'نقد للتحصيل', k_stockval: 'قيمة المخزون بالتكلفة',
       k_stockunits: 'وحدات بالمخزون', k_gm: 'هامش الربح الإجمالي الفعلي (90 يوماً)',
+      margin_vs_profit: 'الهامش هنا هو سعر البيع ناقص تكلفة القطعة الواحدة، مش ربح فترة. الحسابات بتجاوب على السؤال التاني - فلوس داخلة وخارجة بين تاريخين - فالرقمين اللي جنب بعض مش نفس المقياس.',
       attention: 'يحتاج انتباهك', a_late: 'طلبات تجاوزت تاريخ التسليم',
       a_await: 'طلبات بانتظار تأكيد الدفع', a_out: 'منتجات نفدت وبِيعت مؤخراً',
       a_low: 'منتجات تغطيتها أقل من 14 يوماً', a_nocost: 'منتجات بلا تكلفة وحدة',
@@ -400,7 +402,7 @@ window.TGERP = (function () {
     ) + krow(
       kpi(t('k_ipfee'), money2(a.ipf30), t('real_sales') + ': ' + money2(a.sales30)),
       kpi(t('real_ip') + ' (90)', money2(a.ipf90), a.rev90 ? pct(a.ipf90 / a.rev90) + ' ' + t('of_revenue') : '')
-    ) + card('<h3>' + t('attention') + '</h3>' +
+    ) + '<p style="font-size:12px;opacity:.78;margin:2px 0 14px">' + t('margin_vs_profit') + '</p>' + card('<h3>' + t('attention') + '</h3>' +
       (att.length ? '<table style="min-width:0">' + att.map(function (r) {
         return '<tr><td style="border:0;padding:6px 8px 6px 0;width:auto">' + r[0] + '</td><td style="border:0;padding:6px 8px;width:1%;white-space:nowrap"><b>' + r[1] + '</b></td><td style="border:0;padding:6px 0;font-size:12px;opacity:.8">' + r[2] + '</td></tr>';
       }).join('') + '</table>' : '<p>' + t('all_good') + '</p>')) +
