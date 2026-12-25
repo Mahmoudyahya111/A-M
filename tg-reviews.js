@@ -1,0 +1,115 @@
+/* The shop's reviews, shown where a customer is looking at the clothes.
+   The admin's Reviews tab writes rows into `reviews`; this reads them back for the storefront.
+   Rules, and they are the whole contract:
+   - only rows the admin has published (visible = true) are read, so a hidden review can never
+     appear here and can never move the average;
+   - the average and the count come from those published rows only;
+   - if there are none, nothing renders at all - no empty five-star box, no heading with no content;
+   - a review tied to a product (product_id) belongs to that product; one with no product is a
+     review of the shop, and that is what the shop page and the home page show.
+   The words follow the page language, and switching language redraws it. */
+(function () {
+  var CSS = '' +
+    '.tgrev{max-width:1100px;margin:44px auto 10px;padding:0 20px}' +
+    '.tgrev-h{font:600 clamp(19px,2.6vw,26px)/1.25 Georgia,"Cormorant Garamond",serif;margin:0 0 4px}' +
+    '.tgrev-sub{margin:0 0 16px;font-size:13.5px;line-height:1.5;opacity:.66}' +
+    '.tgrev-sum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px}' +
+    '.tgrev-avg{font:600 30px/1 Georgia,serif}' +
+    '.tgrev-stars{position:relative;display:inline-block;color:rgba(212,175,55,.32);letter-spacing:2px;font-size:15px;white-space:nowrap}' +
+    '.tgrev-stars>i{position:absolute;inset-inline-start:0;top:0;overflow:hidden;white-space:nowrap;color:#d4af37;font-style:normal}' +
+    '.tgrev-count{font-size:13.5px;opacity:.72}' +
+    '.tgrev-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}' +
+    '.tgrev-item{border:1px solid rgba(212,175,55,.26);border-radius:14px;padding:13px 15px;background:rgba(255,255,255,.03)}' +
+    '.tgrev-who{display:flex;align-items:baseline;gap:10px;justify-content:space-between;margin:0 0 4px}' +
+    '.tgrev-name{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}' +
+    '.tgrev-date{font-size:11.5px;opacity:.55;white-space:nowrap}' +
+    '.tgrev-item .tgrev-stars{font-size:13px}' +
+    '.tgrev-body{margin:6px 0 0;font-size:14px;line-height:1.55;opacity:.9;overflow-wrap:anywhere}' +
+    'html[dir=rtl] .tgrev-who{direction:rtl}' +
+    '@media(max-width:560px){.tgrev{margin-top:32px;padding:0 16px}.tgrev-list{grid-template-columns:1fr}}';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function isAr() { return document.documentElement.getAttribute('lang') === 'ar'; }
+  function starsOf(n) { n = Math.max(0, Math.min(5, Math.round(n || 0))); return '\u2605\u2605\u2605\u2605\u2605'.slice(0, n) + '\u2606\u2606\u2606\u2606\u2606'.slice(0, 5 - n); }
+  function style() {
+    if (document.getElementById('tgRevCss')) return;
+    var s = document.createElement('style'); s.id = 'tgRevCss'; s.textContent = CSS; document.head.appendChild(s);
+  }
+
+  var rows = [], host = null, productId = null;
+
+  function draw() {
+    if (!host) return;
+    var ar = isAr();
+    var mine = rows.filter(function (r) {
+      if (productId == null) return r.product_id == null;
+      return String(r.product_id) === String(productId);
+    });
+    if (!mine.length) { host.innerHTML = ''; host.hidden = true; return; }
+    host.hidden = false;
+    var rated = mine.filter(function (r) { return r.rating != null && +r.rating > 0; });
+    var avg = rated.length ? rated.reduce(function (a, r) { return a + +r.rating; }, 0) / rated.length : null;
+    var title = productId == null ? (ar ? '\u0622\u0631\u0627\u0621 \u0627\u0644\u0639\u0645\u0644\u0627\u0621' : 'What customers say')
+                                  : (ar ? '\u0622\u0631\u0627\u0621 \u0641\u064a \u0627\u0644\u0645\u0646\u062a\u062c \u062f\u0647' : 'What customers say about this piece');
+    var sub = productId == null
+      ? (ar ? '\u0622\u0631\u0627\u0621 \u0641\u064a \u0627\u0644\u0645\u062a\u062c\u0631 \u0646\u0641\u0633\u0647 \u0648\u0627\u0644\u062e\u062f\u0645\u0629\u060c \u0645\u0634 \u0641\u064a \u0645\u0646\u062a\u062c \u0628\u0639\u064a\u0646\u0647.' : 'Reviews of the shop and the service, not of one product.')
+      : (ar ? '\u0645\u0646 \u0639\u0645\u0644\u0627\u0621 \u0627\u0634\u062a\u0631\u0648\u0627 \u0627\u0644\u0642\u0637\u0639\u0629 \u062f\u064a.' : 'From customers who bought this piece.');
+    var h = '<h2 class="tgrev-h">' + title + '</h2><p class="tgrev-sub">' + sub + '</p>';
+    if (avg != null) {
+      /* the stars show the fraction, not a rounded number: 4.5 must not read as five */
+      var pct = Math.max(0, Math.min(100, (avg / 5) * 100)).toFixed(1);
+      h += '<div class="tgrev-sum"><span class="tgrev-avg">' + avg.toFixed(1) + '</span>' +
+        '<span class="tgrev-stars" aria-hidden="true"><i style="width:' + pct + '%">' + starsOf(5) + '</i>' + starsOf(5) + '</span>' +
+        '<span class="tgrev-count">' + (ar ? '\u0645\u0646 5 \u00b7 ' + mine.length + ' \u062a\u0642\u064a\u064a\u0645'
+                                          : 'out of 5 \u00b7 ' + mine.length + (mine.length === 1 ? ' review' : ' reviews')) + '</span></div>';
+    } else {
+      h += '<div class="tgrev-sum"><span class="tgrev-count">' + (ar ? mine.length + ' \u062a\u0642\u064a\u064a\u0645' : mine.length + (mine.length === 1 ? ' review' : ' reviews')) + '</span></div>';
+    }
+    h += '<ul class="tgrev-list">';
+    mine.forEach(function (r) {
+      var when = '';
+      try { when = new Date(r.created_at).toLocaleDateString(ar ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { when = ''; }
+      h += '<li class="tgrev-item"><div class="tgrev-who"><span class="tgrev-name">' + esc(r.author || (ar ? '\u0639\u0645\u064a\u0644' : 'Customer')) + '</span>' +
+        '<span class="tgrev-date">' + esc(when) + '</span></div>' +
+        (r.rating ? '<div class="tgrev-stars" aria-label="' + (+r.rating) + ' / 5">' + starsOf(r.rating) + '</div>' : '') +
+        (r.body ? '<p class="tgrev-body">' + esc(r.body) + '</p>' : '') + '</li>';
+    });
+    h += '</ul>';
+    host.innerHTML = h;
+  }
+
+  async function load() {
+    if (!window.TG || !TG.sb) return;
+    try {
+      var r = await TG.sb.from('reviews').select('*').eq('visible', true).order('created_at', { ascending: false });
+      if (r.error) return;
+      rows = (r.data || []).filter(function (x) { return (x.body && String(x.body).trim()) || (x.rating != null && +x.rating > 0); });
+      draw();
+    } catch (e) { /* the page keeps working without reviews */ }
+  }
+
+  function mount(opts) {
+    opts = opts || {};
+    productId = opts.productId == null ? null : opts.productId;
+    if (host) { draw(); return host; }
+    style();
+    host = document.createElement('section');
+    host.className = 'tgrev';
+    host.id = 'reviews';
+    host.hidden = true;
+    var f = document.querySelector('footer');
+    if (f && f.parentNode) f.parentNode.insertBefore(host, f); else document.body.appendChild(host);
+    draw();
+    if (rows.length) draw();
+    return host;
+  }
+
+  /* redraw when the page language changes: the toggle sets lang/dir on <html> */
+  try {
+    new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  } catch (e) {}
+
+  window.TGReviews = { mount: mount, load: load };
+  document.addEventListener('DOMContentLoaded', function () { mount({ productId: null }); load(); });
+  if (document.readyState !== 'loading') { mount({ productId: null }); load(); }
+})();
