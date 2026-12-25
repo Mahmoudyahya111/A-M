@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>TELEGANT | Survey</title>
+<link rel="icon" type="image/png" href="MEBG-GOLDEN.png">
+<style>
+  :root{--ink:#f1e9d6;--bg:#0d0d0d;--line:rgba(232,207,134,.28);--gold:#e8cf86;--card:rgba(255,252,244,.05)}
+  html[data-theme=light]{--ink:#2a2114;--bg:#faf7f0;--line:rgba(160,120,40,.3);--gold:#b8892f;--card:rgba(255,255,255,.75)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:24px 16px 48px}
+  .wrap{max-width:620px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:10px;justify-content:center;margin:8px 0 22px}
+  .brand img{width:34px;height:34px;object-fit:contain}
+  .brand b{font:600 18px Georgia,serif;letter-spacing:.02em}
+  h1{font:600 24px/1.25 Georgia,serif;margin:0 0 8px}
+  .intro{margin:0 0 20px;opacity:.85}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}
+  .q b{display:block;margin:0 0 8px;font-weight:600}
+  .stars{display:flex;gap:6px;direction:ltr}
+  .stars button{background:none;border:0;font-size:30px;line-height:1;cursor:pointer;color:rgba(232,207,134,.35);padding:2px 4px}
+  .stars button.on{color:var(--gold)}
+  input[type=text],textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit}
+  .choice{display:block;margin:6px 0}
+  .choice input{margin-inline-end:8px}
+  button.go{display:block;width:100%;margin:18px 0 0;padding:14px;border-radius:12px;border:1px solid var(--gold);background:var(--gold);color:#16110a;font:600 16px system-ui;cursor:pointer}
+  button.go[disabled]{opacity:.55}
+  .msg{margin:12px 0 0;color:#e07a5f;min-height:20px}
+  .done{text-align:center;padding:40px 8px}
+  .done .tick{font-size:44px;color:var(--gold)}
+  .foot{margin:26px 0 0;text-align:center;opacity:.55;font-size:12.5px}
+  html[dir=rtl] .stars{direction:ltr}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><img src="MEBG-GOLDEN.png" alt=""><b>TELEGANT</b></div>
+  <div id="app"><p style="opacity:.7">Loading…</p></div>
+  <p class="foot">TELEGANT · Defined by Elegance</p>
+</div>
+<script src="supabase.min.js?v=2.45.4"></script>
+<script src="tg-core.js?v=627c374b"></script>
+<script>
+(function () {
+  var token = new URLSearchParams(location.search).get('t') || '';
+  var app = document.getElementById('app');
+  var data = null, answers = {}, sending = false;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var T = {
+    en: { send: 'Send my answers', done: 'Thank you', doneBody: 'Your answers are with us. Nothing else is needed.', already: 'This survey has already been answered. Thank you.', bad: 'This survey link is not valid.', retry: 'Please answer every question.', sending: 'Sending…', answerHere: "Your answer" },
+    ar: { send: 'ابعت إجاباتي', done: 'شكراً', doneBody: 'إجاباتك وصلت. مش محتاج حاجة تانية.', already: 'الاستبيان ده اتجاوب قبل كده. شكراً.', bad: 'لينك الاستبيان ده مش صحيح.', retry: 'جاوب على كل الأسئلة من فضلك.', sending: 'بيتبعت…', answerHere: 'إجابتك' }
+  };
+  function tr(k) { var l = (data && data.lang === 'ar') ? 'ar' : 'en'; return T[l][k]; }
+
+  function show(html) { app.innerHTML = html; }
+
+  function paint() {
+    if (!data) return;
+    var ar = data.lang === 'ar';
+    document.documentElement.lang = ar ? 'ar' : 'en';
+    document.documentElement.dir = ar ? 'rtl' : 'ltr';
+    var h = '<h1>' + esc(data.title) + '</h1>' + (data.intro ? '<p class="intro">' + esc(data.intro) + '</p>' : '');
+    (data.questions || []).forEach(function (q) {
+      var label = (ar && q.prompt_ar) ? q.prompt_ar : q.prompt_en;
+      h += '<div class="q" data-q="' + q.id + '"><b>' + esc(label) + (q.required ? ' <span style="color:#e07a5f">*</span>' : '') + '</b>';
+      if (q.kind === 'rating') {
+        h += '<div class="stars" data-stars="' + q.id + '">';
+        for (var i = 1; i <= 5; i++) h += '<button type="button" data-v="' + i + '" aria-label="' + i + '">\u2605</button>';
+        h += '</div>';
+      } else if (q.kind === 'text') {
+        h += '<input type="text" data-text="' + q.id + '" placeholder="' + esc(tr('answerHere')) + '">';
+      } else {
+        (q.choices || []).forEach(function (c, i) {
+          var txt = (ar && c.ar) ? c.ar : (c.en || c);
+          h += '<label class="choice"><input type="radio" name="c' + q.id + '" data-choice="' + q.id + '" value="' + esc(txt) + '">' + esc(txt) + '</label>';
+        });
+      }
+      h += '</div>';
+    });
+    h += '<button class="go" id="go" type="button">' + tr('send') + '</button><p class="msg" id="msg"></p>';
+    show(h);
+
+    app.querySelectorAll('.stars').forEach(function (box) {
+      var qid = box.getAttribute('data-stars');
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) return;
+        var v = +b.getAttribute('data-v');
+        answers[qid] = v;
+        box.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', +x.getAttribute('data-v') <= v); });
+      });
+    });
+    app.querySelectorAll('input[data-text]').forEach(function (el) {
+      el.addEventListener('input', function () { answers[el.getAttribute('data-text')] = el.value.trim(); });
+    });
+    app.querySelectorAll('input[data-choice]').forEach(function (el) {
+      el.addEventListener('change', function () { answers[el.getAttribute('data-choice')] = el.value; });
+    });
+    document.getElementById('go').addEventListener('click', submit);
+  }
+
+  async function submit() {
+    if (sending) return;
+    var msg = document.getElementById('msg');
+    var missing = (data.questions || []).filter(function (q) {
+      if (!q.required) return false;
+      var v = answers[q.id];
+      return v === undefined || v === null || String(v).trim() === '';
+    });
+    if (missing.length) { msg.textContent = tr('retry'); return; }
+    sending = true;
+    var btn = document.getElementById('go');
+    btn.disabled = true; btn.textContent = tr('sending'); msg.textContent = '';
+    try {
+      var r = await TG.sb.rpc('survey_submit', { p_token: token, p_answers: answers });
+      if (r.error) { sending = false; btn.disabled = false; btn.textContent = tr('send'); msg.textContent = r.error.message; return; }
+      var ar = data.lang === 'ar';
+      show('<div class="done"><div class="tick">\u2713</div><h1>' + tr('done') + '</h1><p class="intro">' + tr('doneBody') + '</p></div>');
+      document.documentElement.lang = ar ? 'ar' : 'en';
+      document.documentElement.dir = ar ? 'rtl' : 'ltr';
+    } catch (e) {
+      sending = false; btn.disabled = false; btn.textContent = tr('send'); msg.textContent = 'The survey could not be reached. Check the connection and try again.';
+    }
+  }
+
+  (async function () {
+    if (!token) { show('<div class="done"><h1>' + T.en.bad + '</h1></div>'); return; }
+    try {
+      var r = await TG.sb.rpc('survey_get', { p_token: token });
+      if (r.error) { show('<div class="done"><h1>' + esc(r.error.message || T.en.bad) + '</h1></div>'); return; }
+      data = r.data;
+      if (data.done) {
+        var ar = data.lang === 'ar';
+        document.documentElement.lang = ar ? 'ar' : 'en'; document.documentElement.dir = ar ? 'rtl' : 'ltr';
+        show('<div class="done"><div class="tick">\u2713</div><h1>' + T[ar ? 'ar' : 'en'].already + '</h1></div>');
+        return;
+      }
+      paint();
+    } catch (e) {
+      show('<div class="done"><h1>' + T.en.bad + '</h1></div>');
+    }
+  })();
+})();
+</script>
+</body>
+</html>

@@ -386,6 +386,7 @@ html:not([data-adm-lang="ar"]) .tfar{display:none}
 <script src="tg-books.js?v=24"></script>
 <script src="tg-payinvoice.js?v=8"></script>
 <script src="tg-payroll.js?v=31"></script>
+<script src="tg-surveys.js?v=1"></script>
 <script src="tg-materials.js?v=226a"></script>
 <script src="tg-cost.js?v=212a"></script>
 <script src="tg-factory.js?v=275a"></script>
@@ -1255,6 +1256,8 @@ async 'Staff speed'(){return await speedTab();},
  async ERP(){const h=await window.TGERP.render();setTimeout(()=>window.TGERP.wire(),0);return h;},
  async Books(){/* owner only: every function behind the books asks is_owner() itself */if(!ISOWNER)return '<div class="card">The books are the owner\'s page.</div>';const h=window.TGBooks.render();setTimeout(()=>window.TGBooks.wire(),0);return h;},
  async Payroll(){/* owner only: the payroll functions check is_owner() on the server */if(!ISOWNER)return '<div class="card">Payroll is the owner\'s page.</div>';const h=window.TGPayroll.render();setTimeout(()=>window.TGPayroll.wire(),0);return h;},
+ async Surveys(){/* owner only: the tables are owner-only by policy on the server */if(!ISOWNER)return '<div class="card">Surveys are the owner\'s page.</div>';
+  const h=await window.TGSurveys.render();setTimeout(()=>window.TGSurveys.wire(),0);return h;},
  async Tax(){/* the Tax tab says "no document attached" only for the account that can open the documents */window.__tgIsOwner=ISOWNER;const h=await window.TGTax.render();setTimeout(()=>window.TGTax.wire(),0);return h;},
  async Fabrics(){const h=await window.TGMaterials.render();setTimeout(()=>window.TGMaterials.wire(),0);return h;},
  async 'Cost and price'(){const h=await window.TGCost.render();setTimeout(()=>window.TGCost.wire(),0);return h;},
@@ -1478,7 +1481,7 @@ const TABHELP={
 'Settings':['The shop settings: name, contact, delivery fees and the rest of what the site reads.','إعدادات المتجر: الاسم والتواصل ومصاريف التوصيل وباقي اللي الموقع بيقراه.'],
 'Documents':['Every document the admin produced: sign-offs, receiving sheets and reports, ready to download again.','كل مستند طلع من الأدمن: التوقيعات وشيتات الاستلام والتقارير، جاهز تنزله تاني.']
 };
-const TABAR={'Orders':'الطلبات','Products':'المنتجات','Categories':'الأقسام','Discounts':'أكواد الخصم','Reviews':'التقييمات','Pages':'الصفحات','Customers':'العملاء','Messages':'الرسائل','Accounting':'الحسابات','ERP':'المخزون والشراء','Fabrics':'الخامات والخيوط','Cost and price':'التكلفة والسعر','Pattern maker':'باني الباترون','Size':'المقاسات','Factory and receiving':'المصانع والاستلام','Tools and rescue':'أدوات وإنقاذ','Analytics':'التحليلات','Marketing':'التسويق','Staff speed':'سرعة الشغل','Service KPIs':'مؤشرات الخدمة','Agents':'حسابات الدليفري والمصنع','Users':'المستخدمون','Access':'الصلاحيات','Settings':'الإعدادات','Documents':'المستندات','Chat':'المحادثات','Books':'الدفاتر','Payroll':'المرتبات','Tax':'الضرايب'};
+const TABAR={'Orders':'الطلبات','Products':'المنتجات','Categories':'الأقسام','Discounts':'أكواد الخصم','Reviews':'التقييمات','Surveys':'الاستبيانات','Pages':'الصفحات','Customers':'العملاء','Messages':'الرسائل','Accounting':'الحسابات','ERP':'المخزون والشراء','Fabrics':'الخامات والخيوط','Cost and price':'التكلفة والسعر','Pattern maker':'باني الباترون','Size':'المقاسات','Factory and receiving':'المصانع والاستلام','Tools and rescue':'أدوات وإنقاذ','Analytics':'التحليلات','Marketing':'التسويق','Staff speed':'سرعة الشغل','Service KPIs':'مؤشرات الخدمة','Agents':'حسابات الدليفري والمصنع','Users':'المستخدمون','Access':'الصلاحيات','Settings':'الإعدادات','Documents':'المستندات','Chat':'المحادثات','Books':'الدفاتر','Payroll':'المرتبات','Tax':'الضرايب'};
 function admLang(){try{const l=localStorage.getItem('tg_adm_lang');if(l==='ar'||l==='en')return l}catch(e){}return 'en'}
 function headDraw(n){const ar=admLang()==='ar';document.documentElement.setAttribute('data-adm-lang',ar?'ar':'en');const t=$('#pageTitle'),s2=$('#pageSub'),hd=$('#pageHead');if(hd)hd.setAttribute('dir',ar?'rtl':'ltr');
   if(t){t.textContent=(ar&&TABAR[n])?TABAR[n]:n;t.setAttribute('dir',ar?'rtl':'ltr');}
@@ -1843,7 +1846,7 @@ $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.
   const names=Object.keys(TABS).filter(n=>ISOWNER||MYTABS.indexOf(n)>=0);
   /* the tab bar, grouped so it stays short as tools are added. A tab that is not named here still
      shows, under "More", so nothing can disappear by being left out of a list. */
-  const GROUPS=[['Selling',['Orders','Products','Categories','Discounts','Reviews','Pages','Customers','Messages']],
+  const GROUPS=[['Selling',['Orders','Products','Categories','Discounts','Reviews','Surveys','Pages','Customers','Messages']],
     ['Money',['Accounting','Books','ERP','Payroll','Tax']],
     ['Making',['Pattern maker','Size','Shrinkage lab']],
     ['Book',['Fabrics','Cost and price','Factory and receiving','Tools and rescue']],
