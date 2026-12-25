@@ -284,7 +284,7 @@ window.TGPattern = (function () {
     doc.setFont(FN, 'normal'); doc.setFontSize(9); doc.setTextColor(220, 220, 220);
     doc.text(L('TELEGANT - made to your measurements', 'تيليجانت - مصنوع على مقاسك'), ar ? M : W - M, 21, { align: ar ? 'left' : 'right' });
     var y = 42;
-    [[L('Order', 'الطلب'), spec.ref || '-'], [L('Date', 'التاريخ'), TODAY], [L('Size', 'المقاس'), spec.size || 'CUSTOM'], [L('Model', 'الموديل'), spec.model || L('Mock neck T-shirt', 'تيشيرت بياقة عالية')]].forEach(function (r) {
+    [[L('Order', 'الطلب'), spec.ref || '-'], [L('Date', 'التاريخ'), TODAY], [L('Size', 'المقاس'), (ar && (!spec.size || /^custom$/i.test(String(spec.size).trim()))) ? 'مخصوص' : (spec.size || 'CUSTOM')], [L('Model', 'الموديل'), spec.model || L('Mock neck T-shirt', 'تيشيرت بياقة عالية')]].forEach(function (r) {
       doc.setTextColor(110, 90, 50); doc.setFont(FN, 'bold'); doc.setFontSize(9.5); doc.text(r[0], TX, y, AL);
       doc.setTextColor(30, 24, 12); doc.setFont(FN, 'normal'); doc.text(String(r[1]), ar ? TX - 34 : TX + 34, y, AL); y += 6;
     });

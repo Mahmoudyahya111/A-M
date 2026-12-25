@@ -119,16 +119,21 @@ const SHEET = {
 };
 const sheetMail = (ar: boolean, size: string, m: Record<string, unknown>) => {
   const t = SHEET[ar ? 'ar' : 'en'];
+  /* A custom size is a word, not a code: the Arabic sheet says مخصوص, the English one keeps the word it
+     was given. Only the Arabic changes - the English sheet stays the same English document it has always
+     been, because the word "Custom" is English and this shop's own picker calls the same size مخصوص. */
+  const word = (v: string) => (ar && /^custom$/i.test(String(v).trim()) ? 'مخصوص' : v);
+  const dirOf = (v: string) => (/[\u0600-\u06FF]/.test(v) ? 'rtl' : 'ltr');
   /* only the numbers that exist are printed: a request saved with a gap never prints "undefined cm" */
   const rows: Array<[string, string]> = [];
-  if (size) rows.push([t.size, size]);
+  if (size) rows.push([t.size, word(size)]);
   for (const [k, label] of t.rows) {
     const v = Number((m || {})[k]);
     if (Number.isFinite(v) && v > 0) rows.push([label, v + ' cm']);
   }
   const table = rows.length
     ? '<table style="border-collapse:collapse;margin:0 0 14px;font-size:15px">' +
-      rows.map(([k, v]) => `<tr><td style="padding:4px 14px 4px 0;color:#6b5b3a">${esc(k)}</td><td style="padding:4px 0"><b dir="ltr">${esc(v)}</b></td></tr>`).join('') +
+      rows.map(([k, v]) => `<tr><td style="padding:4px 14px 4px 0;color:#6b5b3a">${esc(k)}</td><td style="padding:4px 0"><b dir="${dirOf(String(v))}">${esc(v)}</b></td></tr>`).join('') +
       '</table>'
     : '';
   return {
