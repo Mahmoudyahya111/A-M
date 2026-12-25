@@ -112,6 +112,14 @@ window.TGBooks = (function () {
     loading: ['Loading...', 'جارٍ التحميل...'],
     err: ['Could not load the books. If the books have not been set up yet, the SQL in sql/books-core.sql has to be run first.', 'تعذّر تحميل الدفاتر. إذا لم تُجهَّز الدفاتر بعد، يجب تشغيل SQL الموجود في sql/books-core.sql أولاً.'],
     confirm_post: ['Post everything waiting into the books now?', 'تسجيل كل ما ينتظر في الدفاتر الآن؟'],
+    pl_title: ['Profit and loss for these dates', 'الأرباح والخسائر للفترة دي'],
+    pl_income: ['Income', 'الإيراد'],
+    pl_cogs: ['Cost of goods', 'تكلفة البضاعة'],
+    pl_exp: ['Expenses', 'المصروفات'],
+    pl_net: ['Net profit', 'صافي الربح'],
+    pl_note: ['The books\' own figures for the dates at the top of the page. A purchase counts when the item sells, not when it is paid for, so this is profit, not cash.',
+              'أرقام الدفاتر نفسها للتواريخ اللي فوق. الشراء بيتحسب لما القطعة تتباع مش لما تتدفع، فالده ربح مش كاش.'],
+    pl_wages: ['Wages and insurance', 'المرتبات والتأمينات'],
     confirm_repost: ['This reverses the entry and posts it again with the corrected figure, leaving both the reversal and the new entry in the books. Do it now?',
                      'ده بيعكس القيد ويسجّله تاني بالرقم الصحيح، ويسيب العكس والقيد الجديد الاتنين في الدفاتر. أعملها دلوقتي؟'],
     reposted: ['Done. The old entry is reversed and the new one is posted; the note is gone from the list.',
@@ -406,6 +414,25 @@ window.TGBooks = (function () {
         : (iss.length + (iss.length === 1 ? ' recorded item could not post cleanly' : ' recorded items could not post cleanly') + ' - each one needs a fix from you before it can');
       else head = t('nothing_waiting');
       var h = '';
+      /* The profit and loss for the dates on the screen, lifted to the top so the page says what
+         the money did before it lists what is waiting. Same function the Profit and loss page
+         reads, same dates - never worked out a second time here. */
+      h += '<div id="bkPlHead">' + card(t('loading')) + '</div>';
+      sb().rpc('book_pnl', { p_from: S.from, p_to: S.to }).then(function (pr) {
+        var host = document.getElementById('bkPlHead');
+        if (!host) return;
+        if (pr.error) { host.innerHTML = card('<h3>' + t('pl_title') + '</h3><p style="color:#c0392b">' + esc(pr.error.message || t('err')) + '</p>'); return; }
+        var d = pr.data || {}, a2 = lang() === 'ar';
+        var box = function (lab, val, strong) {
+          return '<div><small>' + lab + '</small><div style="font:600 ' + (strong ? '19' : '16') + 'px Georgia,serif;margin-top:2px">' + fm(val) + ' EGP</div></div>';
+        };
+        host.innerHTML = card('<h3 style="margin:0 0 8px">' + t('pl_title') + ' <small style="font-weight:400">· ' + esc(d.from || S.from) + ' → ' + esc(d.to || S.to) + '</small></h3>' +
+          '<div class="row" style="gap:22px;flex-wrap:wrap">' +
+          box(t('pl_income'), num(d.revenue)) + box(t('pl_cogs'), -num(d.cogs)) +
+          box(t('pl_wages'), -(num(d.wages) + num(d.employer_si))) + box(t('pl_exp'), -num(d.expenses_total)) +
+          box(t('pl_net'), num(d.net_profit), true) + '</div>' +
+          '<p style="margin:10px 0 0"><small>' + t('pl_note') + '</small></p>');
+      });
       h += card('<div class="row" style="align-items:center;justify-content:space-between;gap:8px">' +
         '<div><b>' + esc(head) + '</b></div>' +
         (n ? '<button class="b p" data-bk="post">' + t('post_all') + '</button>' : '') + '</div>');
