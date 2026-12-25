@@ -279,6 +279,9 @@ window.TGBooks = (function () {
   document.addEventListener('change', function (e) {
     var el = e.target;
     if (!el || !el.getAttribute || !el.getAttribute('data-role')) return;
+    /* a user's role select in the Users tab carries data-role as well; only the books pickers are ours */
+    if (!el.classList || !el.classList.contains('roleSel')) return;
+    if (!el.closest || !el.closest('#bkBody')) return;
     sb().rpc('book_set_role', { p_role: el.getAttribute('data-role'), p_code: el.value }).then(function (r) {
       if (r.error) { alert(r.error.message); return; }
       paint();
