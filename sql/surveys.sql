@@ -1,5 +1,11 @@
 -- TELEGANT - surveys he writes himself and sends to a customer by hand
--- Applied: no. Written 25 Dec 2026. Undo: sql/surveys-undo.sql
+-- Applied live 25 Dec 2026, with the four publishable-key proofs run from outside: a made-up
+-- token raises "This survey link is not valid.", a real send returns its questions with done=false,
+-- a second submit raises "This survey has already been answered." with exactly one row in
+-- survey_responses, and an anon select on all four tables returns nothing.
+-- This file already carries the bilingual columns and the bilingual survey_get, so
+-- sql/surveys-bilingual.sql is not needed on a fresh database.
+-- Undo: sql/surveys-undo.sql
 --
 -- Four tables and two functions. The tables are owner-only: nothing on the storefront reads them
 -- directly. A customer reaches exactly two things, both by the token in their email link:
