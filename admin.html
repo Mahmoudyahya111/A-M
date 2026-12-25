@@ -77,6 +77,20 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
   #side{position:static;top:auto;height:auto;max-height:none;overflow-y:auto;overscroll-behavior:contain}
   main#main{height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 }
+@media(max-width:560px){
+  /* A plain table from the shared helper: one card per row, in the same frame as the rest of
+     the admin, each value under its own column name. Above 560px none of this runs. */
+  .tgcwrap{background:none;border:0;padding:0;margin-bottom:0;overflow:visible}
+  table.tgc{display:block;width:100%;min-width:0;border-collapse:separate;border-spacing:0}
+  table.tgc>tbody{display:block}
+  table.tgc tr{display:block}
+  table.tgc tr:first-child{display:none}
+  table.tgc tr.tgc-empty{background:none;border:0;padding:0;margin:0}
+  table.tgc tr+tr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+  table.tgc td{display:block;border:0;padding:3px 0;overflow-wrap:anywhere}
+  table.tgc td::before{content:attr(data-label);display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.5;margin:0 0 1px}
+  table.tgc td:not([data-label])::before{display:none}
+}
 @media(max-width:560px){table.tight{min-width:0;font-size:11.5px}table.tight th,table.tight td{padding:6px 3px}table.tight th{font-size:11px}table.tight td small{font-size:10.5px}}
 /* One column of fields, used by the Messages and Size cards: every field the same width and the same
    edge, its label directly above it, its button under it and never beside it, equal gaps. The 16px
@@ -401,7 +415,9 @@ window.TGXLSX=function(){
 <script>
 const $=s=>document.querySelector(s),sb=TG.sb,ST=['new','obtaining material','cutting','assembling','adding product photo','ready for pickup','on the way to manufacturer','picked up','on the way to customer','arrived at customer','delivered'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tbl=(h,r,cls)=>`<div class="card"><table${cls?' class="'+cls+'"':''}><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
+/* Every cell carries its own column name, so the same markup can be a table on a laptop and a card
+   on a phone: below 560px each row is a card and each cell prints its label above its value. */
+const tbl=(h,r,cls)=>`<div class="card tgcwrap"><table class="tgc${cls?' '+cls:''}"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-label="${esc(h[i]||'')}">${c}</td>`).join('')}</tr>`).join('')||`<tr class="tgc-empty"><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
 /* A ledger entry's supplier invoice has three states, read in one place: 'have' (the invoice is on
    file and their number is in supplier_trn), 'none' (this supplier gave no tax invoice, so the VAT
    inside the price is a cost), and null (not marked yet, which is what still has to be chased).
@@ -1060,7 +1076,7 @@ function accessWire(){
    560px those classes do nothing and the markup renders the table it always did. Below 560px
    the stylesheet turns the row into a card (see the .otbl rules), Open shows the rest of the
    row in place, and Cancel and Refund sit apart from it. */
-const otbl=(h,r)=>`<div class="card"><table class="otbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-label="${esc(h[i]||'')}">${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
+const otbl=(h,r)=>`<div class="card"><table class="otbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-label="${esc(h[i]||'')}">${c}</td>`).join('')}</tr>`).join('')||`<tr class="tgc-empty"><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
 function oRow(o,noSel,proofs){
   const aw=o.payment_status==='awaiting';
   /* the order number, with the status beside it on a phone */
@@ -1104,7 +1120,7 @@ function oRow(o,noSel,proofs){
 /* The Users table, drawn as cards on a phone (see the .utbl rules). Above 560px the same markup
    is the table it always was: the name field, the role picker and every button stay in their
    columns, in the same order. */
-const utbl=(h,r)=>`<div class="card"><table class="utbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-label="${esc(h[i]||'')}">${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
+const utbl=(h,r)=>`<div class="card"><table class="utbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-label="${esc(h[i]||'')}">${c}</td>`).join('')}</tr>`).join('')||`<tr class="tgc-empty"><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
 function uRow(u,mfaCell){
   const mine=u.id===me.id;
   const cMail=`<span class="u-mail">${esc(u.email)}</span><span class="tag u-pill">${esc(u.status)}</span>`;
@@ -1125,8 +1141,8 @@ function uRow(u,mfaCell){
    every figure under it carrying its own small label. Nothing on this tab is pressable, so no
    card has Open - a figure is not an action. The labels are real elements, so the Arabic pass
    reaches them. */
-const atbl=(h,r)=>`<div class="card"><table class="atbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-label="${esc(h[i]||'')}">${i?`<span class="a-fig"><span class="a-n">${c}</span><span class="a-l">${esc(h[i]||'')}</span></span>`:`<span class="a-name">${c}</span>`}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
-const ptbl=(h,r)=>`<div class="card"><table class="ptbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-label="${esc(h[i]||'')}">${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
+const atbl=(h,r)=>`<div class="card"><table class="atbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-label="${esc(h[i]||'')}">${i?`<span class="a-fig"><span class="a-n">${c}</span><span class="a-l">${esc(h[i]||'')}</span></span>`:`<span class="a-name">${c}</span>`}</td>`).join('')}</tr>`).join('')||`<tr class="tgc-empty"><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
+const ptbl=(h,r)=>`<div class="card"><table class="ptbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-label="${esc(h[i]||'')}">${c}</td>`).join('')}</tr>`).join('')||`<tr class="tgc-empty"><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
 const TABS={
  async 'Data analysis'(){if(!window.TGAn)return '<div class="card">The analysis page did not load. Reload the admin and try again.</div>';return await TGAn.render();},
  async 'Factory and receiving'(){return await TGFactory.render();},
