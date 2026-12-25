@@ -19,6 +19,8 @@ window.TGExplain = (function () {
     '.tgx-cellhost{position:relative;padding-inline-end:15px!important}' +
     '.tgx-cellmark{position:absolute;inset-inline-end:0;top:50%;transform:translateY(-50%);width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;font-size:11px;opacity:.3;cursor:pointer;color:inherit}' +
     '.tgx-cellmark:active{opacity:1}' +
+    '.tgx-leafmark{display:inline;background:none;border:0;padding:0 0 0 3px;margin:0;font-size:11px;line-height:1;opacity:.32;cursor:pointer;color:inherit;vertical-align:baseline}' +
+    '.tgx-leafmark:active{opacity:1}' +
     /* The header mark sits INSIDE its own header cell, at the end, so the card edge can never
        cut it in half. Only the space it needs is taken out of the header, never out of the
        column, so an account name keeps the width it had. */
@@ -342,10 +344,39 @@ window.TGExplain = (function () {
       /* A cell whose value means something its neighbours do not (a status, a dash, a red figure)
          gets the same small mark as a header. The space for it is reserved on the cell so adding
          it never widens the column or moves a digit, and only one popup is open at a time. */
+      /* On a phone a cell is a card: the value sits in a span the card work put there, so the cell
+         has children and used to be skipped whole - which is why every screen turned into cards
+         lost its cell marks. Below the phone breakpoint the mark goes on the value itself, inline
+         after it. Above it nothing changes: the laptop's table keeps exactly the marks it had. */
+      var PHONE = !!(window.matchMedia && window.matchMedia('(max-width:560px)').matches);
       els = root.querySelectorAll('td:not([data-tgx])');
       for (i = 0; i < els.length; i++) {
         el = els[i];
-        if (el.children.length) continue;
+        if (el.children.length) {
+          if (!PHONE) continue;
+          var leaves = el.querySelectorAll('b,strong,span,small,em');
+          for (var li = 0; li < leaves.length; li++) {
+            var lf = leaves[li];
+            if (lf.children.length || lf.getAttribute('data-tgx')) continue;
+            var lt = (lf.textContent || '').trim();
+            if (!lt) continue;
+            var lw = CELLS[lt];
+            if (!lw && /^-?[\d,]+\.\d{2}$/.test(lt) && Number(lt.replace(/,/g, '')) === 0) lw = CELLS['0.00'];
+            if (!lw && /^[-\u2013\u2014]$/.test(lt)) lw = CELLS['\u2014'];
+            if (!lw) continue;
+            lf.setAttribute('data-tgx', '1');
+            var lb = document.createElement('button');
+            lb.type = 'button';
+            lb.className = 'tgx-leafmark';
+            lb.setAttribute('aria-label', 'What this means');
+            lb.textContent = '\u24d8';
+            lb.onclick = (function (host, text2) {
+              return function (e3) { e3.preventDefault(); e3.stopPropagation(); pop(host, text2); };
+            })(lf, lw);
+            if (lf.parentNode) lf.parentNode.insertBefore(lb, lf.nextSibling);
+          }
+          continue;
+        }
         txt = (el.textContent || '').trim();
         if (!txt) continue;
         var why = CELLS[txt];
