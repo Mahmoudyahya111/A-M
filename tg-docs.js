@@ -7,8 +7,6 @@
    TGDocs.build(spec) -> jsPDF document (also used by the tests)
 */
 window.TGDocs = (function () {
-  /* this tab's copy is built here, so it asks the admin which language it is in */
-  function arUI(en, ar) { try { return ((document.documentElement.getAttribute('lang') || '').toLowerCase().indexOf('ar') === 0 || localStorage.getItem('tg_adm_lang') === 'ar') ? ar : en; } catch (e) { return en; } }
   var F1 = 'https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-naskh-arabic@0.4.5/400Regular/NotoNaskhArabic_400Regular.ttf';
   var F2 = 'https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-naskh-arabic@0.4.5/700Bold/NotoNaskhArabic_700Bold.ttf';
   var LIB = { j: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', a: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js' };
@@ -797,6 +795,10 @@ window.TGDocs = (function () {
 
 /* ================= the admin tab ================= */
 (function () {
+  /* the tab's copy is built here, so it asks the admin which language it is in. It has to live in
+     THIS function: a helper declared in the file's first block is not in scope here, which is what
+     made every render throw and left the tab on the previous screen. */
+  function arUI(en, ar) { try { return ((document.documentElement.getAttribute('lang') || '').toLowerCase().indexOf('ar') === 0 || localStorage.getItem('tg_adm_lang') === 'ar') ? ar : en; } catch (e) { return en; } }
   var D = window.TGDocs;
   var S = { type: 'contract', lang: 'ar' };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
