@@ -1105,7 +1105,7 @@ function oRow(o,noSel,proofs){
     ?`<span class="tag oc-st" style="border-color:#c0392b;color:#c0392b">Deleted</span><br><small class="oc-d oc-sc" data-label="Deleted"><span class="oc-l">Deleted</span>by ${esc(o.deleted_by||'')} · ${new Date(o.deleted_at).toLocaleDateString()}</small>`
     :o.status==='cancelled'
     ?`<span class="tag oc-st" style="border-color:#c0392b;color:#c0392b">Cancelled</span><br><small class="oc-d oc-sc" data-label="Cancelled"><span class="oc-l">Cancelled</span>by ${esc(o.cancelled_by||'')} · ${o.cancelled_at?new Date(o.cancelled_at).toLocaleDateString():''}<br>Reason: ${esc(o.cancel_reason||'-')}</small>`
-    :`<span class="oc-d oc-stw" data-label="Status"><span class="oc-l">Status</span><select data-st="${o.id}"${aw?' data-aw="1"':''}>${ST.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select>${aw?'<br><small>On hold: manufacturer cannot see it until payment is confirmed</small>':''}</span>`;
+    :`<span class="oc-d oc-stw" data-label="Status"><span class="oc-l">Status</span><select data-st="${o.id}"${aw?' data-aw="1"':''}>${ST.map(s=>`<option value="${esc(s)}"${s===o.status?' selected':''}>${s}</option>`).join('')}</select>${aw?'<br><small>On hold: manufacturer cannot see it until payment is confirmed</small>':''}</span>`;
   const refund=o.refund_status==='refunded'
     ?`<br><span class="tag oc-refund">Refunded ${fm(o.refund_amount)} EGP</span><br><small class="oc-d oc-rr" data-label="Refund note"><span class="oc-l">Refund note</span>${esc(o.refund_reason||'')}</small>`
     :o.refund_status==='due'?`<br><span class="tag oc-refund" style="border-color:#c0392b;color:#c0392b">Refund due</span>`:'';
@@ -1127,7 +1127,7 @@ function uRow(u,mfaCell){
   const mine=u.id===me.id;
   const cMail=`<span class="u-mail">${esc(u.email)}</span><span class="tag u-pill">${esc(u.status)}</span>`;
   const cName=`<span class="u-d u-namebox"><span class="u-l">Name</span><input data-nm="${u.id}" value="${esc(u.full_name||'')}" placeholder="Add name" style="width:150px"></span>`;
-  const cRole=`<span class="u-role${mine?' u-roleonly':''}">${esc(u.role)}</span>`+(mine?'':`<span class="u-d u-rolesel"><span class="u-l">Role</span><select data-role="${u.id}">${R.map(x=>`<option${x===u.role?' selected':''}>${x}</option>`).join('')}</select></span>`);
+  const cRole=`<span class="u-role${mine?' u-roleonly':''}">${esc(u.role)}</span>`+(mine?'':`<span class="u-d u-rolesel"><span class="u-l">Role</span><select data-role="${u.id}">${R.map(x=>`<option value="${esc(x)}"${x===u.role?' selected':''}>${x}</option>`).join('')}</select></span>`);
   const cStatus=`<span class="tag u-st">${esc(u.status)}</span>`;
   const cWhen=`<span class="u-meta">${new Date(u.created_at).toLocaleDateString()}</span>`;
   const cMfa=`<span class="u-d u-mfa"><span class="u-l">Two-factor</span>${mfaCell(u)}</span>`;
@@ -1201,7 +1201,7 @@ async 'Staff speed'(){return await speedTab();},
    `<div class="card"><h3>Add user (manufacturer, delivery, support or another owner)</h3>
    <p class="note">The person is emailed a link and sets their own password. No password is chosen here and none is ever shown, so nobody but them knows it.</p><div class="row">
    <input id="ue" type="email" placeholder="Email">
-   <select id="ur"><option>manufacturer</option><option>delivery</option><option>support</option><option>owner</option></select><button class="b p" id="addU">Add user and email the link</button></div></div>`+
+   <select id="ur"><option value="manufacturer">manufacturer</option><option value="delivery">delivery</option><option value="support">support</option><option value="owner">owner</option></select><button class="b p" id="addU">Add user and email the link</button></div></div>`+
    utbl(['Email','Name','Role','Status','Joined','Two-factor','Actions'],(data||[]).map(u=>uRow(u,mfaCell)))+payCard();},
  async Products(){const[{data},{data:cats},{data:szRows}]=await Promise.all([sb.from('products').select('*').order('id'),sb.from('categories').select('*').order('name_en'),sb.from('product_sizes').select('product_id,size,stock')]);
   const SZM={};(szRows||[]).forEach(x=>{(SZM[x.product_id]=SZM[x.product_id]||{})[x.size]=Number(x.stock)||0;});
