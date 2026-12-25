@@ -196,7 +196,9 @@ Deno.serve(async (req) => {
       if (!to || !EMAIL_RE.test(to)) {
         return reply({ ok: false, error: 'This request has no usable email address on it, so there is nothing to send to.' });
       }
-      const filename = String(b.filename || 'telegant-measurements.pdf').replace(/[^\w.\-]+/g, '-').slice(-80);
+      /* the name keeps letters of any script, so an Arabic sheet can be named مخصوص; everything that
+         could break a mail header or a path is still replaced */
+      const filename = String(b.filename || 'telegant-measurements.pdf').replace(/[^\p{L}\p{N}._\-]+/gu, '-').slice(-80);
       /* the numbers the preview and the send both read: what the admin is looking at is what goes,
          whether they are the ones just typed on the page or the ones already saved on the request */
       const meas = (b.measures && typeof b.measures === 'object')
