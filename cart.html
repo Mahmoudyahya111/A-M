@@ -261,7 +261,7 @@ window.TELEGANT_I18N = {
           <img src="${it.image}" alt="${Shop.displayName(it)}">
           <div class="ci-name-wrap">
             <div class="ci-name">${Shop.displayName(it)}</div>
-            <div class="ci-meta">${T.size}: ${it.size} · ${it.price} EGP</div>
+            <div class="ci-meta">${T.size}: ${it.size} · ${it.price}${cur()}</div>
           </div>
           <div class="ci-qty">
             <button data-act="dec" data-i="${i}">−</button>
@@ -330,8 +330,8 @@ window.TELEGANT_I18N = {
     const fee = deliveryFee();
     const disc = discValue(sub);
     const ipf = ipDiscount();
-    document.getElementById('sum-subtotal').textContent = sub + ' EGP';
-    document.getElementById('sum-delivery').textContent = fee + ' EGP';
+    document.getElementById('sum-subtotal').textContent = sub + cur();
+    document.getElementById('sum-delivery').textContent = fee + cur();
     const row = document.getElementById('disc-row');
     if (disc > 0){
       row.style.display = '';
@@ -358,9 +358,11 @@ window.TELEGANT_I18N = {
   let discSeq = 0;      // ignores an older answer that arrives after a newer one
   let discMsg = null;   // { key, kind } or { text, kind }, so the message follows the page language
 
-  function money(n){ return (Math.round(n * 100) / 100) + ' EGP'; }
+  /* one money word per language: the Arabic screen says جنيه, the English one says EGP */
+  function cur(){ return document.documentElement.lang === 'ar' ? ' \u062c\u0646\u064a\u0647' : ' EGP'; }
+  function money(n){ return (Math.round(n * 100) / 100) + cur(); }
   /* the same, but keeps two decimals when the amount is not a whole pound: the InstaPay fee is a fraction */
-  function money2(n){ const v = Math.round(n * 100) / 100; return (Number.isInteger(v) ? v : v.toFixed(2)) + ' EGP'; }
+  function money2(n){ const v = Math.round(n * 100) / 100; return (Number.isInteger(v) ? v : v.toFixed(2)) + cur(); }
   function discValue(sub){ return applied ? Math.max(0, Math.min(applied.discount, sub)) : 0; }
   function saveDisc(code){ try { if (code) sessionStorage.setItem('tg_disc', code); else sessionStorage.removeItem('tg_disc'); } catch (e) { } }
   function setMsg(m){ discMsg = m; renderDiscMsg(); }
@@ -459,7 +461,7 @@ window.TELEGANT_I18N = {
       : 'We email you the InstaPay number to transfer to, with a private link to send us your transfer confirmation. We start making your order once we confirm the money arrived.';
     const f = document.getElementById('ip-fee');
     if (f) f.textContent = ipf > 0
-      ? T.ip_fee_cover + ' (' + money2(ipf) + ')' + (ar ? '، ' : ', ') + T.ip_fee_send + ' ' + (ar ? money2(total).replace(' EGP', '') + ' جنيه. ' : money2(total) + '. ') + T.ip_fee_bank
+      ? T.ip_fee_cover + ' (' + money2(ipf) + ')' + (ar ? '، ' : ', ') + T.ip_fee_send + ' ' + money2(total) + '. ' + T.ip_fee_bank
       : '';
     document.getElementById('ip-note').textContent = ar ? 'راقب بريدك الإلكتروني بعد الطلب.' : 'Watch your inbox after you order.';
   }
