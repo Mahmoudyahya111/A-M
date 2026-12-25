@@ -185,14 +185,20 @@ window.TELEGANT_I18N = {
     document.getElementById('track-result').style.display = 'block';
     document.getElementById('tr-name').textContent = order.customer.name;
     document.getElementById('tr-id').textContent = order.id;
-    document.getElementById('tr-date').textContent = order.deliveryDate;
+    /* the date the customer reads, in their language: the raw 2026-12-27 only looked right because
+       bidi flipped it, and it says nothing about the weekday the cart shows */
+    (function(){var raw=order.deliveryDate,el=document.getElementById('tr-date'),ar=document.documentElement.lang==='ar';
+      var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(raw||''));
+      if(!m){el.textContent=raw;return;}
+      try{el.textContent=new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(ar?'ar-EG':'en-GB',{weekday:'long',day:'numeric',month:'long'});}
+      catch(e){el.textContent=raw;}})();
     document.getElementById('tr-items').textContent = order.items.map(it => it.name + ' (' + it.size + ') x' + it.qty).join(', ');
 
     const cb = document.getElementById('tr-cancel'), tl = document.getElementById('timeline'), A = document.documentElement.lang === 'ar';
     cb.style.display = 'none'; tl.style.display = '';
     if (order._cancel){ const c = order._cancel, esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
       cb.innerHTML = '<b style="color:#e74c3c">' + (A ? 'تم إلغاء هذا الطلب' : 'This order was cancelled') + '</b> <small>(' + (c.by === 'owner' ? 'TELEGANT' : (A ? 'بواسطة العميل' : 'by the customer')) + ')</small><br>' + (A ? 'السبب: ' : 'Reason: ') + esc(c.reason || '-') +
-        (c.refund === 'refunded' ? '<br><b>' + (A ? 'تم الاسترداد: ' : 'Refunded: ') + esc(c.amount) + ' EGP</b>' + (c.note ? ' · ' + esc(c.note) : '') : c.refund === 'due' ? '<br>' + (A ? 'جارٍ تجهيز استرداد المبلغ.' : 'Your refund is being processed.') : '');
+        (c.refund === 'refunded' ? '<br><b>' + (A ? 'تم الاسترداد: ' : 'Refunded: ') + (Number(c.amount||0).toFixed(2)) + (A ? ' جنيه' : ' EGP') + '</b>' + (c.note ? ' · ' + esc(c.note) : '') : c.refund === 'due' ? '<br>' + (A ? 'جارٍ تجهيز استرداد المبلغ.' : 'Your refund is being processed.') : '');
       cb.style.display = 'block'; tl.style.display = 'none'; return; }
     const stageIndex = order._stage !== undefined ? order._stage : Shop.Orders.stage(order);
     const labels = [T.st_placed, T.st_confirmed, T.st_production, T.st_shipped, T.st_delivered];
