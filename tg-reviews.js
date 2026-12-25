@@ -109,7 +109,47 @@
     new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   } catch (e) {}
 
-  window.TGReviews = { mount: mount, load: load };
+  /* Draw one product's reviews into a box that already exists - the size picker on the shop page,
+     where a customer is looking at one colour. A colour in that page is a product slug, so the
+     slug is resolved to the product id once and cached. Nothing renders when there is nothing
+     published for it: no empty box, no heading. */
+  var bySlug = {};
+  async function into(el, slugOrId) {
+    if (!el || !window.TG || !TG.sb) return;
+    style();
+    var id = slugOrId;
+    if (typeof slugOrId === 'string') {
+      if (!(slugOrId in bySlug)) {
+        try {
+          var p = await TG.sb.from('products').select('id,slug').eq('slug', slugOrId).maybeSingle();
+          bySlug[slugOrId] = p && p.data ? p.data.id : null;
+        } catch (e) { bySlug[slugOrId] = null; }
+      }
+      id = bySlug[slugOrId];
+    }
+    if (id == null) { el.innerHTML = ''; el.hidden = true; return; }
+    if (!rows.length) { await load(); }
+    var mine = rows.filter(function (r) { return String(r.product_id) === String(id); });
+    if (!mine.length) { el.innerHTML = ''; el.hidden = true; return; }
+    var ar = isAr();
+    var rated = mine.filter(function (r) { return r.rating != null && +r.rating > 0; });
+    var avg = rated.length ? rated.reduce(function (a, r) { return a + +r.rating; }, 0) / rated.length : null;
+    var h = '<p class="tgrev-sub" style="margin:14px 0 8px">' +
+      (ar ? '\u0622\u0631\u0627\u0621 \u0641\u064a \u0627\u0644\u0642\u0637\u0639\u0629 \u062f\u064a' : 'What customers say about this piece') +
+      (avg != null ? ' \u00b7 ' + avg.toFixed(1) + ' / 5' : '') + '</p><ul class="tgrev-list" style="grid-template-columns:1fr">';
+    mine.forEach(function (r) {
+      var when = '';
+      try { when = new Date(r.created_at).toLocaleDateString(ar ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) {}
+      h += '<li class="tgrev-item"><div class="tgrev-who"><span class="tgrev-name">' + esc(r.author || (ar ? '\u0639\u0645\u064a\u0644' : 'Customer')) + '</span>' +
+        '<span class="tgrev-date">' + esc(when) + '</span></div>' +
+        (r.rating ? '<div class="tgrev-stars">' + starsOf(r.rating) + '</div>' : '') +
+        (r.body ? '<p class="tgrev-body">' + esc(r.body) + '</p>' : '') + '</li>';
+    });
+    el.innerHTML = h + '</ul>';
+    el.hidden = false;
+  }
+
+  window.TGReviews = { mount: mount, load: load, into: into };
   document.addEventListener('DOMContentLoaded', function () { mount({ productId: null }); load(); });
   if (document.readyState !== 'loading') { mount({ productId: null }); load(); }
 })();
