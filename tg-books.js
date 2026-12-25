@@ -112,6 +112,10 @@ window.TGBooks = (function () {
     loading: ['Loading...', 'جارٍ التحميل...'],
     err: ['Could not load the books. If the books have not been set up yet, the SQL in sql/books-core.sql has to be run first.', 'تعذّر تحميل الدفاتر. إذا لم تُجهَّز الدفاتر بعد، يجب تشغيل SQL الموجود في sql/books-core.sql أولاً.'],
     confirm_post: ['Post everything waiting into the books now?', 'تسجيل كل ما ينتظر في الدفاتر الآن؟'],
+    confirm_repost: ['This reverses the entry and posts it again with the corrected figure, leaving both the reversal and the new entry in the books. Do it now?',
+                     'ده بيعكس القيد ويسجّله تاني بالرقم الصحيح، ويسيب العكس والقيد الجديد الاتنين في الدفاتر. أعملها دلوقتي؟'],
+    reposted: ['Done. The old entry is reversed and the new one is posted; the note is gone from the list.',
+               'تم. القيد القديم اتعكس والجديد اتسجّل، والملاحظة اتشالت من القائمة.'],
     confirm_close: ['Close this month? Nothing dated inside it can be changed afterwards without reopening it.', 'إغلاق هذا الشهر؟ لا يمكن تغيير أي شيء داخله بعد ذلك دون إعادة فتحه.'],
     no_rows: ['Nothing here for this period.', 'لا شيء في هذه الفترة.'],
     csv: ['Download the journal (.csv)', 'نزّل الدفتر (.csv)'],
@@ -192,6 +196,18 @@ window.TGBooks = (function () {
     return '<style>' +
       '#tgBooksRoot .tb{min-width:0;width:100%}#tgBooksRoot .tb th,#tgBooksRoot .tb td{font-size:12px;padding:6px 4px}' +
       '#tgBooksRoot .bk-line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}' +
+      /* the issues list: a table on a laptop, one card per note on a phone so the button is
+         reachable without dragging the row sideways */
+      '#tgBooksRoot .bi-k,#tgBooksRoot .bi-d,#tgBooksRoot .bi-a,#tgBooksRoot .bi-w{display:contents}' +
+      '@media(max-width:560px){#tgBooksRoot table.bi{display:block;width:100%;min-width:0;border-collapse:separate;border-spacing:0}' +
+        '#tgBooksRoot table.bi>tbody{display:block}#tgBooksRoot table.bi .bi-h{display:none}' +
+        '#tgBooksRoot table.bi tr{display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:7px;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px;background:var(--cardSolid)}' +
+        '#tgBooksRoot table.bi td{display:contents}' +
+        '#tgBooksRoot table.bi .bi-k{display:block;grid-column:1;order:1}' +
+        '#tgBooksRoot table.bi .bi-a{display:block;grid-column:2;order:1;justify-self:end;font:600 16px Georgia,serif}' +
+        '#tgBooksRoot table.bi .bi-d{display:block;grid-column:1/-1;order:2;font-weight:600;overflow-wrap:anywhere}' +
+        '#tgBooksRoot table.bi .bi-w{display:block;grid-column:1/-1;order:3;font-size:12.5px;opacity:.8}' +
+        '#tgBooksRoot table.bi .bi-b{display:block;grid-column:1/-1;order:9;width:100%;margin-top:6px;padding:11px 12px;font-weight:600}}' +
       '#tgBooksRoot .bk-f{display:flex;flex-direction:column;gap:3px;font-size:12px;min-width:0}' +
       '#tgBooksRoot .bk-l{font-weight:600}' +
       '#tgBooksRoot .bk-h{font-size:11px;opacity:.65;line-height:1.35}' +
@@ -290,6 +306,19 @@ window.TGBooks = (function () {
         alert(t('posted') + ': ' + JSON.stringify(r.data));
         S.data = null; paint();
       });
+      return;
+    }
+    if (v.indexOf('repost:') === 0) {
+      /* reversing and re-posting is not a stray tap: the question says what it does */
+      if (!confirm(t('confirm_repost'))) return;
+      var bits = v.split(':'), src = bits[1], sid = bits.slice(2).join(':');
+      el.disabled = true;
+      sb().rpc('book_repost', { p_source: src, p_id: sid }).then(function (r) {
+        el.disabled = false;
+        if (r.error) { alert(r.error.message || t('err')); return; }
+        alert(t('reposted'));
+        S.data = null; paint();
+      }).catch(function (e) { el.disabled = false; alert((e && e.message) || t('err')); });
       return;
     }
     if (v === 'close') { closePeriod(el.getAttribute('data-p')); return; }
@@ -402,14 +431,31 @@ window.TGBooks = (function () {
         no_account: ['Choose which account this one posts to, then post it again.',
                      'اختار الحساب اللي يتسجّل عليه، وبعدها سجّله تاني.']
       };
+      /* A note that cannot be fixed by mapping or by setting a cost is fixed by posting the entry
+         again - which reverses the live entry and posts a fresh one. Owner only, and it asks
+         first, because it moves money in the books. */
+      /* A note that cannot be fixed by mapping or by setting a cost is fixed by posting the entry
+         again - which reverses the live entry and posts a fresh one. Owner only, and it asks
+         first, because it moves money in the books. On a phone each note is a card, because the
+         button has to be reachable without dragging the table sideways. */
+      var ih = '<tr class="bi-h">' + ['', t('memo'), t('amount'), ar ? 'المطلوب منك' : 'What you do'].concat(ISOWNER ? [''] : [])
+        .map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>';
+      var ib = iss.map(function (i) {
+        var f = FIX[i.kind] || [ar ? 'افتح البند وراجعه.' : 'Open the entry and check it.',
+                                 'افتح البند وراجعه.'];
+        var btn = ISOWNER && i.source && i.source_id
+          ? '<button class="b bi-b" data-bk="repost:' + esc(i.source) + ':' + esc(i.source_id) + '">' + (ar ? 'سجّله تاني' : 'Post it again') + '</button>'
+          : '';
+        return '<tr>' +
+          '<td data-label=""><span class="bi-k"><span class="tag">' + esc(i.kind) + '</span></span></td>' +
+          '<td data-label="' + t('memo') + '"><span class="bi-d">' + esc(i.detail || '') + '</span></td>' +
+          '<td data-label="' + t('amount') + '"><span class="bi-a">' + (i.amount == null ? '' : fm(i.amount)) + '</span></td>' +
+          '<td data-label="' + (ar ? 'المطلوب منك' : 'What you do') + '"><span class="bi-w">' + esc(ar ? f[1] : f[0]) + '</span></td>' +
+          (ISOWNER ? '<td data-label="">' + btn + '</td>' : '') +
+          '</tr>';
+      }).join('');
       h += card('<h3>' + t('issues') + '</h3>' + (iss.length
-        ? tbl(['', t('memo'), t('amount'), ar ? 'المطلوب منك' : 'What you do'],
-            iss.map(function (i) {
-              var f = FIX[i.kind] || [ar ? 'افتح البند وراجعه.' : 'Open the entry and check it.',
-                                       'افتح البند وراجعه.'];
-              return ['<span class="tag">' + esc(i.kind) + '</span>', esc(i.detail || ''),
-                      i.amount == null ? '' : fm(i.amount), esc(ar ? f[1] : f[0])];
-            }))
+        ? '<div class="tw"><table class="tb bi">' + ih + ib + '</table></div>'
         : sub(t('no_issues'))));
       box.innerHTML = h;
     }).catch(function (e) { box.innerHTML = '<div class="card">' + esc(e.message || t('err')) + '</div>'; });
