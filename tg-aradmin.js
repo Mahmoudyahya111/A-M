@@ -200,7 +200,12 @@ window.TGArAdmin = (function () {
     'Exempt for you now': 'معفى عنك دلوقتي', 'Income tax': 'ضريبة الدخل', 'VAT': 'ضريبة القيمة المضافة',
     'Summary': 'الملخص', 'First year': 'أول سنة', 'Deadlines': 'المواعيد', 'Invoices': 'الفواتير',
     'Not applicable': 'لا ينطبق', 'Registrations': 'التسجيلات', 'Sources': 'المصادر', 'Settings': 'الإعدادات',
-    'Sales this fiscal year': 'المبيعات في السنة المالية', 'Total tax and levies': 'إجمالي الضرائب والرسوم',
+    'Sales this fiscal year': 'المبيعات في السنة المالية',
+    /* the Tax tab renders in its own language switch, and this one label was long enough to miss
+       the dictionary, so an Arabic admin showed it in English while the rest of the tab was Arabic */
+    'Sales this fiscal year (delivered, after refunds)': 'المبيعات هذه السنة المالية (بعد المرتجعات)',
+    'Net profit': 'صافي الربح',
+    'Total tax and levies': 'إجمالي الضرائب والرسوم',
     'What you owe this fiscal year': 'المطلوب منك في السنة المالية', 'Tax or levy': 'ضريبة أو رسم',
     'How it is worked out': 'إزاي بتتحسب', 'Source': 'المصدر', 'Due': 'مستحق',
 
