@@ -91,6 +91,7 @@ main#main{flex:1 1 auto;min-width:0;padding:0 22px 40px}
   table.tgc td::before{content:attr(data-label);display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.5;margin:0 0 1px}
   table.tgc td:not([data-label])::before{display:none}
 }
+@media(min-width:561px){table.oh{min-width:420px}}
 @media(max-width:560px){table.tight{min-width:0;font-size:11.5px}table.tight th,table.tight td{padding:6px 3px}table.tight th{font-size:11px}table.tight td small{font-size:10.5px}}
 /* One column of fields, used by the Messages and Size cards: every field the same width and the same
    edge, its label directly above it, its button under it and never beside it, equal gaps. The 16px
@@ -377,7 +378,7 @@ html:not([data-adm-lang="ar"]) .tfar{display:none}
 <script src="tg-mail.js?v=209"></script>
 <script src="tg-pattern.js?v=209a"></script>
 <script src="tg-marketing.js?v=102"></script>
-<script src="tg-erp.js?v=290"></script>
+<script src="tg-erp.js?v=291"></script>
 <script src="tg-explain.js?v=20"></script>
 <script src="tg-explain-text.js?v=10"></script>
 <script src="tg-aradmin.js?v=50"></script>
@@ -1290,8 +1291,8 @@ async 'Staff speed'(){return await speedTab();},
    <select id="schMode"><option value="always"${sc.mode!=='schedule'?' selected':''}>Always open (when ON)</option><option value="schedule"${sc.mode==='schedule'?' selected':''}>Only during opening hours</option></select>
    <a class="b" href="chat-admin.html" style="text-decoration:none;color:var(--ink)">Open support console</a></div></div>
    <p class="note" style="margin:8px 0">Email alerts for new chats and the Facebook Pixel now live in the <b>Settings</b> tab.</p>
-   <div class="card"><h3>Opening hours</h3><table style="min-width:420px"><tr><th>Day</th><th>Open</th><th>From</th><th>To</th></tr>${DAYS.map((n,i)=>{const d=(sc.days||{})[i]||{on:i!==5,from:'10:00',to:'18:00'};
-   return `<tr><td>${n}</td><td><input type="checkbox" data-day="${i}" ${d.on?'checked':''} style="width:auto;padding:0;border:0"></td><td><input type="time" data-from="${i}" value="${d.from||'10:00'}"></td><td><input type="time" data-to="${i}" value="${d.to||'18:00'}"></td></tr>`}).join('')}</table>
+   <div class="card"><h3>Opening hours</h3><table class="tgc oh"><tr><th>Day</th><th>Open</th><th>From</th><th>To</th></tr>${DAYS.map((n,i)=>{const d=(sc.days||{})[i]||{on:i!==5,from:'10:00',to:'18:00'};
+   return `<tr><td data-label="Day">${n}</td><td data-label="Open"><input type="checkbox" data-day="${i}" ${d.on?'checked':''} style="width:auto;padding:0;border:0"></td><td data-label="From"><input type="time" data-from="${i}" value="${d.from||'10:00'}"></td><td data-label="To"><input type="time" data-to="${i}" value="${d.to||'18:00'}"></td></tr>`}).join('')}</table>
    <p><button class="b p" id="saveSch">Save opening hours</button></p></div>`;},
  async 'Service KPIs'(){const r=await sb.rpc('service_report',{p_from:DR.f,p_to:DR.t});if(r.error)return rangeBar('Service KPIs')+`<div class="card">${esc(r.error.message)}<br><small>Run supabase-kpis.sql in Supabase first.</small></div>`;
   const d=r.data,P=v=>v==null?'-':v+'%',tot=(d.promoters+d.passives+d.detractors)||1,seg=(n,c)=>`<div style="width:${n/tot*100}%;background:${c};height:14px"></div>`,R=(...x)=>`<div class="row" style="gap:12px;margin-bottom:12px;align-items:stretch">${x.join('')}</div>`;
