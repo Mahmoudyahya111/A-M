@@ -395,12 +395,12 @@ html:not([data-adm-lang="ar"]) .tfar{display:none}
 <script src="tg-factory.js?v=275a"></script>
 <script src="tg-bookpdf.js?v=306a"></script>
 <script src="tg-tools.js?v=309a"></script>
-<script src="tg-docs.js?v=226a"></script>
-<script src="tg-tax.js?v=14"></script>
+<script src="tg-docs.js?v=8a"></script>
+<script src="tg-tax.js?v=9"></script>
 <script src="tg-reg.js?v=5"></script>
 <script src="tg-kyb.js?v=5"></script>
 <script src="tg-invdoc.js?v=2"></script>
-<script src="tg-discounts.js?v=235a"></script>
+<script src="tg-discounts.js?v=236a"></script>
 <script src="tg-analysis.js?v=9"></script>
 <script>
 /* Excel export is the only thing on this page that needs the 861 KB xlsx library, so it is fetched the
@@ -475,20 +475,21 @@ async function ledgerBooksFill(){const a=document.getElementById('lacct'),p=docu
 function bizPair(d){const days=Math.round((new Date(DR.t)-new Date(DR.f))/864e5)+1,pt=new Date(new Date(DR.f)-864e5).toISOString().slice(0,10),pf=new Date(new Date(DR.f)-days*864e5).toISOString().slice(0,10);return{B:biz(d,DR.f,DR.t),P:biz(d,pf,pt)};}
 const gr=(a,b)=>b?(a-b)/Math.abs(b):null;
 function direction(B,P){const g=gr(B.rev,P.rev),L=[],add=(k,v,good,watch,val,guide)=>L.push({k,s:v==null?'n/a':v>=good?'good':v>=watch?'watch':'risk',val,guide});
-  add('Net profit margin',B.nm,.2,.1,B.nm==null?'-':pct(B.nm),'Healthy: 20% or more');add('Gross margin (sales minus materials)',B.gm,.5,.35,B.gm==null?'-':pct(B.gm),'Healthy: 50% or more');
-  add('Revenue growth vs previous period',g,0,-.1,g==null?'-':pct(g),'Healthy: not shrinking');add('Cancellation rate',B.cr==null?null:1-B.cr,.95,.9,B.cr==null?'-':pct(B.cr),'Healthy: under 5%');
-  add('Delivery speed (order to delivered)',B.fulfil==null?null:1/(B.fulfil+1),1/6,1/9,B.fulfil==null?'-':B.fulfil.toFixed(1)+' days','Healthy: 5 days or less');add('Repeat customers',B.repeat,.2,.1,B.repeat==null?'-':pct(B.repeat),'Healthy: 20% or more');
-  add('Orders vs break-even',B.be==null?null:B.n/B.be,1,.7,B.be==null?'-':B.n+' of '+B.be,'Orders needed to cover expenses');return L;}
+  add('Net profit margin',B.nm,.2,.1,B.nm==null?'-':pct(B.nm),AL('Healthy: 20% or more','الصحي: 20% أو أكتر'));add('Gross margin (sales minus materials)',B.gm,.5,.35,B.gm==null?'-':pct(B.gm),AL('Healthy: 50% or more','الصحي: 50% أو أكتر'));
+  add('Revenue growth vs previous period',g,0,-.1,g==null?'-':pct(g),AL('Healthy: not shrinking','الصحي: مش بيقل'));add('Cancellation rate',B.cr==null?null:1-B.cr,.95,.9,B.cr==null?'-':pct(B.cr),AL('Healthy: under 5%','الصحي: أقل من 5%'));
+  add('Delivery speed (order to delivered)',B.fulfil==null?null:1/(B.fulfil+1),1/6,1/9,B.fulfil==null?'-':B.fulfil.toFixed(1)+AL(' days',' يوم'),AL('Healthy: 5 days or less','الصحي: 5 أيام أو أقل'));add('Repeat customers',B.repeat,.2,.1,B.repeat==null?'-':pct(B.repeat),AL('Healthy: 20% or more','الصحي: 20% أو أكتر'));
+  add('Orders vs break-even',B.be==null?null:B.n/B.be,1,.7,B.be==null?'-':B.n+' of '+B.be,AL('Orders needed to cover expenses','الطلبات اللازمة لتغطية المصروفات'));return L;}
 const SC={good:['#2ecc71','On track'],watch:['#f39c12','Watch'],risk:['#e74c3c','Needs attention'],'n/a':['#95a5a6','No data']};
-function bizHtml(B,P){const dl=(a,b)=>{const g=gr(a,b);return g==null?'':`<small style="color:${g>=0?'#2ecc71':'#e74c3c'}">${g>=0?'▲':'▼'} ${Math.abs(Math.round(g*100))}% vs previous</small>`;},k2=(t,v,s)=>`<div class="card" style="flex:1;min-width:160px;margin:0"><small>${t}</small><h3 style="margin:4px 0 2px">${v}</h3>${s||''}</div>`,R=(...x)=>`<div class="row" style="gap:12px;margin-bottom:12px;align-items:stretch">${x.join('')}</div>`,E=x=>x==null?'-':fm(x)+' EGP',E2=x=>x==null?'-':fm2(x)+' EGP';
+const SCL=s=>AL(({good:'On track',watch:'Watch',risk:'Needs attention','n/a':'No data'})[s]||s,({good:'على المسار',watch:'يحتاج مراقبة',risk:'يحتاج وقفة','n/a':'مفيش بيانات'})[s]||s);
+function bizHtml(B,P){const dl=(a,b)=>{const g=gr(a,b);return g==null?'':`<small style="color:${g>=0?'#2ecc71':'#e74c3c'}">${g>=0?'▲':'▼'} ${Math.abs(Math.round(g*100))}${AL('% vs previous','% مقارنة بالسابق')}</small>`;},k2=(t,v,s)=>`<div class="card" style="flex:1;min-width:160px;margin:0"><small>${t}</small><h3 style="margin:4px 0 2px">${v}</h3>${s||''}</div>`,R=(...x)=>`<div class="row" style="gap:12px;margin-bottom:12px;align-items:stretch">${x.join('')}</div>`,E=x=>x==null?'-':fm(x)+' EGP',E2=x=>x==null?'-':fm2(x)+' EGP';
   /* A period with nothing delivered must say so in words. A zero on these cards reads as "the store sold nothing and kept nothing", which is a fake answer; the cards that only mean something with sales are blanked with the reason, and every card that is true without sales (stock, refunds, money spent) keeps its real number. */
   const noO=B.n===0,NA='No orders delivered',naS=`<small>nothing was delivered between ${dm(B.f)} and ${dm(B.t)}</small>`,spent=B.purchases+B.expenses,noP=B.placed===0;
   return R(k2(admLang()==='ar'?'الإيراد (أوردرات اتسلّمت، قبل المرتجعات)':'Revenue (delivered, before refunds)',noO?NA:E(B.rev),noO?naS:dl(B.rev,P.rev)),k2('Net profit',noO?NA:E(B.net),noO?(spent>0?`<small>${fm(spent)} EGP went out in purchases and expenses in this period</small>`:naS):dl(B.net,P.net)),k2('Net margin',noO?NA:(B.nm==null?'-':pct(B.nm)),noO?naS:''),k2('Gross margin',noO?NA:(B.gm==null?'-':pct(B.gm)),noO?naS:''))+
    R(k2('Orders delivered',B.n,noO?naS:dl(B.n,P.n)),k2('Average order value',noO?NA:E(B.aov),noO?naS:dl(B.aov,P.aov)),k2('Units sold',noO?NA:B.units,noO?naS:''),k2('Cost per order',noO?NA:E(B.cpo),noO?naS:''))+
    R(k2('Cash to collect on delivery',E(B.cod),'<small>orders in progress</small>'),k2('Awaiting InstaPay confirmation',E(B.awaiting)),k2('Orders in progress',B.open),noP?k2('Cancellation rate','No orders placed',`<small>nothing was placed between ${dm(B.f)} and ${dm(B.t)}</small>`):k2('Cancellation rate',B.cr==null?'-':pct(B.cr),'<small>'+B.cancelled+' of '+B.placed+' orders placed in this period were cancelled</small>'))+
    R(k2('Avg days to deliver',noO?NA:(B.fulfil==null?'-':B.fulfil.toFixed(1)),noO?naS:''),k2('Repeat customers',noO?NA:(B.repeat==null?'-':pct(B.repeat)),noO?naS:''),k2('Orders to cover expenses',noO?NA:(B.be==null?'-':B.be),noO?naS:''),k2('Stock value (at price)',E(B.invValue),`<small>${fm(B.invUnits)} units</small>`))+
-   R(k2('Refunds paid',E(B.refunds)),k2('Cancelled orders',B.canc.length),k2('InstaPay fees covered',E2(B.ipf),'<small>'+(B.ipfN?B.ipfN+' order'+(B.ipfN>1?'s':'')+' · '+(B.rev?pct(B.ipf/B.rev):'-')+' of revenue':'no InstaPay orders in this period')+'</small>'),k2('Sales before InstaPay fees',noO?NA:E2(B.sales),noO?naS:'<small>what the orders were worth before we covered the fee</small>'))+
-   `<div class="card"><h3>InstaPay fees you covered</h3><p><small>Customers who pay by InstaPay have the transfer fee covered: 0.1% of the order, capped at 20 EGP. In this period that came to <b>${E2(B.ipf)}</b>${B.ipfN?' across '+B.ipfN+' order'+(B.ipfN>1?'s':''):''}. Revenue above is the money that actually arrived, so this fee is <b>already out of it</b> and is not taken off profit a second time. It is a payment cost, not a promotion, so it is kept apart from discount codes.</small></p></div>`+`<div class="card"><h3>Are we heading the right way?</h3><small>Guide thresholds, compared with the previous period of the same length.</small>${noO?'<p><small>Nothing was delivered in this period, so every indicator here reads n/a rather than a made-up score.</small></p>':''}${direction(B,P).map(x=>`<p style="margin:8px 0"><span style="color:${SC[x.s][0]}">●</span> <b>${x.k}</b>: ${x.val} <small>(${SC[x.s][1]} · ${x.guide})</small></p>`).join('')}</div>`+
+   R(k2('Refunds paid',E(B.refunds)),k2('Cancelled orders',B.canc.length),k2('InstaPay fees covered',E2(B.ipf),'<small>'+(B.ipfN?B.ipfN+' order'+(B.ipfN>1?'s':'')+' · '+(B.rev?pct(B.ipf/B.rev):'-')+' of revenue':'no InstaPay orders in this period')+'</small>'),k2('Sales before InstaPay fees',noO?NA:E2(B.sales),noO?naS:AL('<small>what the orders were worth before we covered the fee</small>','<small>قيمة الأوردرات قبل ما نغطي المصاريف</small>')))+
+   `<div class="card"><h3>InstaPay fees you covered</h3><p><small>Customers who pay by InstaPay have the transfer fee covered: 0.1% of the order, capped at 20 EGP. In this period that came to <b>${E2(B.ipf)}</b>${B.ipfN?' across '+B.ipfN+' order'+(B.ipfN>1?'s':''):''}. Revenue above is the money that actually arrived, so this fee is <b>already out of it</b> and is not taken off profit a second time. It is a payment cost, not a promotion, so it is kept apart from discount codes.</small></p></div>`+`<div class="card"><h3>Are we heading the right way?</h3><small>Guide thresholds, compared with the previous period of the same length.</small>${noO?'<p><small>Nothing was delivered in this period, so every indicator here reads n/a rather than a made-up score.</small></p>':''}${direction(B,P).map(x=>`<p style="margin:8px 0"><span style="color:${SC[x.s][0]}">●</span> <b>${x.k}</b>: ${x.val} <small>(${SCL(x.s)} · ${x.guide})</small></p>`).join('')}</div>`+
    tbl(['Month','Revenue','InstaPay fees','Purchases','Expenses','Net profit'],B.months.map(m=>[m.m,fm(m.rev),m.ipf?fm2(m.ipf):'-',fm(m.pur),fm(m.exp),fm(m.rev-m.pur-m.exp)]))+
    tbl(['Product','Units','Revenue','Share'],B.prods.map(p=>[esc(p.name),p.u,fm(p.r),B.rev?pct(p.r/B.rev):'-']))+
    tbl(['Payment method','Orders','Revenue','InstaPay fee covered'],B.pay.map(p=>[esc(p.k),p.n,fm(p.r),p.ipf?fm2(p.ipf):'-']))+tbl(['Spend category','Type','Amount'],B.cats.map(c=>[esc(c.c),c.kind,fm(c.a)]))+
@@ -776,8 +777,8 @@ async function speedTab(){
   const stageTbl=tbl(['Step','Orders','Average','Median','Slowest'],stageRows,'tight');
   const slow=open.map(r=>{const cur=r.o.status,i=SPS.findIndex(s=>s[1]===cur),at=r.ft[cur]!=null?r.ft[cur]:r.ft.new,waited=(Date.now()-at)/1000,typ=i>-1?med(R.map(x=>x.stage[i]).filter(v=>v!=null&&v>=0)):null;
     return {o:r.o,waited,typ,late:typ!=null&&waited>typ*2};}).sort((a,b)=>b.waited-a.waited);
-  const slowCard=`<h3 style="margin:18px 0 6px">Slow right now</h3>`+(open.length
-    ?tbl(['Order','Waiting','Typical for this step',''],slow.map(r=>[`<b>${esc(r.o.order_number)}</b><br><small>${esc(r.o.status)}</small>`,hm(r.waited),hm(r.typ),r.late?'<span class="tag" style="border-color:#c0392b;color:#c0392b">slower than usual</span>':'on pace']),'tight')
+  const slowCard=`<h3 style="margin:18px 0 6px">${AL('Slow right now','بطيء دلوقتي')}</h3>`+(open.length
+    ?tbl(['Order','Waiting','Typical for this step',''],slow.map(r=>[`<b>${esc(r.o.order_number)}</b><br><small>${esc(r.o.status)}</small>`,hm(r.waited),hm(r.typ),r.late?'<span class="tag" style="border-color:#c0392b;color:#c0392b">'+AL('slower than usual','أبطأ من المعتاد')+'</span>':AL('on pace','ماشي في وقته')]),'tight')
     :`<div class="card"><small>No order is in progress at the moment, so nothing is waiting. This fills in as soon as a new order is placed.</small></div>`);
   const del=R.filter(r=>r.o.status==='delivered'),withMake=del.filter(r=>r.make!=null).length,withRide=del.filter(r=>r.ride!=null).length;
   const allSteps=R.reduce((s,r)=>s+r.steps,0),ownerSteps=R.reduce((s,r)=>s+r.ownerSteps,0);
@@ -893,7 +894,7 @@ function szSendInfoFill(){
   if(!r){box.innerHTML='';return;}
   var m=r.measures||{},miss=SZKEYS.filter(function(k){return !(m[k[0]]>0);});
   var sz=String(r.size||r.suggested_size||'').toUpperCase()||'-';
-  var head='<p style="margin:0">To <b dir="ltr">'+esc(r.email)+'</b> · '+(r.lang==='ar'?'Arabic':'English')+' · sheet size '+sz+
+  var head='<p style="margin:0">To <b dir="ltr">'+esc(r.email)+'</b> · '+(r.lang==='ar'?AL('Arabic','عربي'):AL('English','إنجليزي'))+' · '+AL('sheet size ','مقاس الورقة ')+sz+
     (r.sent_at?'<br><small>Last sent '+szWhen(r.sent_at)+'</small>':'')+'</p>';
   if(miss.length){
     /* the button says what it will do, and does it: it used to be a dead press with no answer */
@@ -1014,7 +1015,7 @@ async function sizeTab(){
   return '<p style="margin:6px 0"><button class="b" onclick="sizeBack()">&larr; All requests</button></p>'+
    '<h3 style="margin:10px 0 6px">Size request</h3>'+
    '<div class="card"><p style="margin:0 0 6px"><b>'+esc(r.email)+'</b></p>'+
-    '<p style="margin:0" class="note">'+szWhen(r.created_at)+' · '+(r.lang==='ar'?'Arabic':'English')+'</p>'+
+    '<p style="margin:0" class="note">'+szWhen(r.created_at)+' · '+(r.lang==='ar'?AL('Arabic','عربي'):AL('English','إنجليزي'))+'</p>'+
     '<p style="margin:8px 0 0">'+szFigures(r)+'</p>'+
     '<p style="margin:6px 0 0">The page suggested <b>'+(c?c.label:'-')+'</b>'+(r.by_h&&r.by_w?' (chart by height '+String(r.by_h).toUpperCase()+', by weight '+String(r.by_w).toUpperCase()+')':'')+(r.body_chest?' · estimated body chest '+Math.round(r.body_chest)+' cm':'')+'.</p>'+
     '<p style="margin:10px 0 0">Status: <b>'+szStatusLabel(r.status)+'</b>'+(r.status_by_email?' · '+esc(r.status_by_email)+' · '+szWhen(r.status_at):'')+'</p>'+
@@ -1033,7 +1034,7 @@ async function sizeTab(){
    '<h3 style="margin:18px 0 6px">4. Send it to the customer</h3>'+
    '<div class="card">'+
     (r.email
-      ? '<p style="margin:0 0 6px">To <b dir="ltr">'+esc(r.email)+'</b> · the email goes in '+(r.lang==='ar'?'Arabic':'English')+', the language they wrote in.'+(r.sent_at?'<br><small>Last sent '+szWhen(r.sent_at)+' to '+esc(r.sent_to||r.email)+'</small>':'')+'</p>'+
+      ? '<p style="margin:0 0 6px">To <b dir="ltr">'+esc(r.email)+'</b> · '+AL('the email goes in ','الإيميل بيروح بـ')+(r.lang==='ar'?AL('Arabic','عربي'):AL('English','إنجليزي'))+AL(', the language they wrote in.','، اللغة اللي كتب بيها.')+'+(r.sent_at?'<br><small>Last sent '+szWhen(r.sent_at)+' to '+esc(r.sent_to||r.email)+'</small>':'')+'</p>'+
         (lastF?'<p class="note" style="margin:0 0 10px;color:#c0392b">The last attempt did not go: '+esc(String(lastF.error||'the mail server refused it').replace(/[.\s]+$/,''))+'. Nothing reached the customer, so this request is still waiting on you.</p>':'')+
         '<p class="note" style="margin:0 0 10px">You will see the exact email before it goes, with the sheet attached. Nothing is sent by itself.</p>'+
         '<p style="margin:0"><button class="b p" onclick="sizeSend(\''+r.id+'\')">'+(r.sent_at?'Send the sheet again':'Send the sheet by email')+'</button> <span id="szSendMsg" class="note"></span></p>'
@@ -1045,16 +1046,17 @@ async function sizeTab(){
 async function accessTab(){
   const[g,k,l]=await Promise.all([sb.rpc('admin_tab_grants'),sb.rpc('admin_tab_keys'),sb.from('admin_tab_log').select('*').order('at',{ascending:false}).limit(12)]);
   const people=(g&&g.data)||[],keys=(k&&k.data)||[],log=(l&&l.data)||[];
-  const opts=lv=>'<option value=""'+(lv?'':' selected')+'>No access</option><option value="view"'+(lv==='view'?' selected':'')+'>View only</option><option value="edit"'+(lv==='edit'?' selected':'')+'>Edit</option>';
+  /* the value is the code the database stores; only the label follows the admin's language */
+  const opts=lv=>'<option value=""'+(lv?'':' selected')+'>'+AL('No access','مفيش صلاحية')+'</option><option value="view"'+(lv==='view'?' selected':'')+'>'+AL('View only','يتفرج بس')+'</option><option value="edit"'+(lv==='edit'?' selected':'')+'>'+AL('Edit','يعدّل')+'</option>';
   const row=(name,lv,attrs)=>`<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:5px 0;border-bottom:1px solid var(--line);font-weight:400"><span>${esc(name)}</span><select ${attrs} style="width:132px">${opts(lv)}</select></label>`;
   const grid=(lv,email)=>keys.map(t=>row(t,lv&&lv[t],`data-alv="${esc(t)}" data-aemail="${esc(email)}" data-has="${lv&&lv[t]?1:0}"`)).join('');
   const newgrid=keys.map(t=>row(t,'',`class="axnew" data-tab="${esc(t)}"`)).join('');
-  return `<div class="card"><h3>Give someone a page</h3><p class="note">Type the address of an account that already exists, choose <b>View only</b> or <b>Edit</b> for each page it may open, then press Give. <b>View only</b> means the page opens and shows everything on it, but nothing on it can be saved, and that is enforced in the database, not by hiding buttons. <b>Edit</b> is what a page grant did before. You always keep every page with edit, and nothing here can take one away from you.</p>
-   <div class="row"><input id="axEmail" type="email" dir="ltr" placeholder="name@mail.com" style="min-width:240px"><button class="b p" id="axAdd">Give these pages</button></div>
+  return `<div class="card"><h3>${AL('Give someone a page','إدّي حد صلاحية صفحة')}</h3><p class="note">${AL('Type the address of an account that already exists, choose <b>View only</b> or <b>Edit</b> for each page it may open, then press Give. <b>View only</b> means the page opens and shows everything on it, but nothing on it can be saved, and that is enforced in the database, not by hiding buttons. <b>Edit</b> is what a page grant did before. You always keep every page with edit, and nothing here can take one away from you.','اكتب إيميل حساب موجود بالفعل، واختار <b>يتفرج بس</b> أو <b>يعدّل</b> لكل صفحة يفتحها، وبعدين اضغط إدّي. <b>يتفرج بس</b> معناها الصفحة بتفتح وبيشوف كل حاجة فيها، لكن مفيش حاجة فيها بتتحفظ، وده مطبّق في قاعدة البيانات، مش بإخفاء أزرار. <b>يعدّل</b> هي نفس صلاحية الصفحة القديمة. وانت دايمًا محتفظ بكل صفحة بتعديل، ومفيش حاجة هنا تقدر تشيلها منك.')}</p>
+   <div class="row"><input id="axEmail" type="email" dir="ltr" placeholder="name@mail.com" style="min-width:240px"><button class="b p" id="axAdd">${AL('Give these pages','إدّي الصفحات دي')}</button></div>
    <div style="margin-top:10px">${newgrid}</div>
    <p id="axMsg" class="note" style="margin:6px 0 0"></p></div>`+
-   (people.length?people.map(p=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><div><b dir="ltr">${esc(p.email)}</b> <span class="tag">${esc(p.role||'')}</span><br><small>Given ${new Date(p.since).toLocaleDateString()}${p.by?' · by '+esc(p.by):''}</small></div><div><button class="b" data-axnone="${esc(p.email)}">Remove all access</button></div></div><div style="margin-top:10px">${grid(p.levels||{},p.email)}</div></div>`).join(''):'<div class="card"><p>No one else has a page yet. Everyone you give access to appears here, with each page set to no access, view only or edit.</p></div>')+
-   `<div class="card"><h3>Recent changes</h3>${log.length?tbl(['When','Change','Who'],log.map(x=>[new Date(x.at).toLocaleString(),(x.action==='grant'?'given ':'taken away ')+'<b>'+esc(x.tab)+'</b>',esc(x.target_email||'')+(x.actor_email?'<br><small>by '+esc(x.actor_email)+'</small>':'')])):'<p><small>Nothing yet.</small></p>'}</div>`;
+   (people.length?people.map(p=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><div><b dir="ltr">${esc(p.email)}</b> <span class="tag">${esc(p.role||'')}</span><br><small>${AL('Given ','اتعطت في ')}${new Date(p.since).toLocaleDateString()}${p.by?' · '+AL('by ','بواسطة ')+esc(p.by):''}</small></div><div><button class="b" data-axnone="${esc(p.email)}">${AL('Remove all access','شيل كل الصلاحيات')}</button></div></div><div style="margin-top:10px">${grid(p.levels||{},p.email)}</div></div>`).join(''):AL('<div class="card"><p>No one else has a page yet. Everyone you give access to appears here, with each page set to no access, view only or edit.</p></div>','<div class="card"><p>مفيش حد تاني له صلاحية صفحة لسه. كل اللي بتديه صلاحية بيظهر هنا، وكل صفحة بتتحدد: مفيش صلاحية، أو يتفرج بس، أو يعدّل.</p></div>'))+
+   `<div class="card"><h3>${AL('Recent changes','آخر التغييرات')}</h3>${log.length?tbl([AL('When','امتى'),AL('Change','التغيير'),AL('Who','مين')],log.map(x=>[new Date(x.at).toLocaleString(),AL(x.action==='grant'?'given ':'taken away ',x.action==='grant'?'اتعطت ':'اتشالت ')+'<b>'+esc(x.tab)+'</b>',esc(x.target_email||'')+(x.actor_email?'<br><small>'+AL('by ','بواسطة ')+esc(x.actor_email)+'</small>':'')])):'<p><small>'+AL('Nothing yet.','لسه مفيش حاجة.')+'</small></p>'}</div>`;
 }
 function accessWire(){
   const add=$('#axAdd');
@@ -1324,14 +1326,14 @@ async 'Staff speed'(){return await speedTab();},
    tbl(['Agent','Break started','Break ended','Length'],(d.breaks||[]).map(x=>[esc(x.name),cairo(x.start),x.end?cairo(x.end):'still on break',dur(x.secs)]))+
    tbl(['Agent','Logged in','Logged out','Length'],(d.logins||[]).map(x=>[esc(x.name),cairo(x.in),x.out?cairo(x.out):'online now',dur(x.secs)]));},
  async 'Pattern maker'(){const ptq=await sb.rpc('admin_orders_for',{p_tab:'Pattern maker'});const os=(ptq&&ptq.data)||[];PTOS=os;
-  const F=[['chest','Chest width (flat)'],['length','Body length'],['shoulder','Shoulder width'],['sleeve','Sleeve length'],['sleeveW','Sleeve width (flat)'],['neckW','Neck width'],['frontDrop','Front neck drop'],['backDrop','Back neck drop'],['armhole','Armhole depth'],['collarH','Collar height']];
+  const F=[['chest',AL('Chest width (flat)','عرض الصدر (مفرود)')],['length',AL('Body length','طول الجسم')],['shoulder',AL('Shoulder width','عرض الكتف')],['sleeve',AL('Sleeve length','طول الكم')],['sleeveW',AL('Sleeve width (flat)','عرض الكم (مفرود)')],['neckW',AL('Neck width','عرض الرقبة')],['frontDrop',AL('Front neck drop','نزلة الرقبة من قدام')],['backDrop',AL('Back neck drop','نزلة الرقبة من ورا')],['armhole',AL('Armhole depth','عمق فتحة الإبط')],['collarH',AL('Collar height','ارتفاع الرقبة')]];
   const ta='width:100%;min-height:70px;padding:8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;margin-top:6px';
   return `<div class="card"><h3>Pattern maker</h3><small>Pick a model and a size, or enter the finished garment measurements in cm (flat). You get a professional PDF for the manufacturer: tech spec, scaled overview of all pieces, and optional full-size sheets to print at 100%. Each model keeps its own collar height, neck drops, fabric and photo.</small>
    <div class="row" style="margin-top:10px"><select id="ptModel" title="Model">${TGPattern.models().map(md=>`<option value="${esc(md.id)}"${md.id===PTMODEL?' selected':''}>${esc(md.name)}</option>`).join('')}<option value="">No model (plain defaults)</option></select>
     <img id="ptModelImg" alt="Model photo" style="height:110px;border-radius:8px;border:1px solid var(--line);display:none">
     <button class="b" data-pt="savemodel" title="Save the current collar height, neck drops, fabric and photo as a reusable model">Save as model</button>
     <button class="b" data-pt="delmodel" title="Remove a model you added">Remove model</button></div>
-   <div class="row"><select id="ptSize">${TGSizes.order.map(k=>`<option value="${k}"${k==='m'?' selected':''}>${TGSizes.chart[k].label}</option>`).join('')}<option value="custom">Custom</option></select>
+   <div class="row"><select id="ptSize">${TGSizes.order.map(k=>`<option value="${k}"${k==='m'?' selected':''}>${TGSizes.chart[k].label}</option>`).join('')}<option value="custom">${AL('Custom','مخصوص')}</option></select>
     <select id="ptOrder"><option value="">Fill from an order item...</option>${(os||[]).flatMap(o=>(Array.isArray(o.items)?o.items:[]).map((x,i)=>`<option value="${o.id}|${i}">${esc(o.order_number)} · ${esc(x.name)} · ${esc(x.size)}</option>`)).join('')}</select>
     <input id="ptRef" placeholder="Reference / order no."></div>
    <div class="row">${F.map(([k,n])=>`<label style="margin-right:10px">${n}<br><input id="pt_${k}" type="number" step="0.5" style="width:110px"></label>`).join('')}</div>
@@ -1492,6 +1494,10 @@ const TABHELP={
 };
 const TABAR={'Orders':'الطلبات','Products':'المنتجات','Categories':'الأقسام','Discounts':'أكواد الخصم','Reviews':'التقييمات','Surveys':'الاستبيانات','Pages':'الصفحات','Customers':'العملاء','Messages':'الرسائل','Accounting':'الحسابات','ERP':'المخزون والشراء','Fabrics':'الخامات والخيوط','Cost and price':'التكلفة والسعر','Pattern maker':'باني الباترون','Size':'المقاسات','Factory and receiving':'المصانع والاستلام','Tools and rescue':'أدوات وإنقاذ','Analytics':'التحليلات','Marketing':'التسويق','Staff speed':'سرعة الشغل','Service KPIs':'مؤشرات الخدمة','Agents':'حسابات الدليفري والمصنع','Users':'المستخدمون','Access':'الصلاحيات','Settings':'الإعدادات','Documents':'المستندات','Chat':'المحادثات','Books':'الدفاتر','Payroll':'المرتبات','Tax':'الضرايب'};
 function admLang(){try{const l=localStorage.getItem('tg_adm_lang');if(l==='ar'||l==='en')return l}catch(e){}return 'en'}
+/* A label built while the page renders has to be in the admin's own language: the DOM pass cannot
+   translate a number glued to a word ("2.3 days") and it never sees a string that is assembled. */
+const admAR=()=>admLang()==='ar';
+const AL=(en,ar)=>admAR()?ar:en;
 function headDraw(n){const ar=admLang()==='ar';document.documentElement.setAttribute('data-adm-lang',ar?'ar':'en');const t=$('#pageTitle'),s2=$('#pageSub'),hd=$('#pageHead');if(hd)hd.setAttribute('dir',ar?'rtl':'ltr');
   if(t){t.textContent=(ar&&TABAR[n])?TABAR[n]:n;t.setAttribute('dir',ar?'rtl':'ltr');}
   if(s2){const h=TABHELP[n];s2.innerHTML=h?(ar?('<span dir="rtl">'+esc(h[1])+'</span>'):('<span>'+esc(h[0])+'</span>')):'';s2.setAttribute('dir',ar?'rtl':'ltr');

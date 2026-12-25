@@ -11,6 +11,10 @@
    inserts it into #v. */
 window.TGDISC = (function () {
   'use strict';
+  /* the admin's own language: these headers and the offer line are built here, and the DOM pass
+     cannot see a phrase with a number inside it ("10% off items") */
+  function arUI() { try { return (document.documentElement.getAttribute('lang') || '').toLowerCase().indexOf('ar') === 0 || localStorage.getItem('tg_adm_lang') === 'ar'; } catch (e) { return false; } }
+  function DAL(en, ar) { return arUI() ? ar : en; }
   var S = { codes: [], uses: {}, err: null };
 
   function sb() { return window.TG && window.TG.sb; }
@@ -59,7 +63,7 @@ window.TGDISC = (function () {
     if (!S.codes.length) return '<div class="card"><h3>Codes you have made</h3><p>No codes yet. Make one above and it works at checkout straight away.</p></div>';
     var rows = S.codes.map(function (c) {
       var u = S.uses[c.code] || { n: 0, off: 0 }, st = statusOf(c);
-      var offer = c.kind === 'percent' ? fm(c.value) + '% off items' : fm(c.value) + ' EGP off items';
+      var offer = c.kind === 'percent' ? fm(c.value) + DAL('% off items','% خصم على القطع') : fm(c.value) + ' ' + DAL('EGP off items','جنيه خصم على القطع');
       var uses = u.n + (c.max_uses != null ? ' of ' + c.max_uses : ' (no limit)') + (u.off ? '<br><small>' + fm(u.off) + ' EGP given away</small>' : '');
       return ['<b style="letter-spacing:.06em">' + esc(c.code) + '</b>' + (c.note ? '<br><small>' + esc(c.note) + '</small>' : ''),
         offer, uses,
@@ -69,7 +73,7 @@ window.TGDISC = (function () {
         '<button class="b" data-toggle="' + c.id + '" data-on="' + (c.active ? '0' : '1') + '">' + (c.active ? 'Turn off' : 'Turn on') + '</button> ' +
         '<button class="b" data-del="' + c.id + '" data-code="' + esc(c.code) + '">Delete</button>'];
     });
-    return '<div class="card"><h3>Codes you have made</h3><table><tr><th>Code</th><th>Offer</th><th>Used</th><th>Expires</th><th>Status</th><th>Actions</th></tr>' +
+    return '<div class="card"><h3>'+DAL('Codes you have made','الأكواد اللي عملتها')+'</h3><table><tr><th>'+DAL('Code','الكود')+'</th><th>'+DAL('Offer','العرض')+'</th><th>'+DAL('Used','اتستخدم')+'</th><th>'+DAL('Expires','بينتهي')+'</th><th>'+DAL('Status','الحالة')+'</th><th>'+DAL('Actions','إجراءات')+'</th></tr>' +
       rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
   }
 

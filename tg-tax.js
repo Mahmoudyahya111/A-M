@@ -209,7 +209,7 @@ window.TGTax = (function () {
     acc5: ['Nothing here replaces the electronic invoice through the Authority\'s system once you are registered.', 'لا شيء هنا يغني عن الفاتورة الإلكترونية عبر منظومة المصلحة بعد التسجيل.'],
     acc6: ['Rates change with the law. Each one is dated in Sources; re-check them before a filing.', 'النسب تتغير بالقانون. كل نسبة مؤرخة في المصادر؛ راجعها قبل الإقرار.']
   };
-  function lang() { try { return localStorage.getItem(LK) === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; } }
+  function lang() { try { var v = localStorage.getItem(LK); if (v === 'ar' || v === 'en') return v; return localStorage.getItem('tg_adm_lang') === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; } }
   function t(k) { var v = D[k]; if (!v) return k; return lang() === 'ar' ? v[1] : v[0]; }
   function cur() { return lang() === 'ar' ? 'ج.م' : 'EGP'; }
 

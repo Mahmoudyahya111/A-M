@@ -7,6 +7,8 @@
    TGDocs.build(spec) -> jsPDF document (also used by the tests)
 */
 window.TGDocs = (function () {
+  /* this tab's copy is built here, so it asks the admin which language it is in */
+  function arUI(en, ar) { try { return ((document.documentElement.getAttribute('lang') || '').toLowerCase().indexOf('ar') === 0 || localStorage.getItem('tg_adm_lang') === 'ar') ? ar : en; } catch (e) { return en; } }
   var F1 = 'https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-naskh-arabic@0.4.5/400Regular/NotoNaskhArabic_400Regular.ttf';
   var F2 = 'https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-naskh-arabic@0.4.5/700Bold/NotoNaskhArabic_700Bold.ttf';
   var LIB = { j: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', a: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js' };
@@ -986,8 +988,8 @@ window.TGDocs = (function () {
   function pdfJs() { return PST.pj || (PST.pj = pLoad(PJS).then(function () { var L2 = window.pdfjsLib; if (L2) L2.GlobalWorkerOptions.workerSrc = PWK; return L2; })); }
   function pMsg(t, bad) { var e = document.getElementById('dcStampMsg'); if (e) { e.textContent = t || ''; e.style.color = bad ? '#a12622' : ''; } }
   function logoCard() {
-    return '<div class="card" id="dcStamp"><h3>Put the TELEGANT logo on any PDF</h3>' +
-      '<p><small>اختر ملف PDF، وشوف اللوجو على الصفحة قبل التحميل. Drop a PDF, choose a corner, look at it, then download. The logo goes on top of the page: the words, the tables and the number of pages stay exactly as they are, and the file you drop is never changed.</small></p>' +
+    return '<div class="card" id="dcStamp"><h3>' + arUI('Put the TELEGANT logo on any PDF', 'حط لوجو TELEGANT على أي PDF') + '</h3>' +
+      '<p><small>' + arUI('Drop a PDF, choose a corner, look at it, then download. The logo goes on top of the page: the words, the tables and the number of pages stay exactly as they are, and the file you drop is never changed.', 'اختار ملف PDF، واختار الركن، وشوف اللوجو على الصفحة قبل التحميل، وبعدين نزّل. اللوجو بيروح فوق الصفحة: الكلام والجداول وعدد الصفحات بيفضلوا زي ما هما، والملف اللي بتنزله مش بيتغير.') + '</small></p>' +
       '<label class="b" style="display:inline-block;padding:10px 14px;cursor:pointer">Choose a PDF<input id="dcStampFile" type="file" accept="application/pdf,.pdf" hidden></label>' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0 0">' +
       '<label style="min-width:0"><span style="display:block;font-size:12px;color:#7a7161;margin:0 0 3px">Corner</span><select id="dcStampCorner" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit">' +
