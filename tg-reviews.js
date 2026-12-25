@@ -24,6 +24,9 @@
     '.tgrev-name{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}' +
     '.tgrev-date{font-size:11.5px;opacity:.55;white-space:nowrap}' +
     '.tgrev-item .tgrev-stars{font-size:13px}' +
+    /* a review's own stars are solid: the pale base colour belongs to the average, where the
+       gold overlay is clipped to the fraction and the rest of the five stays as outline */
+    '.tgrev-stars.tgrev-solid{color:#d4af37}' +
     '.tgrev-body{margin:6px 0 0;font-size:14px;line-height:1.55;opacity:.9;overflow-wrap:anywhere}' +
     'html[dir=rtl] .tgrev-who{direction:rtl}' +
     '@media(max-width:560px){.tgrev{margin-top:32px;padding:0 16px}.tgrev-list{grid-template-columns:1fr}}';
@@ -71,7 +74,7 @@
       try { when = new Date(r.created_at).toLocaleDateString(ar ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { when = ''; }
       h += '<li class="tgrev-item"><div class="tgrev-who"><span class="tgrev-name">' + esc(r.author || (ar ? '\u0639\u0645\u064a\u0644' : 'Customer')) + '</span>' +
         '<span class="tgrev-date">' + esc(when) + '</span></div>' +
-        (r.rating ? '<div class="tgrev-stars" aria-label="' + (+r.rating) + ' / 5">' + starsOf(r.rating) + '</div>' : '') +
+        (r.rating ? '<div class="tgrev-stars tgrev-solid" aria-label="' + (+r.rating) + ' / 5">' + starsOf(r.rating) + '</div>' : '') +
         (r.body ? '<p class="tgrev-body">' + esc(r.body) + '</p>' : '') + '</li>';
     });
     h += '</ul>';
@@ -142,7 +145,7 @@
       try { when = new Date(r.created_at).toLocaleDateString(ar ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) {}
       h += '<li class="tgrev-item"><div class="tgrev-who"><span class="tgrev-name">' + esc(r.author || (ar ? '\u0639\u0645\u064a\u0644' : 'Customer')) + '</span>' +
         '<span class="tgrev-date">' + esc(when) + '</span></div>' +
-        (r.rating ? '<div class="tgrev-stars">' + starsOf(r.rating) + '</div>' : '') +
+        (r.rating ? '<div class="tgrev-stars tgrev-solid">' + starsOf(r.rating) + '</div>' : '') +
         (r.body ? '<p class="tgrev-body">' + esc(r.body) + '</p>' : '') + '</li>';
     });
     el.innerHTML = h + '</ul>';
