@@ -173,7 +173,13 @@ window.TGMail = (function () {
     var subject = document.getElementById('mSubj').value.trim(), body = document.getElementById('mBody').value.trim();
     if (!subject || !body) { say('Write a subject and a message.'); return; }
     var btn = document.getElementById('mSend');
-    btn.disabled = true; say('Checking…');
+    /* A disabled button still reading "Send the email" is what a stuck screen looks like. While the
+       preview is open the button says what is actually happening, and it is put back whether the
+       preview is sent or cancelled. */
+    var idle = btn.textContent, arUI = !!(window.TG && TG.lang && TG.lang() === 'ar');
+    btn.disabled = true;
+    btn.textContent = arUI ? '\u0627\u0644\u0645\u0631\u0627\u062c\u0639\u0629 \u0645\u0641\u062a\u0648\u062d\u0629 \u0641\u0648\u0642' : 'Preview open above';
+    say(arUI ? '\u0631\u0627\u062c\u0639 \u0627\u0644\u0625\u064a\u0645\u064a\u0644 \u0641\u0648\u0642: \u0627\u0628\u0639\u062a\u0647 \u0623\u0648 \u0627\u0644\u063a\u064a\u0647 \u0645\u0646 \u0647\u0646\u0627\u0643.' : 'Check the email above: send it or cancel there.');
     try {
       var p = await call({ action: 'preview', to: SEL.email, order_id: SEL.order_id || null, subject: subject, body: body, lang: LANG, attachment: ATT ? { name: ATT.name, type: ATT.type } : null });
       if (!p.ok) { say(p.error); return; }
@@ -194,7 +200,7 @@ window.TGMail = (function () {
     } catch (e) {
       say(e.message || String(e));
     } finally {
-      btn.disabled = false;
+      btn.disabled = false; btn.textContent = idle;
     }
   }
 
