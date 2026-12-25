@@ -1363,10 +1363,21 @@ async 'Staff speed'(){return await speedTab();},
   return `<div class="card"><h3>Customer lookup</h3><p class="note">Enter an email or a phone number to see every order from that customer. Egyptian numbers match in any format (010, +20 or 0020).</p><div class="row"><input id="clq" dir="ltr" placeholder="name@mail.com or 010xxxxxxxx" style="min-width:240px"><button class="b p" id="clGo">Search</button></div></div><div id="clr"></div><div id="clmail"></div>
   <div class="card"><h3>Blocked customers</h3><p class="note">A blocked customer cannot place a new order. This is enforced in the database, and the customer only sees a general message.</p><div id="blist">Loading…</div></div>`;},
  async Messages(){return TGMail.tab();},
- async Reviews(){const{data}=await sb.from('reviews').select('*').order('created_at',{ascending:false});
+ async Reviews(){const[{data},{data:prods}]=await Promise.all([
+   sb.from('reviews').select('*').order('created_at',{ascending:false}),
+   sb.from('products').select('id,name_en,name_ar').order('name_en')]);
+  /* A review belongs to one product or to the shop as a whole. The picker is the only place that
+     decides which: "Shop" (the empty value) is a review of the shop and shows in the shop-wide
+     block on the shop and home pages; a product shows it on that product's own page. */
+  const arR=admLang()==='ar';
+  const pname=id=>{const p=(prods||[]).filter(x=>String(x.id)===String(id))[0];return p?((arR&&p.name_ar)?p.name_ar:p.name_en):'';};
+  const popts='<option value="">'+(arR?'المتجر (من غير منتج)':'Shop (no product)')+'</option>'+
+    (prods||[]).map(p=>`<option value="${p.id}">${esc(p.name_en)}</option>`).join('');
   return `<div class="card"><h3>Add review</h3><div class="row"><input id="ra" placeholder="Name"><input id="rr" type="number" min="1" max="5" placeholder="Stars 1-5">
-   <input id="rb" placeholder="Review text" style="min-width:240px"><button class="b p" id="addR">Add</button></div></div>`+
-   tbl(['Type','Author','Rating','Text','Shown on site','Actions'],(data||[]).map(r=>[esc(r.kind),esc(r.author),r.rating||'',esc(r.body),r.visible?'yes':'no',
+   <input id="rb" placeholder="Review text" style="min-width:240px"><select id="rp" title="Where it shows">${popts}</select><button class="b p" id="addR">Add</button></div>
+   <p class="note">${arR?'اختار المنتج يظهر رأيه في صفحته، أو "المتجر" يظهر في الجزء العام في صفحة المتجر والرئيسية.':'Pick the product to show the review on its own page, or leave it on the shop to show it in the shop-wide block on the shop and home pages.'}</p></div>`+
+   tbl(['Type','Author','Rating','Shows on','Text','Shown on site','Actions'],(data||[]).map(r=>[esc(r.kind),esc(r.author),r.rating||'',
+   r.product_id?esc(pname(r.product_id)):'<span style="opacity:.55">'+(arR?'المتجر':'Shop')+'</span>',esc(r.body),r.visible?'yes':'no',
    `<button class="b" data-rv="${r.id}|${r.visible?0:1}">${r.visible?'Hide':'Show'}</button> <button class="b" data-rd="${r.id}">Delete</button>`]));}
 };
 
@@ -1794,7 +1805,21 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
     return done(await sb.from('product_sizes').upsert(sizes,{onConflict:'product_id,size'}));}
   if('ro' in d)return done(await sb.from('products').update({sale_price:null,offer_label:null,offer_ends_at:null}).eq('id',t.parentElement.dataset.pid));
   if(d.pr!==undefined)return done(await sb.from('products').update({archived:d.pr==='1'}).eq('id',t.parentElement.dataset.pid));
-  if(t.id==='addR')return done(await sb.from('reviews').insert({kind:'review',author:$('#ra').value,rating:+$('#rr').value||null,body:$('#rb').value,visible:true}));
+  if(t.id==='addR'){
+    const rpEl=$('#rp');const pid=rpEl&&rpEl.value?+rpEl.value:null;
+    const row={kind:'review',author:$('#ra').value,rating:+$('#rr').value||null,body:$('#rb').value,visible:true};
+    if(pid!=null)row.product_id=pid;
+    let r=await sb.from('reviews').insert(row);
+    /* If the product link cannot be stored - the column is not there yet - the review is still
+       saved, as a shop review, and he is told exactly that. It is never dropped silently. */
+    if(r.error&&pid!=null){
+      delete row.product_id;
+      const r2=await sb.from('reviews').insert(row);
+      if(!r2.error){alert('Saved as a shop review. The product link could not be stored yet, so it will show in the shop-wide block rather than on the product page.');return done(r2);}
+      return done(r2);
+    }
+    return done(r);
+  };
   if(d.rv){const[i,v]=d.rv.split('|');return done(await sb.from('reviews').update({visible:v==='1'}).eq('id',i));}
   if(d.rd&&await TG.ask('Delete this?'))return done(await sb.from('reviews').delete().eq('id',d.rd));});
 
