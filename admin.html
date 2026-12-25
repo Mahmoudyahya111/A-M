@@ -1034,7 +1034,7 @@ async function sizeTab(){
    '<h3 style="margin:18px 0 6px">4. Send it to the customer</h3>'+
    '<div class="card">'+
     (r.email
-      ? '<p style="margin:0 0 6px">To <b dir="ltr">'+esc(r.email)+'</b> · '+AL('the email goes in ','الإيميل بيروح بـ')+(r.lang==='ar'?AL('Arabic','عربي'):AL('English','إنجليزي'))+AL(', the language they wrote in.','، اللغة اللي كتب بيها.')+'+(r.sent_at?'<br><small>Last sent '+szWhen(r.sent_at)+' to '+esc(r.sent_to||r.email)+'</small>':'')+'</p>'+
+      ? '<p style="margin:0 0 6px">To <b dir="ltr">'+esc(r.email)+'</b> · '+AL('the email goes in ','الإيميل بيروح بـ')+(r.lang==='ar'?AL('Arabic','عربي'):AL('English','إنجليزي'))+AL(', the language they wrote in.','، اللغة اللي كتب بيها.')+(r.sent_at?'<br><small>Last sent '+szWhen(r.sent_at)+' to '+esc(r.sent_to||r.email)+'</small>':'')+'</p>'+
         (lastF?'<p class="note" style="margin:0 0 10px;color:#c0392b">The last attempt did not go: '+esc(String(lastF.error||'the mail server refused it').replace(/[.\s]+$/,''))+'. Nothing reached the customer, so this request is still waiting on you.</p>':'')+
         '<p class="note" style="margin:0 0 10px">You will see the exact email before it goes, with the sheet attached. Nothing is sent by itself.</p>'+
         '<p style="margin:0"><button class="b p" onclick="sizeSend(\''+r.id+'\')">'+(r.sent_at?'Send the sheet again':'Send the sheet by email')+'</button> <span id="szSendMsg" class="note"></span></p>'
