@@ -733,7 +733,7 @@ const shortDay=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numer
 const stepStatuses=SPS.map(s=>s[1]);
 async function speedRows(){
   const[sq,eq]=await Promise.all([sb.rpc('admin_orders_for',{p_tab:'Staff speed'}),sb.rpc('admin_order_events_for',{p_tab:'Staff speed'})]);
-  const os=(sq&&sq.data)||[],evs=(eq&&eq.data)||[];
+  const os=((sq&&sq.data)||[]).filter(o=>!o.deleted_at),evs=(eq&&eq.data)||[];   /* a deleted order is not part of the shop's work any more, so it is not in the speed figures either */
   const by={};evs.forEach(e=>{(by[e.order_id]=by[e.order_id]||[]).push(e)});
   return os.map(o=>{
     const ev=(by[o.id]||[]).slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)),ft={new:+new Date(o.created_at)},role={new:'customer'};
@@ -1166,6 +1166,60 @@ function uRow(u,mfaCell){
    reaches them. */
 const atbl=(h,r)=>`<div class="card"><table class="atbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-label="${esc(h[i]||'')}">${i?`<span class="a-fig"><span class="a-n">${c}</span><span class="a-l">${esc(h[i]||'')}</span></span>`:`<span class="a-name">${c}</span>`}</td>`).join('')}</tr>`).join('')||`<tr class="tgc-empty"><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
 const ptbl=(h,r)=>`<div class="card"><table class="ptbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-label="${esc(h[i]||'')}">${c}</td>`).join('')}</tr>`).join('')||`<tr class="tgc-empty"><td colspan="${h.length}">Nothing yet.</td></tr>`}</table></div>`;
+/* ---- clear the test data -------------------------------------------------------------------
+   He asked for this twice. It is destructive, so it shows exactly what it will remove first,
+   refuses when there is nothing to remove, needs the word DELETE typed, and writes down what it
+   deleted and when. It never touches accounts, settings, the tax and company fields, the cost
+   sheet, the pattern presets, the chart of accounts, the products or the pages.
+   Five tables refuse a browser delete on purpose - the books, their invoice documents and the
+   payroll runs - so the list says so instead of failing halfway: those need a database function,
+   which is not written yet. */
+const TD_TABLES=[
+  ['order_events','order timeline rows',1],['orders','orders',1],['book_lines','book journal lines',0],['book_journal','book entries',0],
+  ['ledger_docs','invoice documents',0],['ledger','purchases and expenses',1],['pay_lines','payroll lines',0],['pay_runs','payroll runs',0],
+  ['reviews','reviews',1],['survey_responses','survey answers',1],['surveys','surveys',1],['pattern_measures','size requests',1],
+  ['customer_messages','customer emails',1],['chat_messages','chat messages',1],['instapay_links','InstaPay links',1],
+  ['blocked_contacts','blocked contacts',1],['discount_codes','discount codes',1]];
+async function tdCounts(){
+  const out=[];
+  for(const pair of TD_TABLES){const t=pair[0],label=pair[1],ok=!!pair[2];let n=null,err='';
+    try{const r=await sb.from(t).select('*',{count:'exact',head:true});if(r.error)err=r.error.message;else n=r.count||0;}catch(e){err=String(e&&e.message||e);}
+    out.push({t:t,label:label,ok:ok,n:n,err:err});}
+  return out;
+}
+function tdCard(){
+  if(!ISOWNER)return '';
+  return `<div class="card" id="tdCard"><h3>Clear the test data</h3>
+   <p><small>Everything on the store today is test data. This removes orders and their timeline, purchases and expenses, reviews, surveys and their answers, size requests, customer emails, chat messages, InstaPay links, blocked contacts and discount codes. It never touches accounts, your settings, the tax and company fields, the cost sheet, the pattern presets, the chart of accounts, your products, your pages, or the payroll people list. The books, their invoice documents and the payroll runs cannot be deleted from the browser by design, so this card counts them and says so rather than failing halfway. Stock is not put back to what it was before the test orders. It shows the counts first, and writes down what it deleted and when.</small></p>
+   <div class="row"><button class="b" id="tdPrev">Show what would be deleted</button></div><div id="tdBody"></div></div>`;
+}
+async function tdPreview(){
+  const box=document.getElementById('tdBody');if(!box)return;
+  box.innerHTML='<p class="note">Counting…</p>';
+  const rows=await tdCounts(),mine=rows.filter(r=>r.ok),total=mine.reduce((s,r)=>s+(r.n||0),0);
+  const locked=rows.filter(r=>!r.ok);
+  const tbl=rows.map(r=>`<tr><td>${esc(r.label)}</td><td>${r.err?('could not count: '+esc(r.err)):fm(r.n)}</td><td>${r.ok?'':esc('locked in the database')}</td></tr>`).join('');
+  if(total===0&&locked.every(r=>!r.n)){box.innerHTML='<table><tr><th>What</th><th>Rows</th><th></th></tr>'+tbl+'</table><p><b>Nothing to delete.</b> Every table this card can clear is already empty, so the button stays off.</p>';return;}
+  box.innerHTML='<table><tr><th>What</th><th>Rows</th><th></th></tr>'+tbl+`<tr><td><b>Total this card can clear</b></td><td><b>${fm(total)}</b></td><td></td></tr></table>
+     ${locked.some(r=>r.n)?'<p class="note">The locked rows stay: the books, their invoice documents and the payroll runs refuse a browser delete on purpose, so they need a database function (not written yet).</p>':''}
+     <p><b>Type DELETE to confirm.</b></p><div class="row"><input id="tdWord" placeholder="DELETE" autocomplete="off" style="max-width:200px"><button class="b" id="tdGo" disabled style="border-color:#c0392b;color:#c0392b">Delete the test data</button></div>
+     <p class="note">This cannot be undone.</p>`;
+  const w=document.getElementById('tdWord'),go=document.getElementById('tdGo');
+  if(w&&go)w.addEventListener('input',()=>{go.disabled=w.value.trim().toUpperCase()!=='DELETE';});
+}
+async function tdRun(){
+  const w=document.getElementById('tdWord');if(!w||w.value.trim().toUpperCase()!=='DELETE')return;
+  if(!await TG.ask('Delete every row listed above? This cannot be undone.'))return;
+  const before=await tdCounts(),done=[],failed=[];
+  for(const pair of TD_TABLES){if(!pair[2])continue;const t=pair[0];
+    try{const r=await sb.from(t).delete().not('id','is',null);if(r.error)failed.push(t+': '+r.error.message);else done.push(t);}
+    catch(e){failed.push(t+': '+String(e&&e.message||e));}}
+  const cleared=before.filter(r=>r.ok).reduce((s,r)=>s+(r.n||0),0);
+  const rec={at:new Date().toISOString(),by:(me&&me.email)||'',cleared:cleared,counts:before.map(r=>[r.t,r.n]),done:done,failed:failed,locked:before.filter(r=>!r.ok).map(r=>[r.t,r.n])};
+  try{await sb.from('site_settings').upsert({key:'test_data_cleared',value:rec});}catch(e){}
+  const box=document.getElementById('tdBody');
+  if(box)box.innerHTML='<p><b>'+fm(cleared)+' rows deleted.</b> '+(failed.length?('Not deleted: '+failed.map(esc).join('; ')):'Every table this card can clear is empty now.')+'</p><p class="note">The books, their invoice documents and the payroll runs still hold their rows. Written to your settings as the last clear, with the date and the counts.</p>';
+}
 const TABS={
  async 'Data analysis'(){if(!window.TGAn)return '<div class="card">The analysis page did not load. Reload the admin and try again.</div>';return await TGAn.render();},
  async 'Factory and receiving'(){return await TGFactory.render();},
@@ -1362,7 +1416,7 @@ async 'Staff speed'(){return await speedTab();},
  async Marketing(){setTimeout(()=>window.TGMarketing.render().then(()=>{const p=document.querySelector('#mkroot details[data-s="pixel"]');if(p){const n=document.createElement('p');n.className='note';n.innerHTML=(admLang()==='ar'||(function(){try{return localStorage.getItem('tg_mk_lang')||(window.TG&&TG.lang&&TG.lang())||'en'}catch(e){return 'en'}})()==='ar')?'بيكسل فيسبوك ومولّد لينك الحملة انتقلوا لتبويب <b>الإعدادات</b>.':'The Facebook Pixel and the campaign link builder moved to the <b>Settings</b> tab.';p.replaceWith(n);}}).catch(e=>{$('#mkroot').innerHTML='<div class="card">Could not load Marketing: '+esc(e.message||e)+'</div>'}),0);return '<div id="mkroot">'+((function(){try{return localStorage.getItem('tg_mk_lang')||(window.TG&&TG.lang&&TG.lang())||'en'}catch(e){return 'en'}})()==='ar'?'بيتحمّل…':'Loading…')+'</div>'},
  async Settings(){setTimeout(clearHistInit,0);const al=await sb.from('chat_alert_cfg').select('enabled').eq('id',1).maybeSingle();const alOn=!(al.data&&al.data.enabled===false);const mc=(await sb.from('order_mail_cfg').select('*').eq('id',1).maybeSingle()).data||{types:{},provider:'gmail',from_name:'TELEGANT',from_email:''};window._mc=mc;
   setTimeout(()=>window.TGMarketing.render().then(()=>{const p=document.querySelector('#mkroot details[data-s="pixel"]'),h=document.getElementById('stPx');if(p&&h){p.open=true;h.appendChild(p);}}).catch(e=>{const h=document.getElementById('stPx');if(h)h.textContent='Could not load: '+(e.message||e);}),0);
-  return `<h3 style="margin:6px 0">Facebook Pixel</h3><div id="stPx"></div><div id="mkroot" hidden>Loading…</div>
+  return `${tdCard()}<h3 style="margin:6px 0">Facebook Pixel</h3><div id="stPx"></div><div id="mkroot" hidden>Loading…</div>
    <div class="card"><h3>Email alert for new chats</h3><p>When a customer starts a new chat, owners and available support agents get one email (sent from TELEGANT's Gmail account). The Gmail app password is stored as a Supabase secret, never in this page. Sender address, name and provider are in <b>Order emails &amp; sender</b> below.</p><div class="row"><button class="b ${alOn?'p':''}" id="alertSw" data-on="${alOn?1:0}">New-chat email alerts: ${alOn?'ON':'OFF'}</button></div></div>
    <div class="card" id="omCard"><h3>Order emails &amp; sender</h3><p>One sender for every email the store sends. Turn off any type you do not want sent (all are ON today, nothing changes until you switch one off). Manual emails you write to a customer are never blocked.</p>
     <div class="row"><label>Provider <select id="omProv"><option value="gmail" ${mc.provider==='resend'?'':'selected'}>Gmail SMTP (current)</option><option value="resend" ${mc.provider==='resend'?'selected':''}>Resend (needs your own domain)</option></select></label></div>
@@ -1449,7 +1503,7 @@ let CLAST=null;
 async function blList(){const b=document.getElementById('blist');if(!b)return;const r=await sb.from('blocked_contacts').select('*').order('created_at',{ascending:false});if(r.error){b.innerHTML='<small>'+esc(r.error.message)+'</small>';return;}
  b.innerHTML=r.data.length?'<table><tr><th>Type</th><th>Value</th><th>Note</th><th>Since</th><th></th></tr>'+r.data.map(x=>`<tr><td>${esc(x.kind)}</td><td dir="ltr">${esc(x.value)}</td><td>${esc(x.note||'')}</td><td>${esc(String(x.created_at).slice(0,10))}</td><td><button class="b" data-ubl="${x.id}">Unblock</button></td></tr>`).join('')+'</table>':'<small>No data yet. Nobody is blocked.</small>';}
 async function clSearch(){const q=document.getElementById('clq').value,box=document.getElementById('clr');box.innerHTML='<div class="card">Searching…</div>';const r=await sb.rpc('customer_lookup',{p_q:q});
- if(r.error){box.innerHTML='<div class="card">'+esc(r.error.message)+'</div>';return;}CLAST=r.data;const d=r.data,os=d.orders||[],live=os.filter(o=>o.status!=='cancelled'),tot=live.reduce((s,o)=>s+Number(o.total),0);
+ if(r.error){box.innerHTML='<div class="card">'+esc(r.error.message)+'</div>';return;}CLAST=r.data;const d=r.data,all=d.orders||[];/* an order the owner deleted is gone from every other total and from the customer's list, so it is gone from this card too: the lookup function does not say which rows were deleted, so ask the table once for this customer's ids */let gone=new Set();try{if(all.length){const q=await sb.from('orders').select('id').in('id',all.map(o=>o.id)).not('deleted_at','is',null);gone=new Set((q.data||[]).map(x=>x.id));}}catch(e){}const os=all.filter(o=>!gone.has(o.id)),live=os.filter(o=>o.status!=='cancelled'),tot=live.reduce((s,o)=>s+Number(o.total),0);
  box.innerHTML=`<div class="card"><h3 dir="ltr">${esc(d.key)}</h3>${d.blocked?'<p><b style="color:#c0392b">Blocked: cannot place new orders.</b></p>':''}<div class="row">${kpi('Orders',os.length)}${kpi('Total (excl. cancelled)',fm(tot)+' EGP')}${kpi('First order',os.length?esc(String(os[os.length-1].created_at).slice(0,10)):'-')}</div>
   ${d.blocked?'<button class="b" id="clUb">Unblock</button>':'<div class="row"><input id="clNote" placeholder="Note (optional)"><button class="b" id="clBl">Block this customer</button></div>'}</div>`+
  (os.length?tbl(['Order','Date','Items','Total','Status'],os.map(o=>[`<b>${esc(o.number)}</b>`,esc(String(o.created_at).slice(0,10)),itemParts(o.items).map(esc).join('<br>')||'-',fm(o.total)+' EGP',esc(o.status)])):'<div class="card">No data yet. No orders for this contact.</div>');
@@ -1736,6 +1790,8 @@ $('#v').addEventListener('click',async e=>{const t=e.target,d=t.dataset;if(!t.cl
   if(t.id==='clBl'&&CLAST){if(!await TG.ask('Block this customer from placing new orders?'))return;const x=await sb.from('blocked_contacts').insert({kind:CLAST.kind,value:CLAST.key,note:(document.getElementById('clNote').value||'').trim()||null});if(x.error)return alert(/duplicate|unique/i.test(x.error.message)?'Already blocked':x.error.message);await clSearch();return blList();}
   if(t.id==='clUb'&&CLAST){const y=await sb.from('blocked_contacts').delete().eq('kind',CLAST.kind).eq('value',CLAST.key);if(y.error)return alert(y.error.message);await clSearch();return blList();}
   if(t.dataset&&t.dataset.ubl){const y=await sb.from('blocked_contacts').delete().eq('id',t.dataset.ubl);if(y.error)return alert(y.error.message);await blList();if(CLAST)clSearch();return;}
+  if(t.id==='tdPrev'){return tdPreview();}
+  if(t.id==='tdGo'){return tdRun();}
   if(t.id==='omSave'){const types={};document.querySelectorAll('.omt').forEach(c=>{types[c.dataset.t]=c.checked;});const r=await sb.from('order_mail_cfg').upsert({id:1,types,provider:document.getElementById('omProv').value,from_name:(document.getElementById('omName').value||'TELEGANT').trim().slice(0,60),from_email:(document.getElementById('omFrom').value||'').trim()});document.getElementById('omMsg').textContent=r.error?r.error.message:'Saved';return;}
   if(t.id==='alertSw'){const on=d.on==='1';const r=await sb.from('chat_alert_cfg').upsert({id:1,enabled:!on});if(r.error)return alert(r.error.message);return show('Settings');}
   if(t.id==='saveIP'){const r=await sb.from('site_settings').upsert({key:'instapay',value:{handle:$('#ipv').value.trim()}});if(r.error)return alert(r.error.message);return alert('Saved. The number is never shown on the site; it goes out only in the email you send from an InstaPay order.');}
