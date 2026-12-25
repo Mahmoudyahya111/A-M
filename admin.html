@@ -14,15 +14,18 @@ nav{display:block;padding:10px 20px}
 nav .navgrp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 6px}
 nav .navgrp:last-child{margin-bottom:0}
 nav .navgrp>span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;min-width:58px}
-button,select,input{font:inherit;color:var(--ink)}
+button,select,input,textarea{font:inherit;color:var(--ink)}
 nav button,.b{padding:7px 12px;border:1px solid var(--line);background:none;border-radius:8px;cursor:pointer}
 nav .on,.b.p{background:var(--gold);color:#16110a;border-color:var(--gold)}
 main{padding:0 20px 40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:620px}
 th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-input,select{padding:7px;border:1px solid var(--line);border-radius:6px;background:transparent;margin:0 6px 6px 0}
+input,select,textarea{padding:7px;border:1px solid var(--line);border-radius:6px;background:transparent;margin:0 6px 6px 0;color:inherit;font:inherit}
 td input{width:90px}
+textarea{display:block;box-sizing:border-box;width:100%;min-height:calc(4 * 1.5em + 18px);line-height:1.5;resize:vertical;overflow:auto}
+html[data-tg-theme=dark] textarea{color-scheme:dark}
+html[dir=rtl] textarea{text-align:start}
 .row{display:flex;flex-wrap:wrap;align-items:center}
 h3{margin:0 0 10px;font:600 16px Georgia,serif}
 .tag{padding:2px 8px;border-radius:99px;border:1px solid var(--line);font-size:12px}
