@@ -320,12 +320,14 @@ window.TGCost = (function () {
     if (!S.products || !S.products.length) return '';
     var rows = S.products.map(function (p) {
       var c = costAt(p.id, num(p.price));
-      return '<tr><td><b>' + esc(pname(p)) + '</b></td><td>' + fm(c.landed, 0) + '</td><td>' + fm(c.real, 0) + '</td><td>' + fm(c.price, 0) +
-        '</td><td>' + fm(c.profit, 0) + '</td><td>' + (c.price > 0 ? (c.margin * 100).toFixed(0) + '%' : '-') +
-        '</td><td>' + (c.landed > 0 ? (c.price / c.landed).toFixed(1) : '-') + '</td></tr>';
+      /* Each cell carries its column name: the same markup is the table on a laptop and one card
+         per product on a phone (the .tgc rule in admin.html runs only below 560px). */
+      return '<tr><td data-label="' + esc(t('h_prod')) + '"><b>' + esc(pname(p)) + '</b></td><td data-label="' + esc(t('h_landed')) + '">' + fm(c.landed, 0) + '</td><td data-label="' + esc(t('h_real')) + '">' + fm(c.real, 0) + '</td><td data-label="' + esc(t('h_price')) + '">' + fm(c.price, 0) +
+        '</td><td data-label="' + esc(t('h_profit')) + '">' + fm(c.profit, 0) + '</td><td data-label="' + esc(t('h_margin')) + '">' + (c.price > 0 ? (c.margin * 100).toFixed(0) + '%' : '-') +
+        '</td><td data-label="' + esc(t('h_mult')) + '">' + (c.landed > 0 ? (c.price / c.landed).toFixed(1) : '-') + '</td></tr>';
     }).join('');
     return '<div class="card"><h3>' + t('all_h') + '</h3>' +
-      '<table class="tight"><tr><th>' + t('h_prod') + '</th><th>' + t('h_landed') + '</th><th>' + t('h_real') + '</th><th>' + t('h_price') +
+      '<table class="tight tgc"><tr><th>' + t('h_prod') + '</th><th>' + t('h_landed') + '</th><th>' + t('h_real') + '</th><th>' + t('h_price') +
       '</th><th>' + t('h_profit') + '</th><th>' + t('h_margin') + '</th><th>' + t('h_mult') + '</th></tr>' + rows + '</table>' +
       '<p class="cost-src">' + t('ch17') + '</p></div>';
   }
@@ -337,10 +339,10 @@ window.TGCost = (function () {
     var L = ladder(S.sel), fixed = num(shared().fixed);
     var rows = L.map(function (r) {
       var floor = r.margin >= 0.5;
-      return '<tr><td><b>' + egp(r.price) + '</b><br><small>x' + r.m + '</small></td>' +
-        '<td>' + egp(r.profit) + '</td>' +
-        '<td class="' + (floor ? 'cost-good' : 'cost-bad') + '">' + (r.margin * 100).toFixed(0) + '%</td>' +
-        '<td>' + (r.units != null ? fm(r.units) : '\u2014') + '</td></tr>';
+      return '<tr><td data-label="' + esc(t('l_price')) + '"><b>' + egp(r.price) + '</b><br><small>x' + r.m + '</small></td>' +
+        '<td data-label="' + esc(t('l_profit')) + '">' + egp(r.profit) + '</td>' +
+        '<td data-label="' + esc(t('l_margin')) + '" class="' + (floor ? 'cost-good' : 'cost-bad') + '">' + (r.margin * 100).toFixed(0) + '%</td>' +
+        '<td data-label="' + esc(t('l_units')) + '">' + (r.units != null ? fm(r.units) : '\u2014') + '</td></tr>';
     }).join('');
     var rec = recommend(S.sel);
     return '<div class="card"><h3>' + t('rec_h') + '</h3>' +
@@ -356,7 +358,7 @@ window.TGCost = (function () {
         : '<p class="cost-note" style="margin:0">' + t('no_cost') + '</p>') +
       '</div>' +
       '<div class="card"><h3>' + t('ladder_h') + '</h3><p class="cost-note">' + t('ladder_lead') + '</p>' +
-      '<table class="tight cost-lad"><tr><th>' + t('l_price') + '</th><th>' + t('l_profit') + '</th><th>' + t('l_margin') +
+      '<table class="tight cost-lad tgc"><tr><th>' + t('l_price') + '</th><th>' + t('l_profit') + '</th><th>' + t('l_margin') +
       '</th><th>' + t('l_units') + '</th></tr>' + rows + '</table>' +
       (fixed > 0 ? '' : '<p class="cost-hint" style="margin:8px 0 0">' + t('no_fixed') + '</p>') +
       '<p class="cost-note" style="margin:10px 0 0"><span class="cost-good">' + t('above_floor') + '</span> / <span class="cost-bad">' + t('below_floor') + '</span></p>' +
