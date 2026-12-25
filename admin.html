@@ -1305,7 +1305,7 @@ async 'Staff speed'(){return await speedTab();},
    <div class="row"><button class="b ${on?'p':''}" id="chatSw" data-on="${on?1:0}">Chat widget: ${on?'ON':'OFF'}</button>
    <select id="schMode"><option value="always"${sc.mode!=='schedule'?' selected':''}>Always open (when ON)</option><option value="schedule"${sc.mode==='schedule'?' selected':''}>Only during opening hours</option></select>
    <a class="b" href="chat-admin.html" style="text-decoration:none;color:var(--ink)">Open support console</a></div></div>
-   <p class="note" style="margin:8px 0">Email alerts for new chats and the Facebook Pixel now live in the <b>Settings</b> tab.</p>
+   <p class="note" style="margin:8px 0">${AL('Email alerts for new chats and the Facebook Pixel now live in the <b>Settings</b> tab.','تنبيهات الإيميل للمحادثات الجديدة وبيكسل فيسبوك اتنقلوا لتبويب <b>الإعدادات</b>.')}</p>
    <div class="card"><h3>Opening hours</h3><table class="tgc oh"><tr><th>Day</th><th>Open</th><th>From</th><th>To</th></tr>${DAYS.map((n,i)=>{const d=(sc.days||{})[i]||{on:i!==5,from:'10:00',to:'18:00'};
    const OHL=admLang()==='ar'?{day:'اليوم',open:'مفتوح',from:'من',to:'إلى'}:{day:'Day',open:'Open',from:'From',to:'To'};
    return `<tr><td data-label="${OHL.day}">${n}</td><td data-label="${OHL.open}"><input type="checkbox" data-day="${i}" ${d.on?'checked':''} style="width:auto;padding:0;border:0"></td><td data-label="${OHL.from}"><input type="time" data-from="${i}" value="${d.from||'10:00'}"></td><td data-label="${OHL.to}"><input type="time" data-to="${i}" value="${d.to||'18:00'}"></td></tr>`}).join('')}</table>
