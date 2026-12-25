@@ -335,7 +335,7 @@
         var w = await sb().from('survey_sends').insert({ survey_id: S.survey.id, email: email, name: nm || null, lang: lng, token: tk, order_id: oid });
         if (w.error) { S.busy = false; if (msg) msg.textContent = ''; return alert(w.error.message); }
         var base = location.origin + location.pathname.replace(/[^/]*$/, '');
-        var link = base + 'survey.html?t=' + tk;
+        var link = base + 'customer-survey.html?t=' + tk;
         var ar = lng === 'ar';
         var subject = ar ? ('استبيان قصير من TELEGANT \u2014 ' + S.survey.title) : ('A short survey from TELEGANT \u2014 ' + S.survey.title);
         var body = ar
