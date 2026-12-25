@@ -1,5 +1,8 @@
 -- TELEGANT - two guards on survey_submit
--- Applied: no. Written 25 Dec 2026. Undo: sql/surveys-submit-guard-undo.sql
+-- Applied live 25 Dec 2026, proved with the publishable key only: with the survey switched off, a
+-- valid token gets "This survey is no longer open." at submit; the second of two simultaneous
+-- submits gets "This survey has already been answered." with exactly one row in survey_responses.
+-- Undo: sql/surveys-submit-guard-undo.sql
 --
 -- 1. A survey switched off must stop answering. survey_get already refuses an inactive survey, but
 --    survey_submit did not, so an old link still saved answers to a survey he had closed.
