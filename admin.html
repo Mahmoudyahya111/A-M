@@ -420,6 +420,12 @@ window.TGXLSX=function(){
 </script>
 <script>
 const $=s=>document.querySelector(s),sb=TG.sb,ST=['new','obtaining material','cutting','assembling','adding product photo','ready for pickup','on the way to manufacturer','picked up','on the way to customer','arrived at customer','delivered'];
+/* The status column holds codes and every other screen - Accounting, ERP, Tax, the customer's own
+   page - compares against them. A select can therefore only ever send a code: a label, Arabic or
+   English, arriving from a stale page or a translated option is turned back into its code here,
+   and anything the flow does not know is refused instead of written. */
+const ST_AR={'\u0627\u062a\u0644\u063a\u0649':'cancelled'};try{const TAR=(window.TGArAdmin&&TGArAdmin.table)||{};ST.concat(['cancelled']).forEach(c=>{const a=TAR[c];if(a)ST_AR[a]=c;});}catch(e){}
+const stCode=v=>{v=String(v==null?'':v).replace(/\s+/g,' ').trim();if(ST.indexOf(v)>=0||v==='cancelled')return v;return ST_AR[v]||null;};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Every cell carries its own column name, so the same markup can be a table on a laptop and a card
    on a phone: below 560px each row is a card and each cell prints its label above its value. */
@@ -1109,7 +1115,7 @@ function oRow(o,noSel,proofs){
     ?`<span class="tag oc-st" style="border-color:#c0392b;color:#c0392b">Deleted</span><br><small class="oc-d oc-sc" data-label="Deleted"><span class="oc-l">Deleted</span>by ${esc(o.deleted_by||'')} · ${new Date(o.deleted_at).toLocaleDateString()}</small>`
     :o.status==='cancelled'
     ?`<span class="tag oc-st" style="border-color:#c0392b;color:#c0392b">Cancelled</span><br><small class="oc-d oc-sc" data-label="Cancelled"><span class="oc-l">Cancelled</span>by ${esc(o.cancelled_by||'')} · ${o.cancelled_at?new Date(o.cancelled_at).toLocaleDateString():''}<br>Reason: ${esc(o.cancel_reason||'-')}</small>`
-    :`<span class="oc-d oc-stw" data-label="Status"><span class="oc-l">Status</span><select data-st="${o.id}"${aw?' data-aw="1"':''}>${ST.map(s=>`<option value="${esc(s)}"${s===o.status?' selected':''}>${s}</option>`).join('')}</select>${aw?'<br><small>On hold: manufacturer cannot see it until payment is confirmed</small>':''}</span>`;
+    :`<span class="oc-d oc-stw" data-label="Status"><span class="oc-l">Status</span><select data-st="${o.id}" aria-label="Order status"${aw?' data-aw="1"':''}>${ST.map(s=>`<option value="${esc(s)}"${s===o.status?' selected':''}>${s}</option>`).join('')}</select>${aw?'<br><small>On hold: manufacturer cannot see it until payment is confirmed</small>':''}</span>`;
   const refund=o.refund_status==='refunded'
     ?`<br><span class="tag oc-refund">Refunded ${fm(o.refund_amount)} EGP</span><br><small class="oc-d oc-rr" data-label="Refund note"><span class="oc-l">Refund note</span>${esc(o.refund_reason||'')}</small>`
     :o.refund_status==='due'?`<br><span class="tag oc-refund" style="border-color:#c0392b;color:#c0392b">Refund due</span>`:'';
@@ -1580,7 +1586,7 @@ $('#v').addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.szk!=
   const o=document.querySelector('#v [data-sztotal="'+id+'"]');if(o)o.textContent=tot;return;}
   if(e.target.id!=='osrch')return;const q=e.target.value.trim().toLowerCase();const tb=[...document.querySelectorAll('#v table')].pop();if(!tb)return;[...tb.rows].slice(1).forEach(r=>{r.style.display=!q||r.textContent.toLowerCase().includes(q)?'':'none';});});
 $('#v').addEventListener('change',async e=>{const id=e.target.dataset.st;
-  if(id){if(e.target.dataset.aw&&!await TG.ask('Payment is not confirmed yet. Move this order anyway?')){show('Orders');return;}const r=await sb.rpc('set_order_status',{p_order:+id,p_status:e.target.value});if(!r.error)sb.functions.invoke('swift-action',{body:{action:'status',order_id:+id}});done(r);}});
+  if(id){const code=stCode(e.target.value);if(!code){if(window.TG&&TG.say)TG.say('That is not a status an order can take, so nothing was changed.');show('Orders');return;}if(e.target.dataset.aw&&!await TG.ask('Payment is not confirmed yet. Move this order anyway?')){show('Orders');return;}const r=await sb.rpc('set_order_status',{p_order:+id,p_status:code});if(!r.error)sb.functions.invoke('swift-action',{body:{action:'status',order_id:+id}});done(r);}});
 /* the supplier invoice state and number, set on the entry's own row in Accounting */
 $('#v').addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.lis){const st=t.value||null;
