@@ -120,6 +120,18 @@ window.TGBooks = (function () {
     pl_note: ['The books\' own figures for the dates at the top of the page. A purchase counts when the item sells, not when it is paid for, so this is profit, not cash.',
               'أرقام الدفاتر نفسها للتواريخ اللي فوق. الشراء بيتحسب لما القطعة تتباع مش لما تتدفع، فالده ربح مش كاش.'],
     pl_wages: ['Wages and insurance', 'المرتبات والتأمينات'],
+    /* what a refund line is made of, opened from the profit and loss */
+    ref_see: ['What this is made of', 'ده بيتكوّن من إيه'],
+    ref_order: ['Order', 'الطلب'],
+    ref_date: ['Posted', 'تاريخ التسجيل'],
+    ref_customer: ['Customer', 'العميل'],
+    ref_amount: ['Amount', 'المبلغ'],
+    ref_why: ['Why refunded', 'سبب الاسترداد'],
+    ref_no_reason: ['no reason recorded', 'مفيش سبب مسجل'],
+    ref_none: ['No refunds in these dates, so this line is zero. Nothing was refunded between them.',
+               'مفيش استردادات في التواريخ دي، فالسطر ده صفر. محصلش استرداد بينهم.'],
+    ref_note: ['Every refund entry the profit and loss counts in these dates, with the order it came from and the reason recorded on that order.',
+               'كل قيد استرداد بيحسبه حساب الأرباح والخسائر في التواريخ دي، مع الطلب اللي جاي منه والسبب المسجل على الطلب.'],
     confirm_repost: ['This reverses the entry and posts it again with the corrected figure, leaving both the reversal and the new entry in the books. Do it now?',
                      'ده بيعكس القيد ويسجّله تاني بالرقم الصحيح، ويسيب العكس والقيد الجديد الاتنين في الدفاتر. أعملها دلوقتي؟'],
     reposted: ['Done. The old entry is reversed and the new one is posted; the note is gone from the list.',
@@ -511,6 +523,37 @@ window.TGBooks = (function () {
   }
 
   /* ---------------------------------------------------------------- profit and loss */
+  /* What a refund line is made of. Read-only: it reads the same refund entries the profit and
+     loss counts, then the orders behind them for the number, the date, the customer and the
+     reason recorded on the order. It works nothing out and writes nothing. */
+  function refundsBehind(from, to) {
+    return sb().from('book_journal')
+      .select('id,entry_date,source_id,book_lines(debit,credit)')
+      .eq('source', 'refund').eq('void', false)
+      .gte('entry_date', from).lte('entry_date', to)
+      .then(function (r) {
+        if (r.error) throw new Error(r.error.message);
+        var js = r.data || [], ids = [];
+        js.forEach(function (j) { var n = num(j.source_id); if (n) ids.push(n); });
+        if (!ids.length) return [];
+        return sb().from('orders')
+          .select('id,order_number,customer_name,refund_amount,refund_reason,cancel_reason')
+          .in('id', ids)
+          .then(function (o) {
+            if (o.error) throw new Error(o.error.message);
+            var by = {};
+            (o.data || []).forEach(function (x) { by[x.id] = x; });
+            return js.map(function (j) {
+              var ord = by[num(j.source_id)] || {}, amt = 0;
+              (j.book_lines || []).forEach(function (l) { amt += num(l.debit); });
+              if (!amt) amt = num(ord.refund_amount);
+              return { date: j.entry_date, no: ord.order_number || '', who: ord.customer_name || '',
+                       amt: amt, why: ord.refund_reason || ord.cancel_reason || '' };
+            });
+          });
+      });
+  }
+
   function paintPnl(box) {
     box.innerHTML = t('loading');
     sb().rpc('book_pnl', { p_from: S.from, p_to: S.to }).then(function (r) {
@@ -520,7 +563,13 @@ window.TGBooks = (function () {
         return '<tr' + (bold ? ' style="font-weight:700"' : '') + '><td>' + esc(label) + '</td><td style="text-align:right">' + fm(v) + '</td></tr>';
       };
       var rows = '';
-      (d.income || []).forEach(function (x) { rows += line(name(x), x.amount); });
+      (d.income || []).forEach(function (x) {
+        var isRefund = String(x.code) === '4035';
+        rows += '<tr><td>' + esc(name(x)) +
+          (isRefund ? ' <button class="b" data-bkref="1" style="padding:1px 8px;font-size:11px">' + t('ref_see') + '</button>' : '') +
+          '</td><td style="text-align:right">' + fm(x.amount) + '</td></tr>';
+        if (isRefund) rows += '<tr data-bkrefrow="1" style="display:none"><td colspan="2" data-bkrefbox="1"></td></tr>';
+      });
       rows += line(t('income'), d.revenue, true);
       rows += line(t('cogs'), -num(d.cogs));
       rows += line(t('gross'), d.gross_profit, true);
@@ -531,6 +580,22 @@ window.TGBooks = (function () {
       rows += line(t('net'), d.net_profit, true);
       box.innerHTML = card('<h3>' + t('tab_pnl') + ' · ' + esc(S.from) + ' → ' + esc(S.to) + '</h3>' +
         '<div style="overflow-x:auto"><table class="tb"><tbody>' + rows + '</tbody></table></div>');
+      var rbtn = box.querySelector('[data-bkref]');
+      if (rbtn) rbtn.onclick = function () {
+        var row = box.querySelector('[data-bkrefrow]'), host = box.querySelector('[data-bkrefbox]');
+        if (!row || !host) return;
+        if (row.style.display !== 'none') { row.style.display = 'none'; return; }
+        row.style.display = '';
+        host.innerHTML = t('loading');
+        refundsBehind(S.from, S.to).then(function (list) {
+          if (!list.length) { host.innerHTML = '<p style="margin:6px 0"><small>' + t('ref_none') + '</small></p>'; return; }
+          host.innerHTML = '<p style="margin:6px 0"><small>' + t('ref_note') + '</small></p>' +
+            '<div style="overflow-x:auto"><table class="tb"><thead><tr><th>' + t('ref_order') + '</th><th>' + t('ref_date') + '</th><th>' + t('ref_customer') + '</th><th>' + t('ref_amount') + '</th><th>' + t('ref_why') + '</th></tr></thead><tbody>' +
+            list.map(function (x) {
+              return '<tr><td>' + esc(x.no) + '</td><td>' + esc(x.date) + '</td><td>' + esc(x.who) + '</td><td style="text-align:right">' + fm(x.amt) + '</td><td>' + esc(x.why || t('ref_no_reason')) + '</td></tr>';
+            }).join('') + '</tbody></table></div>';
+        }).catch(function (e) { host.innerHTML = '<p><small>' + esc(e.message) + '</small></p>'; });
+      };
     }).catch(function (e) { box.innerHTML = '<div class="card">' + esc(e.message || t('err')) + '</div>'; });
   }
 
