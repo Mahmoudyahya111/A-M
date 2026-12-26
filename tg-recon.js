@@ -859,7 +859,9 @@ window.TGRecon = (function () {
     '#rcRoot .rc-cand{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0;font-size:12px}';
 
   function card(inner, cls) { return '<div class="rc-card' + (cls ? ' ' + cls : '') + '">' + inner + '</div>'; }
-  function hint(s) { return '<p class="rc-hint">' + s + '</p>'; }
+  /* data-tgx keeps the admin-wide explainer from folding our own short lines: this page writes
+     its own plain words, and two folds on the same sentence means one of them does nothing */
+  function hint(s) { return '<p class="rc-hint" data-tgx="1">' + s + '</p>'; }
   function fold(summary, inner, open) { return '<details class="rc-fold"' + (open ? ' open' : '') + '><summary>' + summary + '</summary><div style="margin-top:8px">' + inner + '</div></details>'; }
   function inout(v) { return v > 0 ? t('in') : t('out'); }
 
@@ -897,8 +899,10 @@ window.TGRecon = (function () {
 
   /* ------------------------------------------------------------------ the body */
   function body(d) {
-    if (!d.account) return card('<p>' + t('no_acc') + '</p>');
-    if (!d.statement) return noStatementBody(d);
+    var out0 = '';
+    if (S.flash) { out0 = card('<p class="rc-good" style="margin:0;font-size:13px">' + esc(S.flash) + '</p>', 'rc-ok'); S.flash = null; }
+    if (!d.account) return out0 + card('<p>' + t('no_acc') + '</p>');
+    if (!d.statement) return out0 + noStatementBody(d);
     var c = d.comp, b = d.bal;
     var out = verdictCard(d, c, b);
     out += discCard(d, c);
@@ -1400,8 +1404,8 @@ window.TGRecon = (function () {
         return chain.then(function () { return q(api0.from('recon_lines').insert(b)); });
       }, Promise.resolve()).then(function () { return id; });
     }).then(function (id) {
-      S.preview = null; S.stmtId = id;
-      return paint().then(function () { alert(t('imp_done')); });
+      S.preview = null; S.stmtId = id; S.flash = t('imp_done');
+      return paint();
     }).catch(function (e) { alert(t('err') + (e && e.message ? e.message : e)); });
   }
 
@@ -1445,7 +1449,7 @@ window.TGRecon = (function () {
       }
       return q(api().from('recon_lines').update({ status: 'matched', match_journal: jid, match_kind: 'manual', posted_journal: jid }).eq('id', sl.id));
     }).then(function () {
-      S.post = null; alert(t('a_posted')); return paint();
+      S.post = null; S.flash = t('a_posted'); return paint();
     }).catch(function (e) { alert(t('err') + (e && e.message ? e.message : e)); });
   }
   function doReverse(jid) {
@@ -1456,7 +1460,7 @@ window.TGRecon = (function () {
         { account_id: S.acc, journal_id: Number(jid), note: 'reversed as a duplicate from reconciliation' },
         { account_id: S.acc, journal_id: Number(rev), note: 'reversal of the duplicate above' }
       ], { onConflict: 'account_id,journal_id' }));
-    }).then(function () { alert(t('a_reversed')); return paint(); })
+    }).then(function () { S.flash = t('a_reversed'); return paint(); })
       .catch(function (e) { alert(t('err') + (e && e.message ? e.message : e)); });
   }
 
@@ -1468,7 +1472,7 @@ window.TGRecon = (function () {
     if (v === 'lang') {
       try { localStorage.setItem('tg_recon_lang', ar() ? 'en' : 'ar'); } catch (e2) {}
       var root = document.getElementById('rcRoot');
-      if (root) { root.innerHTML = shell(); }
+      if (root) { root.setAttribute('dir', ar() ? 'rtl' : 'ltr'); root.innerHTML = shell(); }
       paint(); return;
     }
     if (v === 'rules') { saveRules(); return; }
@@ -1492,7 +1496,7 @@ window.TGRecon = (function () {
     if (v.indexOf('pick:') === 0) {
       var pp = v.slice(5).split(':');
       q(api().from('recon_lines').update({ status: 'matched', match_journal: Number(pp[1]), match_kind: 'manual' }).eq('id', Number(pp[0])))
-        .then(function () { S.matchFor = null; alert(t('a_matched')); return paint(); })
+        .then(function () { S.matchFor = null; S.flash = t('a_matched'); return paint(); })
         .catch(function (e2) { alert(t('err') + (e2 && e2.message ? e2.message : e2)); });
       return;
     }
@@ -1506,14 +1510,14 @@ window.TGRecon = (function () {
     if (v.indexOf('ignorego:') === 0) {
       var note = val('rcWhy') || '';
       q(api().from('recon_lines').update({ status: 'ignored', note: note, match_journal: null, match_kind: null }).eq('id', Number(v.slice(9))))
-        .then(function () { S.reason = null; alert(t('a_ignored')); return paint(); })
+        .then(function () { S.reason = null; S.flash = t('a_ignored'); return paint(); })
         .catch(function (e2) { alert(t('err') + (e2 && e2.message ? e2.message : e2)); });
       return;
     }
     if (v.indexOf('bignorego:') === 0) {
       var n2 = val('rcWhy') || '';
       q(api().from('recon_ignores').upsert({ account_id: S.acc, journal_id: Number(v.slice(10)), note: n2 }, { onConflict: 'account_id,journal_id' }))
-        .then(function () { S.reason = null; alert(t('a_ignored')); return paint(); })
+        .then(function () { S.reason = null; S.flash = t('a_ignored'); return paint(); })
         .catch(function (e2) { alert(t('err') + (e2 && e2.message ? e2.message : e2)); });
       return;
     }
@@ -1556,7 +1560,7 @@ window.TGRecon = (function () {
     if (!d) { alert(t('c_date')); return; }
     if (val('rcCountAmt') === '') { alert(t('c_amount')); return; }
     q(api().from('recon_counts').insert({ account_id: S.acc, count_date: d, counted: a, note: n || null }))
-      .then(function () { alert(t('c_saved')); return paint(); })
+      .then(function () { S.flash = t('c_saved'); return paint(); })
       .catch(function (e) { alert(t('err') + (e && e.message ? e.message : e)); });
   }
 
