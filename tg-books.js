@@ -122,6 +122,7 @@ window.TGBooks = (function () {
     pl_wages: ['Wages and insurance', 'المرتبات والتأمينات'],
     /* what a refund line is made of, opened from the profit and loss */
     ref_see: ['What this is made of', 'ده بيتكوّن من إيه'],
+    ref_line: ['Refunds given', 'مبالغ مرتجعة للعملاء'],
     ref_order: ['Order', 'الطلب'],
     ref_date: ['Posted', 'تاريخ التسجيل'],
     ref_customer: ['Customer', 'العميل'],
@@ -570,6 +571,12 @@ window.TGBooks = (function () {
           '</td><td style="text-align:right">' + fm(x.amount) + '</td></tr>';
         if (isRefund) rows += '<tr data-bkrefrow="1" style="display:none"><td colspan="2" data-bkrefbox="1"></td></tr>';
       });
+      /* A month with no refunds has no refund line at all, which says nothing. The line is drawn at
+         zero instead, and opening it says in words that nothing was refunded between these dates. */
+      if (!(d.income || []).some(function (x) { return String(x.code) === '4035'; })) {
+        rows += '<tr><td>' + t('ref_line') + ' <button class="b" data-bkref="1" style="padding:1px 8px;font-size:11px">' + t('ref_see') + '</button></td><td style="text-align:right">' + fm(0) + '</td></tr>' +
+          '<tr data-bkrefrow="1" style="display:none"><td colspan="2" data-bkrefbox="1"></td></tr>';
+      }
       rows += line(t('income'), d.revenue, true);
       rows += line(t('cogs'), -num(d.cogs));
       rows += line(t('gross'), d.gross_profit, true);
