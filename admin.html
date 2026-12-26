@@ -387,6 +387,7 @@ html:not([data-adm-lang="ar"]) .tfar{display:none}
 <script src="tg-explain-text.js?v=10"></script>
 <script src="tg-aradmin.js?v=53"></script>
 <script src="tg-books.js?v=27"></script>
+<script src="tg-recon.js?v=1"></script>
 <script src="tg-payinvoice.js?v=8"></script>
 <script src="tg-payroll.js?v=31"></script>
 <script src="tg-surveys.js?v=3"></script>
@@ -1336,6 +1337,7 @@ async 'Staff speed'(){return await speedTab();},
    +(ISOWNER?`<div class="card"><p style="font-size:12px;opacity:.75;margin:0">${arA?'كل قيد يستطيع أن يحمل فاتورة المورد نفسها: PDF، أو صورة للورقة تُحفظ PDF بحجمها الكامل. الملف خاص لا يفتحه إلا حسابك، ويُفتح من القيد ويُحذف معه.':'Each entry can carry the supplier\'s invoice itself: a PDF, or a photo of the paper, which is stored as a PDF at its full size. The file is private to your owner account, opens from the entry, and is deleted with it. The Tax tab tells you when an entry says the invoice is on file and no document is attached.'}</p></div>`:'');},
  async ERP(){const h=await window.TGERP.render();setTimeout(()=>window.TGERP.wire(),0);return h;},
  async Books(){/* owner only: every function behind the books asks is_owner() itself */if(!ISOWNER)return '<div class="card">The books are the owner\'s page.</div>';const h=window.TGBooks.render();setTimeout(()=>window.TGBooks.wire(),0);return h;},
+ async Reconciliation(){/* the books are the owner's, and this page reads and posts to them */if(!ISOWNER)return '<div class="card">The books are the owner\'s page.</div>';if(!window.TGRecon)return '<div class="card">The reconciliation page did not load. Reload the admin and try again.</div>';const h=window.TGRecon.render();setTimeout(()=>window.TGRecon.wire(),0);return h;},
  async Payroll(){/* owner only: the payroll functions check is_owner() on the server */if(!ISOWNER)return '<div class="card">Payroll is the owner\'s page.</div>';const h=window.TGPayroll.render();setTimeout(()=>window.TGPayroll.wire(),0);return h;},
  async Surveys(){/* owner only: the tables are owner-only by policy on the server */if(!ISOWNER)return '<div class="card">Surveys are the owner\'s page.</div>';
   const h=await window.TGSurveys.render();setTimeout(()=>window.TGSurveys.wire(),0);return h;},
@@ -1542,6 +1544,7 @@ const TABHELP={
 'Customers':['Everyone who ordered or made an account, with their orders and what they spent.','كل اللي طلبوا أو عملوا حساب، مع طلباتهم واللي دفعوه.'],
 'Messages':['The inbox: what customers sent you, and your replies.','الرسائل: اللي العملاء بعتوه، وردودك.'],
 'Accounting':['The money: what came in from orders, what you spent, and the balance between two dates. This is where you add a purchase or an expense by hand.','الفلوس: اللي دخل من الطلبات، واللي صرفته، والرصيد بين تاريخين. وهنا تضيف مشتريات أو مصاريف بإيدك.'],
+'Reconciliation':['The bank statement against your own books: every amount checked, and every transaction that disagrees named with its date, its amount and the reason. Nothing posts to the books without your press.','كشف البنك جنب دفاترك: كل مبلغ بيتشيك، وكل عملية مش متفقة بتتسمى بتاريخها ومبلغها والسبب. ومفيش حاجة بتتسجل في الدفاتر غير لما تضغط انت.'],
 'ERP':['Stock, buying, cost and margin, what to make, and fulfilment in one place: what each piece costs you and what is left after it sells.','المخزون والشراء والتكلفة والهامش، وإيه اللي تنتجه، والتوريد، في مكان واحد: القطعة بتكلفك كام وفاضل منها إيه بعد ما تتباع.'],
 'Tax':['Every tax you owe in Egypt, worked out from your own orders and costs, with the law and article beside every rate: income tax, VAT and its registration threshold, the simplified regime, payroll, withholding, the deadlines and the penalties, plus the first-year question on its own and tax invoices you can hand over.','كل ضريبة عليك في مصر، محسوبة من طلباتك وتكاليفك، والقانون والمادة بجانب كل نسبة: ضريبة الدخل، والقيمة المضافة وحد التسجيل، والنظام المبسَّط، والمرتبات، والخصم من المنبع، والمواعيد والغرامات، وسؤال السنة الأولى في جدول مستقل، وفواتير ضريبية تقدّمها.'],
 'Pattern maker':['Turns measurements into a pattern: the spec sheet, and the full-size sheets you print at 100% for the factory.','يحوّل المقاسات لبترون: ورقة المواصفات، والورق بالمقاس الكامل تطبعه 100% للمصنع.'],
@@ -1562,7 +1565,7 @@ const TABHELP={
 'Settings':['The shop settings: name, contact, delivery fees and the rest of what the site reads.','إعدادات المتجر: الاسم والتواصل ومصاريف التوصيل وباقي اللي الموقع بيقراه.'],
 'Documents':['Every document the admin produced: sign-offs, receiving sheets and reports, ready to download again.','كل مستند طلع من الأدمن: التوقيعات وشيتات الاستلام والتقارير، جاهز تنزله تاني.']
 };
-const TABAR={'Orders':'الطلبات','Products':'المنتجات','Categories':'الأقسام','Discounts':'أكواد الخصم','Reviews':'التقييمات','Surveys':'الاستبيانات','Pages':'الصفحات','Customers':'العملاء','Messages':'الرسائل','Accounting':'الحسابات','ERP':'المخزون والشراء','Fabrics':'الخامات والخيوط','Cost and price':'التكلفة والسعر','Pattern maker':'باني الباترون','Size':'المقاسات','Factory and receiving':'المصانع والاستلام','Tools and rescue':'أدوات وإنقاذ','Analytics':'التحليلات','Marketing':'التسويق','Staff speed':'سرعة الشغل','Service KPIs':'مؤشرات الخدمة','Agents':'حسابات الدليفري والمصنع','Users':'المستخدمون','Access':'الصلاحيات','Settings':'الإعدادات','Documents':'المستندات','Chat':'المحادثات','Books':'الدفاتر','Payroll':'المرتبات','Tax':'الضرايب'};
+const TABAR={'Orders':'الطلبات','Products':'المنتجات','Categories':'الأقسام','Discounts':'أكواد الخصم','Reviews':'التقييمات','Surveys':'الاستبيانات','Pages':'الصفحات','Customers':'العملاء','Messages':'الرسائل','Accounting':'الحسابات','ERP':'المخزون والشراء','Fabrics':'الخامات والخيوط','Cost and price':'التكلفة والسعر','Pattern maker':'باني الباترون','Size':'المقاسات','Factory and receiving':'المصانع والاستلام','Tools and rescue':'أدوات وإنقاذ','Analytics':'التحليلات','Marketing':'التسويق','Staff speed':'سرعة الشغل','Service KPIs':'مؤشرات الخدمة','Agents':'حسابات الدليفري والمصنع','Users':'المستخدمون','Access':'الصلاحيات','Settings':'الإعدادات','Documents':'المستندات','Chat':'المحادثات','Books':'الدفاتر','Reconciliation':'المطابقة','Payroll':'المرتبات','Tax':'الضرايب'};
 function admLang(){try{const l=localStorage.getItem('tg_adm_lang');if(l==='ar'||l==='en')return l}catch(e){}return 'en'}
 /* A label built while the page renders has to be in the admin's own language: the DOM pass cannot
    translate a number glued to a word ("2.3 days") and it never sees a string that is assembled. */
@@ -1941,7 +1944,7 @@ $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.
   /* the tab bar, grouped so it stays short as tools are added. A tab that is not named here still
      shows, under "More", so nothing can disappear by being left out of a list. */
   const GROUPS=[['Selling',['Orders','Products','Categories','Discounts','Reviews','Surveys','Pages','Customers','Messages']],
-    ['Money',['Accounting','Books','ERP','Payroll','Tax']],
+    ['Money',['Accounting','Books','Reconciliation','ERP','Payroll','Tax']],
     ['Making',['Pattern maker','Size','Shrinkage lab']],
     ['Book',['Fabrics','Cost and price','Factory and receiving','Tools and rescue']],
     ['Growth',['Data analysis','Analytics','Marketing','Staff speed','Service KPIs','Agents','Chat']],
