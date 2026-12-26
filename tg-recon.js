@@ -191,7 +191,7 @@ window.TGRecon = (function () {
     /* misc */
     loading: ['Reading the books…', 'بيقرأ الدفاتر…'],
     no_acc: ['There are no accounts in the books yet, so there is nothing to reconcile against.', 'مفيش حسابات في الدفاتر لسه، فمفيش حاجة تتطابق معاها.'],
-    no_stmt: ['No statement imported for this account yet. Import one above, or use the counted balance below.', 'مفيش كشف مستورد على الحساب ده. استورد واحد فوق، أو استخدم الرصيد المعدود تحت.'],
+    no_stmt: ['No statement imported for this account yet. Import one below, or use the counted balance.', 'مفيش كشف مستورد على الحساب ده لسه. استورد واحد تحت، أو استخدم الرصيد المعدود.'],
     err: ['That did not work: ', 'مااشتغلتش: '],
     egp: ['EGP', 'جنيه'],
     in: ['In', 'داخل'],
@@ -869,9 +869,14 @@ window.TGRecon = (function () {
   function shell() {
     S.shellAcc = S.acc;
     var accs = S.accounts || [];
-    var opts = accs.length ? accs.map(function (a) {
-      return '<option value="' + a.id + '"' + (S.acc === a.id ? ' selected' : '') + '>' + esc(name(a) + ' · ' + a.code + (a.pot ? '' : ' · ' + a.type)) + '</option>';
-    }).join('') : '';
+    /* Every account that can hold money, and nothing else: a statement belongs to a pot or to an
+       asset/liability account he made himself, never to an expense or an income account. Pots first,
+       because that is what he will use nine times out of ten, then the rest. */
+    var pots = accs.filter(function (a) { return a.pot; });
+    var rest = accs.filter(function (a) { return !a.pot && (a.type === 'asset' || a.type === 'liability'); });
+    function opt(a) { return '<option value="' + a.id + '"' + (S.acc === a.id ? ' selected' : '') + '>' + esc(name(a) + ' · ' + a.code) + '</option>'; }
+    var opts = (pots.length ? '<optgroup label="' + esc(ar() ? 'خزائن الفلوس' : 'Money pots') + '">' + pots.map(opt).join('') + '</optgroup>' : '') +
+      (rest.length ? '<optgroup label="' + esc(ar() ? 'حسابات تانية' : 'Other accounts') + '">' + rest.map(opt).join('') + '</optgroup>' : '');
     return '<div class="rc-row" style="justify-content:space-between;align-items:center;margin-bottom:8px">' +
         '<h2 style="margin:0">' + t('title') + '</h2>' +
         '<button class="b" data-rc="lang">' + (ar() ? 'English' : 'العربية') + '</button></div>' +
