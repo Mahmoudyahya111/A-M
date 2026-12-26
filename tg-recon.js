@@ -922,7 +922,7 @@ window.TGRecon = (function () {
     var head, sub;
     if (ok) {
       head = t('v_ok');
-      sub = t('v_ok_line') + ' ' + c.totals.n + (ar() ? ' سطر' : ' lines, ' + t('in') + ' ' + eg(c.totals.stmtIn) + ', ' + t('out') + ' ' + eg(c.totals.stmtOut));
+      sub = t('v_ok_line') + ' ' + c.totals.n + (ar() ? ' سطر' : ' lines');
     } else {
       head = n + ' ' + (n === 1 ? t('v_bad') : t('v_bad_pl'));
       sub = t('v_bad_line');
