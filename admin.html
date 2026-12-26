@@ -382,10 +382,10 @@ html:not([data-adm-lang="ar"]) .tfar{display:none}
 <script src="tg-mail.js?v=211"></script>
 <script src="tg-pattern.js?v=209a"></script>
 <script src="tg-marketing.js?v=103"></script>
-<script src="tg-erp.js?v=292"></script>
+<script src="tg-erp.js?v=293"></script>
 <script src="tg-explain.js?v=20"></script>
 <script src="tg-explain-text.js?v=10"></script>
-<script src="tg-aradmin.js?v=52"></script>
+<script src="tg-aradmin.js?v=53"></script>
 <script src="tg-books.js?v=25"></script>
 <script src="tg-payinvoice.js?v=8"></script>
 <script src="tg-payroll.js?v=31"></script>
@@ -1917,7 +1917,7 @@ $('#repLang').value=RL();$('#repLang').onchange=()=>localStorage.setItem('tg_rep
 $('#staffGo').onchange=e=>{if(e.target.value)location.href=e.target.value;};
 $('#th').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;localStorage.tg_theme=n};
 window.headDraw=headDraw;
-$('#admLang').onchange=e=>{localStorage.setItem('tg_adm_lang',e.target.value);try{localStorage.removeItem('tg_mk_lang')}catch(_){}try{localStorage.removeItem('tg_books_lang')}catch(_){}try{localStorage.removeItem('tg_pay_lang')}catch(_){}const cur=document.getElementById('v')&&document.getElementById('v').dataset.tab;if(window.navRelabel)window.navRelabel();if(window.hdrAr)window.hdrAr();if(cur){show(cur)}else{headDraw('Admin')}};
+$('#admLang').onchange=e=>{localStorage.setItem('tg_adm_lang',e.target.value);try{localStorage.removeItem('tg_mk_lang')}catch(_){}try{localStorage.removeItem('tg_books_lang')}catch(_){}try{localStorage.removeItem('tg_pay_lang')}catch(_){}try{localStorage.removeItem('tg_tax_lang')}catch(_){}try{localStorage.removeItem('tg_erp_lang')}catch(_){}const cur=document.getElementById('v')&&document.getElementById('v').dataset.tab;if(window.navRelabel)window.navRelabel();if(window.hdrAr)window.hdrAr();if(cur){show(cur)}else{headDraw('Admin')}};
 headDraw('Admin');
 $('#out').onclick=async()=>{try{await TG.signOut()}finally{location.href='login.html'}};
 (async()=>{me=await TG.profile();

@@ -129,7 +129,7 @@ window.TGERP = (function () {
       exp_title: 'تقرير الإدارة', loading: 'جارٍ التحميل'
     }
   };
-  function lang() { try { return localStorage.getItem(LK) === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; } }
+  function lang() { try { var v = localStorage.getItem(LK); if (v === 'ar' || v === 'en') return v; return localStorage.getItem('tg_adm_lang') === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; } }
   function t(k) { var d = D[lang()]; return (d && d[k] != null) ? d[k] : (D.en[k] != null ? D.en[k] : k); }
   function cur() { return lang() === 'ar' ? 'ج.م' : 'EGP'; }
 

@@ -1008,12 +1008,16 @@ window.TGArAdmin = (function () {
       /* Month names are swapped on the whole page, not only in a line that already holds Arabic:
          a date and its label sit in two cells, and the date's own cell has no Arabic in it. */
       {
-        var mm = qv.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/g);
-        if (mm) {
-          for (var mi = 0; mi < mm.length; mi++) {
-            var ar2 = MON[mm[mi].slice(0, 3).toLowerCase()];
-            if (ar2) { qv = qv.replace(new RegExp('\\b' + mm[mi] + '\\b'), ar2); changed = true; }
-          }
+        /* Whole month names only. The old pattern took any word that began with a month's
+           first three letters, so "Margin" became مارس, "Decision" ديسمبر, "Marketing" مارس
+           and "May" مايو, inside an otherwise English line. */
+        var MONRE = /\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept|Sep|Oct|Nov|Dec)\b/g;
+        if (MONRE.test(qv)) {
+          qv = qv.replace(MONRE, function (w) {
+            var a2 = MON[w.slice(0, 3).toLowerCase()];
+            if (a2) { changed = true; return a2; }
+            return w;
+          });
         }
       }
       if (changed && qn.nodeValue !== qv) qn.nodeValue = qv;
