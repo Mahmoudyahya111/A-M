@@ -127,8 +127,8 @@ window.TGRecon = (function () {
     r_tol: ['The amounts differ by less than the fee tolerance.', 'فرق المبلغين أقل من سماحية الرسوم.'],
     stmt_side: ['On the statement', 'في الكشف'],
     books_side: ['In the books', 'في الدفاتر'],
-    nothing_books: ['nothing in the books', 'مفيش حاجة في الدفاتر'],
-    nothing_stmt: ['not on the statement', 'مش في الكشف'],
+    nothing_books: ['Nothing in the books.', 'مفيش حاجة في الدفاتر.'],
+    nothing_stmt: ['Nothing on the statement.', 'مش في الكشف.'],
     diff_is: ['Difference', 'الفرق'],
 
     /* actions */
@@ -238,6 +238,39 @@ window.TGRecon = (function () {
   function addDays(d, n) { var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
   function dayDiff(a, b) { return Math.round((new Date(a + 'T00:00:00Z') - new Date(b + 'T00:00:00Z')) / 86400000); }
   function name(a) { return lang() === 'ar' ? (a.name_ar || a.name_en) : (a.name_en || a.name_ar); }
+  /* Dates are written the way he reads them - 23 Dec 2026, and ٢٣ ديسمبر ٢٠٢٦ in Arabic - never as a
+     machine's 2026-12-23. An ISO value is only kept where a control needs one (a date input). */
+  var EN_M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var AR_M = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  function arDigits(s) {
+    return String(s).replace(/[0-9]/g, function (c) { return String.fromCharCode(0x0660 + Number(c)); });
+  }
+  function dmy(v) {
+    if (!v) return '';
+    var m = String(v).slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return String(v);
+    var d = Number(m[3]), mo = Number(m[2]) - 1;
+    if (mo < 0 || mo > 11) return String(v);
+    if (ar()) return arDigits(d) + ' ' + AR_M[mo] + ' ' + arDigits(m[1]);
+    return d + ' ' + EN_M[mo] + ' ' + m[1];
+  }
+  /* The books' own words, without the name of whoever typed the entry hung on the end of them. A
+     reversal or a manual correction carries the owner's name as its partner, which says nothing he
+     does not know; a customer or a supplier on an order or a purchase is worth keeping. */
+  function bookDesc(b) {
+    var m = String((b && b.memo) || '');
+    var p = String((b && b.partner) || '');
+    if (p) {
+      var suf = ' · ' + p;
+      if (m.slice(-suf.length) === suf) m = m.slice(0, -suf.length);
+    }
+    return m;
+  }
+  function bookPartner(b) {
+    var s = String((b && b.source) || '');
+    if (s === 'reversal' || s === 'manual' || s === 'opening') return '';
+    return String((b && b.partner) || '');
+  }
   function ar() { return lang() === 'ar'; }
 
   /* ------------------------------------------------------------------ numbers and dates out of a file */
@@ -948,7 +981,7 @@ window.TGRecon = (function () {
     } else {
       proofHtml = hint('The statement prints no running balance, so the two balances cannot be compared. The amounts are still checked, line by line.');
     }
-    var fileLine = '<p class="rc-hint">' + esc(st.source_name || '') + (st.source_kind ? ' · ' + esc(st.source_kind.toUpperCase()) : '') + ' · ' + esc(st.period_from) + ' → ' + esc(st.period_to) + '</p>';
+    var fileLine = '<p class="rc-hint">' + esc(st.source_name || '') + (st.source_kind ? ' · ' + esc(st.source_kind.toUpperCase()) : '') + ' · ' + esc(dmy(st.period_from)) + ' → ' + esc(dmy(st.period_to)) + '</p>';
     return card(
       '<div class="rc-big ' + (ok ? 'rc-good' : 'rc-badc') + '">' + esc(head) + '</div>' +
       '<p class="rc-dim" style="margin:6px 0 0">' + esc(sub) + '</p>' +
@@ -985,14 +1018,14 @@ window.TGRecon = (function () {
     var sl = x.sl;
     var hintRow = (d.hintBooks || []).filter(function (b) { return Math.abs(num0(b.amount) - sl.amount) < 0.005; })[0];
     var why = reasonText(c, x.reason);
-    if (hintRow) why += ' ' + (ar() ? 'في الدفاتر نفس المبلغ بتاريخ ' + hintRow.entry_date + ' قبل بداية فترة الكشف - راجع التاريخ.' : 'The books have the same amount on ' + hintRow.entry_date + ', before the statement period starts. Check which date is right.');
+    if (hintRow) why += ' ' + (ar() ? 'في الدفاتر نفس المبلغ بتاريخ ' + dmy(hintRow.entry_date) + ' قبل بداية فترة الكشف - راجع التاريخ.' : 'The books have the same amount on ' + dmy(hintRow.entry_date) + ', before the statement period starts. Check which date is right.');
     var act = '<button class="b p" data-rc="post:' + sl.id + '">' + t('a_post') + '</button>' +
       '<button class="b" data-rc="matchfor:' + sl.id + '">' + t('a_match') + '</button>' +
       '<button class="b" data-rc="reason:' + sl.id + '">' + t('a_ignore') + '</button>';
     return '<div class="rc-line">' +
-      '<div class="rc-l1"><span>' + esc(sl.entry_date) + ' · ' + t('stmt_side') + '</span><span class="rc-amt ' + (sl.amount > 0 ? 'rc-good' : '') + '">' + eg(sl.amount) + '</span></div>' +
+      '<div class="rc-l1"><span>' + esc(dmy(sl.entry_date)) + ' · ' + t('stmt_side') + '</span><span class="rc-amt ' + (sl.amount > 0 ? 'rc-good' : '') + '">' + eg(sl.amount) + '</span></div>' +
       '<div class="rc-l2" dir="auto">' + esc(sl.description || '—') + (sl.reference ? ' <span class="rc-pill">' + esc(sl.reference) + '</span>' : '') + '</div>' +
-      '<div class="rc-l3" dir="auto">' + t('books_side') + ': ' + t('nothing_books') + '</div>' +
+      '<div class="rc-l3" dir="auto">' + t('nothing_books') + '</div>' +
       '<div class="rc-why">' + esc(why) + '</div>' +
       '<div class="rc-act">' + act + '</div>' + panelFor(d, sl) + '</div>';
   }
@@ -1002,9 +1035,9 @@ window.TGRecon = (function () {
     var act = '<button class="b p" data-rc="reverse:' + b.journal_id + '">' + t('a_reverse') + '</button>' +
       '<button class="b" data-rc="breason:' + b.journal_id + '">' + t('a_ignore') + '</button>';
     return '<div class="rc-line">' +
-      '<div class="rc-l1"><span>' + esc(b.entry_date) + ' · ' + t('books_side') + '</span><span class="rc-amt ' + (b.amount > 0 ? 'rc-good' : '') + '">' + eg(b.amount) + '</span></div>' +
-      '<div class="rc-l2" dir="auto">' + esc(b.memo || '—') + (b.partner ? ' · ' + esc(b.partner) : '') + ' <span class="rc-pill">' + esc(b.source) + '</span></div>' +
-      '<div class="rc-l3" dir="auto">' + t('stmt_side') + ': ' + t('nothing_stmt') + '</div>' +
+      '<div class="rc-l1"><span>' + esc(dmy(b.entry_date)) + ' · ' + t('books_side') + '</span><span class="rc-amt ' + (b.amount > 0 ? 'rc-good' : '') + '">' + eg(b.amount) + '</span></div>' +
+      '<div class="rc-l2" dir="auto">' + esc(bookDesc(b) || '—') + (bookPartner(b) ? ' · ' + esc(bookPartner(b)) : '') + ' <span class="rc-pill">' + esc(b.source) + '</span></div>' +
+      '<div class="rc-l3" dir="auto">' + t('nothing_stmt') + '</div>' +
       '<div class="rc-why">' + esc(why) + '</div>' +
       '<div class="rc-act">' + act + '</div>' + panelFor(d, null, b) + '</div>';
   }
@@ -1014,9 +1047,9 @@ window.TGRecon = (function () {
       '<button class="b" data-rc="reason:' + sl.id + '">' + t('a_ignore') + '</button>' +
       '<button class="b" data-rc="matchfor:' + sl.id + '">' + t('a_match') + '</button>';
     return '<div class="rc-line">' +
-      '<div class="rc-l1"><span>' + esc(sl.entry_date) + '</span><span class="rc-amt">' + eg(sl.amount) + '</span></div>' +
+      '<div class="rc-l1"><span>' + esc(dmy(sl.entry_date)) + '</span><span class="rc-amt">' + eg(sl.amount) + '</span></div>' +
       '<div class="rc-l2" dir="auto">' + esc(sl.description || '—') + (sl.reference ? ' <span class="rc-pill">' + esc(sl.reference) + '</span>' : '') + '</div>' +
-      '<div class="rc-l3" dir="auto">' + t('books_side') + ': ' + esc(b.entry_date) + ' · ' + eg(b.amount) + ' · ' + esc(b.memo || '') + (b.partner ? ' · ' + esc(b.partner) : '') + '</div>' +
+      '<div class="rc-l3" dir="auto">' + t('books_side') + ': ' + esc(dmy(b.entry_date)) + ' · ' + eg(b.amount) + ' · ' + esc(bookDesc(b)) + (bookPartner(b) ? ' · ' + esc(bookPartner(b)) : '') + '</div>' +
       '<div class="rc-why">' + t('r_amount') + ' <b>' + eg(Math.abs(x.diff)) + '</b>.</div>' +
       '<div class="rc-act">' + act + '</div>' + panelFor(d, sl, b) + '</div>';
   }
@@ -1065,7 +1098,7 @@ window.TGRecon = (function () {
     return '<div class="rc-panel"><label class="rc-f"><span>' + t('a_search') + '</span>' +
       '<input class="rc-in" id="rcSearch" data-rc="search" value="' + esc(S.search || '') + '"></label>' +
       '<div id="rcCands">' + (cands.length ? cands.map(function (b) {
-        return '<div class="rc-cand"><span dir="auto">' + esc(b.entry_date) + ' · ' + esc(b.memo || '') + (b.partner ? ' · ' + esc(b.partner) : '') + '</span>' +
+        return '<div class="rc-cand"><span dir="auto">' + esc(dmy(b.entry_date)) + ' · ' + esc(bookDesc(b)) + (bookPartner(b) ? ' · ' + esc(bookPartner(b)) : '') + '</span>' +
           '<span style="white-space:nowrap">' + eg(b.amount) + ' <button class="b" data-rc="pick:' + sl.id + ':' + b.journal_id + '">' + t('a_pick') + '</button></span></div>';
       }).join('') : '<p class="rc-hint">' + t('a_none') + '</p>') + '</div>' +
       '<div class="rc-act"><button class="b" data-rc="panelclose">' + t('a_cancel') + '</button></div></div>';
@@ -1084,8 +1117,8 @@ window.TGRecon = (function () {
       if (m.dd > 0) notes.push(m.dd + ' ' + t('r_days'));
       if (Math.abs(m.diff) >= 0.005) notes.push(t('r_amount') + ' ' + eg(m.diff));
       if (m.kind === 'tol') notes.push(t('r_tol'));
-      var side = m.b ? esc(m.b.entry_date) + ' · ' + esc(m.b.memo || '') + (m.b.partner ? ' · ' + esc(m.b.partner) : '') : '';
-      return '<div class="rc-line"><div class="rc-l1"><span>' + esc(m.sl.entry_date) + '</span><span class="rc-amt">' + eg(m.sl.amount) + '</span></div>' +
+      var side = m.b ? esc(dmy(m.b.entry_date)) + ' · ' + esc(bookDesc(m.b)) + (bookPartner(m.b) ? ' · ' + esc(bookPartner(m.b)) : '') : '';
+      return '<div class="rc-line"><div class="rc-l1"><span>' + esc(dmy(m.sl.entry_date)) + '</span><span class="rc-amt">' + eg(m.sl.amount) + '</span></div>' +
         '<div class="rc-l2" dir="auto">' + esc(m.sl.description || '—') + '</div>' +
         '<div class="rc-l3" dir="auto">' + t('books_side') + ': ' + side + '</div>' +
         (notes.length ? '<div class="rc-l3 rc-badc" dir="auto">' + esc(notes.join(' · ')) + '</div>' : '') +
@@ -1097,13 +1130,13 @@ window.TGRecon = (function () {
     if (!c.ignored.length) return '';
     var rows = c.ignored.map(function (x) {
       if (x.side === 'stmt') {
-        return '<div class="rc-line"><div class="rc-l1"><span>' + esc(x.sl.entry_date) + ' · ' + t('stmt_side') + '</span><span class="rc-amt">' + eg(x.sl.amount) + '</span></div>' +
+        return '<div class="rc-line"><div class="rc-l1"><span>' + esc(dmy(x.sl.entry_date)) + ' · ' + t('stmt_side') + '</span><span class="rc-amt">' + eg(x.sl.amount) + '</span></div>' +
           '<div class="rc-l2" dir="auto">' + esc(x.sl.description || '—') + '</div>' +
           (x.note ? '<div class="rc-l3" dir="auto">' + esc(x.note) + '</div>' : '') +
           '<div class="rc-act"><button class="b" data-rc="unignore:' + x.sl.id + '">' + t('a_unignore') + '</button></div></div>';
       }
-      return '<div class="rc-line"><div class="rc-l1"><span>' + esc(x.b.entry_date) + ' · ' + t('books_side') + '</span><span class="rc-amt">' + eg(x.b.amount) + '</span></div>' +
-        '<div class="rc-l2" dir="auto">' + esc(x.b.memo || '') + '</div>' +
+      return '<div class="rc-line"><div class="rc-l1"><span>' + esc(dmy(x.b.entry_date)) + ' · ' + t('books_side') + '</span><span class="rc-amt">' + eg(x.b.amount) + '</span></div>' +
+        '<div class="rc-l2" dir="auto">' + esc(bookDesc(x.b)) + '</div>' +
         (x.note ? '<div class="rc-l3" dir="auto">' + esc(x.note) + '</div>' : '') +
         '<div class="rc-act"><button class="b" data-rc="bunignore:' + x.b.journal_id + '">' + t('a_unignore') + '</button></div></div>';
     }).join('');
@@ -1143,7 +1176,7 @@ window.TGRecon = (function () {
     }
     var rowsTbl = '<div class="rc-wrap"><table class="rc-tbl"><thead><tr><th>' + t('date') + '</th><th>' + t('desc') + '</th><th class="n">' + t('amount') + '</th><th class="n">' + t('imp_bal_col') + '</th></tr></thead><tbody>' +
       pv.lines.slice(0, 8).map(function (l) {
-        return '<tr><td>' + esc(l.entry_date) + '</td><td>' + esc((l.description || '').slice(0, 60)) + '</td><td class="n">' + eg(l.amount) + '</td><td class="n">' + (l.balance == null ? '' : eg(l.balance)) + '</td></tr>';
+        return '<tr><td>' + esc(dmy(l.entry_date)) + '</td><td>' + esc((l.description || '').slice(0, 60)) + '</td><td class="n">' + eg(l.amount) + '</td><td class="n">' + (l.balance == null ? '' : eg(l.balance)) + '</td></tr>';
       }).join('') +
       (pv.lines.length > 8 ? '<tr><td colspan="4" class="rc-dim">… ' + (pv.lines.length - 8) + ' more</td></tr>' : '') +
       '</tbody></table></div>';
@@ -1167,7 +1200,7 @@ window.TGRecon = (function () {
     if (!d.statements.length) return '';
     var rows = d.statements.map(function (s) {
       var cur = d.statement && s.id === d.statement.id;
-      return '<div class="rc-cand"><span dir="auto">' + esc(s.source_name || 'statement') + ' · ' + esc(s.period_from) + ' → ' + esc(s.period_to) + ' · ' + s.line_count + ' ' + t('imp_rows') + '</span>' +
+      return '<div class="rc-cand"><span dir="auto">' + esc(s.source_name || 'statement') + ' · ' + esc(dmy(s.period_from)) + ' → ' + esc(dmy(s.period_to)) + ' · ' + s.line_count + ' ' + t('imp_rows') + '</span>' +
         '<span style="white-space:nowrap">' + (cur ? '<span class="rc-pill">' + t('v_diff') + '</span>' : '<button class="b" data-rc="openstmt:' + s.id + '">Open</button>') +
         ' <button class="b" data-rc="delstmt:' + s.id + '">' + t('imp_del') + '</button></span></div>';
     }).join('');
@@ -1181,13 +1214,13 @@ window.TGRecon = (function () {
     var last = counts[0];
     var inner = hint(t('c_lead')) +
       '<div class="rc-row">' +
-        '<label class="rc-f"><span>' + t('c_date') + '</span><input id="rcCountDate" type="date" value="' + (last ? esc(last.count_date) : today()) + '"></label>' +
+        '<label class="rc-f"><span>' + t('c_date') + '</span><input id="rcCountDate" type="date" value="' + (last ? esc(dmy(last.count_date)) : today()) + '"></label>' +
         '<label class="rc-f"><span>' + t('c_amount') + '</span><input id="rcCountAmt" type="number" step="0.01" placeholder="0.00"></label>' +
         '<label class="rc-f" style="flex:1 1 160px"><span>' + t('c_note') + '</span><input id="rcCountNote"></label>' +
         '<button class="b p" data-rc="countsave">' + t('c_save') + '</button>' +
       '</div>' + (last ? lastCountHtml(d, last) : '<p class="rc-hint">' + t('c_none') + '</p>') +
       (counts.length > 1 ? fold(t('c_prev') + ' · ' + counts.length, counts.map(function (x) {
-        return '<div class="rc-cand"><span dir="auto">' + esc(x.count_date) + ' · ' + eg(x.counted) + (x.note ? ' · ' + esc(x.note) : '') + '</span>' +
+        return '<div class="rc-cand"><span dir="auto">' + esc(dmy(x.count_date)) + ' · ' + eg(x.counted) + (x.note ? ' · ' + esc(x.note) : '') + '</span>' +
           '<button class="b" data-rc="countdel:' + x.id + '">' + t('c_del') + '</button></div>';
       }).join('')) : '');
     return card('<h3>' + t('c_title') + '</h3>' + inner);
@@ -1203,16 +1236,16 @@ window.TGRecon = (function () {
     var sinceSum = since.reduce(function (a, b) { return a + num0(b.amount); }, 0);
     return '<div class="rc-panel">' +
       '<div class="rc-nums">' +
-        '<div class="rc-num">' + t('c_date') + '<b>' + esc(last.count_date) + '</b></div>' +
+        '<div class="rc-num">' + t('c_date') + '<b>' + esc(dmy(last.count_date)) + '</b></div>' +
         '<div class="rc-num">' + t('c_amount') + '<b>' + eg(last.counted) + '</b></div>' +
         '<div class="rc-num">' + t('c_books') + '<b>' + eg(booksAt) + '</b></div>' +
         '<div class="rc-num">' + t('c_diff') + '<b class="' + (Math.abs(diff) < 0.005 ? 'rc-good' : 'rc-badc') + '">' + eg(diff) + '</b></div>' +
       '</div>' +
       '<p class="rc-hint ' + (Math.abs(diff) < 0.005 ? 'rc-good' : 'rc-badc') + '">' +
         (Math.abs(diff) < 0.005 ? t('c_ok') : (diff < 0 ? t('c_short') + ' ' + eg(-diff) : t('c_over') + ' ' + eg(diff))) + '</p>' +
-      (Math.abs(diff) >= 0.005 ? '<p class="rc-hint">' + t('c_since') + ' (' + esc(sinceFrom) + ' → ' + esc(last.count_date) + ', ' + eg(sinceSum) + '):</p>' +
+      (Math.abs(diff) >= 0.005 ? '<p class="rc-hint">' + t('c_since') + ' (' + esc(dmy(sinceFrom)) + ' → ' + esc(dmy(last.count_date)) + ', ' + eg(sinceSum) + '):</p>' +
         since.slice(0, 25).map(function (b) {
-          return '<div class="rc-cand"><span dir="auto">' + esc(b.entry_date) + ' · ' + esc(b.memo || '') + '</span><span>' + eg(num0(b.amount)) + '</span></div>';
+          return '<div class="rc-cand"><span dir="auto">' + esc(dmy(b.entry_date)) + ' · ' + esc(bookDesc(b)) + '</span><span>' + eg(num0(b.amount)) + '</span></div>';
         }).join('') + (since.length > 25 ? '<p class="rc-hint">… ' + (since.length - 25) + '</p>' : '') : '') +
       '</div>';
   }
@@ -1224,7 +1257,7 @@ window.TGRecon = (function () {
     var sum = books.reduce(function (a, b) { return a + num0(b.amount); }, 0);
     var list = books.length ? '<div class="rc-wrap"><table class="rc-tbl"><thead><tr><th>' + t('date') + '</th><th>' + t('books_side') + '</th><th class="n">' + t('amount') + '</th></tr></thead><tbody>' +
       books.map(function (b) {
-        return '<tr><td>' + esc(b.entry_date) + '</td><td>' + esc(b.memo || '') + (b.partner ? ' · ' + esc(b.partner) : '') + '</td><td class="n">' + eg(num0(b.amount)) + '</td></tr>';
+        return '<tr><td>' + esc(dmy(b.entry_date)) + '</td><td>' + esc(bookDesc(b)) + (bookPartner(b) ? ' · ' + esc(bookPartner(b)) : '') + '</td><td class="n">' + eg(num0(b.amount)) + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<p class="rc-hint">No entries in the books for this account between those dates.</p>';
     return card('<h3 style="margin:0 0 6px">' + t('no_stmt') + '</h3>' +
       '<div class="rc-nums"><div class="rc-num">' + t('from') + '<b>' + esc(d.period.from) + '</b></div>' +
@@ -1602,7 +1635,7 @@ window.TGRecon = (function () {
       return (b.memo + ' ' + b.partner + ' ' + b.source + ' ' + b.entry_date + ' ' + b.amount).toLowerCase().indexOf(qq) >= 0;
     }).slice(0, 12);
     box.innerHTML = cands.length ? cands.map(function (b) {
-      return '<div class="rc-cand"><span>' + esc(b.entry_date) + ' · ' + esc(b.memo || '') + (b.partner ? ' · ' + esc(b.partner) : '') + '</span>' +
+      return '<div class="rc-cand"><span>' + esc(dmy(b.entry_date)) + ' · ' + esc(bookDesc(b)) + (bookPartner(b) ? ' · ' + esc(bookPartner(b)) : '') + '</span>' +
         '<span style="white-space:nowrap">' + eg(b.amount) + ' <button class="b" data-rc="pick:' + sl.id + ':' + b.journal_id + '">' + t('a_pick') + '</button></span></div>';
     }).join('') : '<p class="rc-hint">' + t('a_none') + '</p>';
   });
