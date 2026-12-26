@@ -82,6 +82,15 @@ window.TGTax = (function () {
     k_sales: ['Sales this fiscal year (delivered, after refunds)', 'المبيعات هذه السنة المالية (بعد المرتجعات)'], k_profit: ['Net profit', 'صافي الربح'],
     profit_note: ['This is the figure for tax: sales after refunds, less the cost of goods at the cost sheet price per piece and the expenses you recorded. It does not count money received on cancelled orders, so it is not the profit on Accounting - the two answer different questions.', 'ده رقم الضريبة: المبيعات بعد المرتجعات، ناقص تكلفة البضاعة بسعر القطعة في شيت التكلفة والمصروفات اللي سجلتها. ومش بيحسب الفلوس اللي وصلت على أوردرات اتلغت، فمش هو نفسه الربح اللي في الحسابات - الاتنين بيجاوبوا على سؤالين مختلفين.'],
     k_income: ['Income tax', 'ضريبة الدخل'], k_vat: ['VAT payable', 'ضريبة القيمة المضافة المستحقة'],
+    /* the three figures he asked for, in order: what the tax is worked out on, the tax, what is left */
+    tax_to_profit: ['From profit to tax', 'من الربح للضريبة'],
+    tax_profit: ['The profit the tax is worked out on', 'الربح اللي بتتحسب عليه الضريبة'],
+    tax_on_profit: ['The tax due', 'الضريبة المستحقة'],
+    tax_on_sales: ['of sales', 'من المبيعات'],
+    tax_after: ['What is left after the tax', 'اللي بيفضل بعد الضريبة'],
+    tax_assume_simp: ['You are on the simplified regime, so the tax is a small share of your sales, not of your profit: 0.4% of sales under 500,000 a year. Whether you trade as a sole proprietor or as a company does not change this figure while you stay in it; both cases are worked out in the Income tax section.', 'إنت على النظام المبسَّط، فالضريبة نسبة صغيرة من مبيعاتك مش من ربحك: 0.4% من المبيعات اللي تحت 500 ألف في السنة. وكونك فرد أو شركة مبيغيّرش الرقم ده طول ما إنت جوّاه؛ والحالتين محسوبين في قسم ضريبة الدخل.'],
+    tax_assume_co: ['Worked out as a company: 22.5% of profit. No company is registered yet, so this is what it would be if one is.', 'محسوبة على أساس شركة: 22.5% من الربح. وإنت لسه مسجلتش شركة، فالرقم ده هو اللي هيبقى لو سجلت.'],
+    tax_assume_sole: ['Worked out as a sole proprietor, on the sliding scale.', 'محسوبة على أساس فرد (مؤسسة فردية) بالشرائح التصاعدية.'],
     k_total: ['Total tax and levies', 'إجمالي الضرائب والرسوم'],
     sum_title: ['What you owe this fiscal year', 'المستحق عليك هذه السنة المالية'],
     sum_note: ['Every figure below is worked out from your own delivered orders and the purchases and expenses you recorded in Accounting. The rate and the article are beside each line. This is a calculation, not a filed return.', 'كل رقم هنا محسوب من طلباتك المُسلَّمة ومن المشتريات والمصروفات المسجلة في المحاسبة. النسبة والمادة القانونية بجانب كل سطر. هذا حساب وليس إقراراً ضريبياً مقدَّماً.'],
@@ -496,6 +505,26 @@ window.TGTax = (function () {
   (function () { for (var k in DX) D[k] = DX[k]; })();
 
   /* ---------------- sections ---------------- */
+  /* The three figures in the order he asked for: the profit the tax is worked out on, the tax
+     itself, and what is left after it. The rate is the one this tab already applies, and the line
+     under it says which case that rate rests on today and the article it comes from. */
+  function taxToProfit(a) {
+    var c = a.c;
+    var how = c.regime === 'simplified'
+      ? (a.band ? pct(a.band[1], 2) + ' × ' + money(a.sales) + ' ' + t('tax_on_sales') : t('inc_over'))
+      : (c.entity === 'sole' ? money(Math.max(a.profit, 0)) + ' · 0 → 27.5%' : pct(R.CIT, 1) + ' × ' + money(Math.max(a.profit, 0)));
+    var assume = c.regime === 'simplified' ? t('tax_assume_simp') : (c.entity === 'sole' ? t('tax_assume_sole') : t('tax_assume_co'));
+    var row = function (lab, val, extra) {
+      return '<tr><td style="border:0;padding:5px 0">' + lab + '</td><td style="border:0;padding:5px 0;text-align:end"><b>' + val + '</b>' +
+        (extra ? ' <span style="font-size:11px;opacity:.7">' + extra + '</span>' : '') + '</td></tr>';
+    };
+    return card(h3(t('tax_to_profit')) + '<table style="min-width:0">' +
+      row(t('tax_profit'), money(a.profit)) +
+      row(t('tax_on_profit'), money(a.income), how) +
+      row('<b>' + t('tax_after') + '</b>', money(a.profit - a.income)) +
+      '</table>' + note(assume + ' ' + srcCell(c.regime === 'simplified' ? 'simp' : (c.entity === 'sole' ? 'pay' : 'cit'))));
+  }
+
   function secSummary(a) {
     var c = a.c, rows = [];
     var how = c.regime === 'simplified'
@@ -520,7 +549,7 @@ window.TGTax = (function () {
       kpi(t('k_profit'), money(a.profit), pct(a.sales ? a.profit / a.sales : 0) + ' ' + t('margin')),
       kpi(t('k_income'), money(a.income), c.regime === 'simplified' ? t('cfg_simp') : t('cfg_std')),
       kpi(t('k_total'), money(a.total), a.fy + ' → ' + a.fyEnd)
-    ) + note(t('profit_note')) + card(h3(t('sum_title')) + tbl([t('th_tax'), t('amount'), t('th_how'), t('source'), t('status')], rows) + note(t('sum_note')) + accBlock());
+    ) + taxToProfit(a) + note(t('profit_note')) + card(h3(t('sum_title')) + tbl([t('th_tax'), t('amount'), t('th_how'), t('source'), t('status')], rows) + note(t('sum_note')) + accBlock());
   }
 
   function accBlock() {
