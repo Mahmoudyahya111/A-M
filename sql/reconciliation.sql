@@ -118,7 +118,8 @@ create or replace function public.recon_balance(p_account int, p_at date) return
 language sql stable set search_path = public as $$
   select coalesce(sum(l.debit - l.credit), 0)
   from book_lines l join book_journal j on j.id = l.journal_id
-  where l.account_id = p_account and j.entry_date <= p_at and not j.void
+  where l.account_id = p_account and j.entry_date <= p_at
+    and not j.void and j.source <> 'reversal'   -- a reversed entry is void plus its reversal: the books leave both out
 $$;
 
 -- One row per journal entry that touched this account between two days: the shape a statement
@@ -134,7 +135,8 @@ language sql stable set search_path = public as $$
            sum(l.debit)::numeric(14,2)  as debit,
            sum(l.credit)::numeric(14,2) as credit
     from book_lines l join book_journal j on j.id = l.journal_id
-    where l.account_id = p_account and j.entry_date between p_from and p_to and not j.void
+    where l.account_id = p_account and j.entry_date between p_from and p_to
+      and not j.void and j.source <> 'reversal'
     group by j.id, j.entry_date, j.source, j.source_id, j.memo, j.memo_ar
   )
   select id, entry_date, source, source_id, memo, memo_ar, partner, debit, credit,
