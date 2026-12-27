@@ -185,6 +185,7 @@ window.TGRecon = (function () {
     c_over: ['The drawer has more than the books by', 'الخزنة فيها زيادة عن الدفاتر'],
     c_since: ['Entries in the books since the previous count that the count does not account for', 'قيود في الدفاتر من العدّ اللي قبله والعدّ مش حاسبها'],
     c_prev: ['Last count', 'آخر عدّ'],
+    c_list: ['Saved counts', 'الأعداد المحفوظة'],
     c_none: ['No count yet for this account.', 'مفيش عدّ لسه على الحساب ده.'],
     c_saved: ['Saved.', 'اتحفظ.'],
     c_del: ['Delete', 'امسح'],
@@ -1232,7 +1233,8 @@ window.TGRecon = (function () {
         '<label class="rc-f" style="flex:1 1 160px"><span>' + t('c_note') + '</span><input id="rcCountNote"></label>' +
         '<button class="b p" data-rc="countsave">' + t('c_save') + '</button>' +
       '</div>' + (last ? lastCountHtml(d, last) : '<p class="rc-hint">' + t('c_none') + '</p>') +
-      (counts.length > 1 ? fold(t('c_prev') + ' · ' + counts.length, counts.map(function (x) {
+      /* every saved count is listed, even the only one: a count typed wrong has to be removable */
+      (counts.length ? fold(t('c_list') + ' · ' + counts.length, counts.map(function (x) {
         return '<div class="rc-cand"><span dir="auto">' + esc(dmy(x.count_date)) + ' · ' + eg(x.counted) + (x.note ? ' · ' + esc(x.note) : '') + '</span>' +
           '<button class="b" data-rc="countdel:' + x.id + '">' + t('c_del') + '</button></div>';
       }).join('')) : '');
