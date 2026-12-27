@@ -735,10 +735,17 @@ window.TGRecon = (function () {
     /* his own decisions first: a line he matched by hand is not re-guessed */
     stmt.forEach(function (sl) {
       if (sl.status === 'ignored') { out.ignored.push({ side: 'stmt', sl: sl, note: sl.note }); return; }
-      if (sl.status === 'matched' && sl.match_journal) {
-        var b = books.filter(function (x) { return x.journal_id === sl.match_journal; })[0];
-        if (b) { usedB[b.journal_id] = 1; out.matched.push({ sl: sl, b: b, kind: sl.match_kind || 'manual', dd: Math.abs(dayDiff(sl.entry_date, b.entry_date)), diff: Math.round((sl.amount - b.amount) * 100) / 100 }); }
-        else { out.missBooks.push({ sl: sl, reason: 'missing_books' }); }
+      if (sl.status === 'matched') {
+        var b = sl.match_journal ? books.filter(function (x) { return x.journal_id === sl.match_journal; })[0] : null;
+        if (b) {
+          usedB[b.journal_id] = 1;
+          out.matched.push({ sl: sl, b: b, kind: sl.match_kind || 'manual', dd: Math.abs(dayDiff(sl.entry_date, b.entry_date)), diff: Math.round((sl.amount - b.amount) * 100) / 100 });
+        } else {
+          /* the entry it was matched to is gone (deleted, or reversed and so no longer on the books
+             side). The line is not matched to anything any more, so it goes back through the check
+             instead of quietly dropping off the page. */
+          sl.status = 'open'; sl.match_journal = null; sl.match_kind = null;
+        }
       }
     });
     books.forEach(function (b) { if (b.ignored && !usedB[b.journal_id]) out.ignored.push({ side: 'books', b: b, note: (ignoredJ[b.journal_id] || {}).note }); });
