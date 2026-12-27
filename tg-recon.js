@@ -122,6 +122,7 @@ window.TGRecon = (function () {
     r_duplicate: ['This amount is in the books more than once for this date.', 'المبلغ ده متسجل في الدفاتر أكتر من مرة في نفس اليوم.'],
     r_dup_stmt: ['This amount is on the statement more than once.', 'المبلغ ده في الكشف أكتر من مرة.'],
     r_fee: ['Small amount, and the description reads like a bank charge.', 'مبلغ صغير، والبيان شكله مصاريف بنك.'],
+    r_not_manual: ['If this money went to another account of yours, post it there instead; if the bank has not shown it yet, accept it with that reason.', 'لو الفلوس دي راحت حساب تاني بتاعك، سجلها هناك بدل كده؛ ولو البنك لسه ماظهرهاش، اقبلها بالسبب ده.'],
     r_date: ['Matched on the amount, but the dates are', 'اتطابق بالمبلغ، بس التواريخ فرقها'],
     r_days: ['days apart', 'يوم'],
     r_tol: ['The amounts differ by less than the fee tolerance.', 'فرق المبلغين أقل من سماحية الرسوم.'],
@@ -937,7 +938,7 @@ window.TGRecon = (function () {
     if (!d.account) return out0 + card('<p>' + t('no_acc') + '</p>');
     if (!d.statement) return out0 + noStatementBody(d);
     var c = d.comp, b = d.bal;
-    var out = verdictCard(d, c, b);
+    var out = out0 + verdictCard(d, c, b);
     out += discCard(d, c);
     out += matchedCard(d, c);
     out += acceptedCard(d, c);
@@ -1032,8 +1033,13 @@ window.TGRecon = (function () {
   function discRowBooks(d, c, x) {
     var b = x.b;
     var why = reasonText(c, x.reason);
-    var act = '<button class="b p" data-rc="reverse:' + b.journal_id + '">' + t('a_reverse') + '</button>' +
-      '<button class="b" data-rc="breason:' + b.journal_id + '">' + t('a_ignore') + '</button>';
+    if (String(b.source) !== 'manual' && x.reason === 'missing_statement') why += ' ' + t('r_not_manual');
+    /* Reversing is offered only for an entry he typed by hand. An order, a refund or a payroll run is
+       not a duplicate - it is a real thing that happened - and cancelling one from a statement screen
+       would quietly take its revenue out of the books. Those rows can only be accepted, with a reason. */
+    var manual = String(b.source) === 'manual';
+    var act = (manual ? '<button class="b p" data-rc="reverse:' + b.journal_id + '">' + t('a_reverse') + '</button>' : '') +
+      '<button class="b' + (manual ? '' : ' p') + '" data-rc="breason:' + b.journal_id + '">' + t('a_ignore') + '</button>';
     return '<div class="rc-line">' +
       '<div class="rc-l1"><span>' + esc(dmy(b.entry_date)) + ' · ' + t('books_side') + '</span><span class="rc-amt ' + (b.amount > 0 ? 'rc-good' : '') + '">' + eg(b.amount) + '</span></div>' +
       '<div class="rc-l2" dir="auto">' + esc(bookDesc(b) || '—') + (bookPartner(b) ? ' · ' + esc(bookPartner(b)) : '') + ' <span class="rc-pill">' + esc(b.source) + '</span></div>' +
@@ -1260,8 +1266,8 @@ window.TGRecon = (function () {
         return '<tr><td>' + esc(dmy(b.entry_date)) + '</td><td>' + esc(bookDesc(b)) + (bookPartner(b) ? ' · ' + esc(bookPartner(b)) : '') + '</td><td class="n">' + eg(num0(b.amount)) + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<p class="rc-hint">No entries in the books for this account between those dates.</p>';
     return card('<h3 style="margin:0 0 6px">' + t('no_stmt') + '</h3>' +
-      '<div class="rc-nums"><div class="rc-num">' + t('from') + '<b>' + esc(d.period.from) + '</b></div>' +
-      '<div class="rc-num">' + t('to') + '<b>' + esc(d.period.to) + '</b></div>' +
+      '<div class="rc-nums"><div class="rc-num">' + t('from') + '<b>' + esc(dmy(d.period.from)) + '</b></div>' +
+      '<div class="rc-num">' + t('to') + '<b>' + esc(dmy(d.period.to)) + '</b></div>' +
       '<div class="rc-num">' + t('books_side') + '<b>' + eg(sum) + '</b></div></div>', 'rc-verdict') +
       importCard(d, true) +
       countCard(d) +
@@ -1486,7 +1492,9 @@ window.TGRecon = (function () {
     }).catch(function (e) { alert(t('err') + (e && e.message ? e.message : e)); });
   }
   function doReverse(jid) {
-    if (!confirm(t('a_rev_q'))) return;
+    var rb = findBook(jid);
+    var msg = t('a_rev_q') + (rb ? '\n\n' + eg(rb.amount) + ' · ' + dmy(rb.entry_date) + ' · ' + bookDesc(rb) : '');
+    if (!confirm(msg)) return;
     q(api().rpc('book_reverse', { p_journal: Number(jid), p_memo: null })).then(function (r) {
       var rev = r.data;
       return q(api().from('recon_ignores').upsert([
